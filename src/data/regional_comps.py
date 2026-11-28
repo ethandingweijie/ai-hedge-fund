@@ -125,8 +125,36 @@ def market_for_exchange(exchange: Optional[str]) -> Optional[str]:
     return _EXCHANGE_TO_MARKET.get((exchange or "").strip().upper())
 
 # Market-cap floor for the universe: below this, listed multiples are too
-# illiquid to be meaningful comps.
+# illiquid to be meaningful comps. US DOLLARS: the screener reports market cap in the listing currency, so the comps
+# refresh converts the floor into it (market_cap_floor) -- owner, 2026-11-28. Applied raw, the floor was US$300m in
+# the US but KRW 300m (~US$0.2m), JPY 300m (~US$2m) and CNY 300m (~US$41m) elsewhere, so whether a peer was in the
+# universe depended on the currency unit. The screener's own universe (screener_service) still passes the raw figure.
 MIN_MARKET_CAP = 300_000_000
+
+#: Listing currency of each comps market's screener market cap.
+MARKET_LISTING_CCY: dict[str, str] = {"US": "USD", "HKSE": "HKD", "SES": "SGD", "JPX": "JPY", "KSC": "KRW",
+                                      "SHH": "CNY", "SHZ": "CNY"}
+
+
+def market_cap_floor(market: str, fx=None) -> tuple[float, str]:
+    """(floor in the market's listing currency, basis) for MIN_MARKET_CAP US dollars. ``fx(from, to)`` defaults to
+    src.tools.api.get_fx_rate (live, then its fallback table). No rate -> the raw figure, and the basis says so."""
+    ccy = MARKET_LISTING_CCY.get(market, "USD")
+    if ccy == "USD":
+        return float(MIN_MARKET_CAP), "US$300m"
+    # Rollback lever: COMPS_FLOOR_USD=off restores the raw listing-currency figure (the pre-2026-11-28 universe).
+    if os.environ.get("COMPS_FLOOR_USD", "on").strip().lower() in ("0", "false", "no", "off"):
+        return float(MIN_MARKET_CAP), f"raw {MIN_MARKET_CAP:,} {ccy} (COMPS_FLOOR_USD=off)"
+    try:
+        if fx is None:
+            from src.tools.api import get_fx_rate as fx
+        rate = fx("USD", ccy)
+    except Exception:                                      # noqa: BLE001
+        rate = None
+    if not isinstance(rate, (int, float)) or rate <= 0:
+        logger.warning("regional_comps: no USD->%s rate; %s floor left at the raw %s", ccy, market, MIN_MARKET_CAP)
+        return float(MIN_MARKET_CAP), f"raw {MIN_MARKET_CAP:,} {ccy} (no USD->{ccy} rate)"
+    return float(MIN_MARKET_CAP) * float(rate), f"US$300m at USD/{ccy} {float(rate):,.4f}"
 
 # Peer floors for each rung of the ladder. Industry is the tighter grouping
 # so it needs fewer names; sector is broader and noisier, so it needs more.
@@ -372,6 +400,8 @@ BASKET_FLOORS: dict[str, int] = {
     "Membership / Subscription Retail": 3,          # WMT, PSMT, BJ once COST is out (owner, 2026-11-25)
     "Consumer Technology Ecosystem: Hardware": 3,   # SONY, RMS.PA, MC.PA, RACE (owner, 2026-11-25)
     "Consumer Technology Ecosystem: Services": 4,   # MSFT, GOOGL, META, V, MA, SPGI (owner, 2026-11-25)
+    "Memory / DRAM-NAND": 3,                        # MU, Kioxia, Nanya + the other Korean maker (owner, 2026-11-28)
+    "Korean Tech Hardware": 4,                      # Samsung's non-memory peers (owner, 2026-11-28)
 }
 
 
@@ -379,6 +409,12 @@ BASKET_FLOORS: dict[str, int] = {
 #: blend, weighted by revenue mix (BlackRock: ~75% traditional / iShares, ~25% private markets and Aladdin).
 TICKER_BASKET_BLENDS: dict[str, tuple[tuple[str, float], ...]] = {
     "BLK": (("Asset Manager", 0.75), ("Alt Asset Manager", 0.25)),
+    # Owner, 2026-11-28 (Korea recommendations 2 and 3): Samsung Electronics' group legs price on its memory peers
+    # and its Korean non-memory peers, weighted by revenue mix. Weight derived from the cited FY2026E segment
+    # revenue in the Samsung `sotp` pre-fill (Mirae Asset, pending acceptance): DS KRW 509.8tn of 754.3tn = 67.6% ->
+    # 0.68 (DS includes foundry / System LSI, so it slightly overstates memory); DX + SDC + Harman 32.4% -> 0.32.
+    "005930.KS": (("Memory / DRAM-NAND", 0.68), ("Korean Tech Hardware", 0.32)),
+    "005935.KS": (("Memory / DRAM-NAND", 0.68), ("Korean Tech Hardware", 0.32)),
 }
 
 #: Owner, 2026-10-07 (plan I11; Sheng Siong review): a curated basket whose members trade on markets the
@@ -438,6 +474,21 @@ CROSS_MARKET_BASKETS: dict[str, dict] = {
                                  "symbols": ("ADYEN.AS", "3769.T", "300773.SZ", "377300.KS")},
 }
 
+#: Owner, 2026-11-28 (Korea recommendation 2): memory makers price on the listed memory makers, not on FMP's
+#: "Semiconductors" label -- once KOSDAQ joined the KSC universe that label was 18 names at 25.4x P/E, mostly HBM
+#: equipment and materials suppliers, and SK hynix's IV doubled on it. Micron, Kioxia and Nanya plus the two Korean
+#: makers (each excluded when it is the subject; Samsung's preferred line excludes its common). KSC only: Micron
+#: keeps its own US label basket. Samsung is in because its earnings are memory-led this cycle (its group legs blend
+#: this basket with Korean Tech Hardware, TICKER_BASKET_BLENDS).
+CROSS_MARKET_BASKETS["Memory / DRAM-NAND"] = {"markets": ("KSC",),
+                                             "symbols": ("MU", "285A.T", "2408.TW", "000660.KS", "005930.KS")}
+#: Owner, 2026-11-28 (Korea recommendation 3): Samsung's non-memory businesses -- TVs / appliances (LG Electronics),
+#: display (LG Display), handset camera modules and components (LG Innotek, Samsung Electro-Mechanics) and foundry
+#: (DB HiTek) -- on Korean peers. Read only through the Samsung blend (no `markets`).
+CROSS_MARKET_BASKETS["Korean Tech Hardware"] = {"markets": (),
+                                               "symbols": ("066570.KS", "034220.KS", "011070.KS", "009150.KS",
+                                                           "000990.KS")}
+
 #: Owner, 2026-11-27 (MELI 4B): MELI -- the only name on the profile -- prices its EV/NTM revenue and EV/EBITDA legs
 #: on listed marketplaces instead of the generic US Tech cohort (4.67x EV/Rev) or the static 55x sub-type row.
 CROSS_MARKET_BASKETS["Hyper-Growth Platform"] = {"markets": ("US",),
@@ -492,9 +543,24 @@ def profile_basket_multiples(exchange: str, profile: Optional[str],
     for a profile with a curated basket in this market, else {}. `exclude` (owner, 2026-10-04,
     plan 1F.3): the valued company, which is not its own peer."""
     _blend = TICKER_BASKET_BLENDS.get(str(exclude or "").upper())
-    if _blend and exchange == "US":
-        parts = [(basket_multiples(exchange, tuple((PROFILE_PEER_BASKETS.get(p) or {}).get(exchange) or ()), p,
-                                   max_age_days=max_age_days, exclude=exclude), w) for p, w in _blend]
+    # A Korean preferred line's issuer is its common line: neither is the other's peer (005935.KS excludes 005930.KS).
+    try:
+        from src.markets.korea import common_of as _kr_common
+        exclude = _kr_common(exclude) or exclude
+    except Exception:                                      # noqa: BLE001
+        pass
+
+    def _part(p):
+        # A blend part is a curated basket of this market, or a cross-market basket read from the XMKT store.
+        _xp = CROSS_MARKET_BASKETS.get(p)
+        if _xp is not None:
+            return basket_multiples(CROSS_MARKET_EXCHANGE, tuple(_xp.get("symbols") or ()), p,
+                                    max_age_days=max_age_days, exclude=exclude)
+        return basket_multiples(exchange, tuple((PROFILE_PEER_BASKETS.get(p) or {}).get(exchange) or ()), p,
+                                max_age_days=max_age_days, exclude=exclude)
+
+    if _blend:
+        parts = [(_part(p), w) for p, w in _blend]
         out: dict[str, dict] = {}
         for field in FIELDS:
             cells = [(m.get(field), w) for m, w in parts]
@@ -855,13 +921,15 @@ def normalize_name(name: Optional[str]) -> str:
     return re.sub(r"\s+", " ", n).strip()
 
 
-def fetch_universe(market: str) -> list[dict]:
+def fetch_universe(market: str, min_market_cap: Optional[float] = None) -> list[dict]:
     """Actively-traded operating companies in `market`.
 
     `market` is a MARKETS key, so the US pass unions its three exchanges.
     Returns [{symbol, name, sector, industry, market_cap, price, beta}, ...]
-    sorted by market cap descending.
+    sorted by market cap descending. ``min_market_cap`` is in the listing currency; None keeps the raw
+    MIN_MARKET_CAP figure (the screener's universe). The comps refresh passes market_cap_floor(market).
     """
+    _floor = float(MIN_MARKET_CAP if min_market_cap is None else min_market_cap)
     rows: list = []
     for code in MARKETS.get(market, (market,)):
         page = _fmp_get(
@@ -869,7 +937,7 @@ def fetch_universe(market: str) -> list[dict]:
             {
                 "exchange": code,
                 "limit": 5000,
-                "marketCapMoreThan": MIN_MARKET_CAP,
+                "marketCapMoreThan": int(_floor),
                 "isActivelyTrading": "true",
             },
             api_key=None,
@@ -891,7 +959,7 @@ def fetch_universe(market: str) -> list[dict]:
         if is_non_common_security(r.get("companyName"), r.get("symbol")):
             continue
         mcap = _safe_float(r.get("marketCap")) or 0.0
-        if mcap < MIN_MARKET_CAP:
+        if mcap < _floor:
             continue
         out.append({
             "symbol": r["symbol"],
@@ -2170,7 +2238,8 @@ def refresh_regional_comps(
         return {"error": f"unsupported market {exchange!r}"}
 
     t0 = time.time()
-    universe = fetch_universe(exchange)
+    floor_local, floor_basis = market_cap_floor(exchange)
+    universe = fetch_universe(exchange, min_market_cap=floor_local)
     if not universe:
         return {"error": "screener_fetch_failed", "exchange": exchange}
     raw_count = len(universe)
@@ -2179,7 +2248,7 @@ def refresh_regional_comps(
     if exchange == "SES":
         # Drop SGX depositary receipts over HK-primary companies so mainland
         # China risk pricing cannot leak into Singapore comps.
-        hk = fetch_universe("HKSE")
+        hk = fetch_universe("HKSE", min_market_cap=market_cap_floor("HKSE")[0])
         exclude = {normalize_name(r["name"]) for r in hk}
 
     universe = dedupe_universe(universe, exclude_names=exclude)
@@ -2215,6 +2284,7 @@ def refresh_regional_comps(
         "exchange": exchange,
         "computed_at": computed_at,
         "universe_raw": raw_count,
+        "market_cap_floor": round(floor_local, 2), "market_cap_floor_basis": floor_basis,
         "universe_deduped": len(universe),
         "excluded_cross_listings": raw_count - len(universe),
         "industries": len(industry_baskets),

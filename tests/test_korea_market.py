@@ -182,8 +182,10 @@ def test_target_price_parses_won(monkeypatch, tmp_path):
     class R:
         status_code, encoding = 200, "ISO-8859-1"
 
+        content = body.encode("utf-8")        # served as UTF-8 bytes with no charset (the module decodes them)
+
         @property
-        def text(self):                       # served as UTF-8 bytes; decoded with whatever encoding is set
+        def text(self):                       # what requests would guess: Latin-1 mojibake
             return body.encode("utf-8").decode(self.encoding)
 
     import requests
@@ -484,3 +486,81 @@ def test_docker_images_carry_truetype_cjk_fonts():
         s = (ROOT / "docker" / name).read_text(encoding="utf-8")
         assert "fonts-nanum" in s and "fonts-ipafont-gothic" in s and "fonts-wqy-zenhei" in s
         assert s.index("poetry install") < s.index("fonts-nanum")   # after the dependency layer
+
+
+# ── owner, 2026-11-28: USD floor, memory basket, Korean hardware basket ─────
+
+def test_comps_floor_is_us_dollars_in_every_listing_currency():
+    from src.data import regional_comps as rc
+    rates = {"KRW": 1333.9, "JPY": 155.0, "CNY": 7.2, "HKD": 7.8, "SGD": 1.3}
+    fx = lambda a, b: rates.get(b)
+    assert rc.market_cap_floor("US", fx) == (300_000_000.0, "US$300m")
+    f, basis = rc.market_cap_floor("KSC", fx)
+    assert f == pytest.approx(400.17e9) and "USD/KRW" in basis
+    assert rc.market_cap_floor("JPX", fx)[0] == pytest.approx(46.5e9)
+    assert rc.market_cap_floor("SHZ", fx)[0] == pytest.approx(2.16e9)
+    f, basis = rc.market_cap_floor("KSC", lambda a, b: None)        # no rate: the raw figure, and it says so
+    assert f == 300_000_000.0 and "no USD->KRW rate" in basis
+
+
+def test_comps_floor_rollback_lever(monkeypatch):
+    from src.data import regional_comps as rc
+    monkeypatch.setenv("COMPS_FLOOR_USD", "off")
+    f, basis = rc.market_cap_floor("HKSE", lambda a, b: 7.8)
+    assert f == 300_000_000.0 and "COMPS_FLOOR_USD=off" in basis
+
+
+def test_fetch_universe_applies_the_floor_it_is_given(monkeypatch):
+    from src.data import regional_comps as rc
+    seen = []
+    rows = [{"symbol": "A.KS", "companyName": "Alpha", "marketCap": 500e9, "sector": "Tech", "industry": "X"},
+            {"symbol": "B.KS", "companyName": "Beta", "marketCap": 50e9, "sector": "Tech", "industry": "X"}]
+
+    def fake(path, params, api_key=None, uncap=False):
+        seen.append(params["marketCapMoreThan"])
+        return rows
+    monkeypatch.setattr(rc, "_fmp_get", fake)
+    assert {r["symbol"] for r in rc.fetch_universe("KSC", min_market_cap=400e9)} == {"A.KS"}   # fake serves both boards
+    assert seen == [400_000_000_000, 400_000_000_000]               # KSC and KOE
+    seen.clear()
+    assert {r["symbol"] for r in rc.fetch_universe("KSC")} == {"A.KS", "B.KS"}   # screener universe: raw floor
+    assert seen == [300_000_000, 300_000_000]
+
+
+def test_refresh_uses_the_usd_floor():
+    src = (ROOT / "src/data/regional_comps.py").read_text(encoding="utf-8")
+    i = src.index("def refresh_regional_comps(")
+    assert "universe = fetch_universe(exchange, min_market_cap=floor_local)" in src[i:i + 2000]
+
+
+def test_memory_basket_is_cross_market_and_korea_only():
+    from src.data.regional_comps import BASKET_FLOORS, CROSS_MARKET_BASKETS
+    m = CROSS_MARKET_BASKETS["Memory / DRAM-NAND"]
+    assert m["markets"] == ("KSC",)
+    assert {"MU", "285A.T", "2408.TW", "000660.KS", "005930.KS"} == set(m["symbols"])
+    assert BASKET_FLOORS["Memory / DRAM-NAND"] == 3
+    h = CROSS_MARKET_BASKETS["Korean Tech Hardware"]
+    assert h["markets"] == () and all(s.endswith(".KS") for s in h["symbols"]) and "005930.KS" not in h["symbols"]
+    assert BASKET_FLOORS["Korean Tech Hardware"] == 4
+
+
+def test_samsung_blends_memory_and_korean_hardware(monkeypatch):
+    from src.data import regional_comps as rc
+    for t in ("005930.KS", "005935.KS"):
+        parts = dict(rc.TICKER_BASKET_BLENDS[t])
+        assert parts == {"Memory / DRAM-NAND": 0.68, "Korean Tech Hardware": 0.32}
+    calls = []
+
+    def fake(exchange, syms, key, max_age_days=None, exclude=None, **kw):
+        calls.append((exchange, key, exclude))
+        v = {"Memory / DRAM-NAND": 5.0, "Korean Tech Hardware": 15.0}[key]
+        return {"pe": {"value": v, "peer_count": 4, "members": list(syms), "members_used": list(syms)}}
+    monkeypatch.setattr(rc, "basket_multiples", fake)
+    out = rc.profile_basket_multiples("KSC", "Memory-led Tech Conglomerate (SOTP)", exclude="005935.KS")
+    assert out["pe"]["value"] == pytest.approx(0.68 * 5.0 + 0.32 * 15.0)
+    assert {c[0] for c in calls} == {"XMKT"} and {c[2] for c in calls} == {"005930.KS"}   # pref excludes its common
+    calls.clear()
+    rc.profile_basket_multiples("KSC", "Memory / DRAM-NAND", exclude="000660.KS")         # SK hynix: memory basket
+    assert calls == [("XMKT", "Memory / DRAM-NAND", "000660.KS")]
+    calls.clear()
+    assert rc.profile_basket_multiples("US", "Memory / DRAM-NAND", exclude="MU") == {}     # Micron: no XMKT basket

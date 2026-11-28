@@ -150,8 +150,9 @@ def build(exchange: str = "US", preset: str | None = None) -> list[dict]:
     # line is in Hong Kong belongs to the HK baskets, not SG's.
     exclude: set[str] = set()
     if exchange == "SES":
-        exclude = {rc.normalize_name(r["name"]) for r in rc.fetch_universe("HKSE")}
-    universe = rc.dedupe_universe(rc.fetch_universe(exchange), exclude_names=exclude)
+        exclude = {rc.normalize_name(r["name"]) for r in rc.fetch_universe("HKSE", min_market_cap=rc.market_cap_floor("HKSE")[0])}
+    universe = rc.dedupe_universe(rc.fetch_universe(exchange, min_market_cap=rc.market_cap_floor(exchange)[0]),
+                                  exclude_names=exclude)
     industry, sector, _syms = rc.build_baskets(universe)
     levels = [("industry", industry, rc.MIN_INDUSTRY_PEERS),
               ("sector", sector, rc.MIN_SECTOR_PEERS)]
