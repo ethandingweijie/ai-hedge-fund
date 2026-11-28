@@ -140,6 +140,114 @@ value unchanged; reason in `tests/golden/CHANGELOG.md`); five profile-census tes
   currency, i.e. KRW 300m (~US$0.2m) for Korea, so the floor does nothing there; the top-20 / top-40 caps keep
   micro-caps out of the medians but not out of the universe.
 
+### Owner approval of D-new-1, D-new-2, D-new-4 (2026-11-28, second pass; branch `korea-memory-baskets` on main b64668bf)
+
+**(1) Comps floor in US dollars** (`regional_comps.market_cap_floor`): the comps refresh converts the US$300m floor
+into each market's listing currency at the live FX rate (fallback table if no live rate; raw figure if neither, and
+the refresh summary says which). The screener's own universe (`screener_service`) still passes the raw figure.
+Rollback lever: `COMPS_FLOOR_USD=off`. Measured on the live screener 2026-11-28 (deduped universe, raw → USD floor):
+
+| Market | Floor in listing ccy | Universe | Industries | Industry baskets whose members changed | Industries now below the 5-peer floor |
+|---|---|---|---|---|---|
+| US | US$300m | 3,260 → 3,260 | 147 → 147 | 0 | 0 |
+| HKSE | HK$2.35bn | **1,699 → 852** | 137 → 121 | 112 | 30 (e.g. Aluminum, Copper, Apparel - Retail, Computer Hardware, Aerospace & Defense) |
+| SES | S$387m | 200 → 178 | 81 → 79 | 19 | 3 (E&C, Packaged Foods, Real Estate - Diversified) |
+| JPX | ¥47.9bn | **3,710 → 1,341** | 134 → 129 | 104 | 26 (e.g. Airlines, Beverages - Alcoholic, Agricultural - Machinery, Communication Equipment) |
+| KSC | ₩400.2bn | **1,174 → 413** | 116 → 87 | 97 | 29 |
+| SHH | ¥2.0bn (CNY) | 1,995 → 1,821 | 124 → 123 | 44 | 4 (Drug Manufacturers - General, Broadcasting, ...) |
+| SHZ | ¥2.0bn (CNY) | 2,375 → 2,135 | 119 → 116 | 46 | 5 (Drug Manufacturers - General, Regulated Water, Oil & Gas Refining, ...) |
+
+The floor bites hardest where it was effectively lowest (KRW, JPY, and HKD at HK$300m ≈ US$38m). KSC medians after
+the refresh: of 212 cells present before and after, 64 moved more than 10%; 172 cells disappeared with the
+industries that fell below 5 peers (Auto - Parts P/E 5.83x → 6.99x on 11 names, Hardware P/E 19.9x → 23.0x;
+Semiconductors and the Technology sector unchanged — their top-20 were all above ₩400bn). Two names that priced on
+those thinner baskets are now **withheld** by the no-default-multiples rule: KEPCO 015760.KS (was 33,027) and POSCO
+Holdings 005490.KS.
+
+**(2) Memory basket** (`CROSS_MARKET_BASKETS["Memory / DRAM-NAND"]`, markets `("KSC",)`, floor 3): Micron, Kioxia
+285A.T, Nanya 2408.TW, SK hynix and Samsung; the subject is excluded and a Samsung preferred line excludes its common.
+Micron keeps its own US label basket. Live members (2026-11-28): P/E MU 8.59x, Kioxia 5.10x, Nanya 5.92x, Samsung
+5.55x, SK hynix 4.18x; NTM P/E 3.53 / 1.90 / 2.49 / 2.42 / 2.09x.
+
+**(3) Korean Tech Hardware basket** (XMKT, read only through the Samsung blend, floor 4): LG Electronics, LG Display,
+LG Innotek, Samsung Electro-Mechanics, DB HiTek. Samsung (both lines) prices its group legs on a revenue-mix blend
+(`TICKER_BASKET_BLENDS`): memory 0.68 / Korean hardware 0.32, from the cited FY2026E segment revenue in the pending
+Samsung `sotp` pre-fill (DS ₩509.8tn of ₩754.3tn = 67.6%; DS includes foundry / System LSI, so the memory weight is
+slightly high). **This weight is my derivation; the owner should confirm it.**
+
+**Before / after** (engine only; "before" = the lead's prod reading today):
+
+| Ticker | Spot | Before | After | Notes |
+|---|---|---|---|---|
+| 000660.KS SK hynix | 1,110,000 | base 349k (prod), Cyclical_Peak_Consensus, dispersion 3.1x (EV/EBITDA (norm) vs P/E (norm)) | base **272,820** (bear 210,942 / bull 350,836; 12m 772,032), Cyclical_Peak_Consensus, dispersion **4.4x** (EV/EBITDA (norm) 428,597 vs P/E (norm) 97,464) → sweep tags RANGE + OUTLIER | the memory basket's P/E (5.74x) is the peers' trailing P/E on **peak** earnings, applied here to SK hynix's **mid-cycle** EPS (₩16,993) — a basis mismatch (D-new-5) |
+| 005930.KS Samsung | 179,100 | withheld (no Korean basket for the group legs) | **publishable**: rated, base **117,725** (bear 95,026 / bull 146,591; 12m 162,778), dispersion 3.7x (below the range-publication cap; above the 2.5x unreconciled-legs cap, so the rating is capped at Neutral) | P/E (norm) 8.60x blend × mid-cycle EPS 6,565 = 56,445; EV/EBITDA NTM 1.85x blend = 209,644 |
+| 005935.KS Samsung pref | 145,000 | withheld | **publishable**: base 118,088 (12m 144,828), dispersion 3.7x, Neutral cap as above | same issuer value per share |
+
+**Sweep** (`scripts/prelaunch_sweep.py`'s own `_worker` + `classify`, run serially in-process — its spawn pool can't
+start under the env wrapper this agent uses; same output fields), 25 Korean names: Samsung, Samsung pref, LGES,
+Hyundai, NAVER, Kakao, KB, Shinhan, Samsung SDI, Celltrion, SKT, KT&G, HD HHI, Hyundai Mobis rated with no range tag;
+RANGE: SK hynix (4.4x), Samsung Biologics (4.8x), LG Chem (9.3x), LG Electronics (6.0x), Hanwha Aerospace (6.0x),
+EcoPro BM (6.7x); OUTLIER: SK hynix (−75%), EcoPro BM (−80%), Alteogen (−76%); WITHHELD: KEPCO, POSCO Holdings
+(no_market_multiples, from the floor), Samsung C&T (holdco pending); PIN (untuned): Kia (+128% on the autos basket),
+Hyundai Motor, Hyundai Mobis, LG Chem, LG Electronics. Full rows: scratchpad `sweep_kr_after.json`.
+
+Impact sweep for the other markets (42 names: 22 HK, 13 JP, 3 SG, 4 CN, the largest name in industries whose baskets the floor changed most). Before = the production comps snapshot (raw floor); after = a local refresh of HKSE, SES, JPX, SHH and SHZ on the USD floor (written to the temp archive only; both stores hold the same members table). Same engine, same day, engine only:
+
+| Ticker | Profile | Spot | Base IV before (raw floor) | Base IV after (USD floor) | Change |
+|---|---|---|---|---|---|
+| 01797.HK | Industrial Route & Uniform Ser | 28.06 | 19.82 (rated) | 11.28 (rated) | -43.1% |
+| 09901.HK | Consumer Growth | 39.66 | 91.51 (rated) | 92.17 (rated) | +0.7% |
+| 01860.HK | Ad / Consulting | 8.945 | 6.46 (rated) | 7.45 (rated) | +15.3% |
+| 01768.HK | Grocery & Discount Retail | 288.8 | 169.17 (rated) | 155.0 (rated) | -8.4% |
+| 01179.HK | Lodging (Asset-Light) | 40.42 | 25.45 (rated) | 25.45 (rated) | +0.0% |
+| 00136.HK | Media & Streaming | 1.155 | 1.52 (rated) | 1.52 (rated) | +0.0% |
+| 02299.HK | Mature SaaS | 11.3 | 15.22 (rated) | 15.22 (rated) | +0.0% |
+| 00916.HK | IPP | 5.35 | 8.35 (rated) | 8.35 (rated) | +0.0% |
+| 06808.HK | Household / Personal | 0.985 | 3.42 (rated) | 3.42 (rated) | +0.0% |
+| 02883.HK | Oilfield Services & Drilling | 6.54 | 7.8 (rated) | 7.8 (rated) | +0.0% |
+| 02689.HK | Packaging & Paper | 4.195 | 11.24 (rated) | 11.24 (rated) | +0.0% |
+| 00881.HK | Mature SaaS | None | None (withheld) | None (withheld currency_check) |  |
+| 02607.HK | Pharma Distribution | 10.63 | 26.04 (rated) | 26.04 (rated) | +0.0% |
+| 07618.HK | Growth SaaS | 12.8 | 22.0 (rated) | 22.0 (rated) | +0.0% |
+| 03396.HK | Mature SaaS | None | None (withheld) | None (withheld currency_check) |  |
+| 01626.HK | Packaging & Paper | None | None (withheld) | None (withheld currency_check) |  |
+| 00992.HK | Consumer Electronics / Hardwar | 18.3 | 27.07 (rated) | 27.07 (rated) | +0.0% |
+| 06680.HK | Capital Goods | 12.76 | 2.7 (rated) | 2.7 (rated) | +0.0% |
+| 00317.HK | Defense Primes | 11.44 | 21.18 (rated) | 21.18 (rated) | +0.0% |
+| 01378.HK | Base Metals | 17.29 | 51.91 (rated) | 51.91 (rated) | +0.0% |
+| 01208.HK | Base Metals | 5.87 | 21.76 (rated) | 21.76 (rated) | +0.0% |
+| 03808.HK | Capital Goods | 33.98 | 42.9 (rated) | 42.9 (rated) | +0.0% |
+| 5851.T | Capital Goods | 2391.0 | 4149.58 (rated) | 8306.11 (rated) | +100.2% |
+| 6062.T | Healthcare Providers / Service | 1965.0 | 1452.11 (rated) | 1993.91 (rated) | +37.3% |
+| 6574.T | Growth SaaS | 781.0 | 99.53 (rated) | 101.17 (rated) | +1.6% |
+| 9468.T | Mature SaaS | 3449.0 | 883.75 (rated) | 1279.9 (rated) | +44.8% |
+| 9869.T | Grocery & Discount Retail | 6670.0 | 11757.22 (rated) | 12224.63 (rated) | +4.0% |
+| 7366.T | Mature Platform | 2001.0 | 1911.08 (rated) | 2332.3 (rated) | +22.0% |
+| 6703.T | Networking & Communication Equ | 2313.0 | 2437.02 (rated) | 3855.17 (rated) | +58.2% |
+| 9603.T | Online Travel | 1005.0 | 2006.75 (rated) | 2313.78 (rated) | +15.3% |
+| 8439.T | Equipment Rental | 2588.5 | 2134.37 (rated) | 3165.2 (rated) | +48.3% |
+| 4812.T | Mature Platform | 2875.0 | 2158.02 (rated) | 2158.02 (rated) | +0.0% |
+| 6326.T | Capital Goods | 2465.5 | 3343.86 (rated) | 3343.86 (rated) | +0.0% |
+| 2502.T | Food & Beverage | 1773.5 | 3197.47 (rated) | 3197.47 (rated) | +0.0% |
+| 9201.T | Airlines | 3483.0 | 8537.09 (rated) | 8537.09 (rated) | +0.0% |
+| P9D.SI | Long-Cycle E&C | 1.33 | 1.83 (rated) | 1.83 (rated) | +0.0% |
+| F99.SI | Food & Beverage | 1.33 | 1.71 (rated) | 1.75 (rated) | +2.3% |
+| TQ5.SI | Property Developer (SG) | 0.98 | 1.41 (rated) | 1.41 (rated) | +0.0% |
+| 600436.SS | Big Pharma (Consolidated DCF) | 130.16 | 45.98 (rated) | 45.98 (rated) | +0.0% |
+| 300357.SZ | Pre-approval Biotech | 23.27 | 19.91 (rated) | 19.91 (rated) | +0.0% |
+| 000598.SZ | Mature SaaS | 7.32 | 6.92 (rated) | 6.92 (rated) | +0.0% |
+| 000059.SZ | Refining & Marketing | 4.2 | 7.73 (rated) | 7.73 (rated) | +0.0% |
+
+moved >0.5%: 14 of 42; newly withheld: []
+
+Reading: **no name newly withheld** in this sample (00881.HK, 03396.HK and 01626.HK were already withheld by the currency check before the change). 14 of 42 moved by more than 0.5%. The moves are concentrated in **Japan's small caps**, whose label baskets fell below 5 peers and now price on the wider family / sector rung (5851.T +100%, 6703.T +58%, 8439.T +48%, 9468.T +45%, 6062.T +37%); in HK, 01797.HK −43% and 01860.HK +15%; China and Singapore are essentially unchanged (the floor there was already near US$300m in CNY, and SGD is close to 1:1.3). The KEPCO / POSCO withholds above come from Korea, where the KSC universe shrank from 1,174 to 413 names. Production will move like this at each market's next Saturday refresh, not before. Rows: scratchpad `floor_before.json` / `floor_after.json`.
+
+**D-new-5 (new, for the owner).** At a memory peak, the peers' trailing P/E sits on peak earnings (Micron 8.6x, the
+basket 5.7x) while the engine applies it to mid-cycle earnings — the cheapest multiple on the smallest earnings, so
+P/E (norm) comes out at 97k against 429k on EV/EBITDA (norm). A consistent basis would be the peers' P/E on their
+own normalised earnings (a through-cycle median), which the comps store does not hold today. Until then SK hynix
+publishes a range, not a point.
+
 ---
 
 ## 1. What works now
