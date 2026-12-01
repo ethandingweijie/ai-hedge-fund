@@ -1,0 +1,4 @@
+{
+  "_doc": "Owner-settled steward findings, by rule (src/monitoring/steward.py). A rule's `match` names any of kind, ticker, key; every named field must match. A settled finding is recorded but never raised again. Settling one issue in production is POST /admin/steward/issues/{fingerprint}/settle; a rule here settles it in every environment.",
+  "rules": []
+}

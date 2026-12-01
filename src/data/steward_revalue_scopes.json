@@ -1,0 +1,14 @@
+{
+  "_doc": "Shipped valuation fixes whose published reports should be re-valued (src/monitoring/steward.py). A ticker's latest published run made before shipped_at, matching `tickers` or `profiles`, gets an owner-approval re-valuation proposal once `requires` holds (xmkt_pe_tc: the cross-market baskets carry the through-cycle P/E). Add one entry per value-moving commit that should reach existing reports.",
+  "scopes": [
+    {
+      "id": "memory_tc_pe_20261201",
+      "commit": "1d30bead",
+      "shipped_at": "2026-12-01T14:23:56+00:00",
+      "reason": "memory through-cycle P/E (owner D-new-5): P/E (norm) prices cycle-average EPS on a cycle-average peer multiple",
+      "profiles": ["Memory / DRAM-NAND"],
+      "tickers": ["005930.KS", "005935.KS", "000660.KS", "285A.T", "MU", "2408.TW"],
+      "requires": "xmkt_pe_tc"
+    }
+  ]
+}
