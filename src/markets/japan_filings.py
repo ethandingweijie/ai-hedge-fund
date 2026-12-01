@@ -191,7 +191,8 @@ def latest_tanshin(ticker: str, earnings_dates: Optional[list[str]] = None,
 def edinet_latest_annual(ticker: str, fy_end: Optional[str], api_key: Optional[str] = None,
                          fetch_json: Optional[Callable[[str, dict], Optional[dict]]] = None) -> Optional[dict]:
     """The 有価証券報告書 (docTypeCode 120) filed for the fiscal year ending `fy_end` (YYYY-MM-DD), or None.
-    Scans the statutory filing window (75-100 days after the year end; the legal deadline is 3 months)."""
+    Scans 50-100 days after the year end (the legal deadline is 3 months). Large filers come early: Toyota filed
+    its FY2026/3 report on 2026-06-10, day 71 -- the old 75-day start missed it."""
     key = api_key or os.environ.get("EDINET_API_KEY")
     code5 = japan.local_code5(ticker)
     if not key or not code5 or not fy_end:
@@ -210,7 +211,7 @@ def edinet_latest_annual(ticker: str, fy_end: Optional[str], api_key: Optional[s
             return None
 
     getter = fetch_json or _default
-    for off in range(75, 101):
+    for off in range(50, 101):
         d = end + timedelta(days=off)
         if d > date.today():
             break
