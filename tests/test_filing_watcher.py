@@ -224,3 +224,9 @@ def test_wording_says_filing_not_reader():
     s = material_update_sentence({"status": "amended", "events": [{"headline": "8-K items 2.02"}],
                                   "user_development": {"headline": "x", "kind": "filing"}})
     assert s.startswith("Updated for the company's filing")
+
+
+def test_covered_tickers_are_canonical_and_deduplicated(monkeypatch):
+    from app.backend.services import filing_watcher as fw, news_ingest
+    monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: ["9988.HK", "09988.HK", "zts", "285A.T"])
+    assert fw.covered_tickers() == ["09988.HK", "ZTS", "285A.T"]

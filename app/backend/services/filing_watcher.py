@@ -91,7 +91,18 @@ def _store(e: dict) -> None:
 
 def covered_tickers() -> list[str]:
     from app.backend.services.news_ingest import watched_tickers
-    return watched_tickers(recent_days=180, limit=MAX_TICKERS)
+    from src.tools.ticker_canonical import canonical_ticker
+    out: list[str] = []
+    # One canonical spelling per company: a watchlist "9988.HK" and a report's "09988.HK" are the same issuer, and the
+    # report banner looks filings up by the report's (canonical) ticker.
+    for t in watched_tickers(recent_days=180, limit=MAX_TICKERS):
+        try:
+            c = (canonical_ticker(t) or t).upper()
+        except Exception:                                  # noqa: BLE001
+            c = t.upper()
+        if c not in out:
+            out.append(c)
+    return out
 
 
 def prior_context(ticker: str) -> Optional[dict]:
