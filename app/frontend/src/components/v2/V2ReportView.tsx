@@ -225,7 +225,9 @@ export function V2ReportView({
                 </span>
               )}
               {priceChangePct != null && (
-                <span className="text-[13px] leading-none"><Delta v={priceChangePct} /></span>
+                <span className="text-[13px] leading-none" title="Change over the past year">
+                  <Delta v={priceChangePct} /> <span className="text-muted-foreground">1Y</span>
+                </span>
               )}
             </div>
             <p className="mt-1.5 text-[13px] text-muted-foreground truncate">
