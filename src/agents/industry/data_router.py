@@ -17,6 +17,10 @@ from src.tools.api import search_line_items, get_prices, get_financial_metrics, 
 from src.agents.industry.deep_research import run_deep_research_agent
 from src.utils.progress import progress
 from src.utils.api_key import get_api_key_from_state
+import re as _re_mod
+
+#: a raw_financials period key already in the statements' canonical form.
+_re_fy = _re_mod.compile(r"FY\d{4}")
 
 # ---------------------------------------------------------------------------
 # Sector-specific line items merged into ALL agent bundles when sector matches.
@@ -165,6 +169,16 @@ AGENT_LINE_ITEMS: dict[str, list[str]] = {
 }
 
 
+def normalise_raw_financial_keys(raw: dict) -> dict:
+    """raw_financials with every period row under its "FYyyyy" key (variants of one year collapse, the bare key
+    wins field by field); non-period entries (currency, notes) are kept unchanged. A no-op when already canonical."""
+    if not any(isinstance(v, dict) and not _re_fy.fullmatch(str(k)) for k, v in raw.items()):
+        return raw
+    from src.tools.financial_statements import normalise_period_keys
+    rows = normalise_period_keys({k: v for k, v in raw.items() if isinstance(v, dict)})
+    return {**{k: v for k, v in raw.items() if not isinstance(v, dict)}, **rows}
+
+
 def run_data_router(state: AgentState) -> AgentState:
     """Phase 4: pre-fetch per-agent data to eliminate redundant API calls in Phase 5."""
     agent_id = "data_router"
@@ -260,6 +274,13 @@ def run_data_router(state: AgentState) -> AgentState:
     # operating_income despite the overlay being fetched. Same applies for
     # Biopharma (R&D / intangibles), Bank (non-interest income), REIT (FFO/NOI).
     _raw_fin = state["data"].get("raw_financials")
+    # 2026-12-02 (Kioxia 285A.T): the router's LLM echo labelled the years "FY2026 (Est. Period ending 2026-03-31)",
+    # so the exact-key merge below matched no year, the rows stayed at the echo's 8 summary fields, and the
+    # three-statement model opened without equity and was withheld (A = L + E off by the whole equity). Collapse
+    # every label to its "FYyyyy" year first (the statements table's rule); non-period entries are kept as they are.
+    if isinstance(_raw_fin, dict):
+        _raw_fin = normalise_raw_financial_keys(_raw_fin)
+        state["data"]["raw_financials"] = _raw_fin
     if isinstance(_raw_fin, dict):
         # Index line items by FY key (same format raw_financials uses: "FY2024" etc.)
         # line_item_by_field is keyed by field → [{period: "2024-01-31", value: ...}, ...]
