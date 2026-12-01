@@ -3366,7 +3366,27 @@ class _Book:
                     sh.put(r, col, _num(rng.get(k)), fmt)
             sh.put(r, 5, unit or " ".join(str(x) for x in (rng.get("currency"), rng.get("scale")) if x)).font = Font(color=BLACK)
             sh.put(r, 6, " / ".join(str(x) for x in (g.get("basis"), g.get("status")) if x)).font = Font(color=BLACK)
-        if g.get("quote"):
+        # Owner D4 (2026-12-01): the company's filed forecast (TDnet 決算短信) replaced the web-derived guidance.
+        _ff = ge.get("filed_forecast") or {}
+        if g.get("status") == "filed":
+            for lab, key, fmt in (("Operating income", "operating_income", BIG), ("Net income (owners)", "net_income", BIG),
+                                  ("DPS", "dps", NUM), ("Operating margin", "operating_margin", PCT)):
+                if _ff.get(key) is not None:
+                    r += 1
+                    sh.label(r, 1, lab); sh.put(r, 3, _num(_ff.get(key)), fmt)
+                    sh.put(r, 5, "JPY" if key != "operating_margin" else "%").font = Font(color=BLACK)
+            r += 1
+            sh.label(r, 1, f"Source: {g.get('source') or 'TDnet 決算短信'} (filed company forecast"
+                           + (", revised this quarter" if g.get("revised") else "") + ")"
+                           + (f"; replaces web-derived guidance ({_ff.get('replaced_guidance_source')})" if _ff.get("replaced_guidance_source") else ""),
+                     indent=1)
+            if g.get("url"):
+                r += 1
+                sh.label(r, 1, f"XBRL: {g.get('url')}", indent=1)
+            if _ff.get("revenue_growth_note"):
+                r += 1
+                sh.note(r, 1, str(_ff["revenue_growth_note"]))
+        elif g.get("quote"):
             r += 1
             sh.label(r, 1, f"“{g.get('quote')}”" + (f" — {g.get('source')}" if g.get("source") else ""), indent=1)
         r += 2
@@ -3375,7 +3395,12 @@ class _Book:
             sh.note(r, 1, f"SCOPE CHECK ({_chk.get('check')}): {_chk.get('detail')}"); r += 1
         sh.section(r, f"Consensus quoted by the research ({fy1})", 6); r += 1
         sh.label(r, 1, "Revenue growth"); sh.put(r, 2, _num(c.get("revenue_growth_fy1")), PCT); r += 1
-        sh.label(r, 1, "EPS"); sh.put(r, 2, _num(c.get("eps_fy1")), NUM); r += 1
+        sh.label(r, 1, "EPS")
+        if c.get("eps_fy1") is None and c.get("eps_fy1_note"):
+            sh.put(r, 2, "—").font = Font(color=BLACK); r += 1
+            sh.note(r, 1, f"Consensus EPS not shown: {c.get('eps_fy1_note')}"); r += 1
+        else:
+            sh.put(r, 2, _num(c.get("eps_fy1")), NUM); r += 1
         # REGN review (2026-10-07): the street consensus the forward legs price, beside the research's quote, and the
         # disagreement named -- the research quoted FactSet $32.50 for FY2026 while 15 analysts on FMP sit at $55.94.
         _sc = self.dr.get("street_consensus") or {}
@@ -3409,13 +3434,17 @@ class _Book:
             sh.label(r, 1, "Consensus as of" + (" (AFTER the valuation date: unverified, likely a period end)" if _late else ""))
             sh.put(r, 2, _asof).font = Font(color=BLACK); r += 1
         r += 1
-        sh.section(r, "Model estimates", 6); r += 1
+        _sf = ge.get("street_fallback") or {}
+        _est_fields = ((f"Revenue growth {fy1}", "revenue_growth_fy1", PCT),
+                       (f"Revenue growth {fy2}", "revenue_growth_fy2", PCT),
+                       (f"EBITDA margin {fy1}", "ebitda_margin_fy1", PCT),
+                       (f"EBITDA margin {fy2}", "ebitda_margin_fy2", PCT),
+                       (f"EPS {fy1}", "eps_fy1", NUM), (f"EPS {fy2}", "eps_fy2", NUM))
+        # Owner, 2026-12-01 (scope gate): the street figures the DCF ran on, then the research's, labelled not applied.
+        sh.section(r, (f"Street consensus the DCF ran on ({_sf.get('source') or 'FMP'}, {_sf.get('analysts') or '?'} analysts)"
+                       if _sf.get("applied") else "Model estimates"), 6); r += 1
         sh.header(r, ["Estimate", "Bear", "Base", "Bull"])
-        for label, field, fmt in ((f"Revenue growth {fy1}", "revenue_growth_fy1", PCT),
-                                  (f"Revenue growth {fy2}", "revenue_growth_fy2", PCT),
-                                  (f"EBITDA margin {fy1}", "ebitda_margin_fy1", PCT),
-                                  (f"EBITDA margin {fy2}", "ebitda_margin_fy2", PCT),
-                                  (f"EPS {fy1}", "eps_fy1", NUM), (f"EPS {fy2}", "eps_fy2", NUM)):
+        for label, field, fmt in _est_fields:
             vals = [(est.get(sc) or {}).get(field) for sc in ("bear", "base", "bull")]
             if all(v is None for v in vals):
                 continue
@@ -3424,6 +3453,40 @@ class _Book:
             for col, v in zip((2, 3, 4), vals):
                 if v is not None:
                     sh.put(r, col, _num(v), fmt)
+        _re = ge.get("research_estimates") or {}
+        if _sf and _re:
+            r += 2
+            sh.section(r, "Research estimates — NOT APPLIED (scope gate)", 6); r += 1
+            sh.note(r, 1, f"Not applied: {ge.get('not_applied_reason') or ''}"); r += 1
+            sh.header(r, ["Estimate", "Bear", "Base", "Bull"])
+            for label, field, fmt in _est_fields:
+                vals = [(_re.get(sc) or {}).get(field) for sc in ("bear", "base", "bull")]
+                if all(v is None for v in vals):
+                    continue
+                r += 1
+                sh.label(r, 1, label)
+                for col, v in zip((2, 3, 4), vals):
+                    if v is not None:
+                        sh.put(r, col, _num(v), fmt)
+        _mc = ge.get("margin_carry") or {}
+        if _mc:
+            r += 2
+            sh.section(r, "Margin and EPS carried into DCF years 1-2", 6); r += 1
+            sh.header(r, ["Year", "Estimate", "Basis", "EBIT margin used"])
+            for y in _mc.get("years") or []:
+                r += 1
+                sh.put(r, 1, f"Y{y.get('year')} ({y.get('fy')})").font = Font(color=BLACK)
+                sh.put(r, 2, _num(y.get("estimate")), PCT if y.get("basis") == "EBITDA margin" else NUM)
+                sh.put(r, 3, str(y.get("basis") or "")).font = Font(color=BLACK)
+                sh.put(r, 4, _num(y.get("ebit_margin")), PCT)
+            for e in _mc.get("eps") or []:
+                r += 1
+                sh.label(r, 1, f"{e.get('fy')} EPS: estimate vs model (net income / shares)")
+                sh.put(r, 2, _num(e.get("estimate")), NUM); sh.put(r, 3, _num(e.get("model")), NUM)
+                sh.put(r, 4, _num(e.get("gap")), PCT)
+            if _mc.get("reason"):
+                r += 1
+                sh.note(r, 1, f"{'Partly carried' if _mc.get('carried') else 'Not carried'}: {_mc.get('reason')}")
         ch = ge.get("channel") or {}
         sched = ch.get("schedule") or []
         if sched:

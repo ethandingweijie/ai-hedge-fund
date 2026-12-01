@@ -2303,17 +2303,56 @@ def _guidance_estimates_block_pdf(dcf_t: dict, styles, width: float) -> list:
                            ("VALIGN", (0, 0), (-1, -1), "TOP"),
                            ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]))
     ch = ge.get("channel") or {}
+    sf = ge.get("street_fallback") or {}
     if ge.get("applied") and ch:
         _E, _F = int(ch.get("explicit_years") or 0), int(ch.get("fade_years") or 0)
         _how = (f"Applied: the base DCF's years 1–{_E} run on these estimates (engine year 1 was "
                 f"{_p(ch.get('engine_year1'))}), fading onto the engine path by year {_E + _F + 1}; the terminal is untouched.")
+    elif sf.get("applied"):
+        # Owner, 2026-12-01 (scope gate): the table above holds the street figures the DCF ran on.
+        _how = (f"Research estimates NOT applied — {_strip(str(ge.get('not_applied_reason') or ''))}. The Bear / Base / Bull "
+                f"columns above are the street consensus the DCF ran on.")
     else:
         _how = f"Shown, not applied — {_strip(str(ge.get('not_applied_reason') or 'the DCF did not use it'))}."
     out = [Paragraph(f"Management guidance → estimates · confidence {_strip(str(ge.get('confidence') or '—'))}"
                      + (f" · as of {_strip(str(ge.get('as_of')))}" if ge.get("as_of") else ""), styles["RptSubsection"]),
            t, Spacer(1, 3), Paragraph(_how, st_l)]
-    if g.get("quote"):
+    _re = ge.get("research_estimates") or {}
+    if sf and _re:
+        _rb = (_re.get("base") or {})
+        out.append(Paragraph("Research estimate (base), not applied: "
+                             + "; ".join(f"{lab} {fmt(_rb.get(k))}" for lab, k, fmt in (
+                                 (f"revenue growth {fy1}", "revenue_growth_fy1", _p), (f"revenue growth {fy2}", "revenue_growth_fy2", _p),
+                                 (f"EBITDA margin {fy1}", "ebitda_margin_fy1", lambda v: _p(v, signed=False)), (f"EPS {fy1}", "eps_fy1", _n))
+                                 if _rb.get(k) is not None), st_l))
+    if c.get("eps_fy1_note"):
+        out.append(Paragraph(f"Consensus EPS shown as —: {_strip(str(c.get('eps_fy1_note')))}.", st_l))
+    if g.get("status") == "filed":
+        # Owner D4 (2026-12-01): the company's filed forecast replaced the web-derived guidance.
+        _ff = ge.get("filed_forecast") or {}
+        _yen = lambda v: (f"¥{float(v) / 1e9:,.1f}bn" if v is not None else "—")   # noqa: E731
+        out.append(Paragraph(
+            f"Company forecast (filed): {_strip(str(g.get('source') or 'TDnet 決算短信'))}"
+            + (f" — revenue {_yen(_ff.get('revenue'))}, operating income {_yen(_ff.get('operating_income'))}"
+               f", EPS {_n(_ff.get('eps'))}, DPS {_n(_ff.get('dps'))}" if _ff else "")
+            + (" (revised this quarter)" if g.get("revised") else "")
+            + (f"; replaces web-derived guidance ({_strip(str(_ff.get('replaced_guidance_source')))})" if _ff.get("replaced_guidance_source") else "")
+            + (f". {_strip(str(g.get('url')))}" if g.get("url") else ""), st_l))
+        if _ff.get("revenue_growth_note"):
+            out.append(Paragraph(_strip(str(_ff["revenue_growth_note"])), st_l))
+    elif g.get("quote"):
         out.append(Paragraph(f"<i>“{_strip(str(g.get('quote')))}”</i>" + (f" — {_strip(str(g.get('source')))}" if g.get("source") else ""), st_l))
+    _mc = ge.get("margin_carry") or {}
+    if _mc:
+        _yrs = "; ".join(f"Y{y.get('year')} {y.get('fy')} {y.get('basis')} "
+                         + (_p(y.get("estimate"), signed=False) if y.get("basis") == "EBITDA margin" else _n(y.get("estimate")))
+                         + f" -> EBIT margin {_p(y.get('ebit_margin'), signed=False)}" for y in (_mc.get("years") or []))
+        _eps = "; ".join(f"{e.get('fy')} EPS est. {_n(e.get('estimate'))} vs model {_n(e.get('model'))}"
+                         + (f" ({_p(e.get('gap'))})" if e.get("gap") is not None else "") for e in (_mc.get("eps") or []))
+        out.append(Paragraph("Margin and EPS in DCF years 1-2: " + (_yrs or "none carried")
+                             + (f". {_eps}" if _eps else "")
+                             + (f". {'Partly carried' if _mc.get('carried') else 'Not carried'}: {_strip(str(_mc.get('reason')))}" if _mc.get("reason") else "")
+                             + ".", st_l))
     if ge.get("rationale"):
         out.append(Paragraph(_strip(str(ge.get("rationale"))), st_l))
     if ge.get("track_record"):

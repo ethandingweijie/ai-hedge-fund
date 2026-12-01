@@ -1,0 +1,167 @@
+{
+ "_source": "production web_runs e9c3a1c5-c8bd-4d07-8ad8-7244df588199, data.dcf_range[V] (trimmed, 2026-12-01)",
+ "ticker": "V",
+ "research_block": {
+  "family_metrics": null,
+  "medium_term_target": null,
+  "as_of": "2026-10-27",
+  "fiscal_year_1": "FY2027",
+  "fiscal_year_2": "FY2028",
+  "guidance": {
+   "revenue_growth": {
+    "low": 0.1,
+    "mid": 0.11,
+    "high": 0.12
+   },
+   "revenue": null,
+   "ebitda_margin": null,
+   "eps": {
+    "currency": "USD"
+   },
+   "basis": "adjusted",
+   "status": "new",
+   "quote": "FY2027 revenue growth 10-12%; EPS growth 10-13%; VAS growth 20-25% on adjusted net revenue",
+   "source": "Visa Q4 FY2026 Earnings Call, 2026-10-27"
+  },
+  "consensus": {
+   "revenue_growth_fy1": 0.115,
+   "eps_fy1": 0.12,
+   "as_of": "2026-11-20",
+   "source": "Bloomberg Consensus / FactSet, Nov 2026"
+  },
+  "guidance_vs_consensus_pct": -0.043,
+  "track_record": "Beats low-end every Q over 4 qtrs; lands upper half of ranges; prudent conservatism on FX/incentives",
+  "estimates": {
+   "bear": {
+    "revenue_growth_fy1": 0.10890135936649026,
+    "revenue_growth_fy2": 0.1015139234383009,
+    "eps_fy1": 14.90344,
+    "eps_fy2": 16.66625
+   },
+   "base": {
+    "revenue_growth_fy1": 0.11304719286321152,
+    "revenue_growth_fy2": 0.11023818728492873,
+    "eps_fy1": 15.04366,
+    "eps_fy2": 17.14991
+   },
+   "bull": {
+    "revenue_growth_fy1": 0.11806583340958099,
+    "revenue_growth_fy2": 0.11841715386231666,
+    "eps_fy1": 15.22394,
+    "eps_fy2": 17.4522
+   }
+  },
+  "rationale": "Base at guidance mid (11% rev, 11.5% EPS); track record of beating low-end and landing upper-half supports midpoint. Bear assumes CEMEA disruption + interchange caps; bull adds agentic-commerce inflection beyond FY27 (mgmt calls it small in FY27). FY+2 carries deceleration offset by VAS/agentic acceleration per cycle view.",
+  "confidence": "HIGH",
+  "citations": [
+   "Visa Q4 FY2026 Earnings Call, 2026-10-27",
+   "Bloomberg Consensus, 2026-11-20",
+   "FactSet Analyst Consensus, Nov 2026"
+  ]
+ },
+ "payload_guidance_estimates": {
+  "applied": true,
+  "scope_checks": [],
+  "channel": {
+   "explicit": [
+    0.113047,
+    0.110238
+   ],
+   "explicit_years": 2,
+   "fade_years": 4,
+   "engine_year1": 0.113047,
+   "schedule": [
+    0.113047,
+    0.110238,
+    0.092191,
+    0.074143,
+    0.056095,
+    0.038048,
+    0.02,
+    0.02,
+    0.02,
+    0.02
+   ],
+   "confidence": "HIGH",
+   "source": "guidance forecast (Platform & network scale)"
+  },
+  "consensus": {
+   "revenue_growth_fy1": 0.115,
+   "eps_fy1": 0.12,
+   "as_of": "2026-11-20",
+   "source": "Bloomberg Consensus / FactSet, Nov 2026"
+  }
+ },
+ "street_consensus": {
+  "source": "FMP analyst estimates",
+  "fy1_period": "2027-09-30",
+  "fy2_period": "2028-09-30",
+  "eps": {
+   "fy1": 15.04366,
+   "fy2": 17.14991,
+   "ntm": 15.378122696783024
+  },
+  "revenue": {
+   "fy1": 51092205294.0,
+   "fy2": 56724517390.0,
+   "ntm": 51986590240.11362
+  },
+  "analyst_count_eps": 25,
+  "analyst_count_revenue": 28,
+  "ntm_elapsed_share": 0.1588
+ },
+ "revenue_base": 45903000000.0,
+ "shares_outstanding": 1880000000.0,
+ "base_projection_year1": {
+  "year_label": "Yr 1",
+  "revenue": 51092196440.99999,
+  "growth_pct": 0.113047,
+  "fcf_margin": 0.536788,
+  "wacc": 0.08435,
+  "fcf": 27425677943.171505,
+  "flow_fraction": 1.0,
+  "discount_factor": 0.9603184175514319,
+  "discount_factor_end": 0.9222114630884862,
+  "pv_fcf": 26337383642.661667,
+  "reinvest_margin_deduction": 0.0,
+  "below_fcf_floor": false
+ },
+ "guidance_forecast_year1": {
+  "year": 1,
+  "revenue": 51092205294.0,
+  "growth": 0.11304719286321152,
+  "ebit_margin": 0.6331015093248957,
+  "ebit": 32346552286.368828,
+  "net_income": 27084595379.70429,
+  "eps": 14.406699670055472,
+  "ufcf": 27425679017.408516,
+  "fcf_margin": 0.5367879280135368,
+  "capex": 1687656201.7338083,
+  "capex_growth": 284656201.7338083,
+  "delta_nwc": 0.0,
+  "phase": "guided"
+ },
+ "history": {
+  "non_operating_ratio": 0.019725,
+  "non_operating_ratio_used": 0.019725,
+  "revenue": 45903000000.0,
+  "ebit": 28851000000.0,
+  "ebit_margin": 0.6285210116985818,
+  "da": 1403000000.0,
+  "da_pct_revenue": 0.030564451125198788,
+  "capex": 1671000000.0,
+  "net_income": 23504000000.0,
+  "interest": 758000000.0,
+  "shares": 1907000000.0,
+  "tax_rate": 0.17448569994982438,
+  "tax_rate_source": "history",
+  "capex_alpha": 0.054855451963509896,
+  "capex_alpha_n": 4,
+  "nwc_intensity": 0.0,
+  "nwc_n": 0,
+  "buyback_median": 16713000000.0,
+  "roic_median": 0.40418413267219466,
+  "years": 5,
+  "fy0": 2026
+ }
+}
