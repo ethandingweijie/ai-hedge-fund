@@ -674,6 +674,9 @@ PINNED_ENV = {
     "CAPM_LIVE_RF": "off",
     # Owner, 2026-11-25 (moat): the ROIC history fetch (FMP key metrics) is a call the fixtures hold no record of.
     "MOAT_HISTORY": "off",
+    # Owner, 2026-12-01 (filing plan P0-4): the TDnet 決算短信 forecast is a download (and a store read) the fixtures
+    # hold no record of; no golden name is Japanese, and a replay must not reach the network.
+    "TDNET_FORECAST": "off",
     "PYTHONUTF8": "1",
 }
 

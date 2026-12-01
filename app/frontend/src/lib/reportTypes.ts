@@ -350,8 +350,20 @@ export interface GuidanceEstimates {
     status?: string | null;
     quote?: string | null;
     source?: string | null;
+    /** Owner D4 (2026-12-01): the TDnet 決算短信 forecast's extra lines and link (status "filed"). */
+    operating_income?: GuidanceAmountRange | null;
+    operating_margin?: GuidanceRange | null;
+    net_income?: GuidanceAmountRange | null;
+    dps?: GuidanceAmountRange | null;
+    url?: string | null;
+    pdf_url?: string | null;
+    revised?: boolean | null;
   };
-  consensus: { revenue_growth_fy1?: number | null; eps_fy1?: number | null; as_of?: string | null; source?: string | null };
+  consensus: {
+    revenue_growth_fy1?: number | null; eps_fy1?: number | null; as_of?: string | null; source?: string | null;
+    /** A quoted "EPS" rejected as a growth rate (V: 0.12); shown as "—" with this note. */
+    eps_fy1_note?: string | null; eps_fy1_rejected?: number | null;
+  };
   guidance_vs_consensus_pct?: number | null;
   track_record?: string | null;
   estimates: Record<string, GuidanceScenarioRow>;
@@ -371,6 +383,29 @@ export interface GuidanceEstimates {
     confidence?: string | null;
     source?: string | null;
   } | null;
+  /** Owner, 2026-12-01: how the base estimate's margin and EPS reached DCF years 1-2, or why not. */
+  margin_carry?: GuidanceMarginCarry | null;
+  /** Scope gate (owner, 2026-12-01): the research's own estimates, NOT applied; `estimates` are the street's. */
+  research_estimates?: Record<string, GuidanceScenarioRow> | null;
+  research_confidence?: string | null;
+  scope_gate?: { research_growth_fy1?: number; street_growth_fy1?: number; diff?: number; ratio?: number | null; analysts?: number; rule?: string } | null;
+  street_fallback?: { applied?: boolean; available?: boolean; source?: string | null; analysts?: number | null; fy1_period?: string | null; currency?: string | null } | null;
+  scope_checks?: { check: string; ok: boolean; detail: string; acted?: string }[] | null;
+  /** Owner D4 (2026-12-01): the company's filed full-year forecast (TDnet 決算短信) the guidance was replaced with. */
+  filed_forecast?: {
+    fy_end?: string | null; revenue?: number | null; operating_income?: number | null; net_income?: number | null;
+    eps?: number | null; dps?: number | null; operating_margin?: number | null; revenue_growth?: number | null;
+    revenue_growth_note?: string | null; basis?: string | null; filing_date?: string | null; url?: string | null;
+    source?: string | null; revised?: boolean | null; replaced_guidance_source?: string | null; anchored?: string | null;
+  } | null;
+}
+
+export interface GuidanceMarginCarry {
+  carried: boolean;
+  reason?: string | null;
+  margin_source?: string | null;
+  years?: { year: number; fy: string; basis: string; estimate: number; ebit_margin: number; model_ebit_margin?: number | null }[];
+  eps?: { year: number; fy: string; estimate: number; model: number; gap?: number | null; basis?: string | null }[];
 }
 
 export interface GuidanceForecastRow {

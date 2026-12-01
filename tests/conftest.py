@@ -91,7 +91,21 @@ _PROCESS_CACHES = (
     ("src.agents.routing.macro_regime", "_REGIME_CACHE"),
     ("src.memory.calibration", "_cache"),
     ("src.tools.earnings_calendar", "_CALENDAR_CACHE"),
+    ("src.filings.tdnet_forecast", "_MEM"),
 )
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _tdnet_forecast_offline():
+    """The TDnet 決算短信 forecast downloads a zip for any Tokyo name the engine values (owner, 2026-12-01); the suite
+    stays offline. Tests of the reader set TDNET_FORECAST=on themselves and stub the fetch."""
+    old = os.environ.get("TDNET_FORECAST")
+    os.environ["TDNET_FORECAST"] = "off"
+    yield
+    if old is None:
+        os.environ.pop("TDNET_FORECAST", None)
+    else:
+        os.environ["TDNET_FORECAST"] = old
 
 
 @pytest.fixture(autouse=True)

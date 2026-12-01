@@ -455,7 +455,19 @@ def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_grow
     _st = targets.get("street_m1")
     _supported = (_gap is not None and isinstance(_st, (int, float)) and (_st - _h_ebitda) * _gap > 0
                   and abs(_st - _h_ebitda) >= 0.5 * abs(_gap))
-    _off_basis = _gap is not None and (abs(_gap) > 0.05 or (abs(_gap) > 0.03 and isinstance(_st, (int, float)) and not _supported))
+    # Owner, 2026-12-01 (Kioxia 285A.T): a gap over 5 points was rebased even when the street (or the research's own
+    # EPS) said the same thing -- a memory boom's 75% EBITDA margin ran as 37% EBIT while the street sat at 75%. A big
+    # gap now stands when the street's FY+1 margin moves the same way by at least half of it, or when the FY+1 EPS
+    # implies an EBITDA margin within 5 points of it (same basis, shown by the company's own earnings).
+    _eps_m1 = _eps_implied_ebitda_margin(targets, hist, shares, rev0)
+    _eps_supports = (isinstance(_m1, (int, float)) and _eps_m1 is not None and abs(_eps_m1 - float(_m1)) <= 0.05
+                     and not targets.get("eps_adjusted"))
+    out["margin_support"] = {"history_ebitda": _h_ebitda, "research_m1": _m1, "street_m1": _st, "eps_implied_m1": _eps_m1,
+                             "street_supports": bool(_supported), "eps_supports": bool(_eps_supports)}
+    _off_basis = _gap is not None and not (_supported or _eps_supports) and (
+        abs(_gap) > 0.05 or (abs(_gap) > 0.03 and isinstance(_st, (int, float))))
+    if _gap is not None and not (_MARGIN_BOUNDS[0] <= float(_m1) <= _MARGIN_BOUNDS[1]):
+        _off_basis = True                                  # sanity bound: no support carries an impossible margin
     if (mT is not None and _ebitda_basis and _off_basis
             and not (tgt and tgt["year_index"] > T and tgt["metric"] in ("ebitda_margin",))):
         _delta = float(mT) - float(_m1)
@@ -524,6 +536,31 @@ def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_grow
     return out
 
 
+#: Sanity bounds on a carried EBITDA margin (owner, 2026-12-01): outside them a research margin is never carried.
+_MARGIN_BOUNDS = (-0.50, 0.95)
+#: ... and on a carried year's EBIT margin (after D&A).
+_EBIT_MARGIN_BOUNDS = (-0.60, 0.90)
+
+
+def _eps_implied_ebit_margin(eps: Optional[float], rev: Optional[float], hist: dict, shares: Optional[float]) -> Optional[float]:
+    """The EBIT margin an EPS implies on `rev` at the history's tax, interest and recurring non-operating income."""
+    tax = hist.get("tax_rate")
+    if eps is None or eps <= 0 or not rev or rev <= 0 or not shares or not isinstance(tax, (int, float)) or tax >= 1.0:
+        return None
+    nonop = float(hist.get("non_operating_ratio_used") or 0.0) * float(rev)
+    ebit = (float(eps) * float(shares) - nonop) / (1.0 - float(tax)) + float(hist.get("interest") or 0.0)
+    return ebit / float(rev)
+
+
+def _eps_implied_ebitda_margin(targets: dict, hist: dict, shares: Optional[float], rev0: Optional[float]) -> Optional[float]:
+    """The FY+1 EBITDA margin the FY+1 EPS implies (EBIT margin + the history's D&A / revenue), or None."""
+    g1 = targets.get("g1")
+    if g1 is None or not rev0:
+        return None
+    m = _eps_implied_ebit_margin(targets.get("eps1"), float(rev0) * (1.0 + float(g1)), hist, shares)
+    return (m + float(hist.get("da_pct_revenue") or 0.0)) if m is not None else None
+
+
 def _eps_margin_plausible(ebit_implied: float, rev: float, hist: dict) -> bool:
     """Whether the EBIT margin a guided EPS implies is one the company could earn: at most double its trailing EBIT
     margin or 20 points above it, whichever is higher. No trailing margin, no bound (EN3 applies as before)."""
@@ -537,6 +574,67 @@ def _eps_margin_plausible(ebit_implied: float, rev: float, hist: dict) -> bool:
     if h > 0 and m < min(0.5 * h, h - 0.20):
         return False
     return m <= max(2.0 * h, h + 0.20)
+
+
+def _explicit_margin_pins(tg: dict, dec: dict, hist: dict, shares: Optional[float], rev_all: list[float], lead_n: int,
+                          T: int, margin_source: str) -> tuple[dict, dict]:
+    """({year: EBIT margin}, record): the estimate's FY+1 / FY+2 margin as DCF years lead+1 / lead+2 (owner,
+    2026-12-01). EBITDA margins convert to EBIT at the history's D&A / revenue (the endpoint's own conversion), shifted
+    by the rebase when the research margin sat on another basis. With no margin but an EPS, the EBIT margin that EPS
+    implies at the history's tax and interest (when plausible). The record says what was carried, or why not."""
+    da = float(hist.get("da_pct_revenue") or 0.0)
+    pins: dict[int, float] = {}
+    years: list[dict] = []
+    not_carried: list[str] = []
+    rebased = dec.get("margin_basis_rebased")
+    shift = (float(rebased["history_ebitda"]) - float(rebased["research_m1"])) if rebased else 0.0
+    margins = ((1, tg.get("m1")), (2, tg.get("m2")))
+    has_margin = any(m is not None for _, m in margins)
+    if dec.get("margin_T_conflicting") is not None:
+        not_carried.append("guided EPS and the guided margin conflict: the margin path runs to the EBIT margin the EPS "
+                           "implies, the research margin is not carried year by year")
+    elif has_margin:
+        for k, m in margins:
+            t = lead_n + k
+            if m is None or t > T:
+                continue
+            ebit = float(m) + shift - da
+            if not (_EBIT_MARGIN_BOUNDS[0] <= ebit <= _EBIT_MARGIN_BOUNDS[1]):
+                not_carried.append(f"FY+{k} EBITDA margin {float(m):.1%} gives an EBIT margin of {ebit:.1%}, outside the "
+                                   f"sanity bounds {_EBIT_MARGIN_BOUNDS[0]:.0%} to {_EBIT_MARGIN_BOUNDS[1]:.0%}")
+                continue
+            pins[t] = ebit
+            years.append({"year": t, "fy": f"FY+{k}", "basis": "EBITDA margin", "estimate": float(m),
+                          "rebase_shift": round(shift, 6) if rebased else None, "da_pct": round(da, 6), "ebit_margin": ebit})
+        if rebased:
+            not_carried.append(f"the research EBITDA margin {float(rebased['research_m1']):.1%} is "
+                               f"{float(rebased['research_m1']) - float(rebased['history_ebitda']):+.1%} from the company's "
+                               f"own {float(rebased['history_ebitda']):.1%} with no street or EPS support: another basis or an "
+                               "error, so only its guided change is carried from the actual")
+    elif tg.get("eps_adjusted"):
+        not_carried.append("no margin estimate, and the EPS is on an adjusted (non-GAAP) basis: it cannot set a GAAP "
+                           "margin, so the margin holds history")
+    elif dec.get("eps_margin_implausible") is not None:
+        not_carried.append(f"no margin estimate, and the EPS implies an EBIT margin of {float(dec['eps_margin_implausible']):.1%}: "
+                           "off the model's basis, so the margin holds history")
+    else:
+        for k, e in ((1, tg.get("eps1")), (2, tg.get("eps2"))):
+            t = lead_n + k
+            if e is None or t > T or t >= len(rev_all):
+                continue
+            m = _eps_implied_ebit_margin(e, rev_all[t], hist, shares)
+            if m is None or not _eps_margin_plausible(m * rev_all[t], rev_all[t], hist) or not (
+                    _EBIT_MARGIN_BOUNDS[0] <= m <= _EBIT_MARGIN_BOUNDS[1]):
+                not_carried.append(f"FY+{k} EPS {float(e):,.2f} implies an implausible EBIT margin"
+                                   + (f" ({m:.1%})" if m is not None else "") + ": not carried")
+                continue
+            pins[t] = m
+            years.append({"year": t, "fy": f"FY+{k}", "basis": "EBIT margin implied by EPS", "estimate": float(e),
+                          "ebit_margin": m})
+    rec = {"carried": bool(pins), "years": years, "margin_source": margin_source,
+           "reason": ("; ".join(not_carried) if not_carried else (None if pins else "the estimate gives no margin or EPS for "
+                                                                                     "the guided years: the margin holds history"))}
+    return pins, rec
 
 
 # ── the forecast ──────────────────────────────────────────────────────────────
@@ -598,8 +696,8 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
     # the valuation currency. BIRK's EUR EPS against USD net income implied 279m shares for 184m.
     _eps_ccy = str((((block or {}).get("guidance") or {}).get("eps") or {}).get("currency") or "").upper()
     _fxe = float(fx_to_valuation) if isinstance(fx_to_valuation, (int, float)) and fx_to_valuation > 0 else 1.0
-    if _eps_ccy and valuation_currency and _eps_ccy == str(valuation_currency).upper():
-        _fxe = 1.0
+    if (_eps_ccy and valuation_currency and _eps_ccy == str(valuation_currency).upper()) or (block or {}).get("_eps_in_valuation_ccy"):
+        _fxe = 1.0                                         # 2026-12-01: the street fallback's EPS is FX'd already
     if _fxe != 1.0:
         for _k in ("eps1", "eps2"):
             if tg.get(_k) is not None:
@@ -731,10 +829,26 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
     # value capitalises mid-cycle.
     _mid = tg.get("mid_cycle")
     _R = max(1, int(tg.get("cycle_reversion_years") or 3))
+    # Owner, 2026-12-01 (Kioxia 285A.T): the estimate's own FY+1 / FY+2 margin is the margin of DCF years 1-2. Before,
+    # year 1 sat on the archetype curve between the actual and the FY+2 endpoint, so the FY+1 margin (and the EPS it
+    # carries) never reached the DCF. Pinned years take the estimate; the years between follow the curve.
+    pins, margin_carry = _explicit_margin_pins(tg, dec, hist, shares, rev_all, len(lead), T, margin_source)
+    _anchors = sorted([(0, m0)] + list(pins.items()) + ([(T, mT)] if T not in pins else []))
+    _c = lambda x: 0.0 if x <= 0 else curve[x - 1]          # noqa: E731
     margins = []
     for t in range(1, PROJECTION_YEARS + 1):
-        w = curve[t - 1] if t <= T else 1.0
-        m_t = m0 + (mT - m0) * w
+        if t in pins:
+            m_t = pins[t]
+        elif t == T:
+            m_t = mT
+        elif t < T:
+            p_t, p_m = max(a for a in _anchors if a[0] < t)
+            n_t, n_m = min(a for a in _anchors if a[0] > t)
+            _den = _c(n_t) - _c(p_t)
+            w = ((_c(t) - _c(p_t)) / _den) if abs(_den) > 1e-12 else (t - p_t) / float(n_t - p_t)
+            m_t = p_m + (n_m - p_m) * w
+        else:
+            m_t = mT
         if _mid is not None and t > T:
             m_t = mT + (float(_mid) - mT) * min(1.0, (t - T) / float(_R))
         margins.append(m_t)
@@ -819,8 +933,15 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
             # basis artefact, not a buyback plan -- reported, neither failed nor used to re-base EPS.
             ok = None
             detail = ("n/a: guided EPS is on an adjusted (non-GAAP) basis, the model's net income on GAAP; " + detail)
+        elif block.get("_eps_filed") and ok is False:
+            # Owner, 2026-12-01 (TDnet, 7203.T): the company's filed EPS is on its own share count by definition. A gap
+            # is the model's net income missing lines the filing carries (equity-method income Toyota earns on holdings
+            # the model values in net debt), not a buyback the EPS assumes -- reported, neither failed nor acted on.
+            ok = None
+            detail = ("n/a: the EPS is the company's filed forecast, on its own share count; the model's net income "
+                      "differs by the non-operating lines it values elsewhere (e.g. investments in net debt); " + detail)
         inv.append({"id": 3, "name": "Share-count integrity", "ok": ok, "detail": detail})
-        if ok is not False and not block.get("_eps_adjusted"):   # a failed check does not re-base EPS on an implausible count
+        if ok is not False and not block.get("_eps_adjusted") and not block.get("_eps_filed"):   # a failed check does not re-base EPS on an implausible count
             for r in rows:
                 r["eps"] = (r["net_income"] / implied_shares) if (r["year"] >= T and implied_shares > 0) else r["eps"]
     # operating jaws
@@ -918,11 +1039,26 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
                          tax=tax, rows=rows, rev0=rev0, rev_all=rev_all, growth_sched=growth_sched, m0=m0, mT=mT, margin_source=margin_source,
                          curve=curve, hist=hist, interest=interest, alpha=alpha, nwc_i=nwc_i, life=life, gT=gT, tgr=tgr, wacc=wacc,
                          roic_terminal=roic_terminal, reinvest=reinvest, exit_mult=exit_mult, peer_ev_ebitda=peer_ev_ebitda, inv=inv,
-                         fcf_sched=fcf_sched, fcf_margin_base=fcf_margin_base, cfg=cfg, applied=applied)
+                         fcf_sched=fcf_sched, fcf_margin_base=fcf_margin_base, cfg=cfg, applied=applied,
+                         margin_carry=margin_carry)
     if calibration_applied:
         dec["flags"].append(f"Calibration {calibration_applied['version_id']}: archetype {code} year 1-2 growth adjusted by {calibration_applied['archetype_growth_adj']:+.2%}.")
+    # Owner, 2026-12-01: what each carried year ran on, and the estimate's EPS beside the model's (net income / shares).
+    for _y in margin_carry["years"]:
+        _r = rows[_y["year"] - 1]
+        _y["model_ebit_margin"] = _r.get("ebit_margin")
+    _eps_cmp = []
+    for _k, _e in ((1, tg.get("eps1")), (2, tg.get("eps2"))):
+        _t = len(lead) + _k
+        if _e is not None and _t <= len(rows) and isinstance(rows[_t - 1].get("eps"), (int, float)):
+            _m_eps = float(rows[_t - 1]["eps"])
+            _eps_cmp.append({"year": _t, "fy": f"FY+{_k}", "estimate": float(_e), "model": _m_eps,
+                             "gap": (_m_eps / float(_e) - 1.0) if _e else None,
+                             "basis": "adjusted (non-GAAP) estimate vs GAAP model" if tg.get("eps_adjusted") else None})
+    margin_carry["eps"] = _eps_cmp
 
     return {
+        "margin_carry": margin_carry,
         "calibration_applied": calibration_applied,
         "scenario": scenario, "archetype": code, "archetype_name": arche, "archetype_reason": arche_reason, "horizon_years": T, "fade_years": F,
         "street_years": T_rev - T,
@@ -1005,7 +1141,10 @@ def _trace_steps(**k) -> list[dict]:
         {"n": 4, "title": "Lay the revenue path",
          "detail": "Guided years: " + ", ".join(f"Y{i + 1} {_pc(gs[i])}" for i in range(T)) + f"; revenue {_bn(k['rev0'])} to {_bn(k['rev_all'][T])} by year {T}."},
         {"n": 5, "title": "Shape the margin path",
-         "detail": f"EBIT margin {_pc(k['m0'])} to {_pc(k['mT'])} ({k['margin_source']}); the gap closes " + ", ".join(f"{w:.0%}" for w in curve) + f" of the way over years 1-{T}."},
+         "detail": f"EBIT margin {_pc(k['m0'])} to {_pc(k['mT'])} ({k['margin_source']}); the gap closes " + ", ".join(f"{w:.0%}" for w in curve) + f" of the way over years 1-{T}."
+                   + ("".join(f" Year {y['year']} carries the {y['fy']} estimate: {y['basis']} {(_pc(y['estimate']) if y['basis'] == 'EBITDA margin' else format(y['estimate'], ',.2f'))} -> EBIT {_pc(y['ebit_margin'])}."
+                              for y in ((k.get('margin_carry') or {}).get('years') or []))
+                      + (f" Not carried: {(k.get('margin_carry') or {}).get('reason')}." if (k.get('margin_carry') or {}).get('reason') else ""))},
         {"n": 6, "title": "Build the three statements", "detail": three},
         {"n": 7, "title": "Fade and terminal", "detail": term},
         {"n": 8, "title": "Run the invariants",
