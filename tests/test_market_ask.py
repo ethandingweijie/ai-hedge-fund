@@ -13,6 +13,9 @@ NOW = datetime(2026, 11, 28, 6, 0, tzinfo=timezone.utc)
 
 @pytest.fixture(autouse=True)
 def _db(tmp_path, monkeypatch):
+    # The service's own clock (daily cap, staleness) runs on the tests' fixed NOW, not the wall clock: the suite
+    # started failing on 2026-12-01 when NOW (2026-11-28) became "more than a day old".
+    monkeypatch.setattr(ma, "_now", lambda: NOW)
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setenv("RUN_ARCHIVE_PATH", str(tmp_path / "ask.db"))
     from src.data import db
@@ -156,9 +159,9 @@ def test_one_shared_update_per_ticker_per_day():
     ma.check_bindable(a1, me, "AMAT", now=NOW)
     assert ma.bind_run(a1, "AMAT", "run-a")
     with pytest.raises(ma.AskError) as e:
-        ma.check_bindable(a2, me, "AMAT", now=datetime.now(timezone.utc))
+        ma.check_bindable(a2, me, "AMAT", now=NOW)
     assert e.value.status == 429
-    ma.check_bindable(a2, me, "NVDA", now=datetime.now(timezone.utc))      # another ticker is fine
+    ma.check_bindable(a2, me, "NVDA", now=NOW)      # another ticker is fine
 
 
 def test_the_question_text_never_reaches_research():
