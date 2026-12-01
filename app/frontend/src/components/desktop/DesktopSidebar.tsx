@@ -26,6 +26,7 @@ import { visibleNavItems, useAppNav, type NavItem } from '@/components/nav-confi
 import { LayoutModeToggle } from '@/components/LayoutModeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { EquitableMark } from '@/components/brand/EquitableMark';
 import { actionTone } from '@/lib/semanticColors';
 import { useI18n } from '@/i18n';
@@ -91,6 +92,7 @@ export function DesktopSidebar({ collapsed, onToggleCollapse }: DesktopSidebarPr
             <span className="text-sm font-bold tracking-wide text-foreground truncate">Equitable</span>
           </a>
         )}
+        {!collapsed && <NotificationBell className="ml-auto mr-1 p-1.5 rounded-md hover:bg-muted text-muted-foreground" />}
         <button
           onClick={onToggleCollapse}
           className="p-1.5 rounded-md hover:bg-muted text-muted-foreground"

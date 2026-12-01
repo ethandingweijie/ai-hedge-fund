@@ -11,6 +11,7 @@
 import { User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/auth-context';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 export function MobileTopBar() {
   const { user } = useAuth();
@@ -19,9 +20,11 @@ export function MobileTopBar() {
 
   return (
     <div
-      className="fixed right-3 z-[10000]"
+      className="fixed right-3 z-[10000] flex items-center gap-2"
       style={{ top: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
     >
+      {/* Owner, 2026-12-02: notifications sit beside the avatar. */}
+      <NotificationBell size={18} className="w-11 h-11 rounded-full shadow-md border border-border bg-background text-foreground" />
       <button
         onClick={() => navigate('/menu')}
         aria-label="Open menu"

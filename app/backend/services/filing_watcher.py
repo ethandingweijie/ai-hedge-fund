@@ -215,7 +215,15 @@ async def run_poll() -> dict:
     import asyncio
     from app.backend.services import news_bus, news_store
     res = await asyncio.to_thread(poll)
-    items = to_news_items(res.pop("_new_events", []) or [])
+    new_events = res.pop("_new_events", []) or []
+    items = to_news_items(new_events)
+    # Owner, 2026-12-02: material filings reach the users who follow the ticker (bell + web push).
+    try:
+        from app.backend.services import notifications
+        res["notifications"] = await asyncio.to_thread(notifications.fanout_filings,
+                                                       [e for e in new_events if e.get("material")])
+    except Exception as exc:                               # noqa: BLE001
+        logger.warning("filing watch: notifications failed: %s", exc)
     if items:
         try:
             await asyncio.to_thread(news_store.upsert_items, items)

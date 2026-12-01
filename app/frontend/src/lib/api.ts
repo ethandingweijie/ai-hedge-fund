@@ -3187,3 +3187,47 @@ export function rescoreHundredQTicker(ticker: string, opts: { forceQual?: boolea
   const qs = q.toString() ? `?${q.toString()}` : '';
   return fetchJson(`${BASE}/research/ideas/hundred-q/${encodeURIComponent(ticker.toUpperCase())}/rescore${qs}`, { method: 'POST' });
 }
+
+// ── Notifications (owner, 2026-12-02): the bell + web push ──────────────────
+
+export interface AppNotification {
+  id: string; kind: 'filing' | 'test' | string; ticker: string | null; title: string; body: string | null;
+  url: string | null; severity: 'high' | 'medium' | 'low' | null; created_at: string; read_at: string | null;
+}
+export interface NotificationPrefs { push_enabled: boolean; push_min_severity: 'high' | 'medium'; muted: string[] }
+
+export function getNotifications(limit = 50): Promise<{ items: AppNotification[]; unread: number }> {
+  return fetchJson(`${BASE}/notifications?limit=${limit}`, { headers: _authHeaders() });
+}
+export function getUnreadCount(): Promise<{ unread: number }> {
+  return fetchJson(`${BASE}/notifications/unread-count`, { headers: _authHeaders() });
+}
+export function markNotificationsRead(ids?: string[]): Promise<{ marked: number; unread: number }> {
+  return fetchJson(`${BASE}/notifications/read`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ..._authHeaders() }, body: JSON.stringify({ ids: ids ?? null }),
+  });
+}
+export function getPushConfig(): Promise<{ enabled: boolean; public_key: string | null; devices: number }> {
+  return fetchJson(`${BASE}/notifications/push/config`, { headers: _authHeaders() });
+}
+export function savePushSubscription(sub: { endpoint: string; keys: { p256dh: string; auth: string } }): Promise<{ subscribed: boolean }> {
+  return fetchJson(`${BASE}/notifications/push/subscribe`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ..._authHeaders() }, body: JSON.stringify(sub),
+  });
+}
+export function removePushSubscription(endpoint: string): Promise<{ removed: number }> {
+  return fetchJson(`${BASE}/notifications/push/unsubscribe`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ..._authHeaders() }, body: JSON.stringify({ endpoint }),
+  });
+}
+export function sendTestPush(): Promise<{ created: boolean; devices: number; delivered: number }> {
+  return fetchJson(`${BASE}/notifications/push/test`, { method: 'POST', headers: _authHeaders() });
+}
+export function getNotificationPrefs(): Promise<NotificationPrefs> {
+  return fetchJson(`${BASE}/notifications/prefs`, { headers: _authHeaders() });
+}
+export function putNotificationPrefs(p: Partial<NotificationPrefs>): Promise<NotificationPrefs> {
+  return fetchJson(`${BASE}/notifications/prefs`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json', ..._authHeaders() }, body: JSON.stringify(p),
+  });
+}

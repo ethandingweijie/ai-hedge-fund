@@ -20,6 +20,7 @@ import { ShortlistedIdeasPage } from './pages/ShortlistedIdeasPage';
 import { PricingPage } from './pages/PricingPage';
 import { LegalPage } from './pages/LegalPage';
 import { PortfolioPage } from './pages/PortfolioPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { LoginPage } from './pages/LoginPage';
 import { RoboStrategyPage } from './pages/RoboStrategyPage';
 import { MenuPage } from './pages/MenuPage';
@@ -80,6 +81,7 @@ export default function App() {
           <Route path="/watchlist" element={<RequireAuth><WatchlistPage /></RequireAuth>} />
           <Route path="/news" element={<RequireAuth><NewsPage /></RequireAuth>} />
           <Route path="/portfolio" element={<RequireAuth><PortfolioPage /></RequireAuth>} />
+          <Route path="/notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
           <Route path="/model-accuracy" element={<RequireAuth><ModelAccuracyPage /></RequireAuth>} />
           <Route path="/discuss" element={<RequireAuth><DiscussPage /></RequireAuth>} />
           <Route path="/discuss/:ticker" element={<RequireAuth><TickerChatPage /></RequireAuth>} />
