@@ -129,6 +129,9 @@ export interface DcfCase {
   // The weight each leg actually carried in the blend (sums to 1).
   effective_weights?: Array<{ method: string; value_key: string; bucket: string; weight: number }>;
   methods_used?: string[];
+  /** The basis a leg priced on, keyed by leg (dcf_agent `leg_notes`): the memory
+   *  "P/E (norm)" leg's through-cycle P/E and its derivation (owner, 2026-12-01). */
+  leg_notes?: Record<string, string> | null;
   forward_flags?: string[];
   // FX conversion metadata (populated when financials are not in USD)
   reported_currency?: string;

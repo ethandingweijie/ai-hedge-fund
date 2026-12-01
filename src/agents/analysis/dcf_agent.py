@@ -6827,6 +6827,44 @@ _CYCLE_PEAK_SWAPS = {"Forward EV/EBITDA": "EV/EBITDA (norm)", "EV/EBITDA": "EV/E
                      "Forward P/E": "P/E (norm)", "P/E": "P/E (norm)"}
 
 
+def _memory_through_cycle_setup(profile_name: Optional[str], methods: list, excluded, ticker: str,
+                                cycle_history: Optional[list], target_ccy: Optional[str],
+                                fx: Optional[float] = None) -> tuple[list, str, Optional[dict]]:
+    """Owner, 2026-12-01 (D-new-5): the memory `P/E (norm)` leg on one basis. Returns (methods, flag, memory_tc).
+
+    A memory profile (through_cycle_pe.PROFILES) whose rows carry `P/E (norm)` prices the subject's own cycle-average
+    EPS (ten fiscal years of reported EPS from `cycle_history`, the long income-statement fetch) on the basket's
+    through-cycle P/E (regional_comps.through_cycle_pe_basket: each peer's price over its own cycle-average EPS) --
+    `memory_tc` = {basket, subject, note}, read by the leg. A subject without that history (Kioxia: seven
+    reported-EPS years in the window) or with a non-positive average moves the leg's weight to EV/EBITDA (norm)
+    (rows merged, anchor kept). No basket reading in the store leaves the trailing peer P/E, flagged. Outside the
+    memory profiles, or with MEMORY_TC_PE=off, nothing changes: (methods, "", None)."""
+    from src.data import through_cycle_pe as _tcpe
+    if not (profile_name in _tcpe.PROFILES and _tcpe.enabled()
+            and any(isinstance(m, dict) and m.get("name") == "P/E (norm)" for m in methods or [])):
+        return methods, "", None
+    from src.data import regional_comps as _rc_tc
+    basket = _rc_tc.through_cycle_pe_basket(profile_name, exclude=ticker) or {}
+    if not (isinstance(basket.get("value"), (int, float)) and basket["value"] > 0):
+        return methods, ("P/E (norm): no through-cycle P/E for the memory basket in the comps store (refresh the XMKT "
+                         "baskets); the leg prices on the trailing peer P/E, a different basis from its normalised "
+                         "EPS"), None
+    subj = _tcpe.cycle_average_eps(cycle_history or [], listing_ccy=target_ccy, fx=fx)
+    if subj.get("ok"):
+        note = _tcpe.leg_note(basket, subj)
+        flag = (f"P/E (norm): {note}; the subject's cycle-average EPS {subj['eps']:,.2f} over {subj['n']} fiscal "
+                "years, the same definition as the peers' (owner, 2026-12-01)"
+                + (". Excluded peers: " + "; ".join(f"{x['symbol']} ({x['reason']})" for x in basket["excluded"])
+                   if basket.get("excluded") else ""))
+        return methods, flag, {"basket": basket, "subject": subj, "note": note}
+    if "EV/EBITDA (norm)" in set(excluded or ()):
+        return methods, "", None
+    moved = _merge_named_rows(_apply_pe_norm_swaps(methods, [{"from": "P/E (norm)", "to": "EV/EBITDA (norm)"}]))
+    return moved, (f"P/E (norm) -> EV/EBITDA (norm): no cycle-average EPS for the subject ({subj.get('reason')}), so "
+                   f"it cannot be priced on the basket's through-cycle P/E {basket['value']:.1f}x; the leg's weight "
+                   "moves to EV/EBITDA (norm) (owner, 2026-12-01)"), None
+
+
 def _merge_named_rows(methods: list) -> list:
     """Rows that now share a name (two legs swapped onto one normalised leg) become one row, weights summed and the
     anchor kept -- two rows of one leg would otherwise count it twice in every consumer of the list."""
@@ -10019,6 +10057,32 @@ def _compute_method_value(
     # quarter's provision-swing NI (per Gemini critique). Uses profile-
     # specific P/E from _BANK_PROFILE_CALIBRATION.
     if method_name in {"P/E (norm)", "P/E norm", "Normalized P/E"}:
+        # Owner, 2026-12-01 (D-new-5): a memory profile prices its own cycle-average EPS on the basket's through-cycle
+        # P/E (set once per run above the scenario loop; absent when MEMORY_TC_PE=off or no basket reading exists).
+        _mtc = most_recent.get("_memory_tc") if profile_name else None
+        if isinstance(_mtc, dict) and _mtc.get("basket") and _mtc.get("subject"):
+            _tcb, _tcs = _mtc["basket"], _mtc["subject"]
+            _tc_pe = float(_tcb["value"])
+            eps_tc = float(_tcs["eps"])
+            if eps_tc <= 0 or shares <= 0:
+                return None
+            mult = _tc_pe * sm * growth_premium * sbc_pe_discount
+            _leg_trace(kind="equity_multiple",
+                       metric=(f"EPS (cycle average FY{_tcs.get('fy_first')}-FY{_tcs.get('fy_last')}, "
+                               f"{_tcs.get('n')} fiscal years, per share)"),
+                       metric_value=float(eps_tc * shares), shares=float(shares),
+                       per_share_metric=eps_tc, multiple=float(mult),
+                       multiple_parts={"peer_multiple": _tc_pe, "peer_source": _mtc.get("note"),
+                                       "scenario_band": sm, "growth_premium": growth_premium,
+                                       "sbc_pe_discount": sbc_pe_discount,
+                                       "members_used": _tcb.get("members_used"),
+                                       **({"members_missing": [x.get("symbol") for x in _tcb["excluded"]]}
+                                          if _tcb.get("excluded") else {}),
+                                       **({"blend_parts": _tcb["blend"]} if _tcb.get("blend") else {})},
+                       leg_note=_mtc.get("note"),
+                       through_cycle_pe={"basket": {k: v for k, v in _tcb.items() if k != "members_used"},
+                                         "subject": _tcs})
+            return eps_tc * mult
         norm_ni = most_recent.get("normalized_net_income")
         _is_bank = (sector == "Financials" and profile_name in _BANK_PROFILE_CALIBRATION) \
                     or "Bank" in (profile_name or "")
@@ -17836,6 +17900,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         #   * at a cycle PEAK the trailing and forward EBITDA and P/E legs move onto those mid-cycle figures;
         #   * the forecast margin returns to mid-cycle after the guided years (guidance_forecast).
         _cyc = None
+        _cyc_hist: list = []
         try:
             from src.agents.analysis import cycle as _cycm
             _cyc_hist = _cycm.fetch_long_history(ticker, api_key)
@@ -17926,6 +17991,21 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     f"(z {_cyc['z']:+.1f}); " + ", ".join(f"{x['from']} -> {x['to']}" for x in _cyc_swaps)
                     + " (cycle peak: no multiple capitalises peak earnings)")
                 _cyc["peak_swaps"] = _cyc_swaps
+        # Owner, 2026-12-01 (D-new-5): the memory profiles' `P/E (norm)` leg prices the subject's own cycle-average EPS
+        # (ten fiscal years, src/data/through_cycle_pe.py) on the basket's THROUGH-CYCLE P/E (each peer's price over its
+        # own cycle-average EPS) -- one basis on both sides. A peak trailing P/E (4-9x) applied to a mid-cycle EPS was
+        # the mismatch. A subject without the history (Kioxia: seven reported-EPS years in the window) or with a
+        # non-positive average moves the leg's weight to EV/EBITDA (norm). MEMORY_TC_PE=off restores the trailing P/E.
+        most_recent["_memory_tc"] = None
+        try:
+            _pe_norm_methods, _tc_flag, most_recent["_memory_tc"] = _memory_through_cycle_setup(
+                profile_name, _pe_norm_methods, _pe_norm_excluded, ticker, _cyc_hist, _target_ccy,
+                (fx_rate if (reported_currency != _target_ccy and fx_rate) else None))
+            if _tc_flag:
+                _pe_norm_flag = (_pe_norm_flag + " " if _pe_norm_flag else "") + _tc_flag
+        except Exception as _tc_exc:                       # noqa: BLE001
+            _log.warning("[dcf] %s: memory through-cycle P/E failed: %s", ticker, _tc_exc)
+            most_recent["_memory_tc"] = None
         # Owner, 2026-11-25 (Sembcorp): a contracted generator with an ACCEPTED ppa input is valued on the project-finance
         # DCF whatever profile it routes to -- the corporate DCF on group FCF less group net debt (largely non-recourse
         # project debt) left U96 a thin, unstable residual (S$0.50 against S$5.72 on EV/EBITDA).
@@ -20030,7 +20110,11 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         if _ex > 0:
                             _pv_w += _ex * (1.0 - _tax_w) / (1.0 + float(wacc)) ** _yw
                     _w_ps = _pv_w * float(fx_rate or 1.0) / float(shares)
-                    _w_legs = [k for k in _CYCLE_NORM_LEGS if method_values.get(k) is not None]
+                    # Owner, 2026-12-01 (D-new-5): a through-cycle P/E is the peers' PRICE over their cycle-average
+                    # EPS, so it already capitalises their peak years; adding the subject's windfall would count it
+                    # twice on that leg.
+                    _w_legs = [k for k in _CYCLE_NORM_LEGS if method_values.get(k) is not None
+                               and not (k == "P/E (norm)" and most_recent.get("_memory_tc"))]
                     if _w_ps > 0 and _w_legs:
                         for _k in _w_legs:
                             method_values[_k] = float(method_values[_k]) + _w_ps
@@ -20290,6 +20374,10 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 # parts, EV bridge, DCF projection) -- the Excel export
                 # rebuilds every leg from these with live formulas.
                 "leg_inputs":        leg_inputs,
+                # Owner, 2026-12-01 (D-new-5): the basis a leg priced on, in the words the web, PDF and Excel rows
+                # show beside it (the memory through-cycle P/E). Only legs that record one.
+                "leg_notes":         ({k: v["leg_note"] for k, v in (leg_inputs or {}).items()
+                                       if isinstance(v, dict) and v.get("leg_note")} or None),
                 "yr1_revenue":       round(yr1_revenue, 0) if yr1_revenue else None,
                 "yr1_ebitda_est":    round(yr1_ebitda_est, 0) if yr1_ebitda_est else None,
                 "yr1_eps_est":       round(yr1_eps_est, 4) if yr1_eps_est else None,

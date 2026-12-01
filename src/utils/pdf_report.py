@@ -1614,8 +1614,12 @@ def _section_2f(
         _ev_m = None
         if b_iv is not None and ba_iv is not None and bu_iv is not None:
             _ev_m = float(b_iv) * _bear_p + float(ba_iv) * _base_p + float(bu_iv) * _bull_p
+        # Owner, 2026-12-01 (D-new-5): the basis the leg priced on, as the engine recorded it (the memory
+        # P/E (norm) leg's through-cycle P/E and the peers / years it was derived from).
+        _ln = ((base.get("leg_notes") or {}).get(mn)) if isinstance(base.get("leg_notes"), dict) else None
         method_rows.append([
-            Paragraph(_strip(mn), styles["RptBody"]),
+            Paragraph(_strip(mn) + (f"<br/><font size='7'>{_strip(str(_ln))}</font>" if _ln else ""),
+                      styles["RptBody"]),
             Paragraph(wt_str, styles["RptValue"]),
             Paragraph(_fmtiv(b_iv),  styles["RptValue"]),
             Paragraph(_fmtiv(ba_iv), styles["RptValue"]),
