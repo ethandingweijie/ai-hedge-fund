@@ -480,7 +480,7 @@ CROSS_MARKET_BASKETS: dict[str, dict] = {
 #: makers (each excluded when it is the subject; Samsung's preferred line excludes its common). KSC only: Micron
 #: keeps its own US label basket. Samsung is in because its earnings are memory-led this cycle (its group legs blend
 #: this basket with Korean Tech Hardware, TICKER_BASKET_BLENDS).
-CROSS_MARKET_BASKETS["Memory / DRAM-NAND"] = {"markets": ("KSC",),
+CROSS_MARKET_BASKETS["Memory / DRAM-NAND"] = {"markets": ("KSC", "JPX"),   # JPX: Kioxia (owner, 2026-12-01)
                                              "symbols": ("MU", "285A.T", "2408.TW", "000660.KS", "005930.KS")}
 #: Owner, 2026-11-28 (Korea recommendation 3): Samsung's non-memory businesses -- TVs / appliances (LG Electronics),
 #: display (LG Display), handset camera modules and components (LG Innotek, Samsung Electro-Mechanics) and foundry

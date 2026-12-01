@@ -492,6 +492,20 @@
       ],
       "change": "keep",
       "reason": "Tokyo Disney Resort operator (theme parks + hotels); capex-heavy expansion cycle."
+    },
+    "285A.T": {
+      "name": "Kioxia Holdings",
+      "fmp_industry": "Semiconductors",
+      "routes_today": [
+        "Semiconductor",
+        "IDM / Foundry"
+      ],
+      "proposed": [
+        "Semiconductor",
+        "Memory / DRAM-NAND"
+      ],
+      "change": "pin",
+      "reason": "Owner, 2026-12-01 (option A): NAND memory maker on the memory / cyclical treatment like MU and SK hynix. On IDM / Foundry the peak-boom 69% EBIT margin was held to the terminal (DCF leg 81k, IV 3.7x spot); the memory profile reverts to mid-cycle and prices on the memory basket."
     }
   },
   "bank_calibration_proposal": {

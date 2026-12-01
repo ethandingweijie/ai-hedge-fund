@@ -442,7 +442,7 @@ def test_accepted_pins_are_live_and_name_real_profiles():
     from src.data.industry_profile_map import _load, profile_for_ticker, ticker_overrides
     from src.data.sector_profiles import INDUSTRY_VALUATION_PROFILES as P
     doc = json.loads((Path(jp.__file__).parent / "japan_profile_pins.json").read_text(encoding="utf-8"))
-    assert doc["status"] == "ACCEPTED" and len(doc["pins"]) == 35
+    assert doc["status"] == "ACCEPTED" and len(doc["pins"]) == 36
     live = ticker_overrides()
     scope = set(_load().get("routing_scope_tickers") or [])
     for t, row in doc["pins"].items():
@@ -458,6 +458,7 @@ def test_accepted_pins_are_live_and_name_real_profiles():
     assert profile_for_ticker("4502.T", "Drug Manufacturers - Specialty & Generic") == ("Biopharma", "Large Cap Pharma")
     for bank in ("8306.T", "8316.T", "8411.T"):
         assert live[bank] == ("Financials", "Money Center Bank (JP)")
+    assert live["285A.T"] == ("Semiconductor", "Memory / DRAM-NAND")      # owner, 2026-12-01: Kioxia option A
 
 
 def test_megabank_calibration_is_japans_own_row():

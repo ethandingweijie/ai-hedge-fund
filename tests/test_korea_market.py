@@ -533,10 +533,10 @@ def test_refresh_uses_the_usd_floor():
     assert "universe = fetch_universe(exchange, min_market_cap=floor_local)" in src[i:i + 2000]
 
 
-def test_memory_basket_is_cross_market_and_korea_only():
+def test_memory_basket_is_cross_market_korea_and_tokyo():
     from src.data.regional_comps import BASKET_FLOORS, CROSS_MARKET_BASKETS
     m = CROSS_MARKET_BASKETS["Memory / DRAM-NAND"]
-    assert m["markets"] == ("KSC",)
+    assert m["markets"] == ("KSC", "JPX")          # JPX added for Kioxia (owner, 2026-12-01, option A)
     assert {"MU", "285A.T", "2408.TW", "000660.KS", "005930.KS"} == set(m["symbols"])
     assert BASKET_FLOORS["Memory / DRAM-NAND"] == 3
     h = CROSS_MARKET_BASKETS["Korean Tech Hardware"]
