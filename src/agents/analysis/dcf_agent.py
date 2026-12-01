@@ -4965,7 +4965,7 @@ def _guidance_forward_overlay(est: Optional[dict], fwd: Optional[dict], scenario
     # engine does (plan 1B.1), unless the guidance states its EPS in the valuation currency already.
     _eps_ccy = str((((est.get("guidance") or {}).get("eps") or {}).get("currency")) or "").upper()
     _fxe = float(fx_to_valuation) if isinstance(fx_to_valuation, (int, float)) and fx_to_valuation > 0 else 1.0
-    if _eps_ccy and valuation_currency and _eps_ccy == str(valuation_currency).upper():
+    if (_eps_ccy and valuation_currency and _eps_ccy == str(valuation_currency).upper()) or est.get("_eps_in_valuation_ccy"):
         _fxe = 1.0
     if _fxe != 1.0:
         for _k in ("eps_fy1", "eps_fy2"):
@@ -5376,12 +5376,229 @@ def _fill_revenue_from_consensus(block: Optional[dict], forward_consensus: Optio
     return out
 
 
+# ── Scope gate (owner, 2026-12-01; Kioxia 285A.T run 8af51035) ───────────────────────────────────────────────
+# The research put Kioxia's FY+1 revenue growth at +3.3% while 12 analysts sat at +326.8% (FY+1 ¥9.98tn on a ¥2.34tn
+# base year): the extractor's decimal 3.27 (= +327%) was read as a percent by the rate normaliser and divided by 100.
+# The E9 scope check flagged it and the DCF ran it anyway, valuing a memory boom as a flat year. A GROSS disagreement
+# is not applied: |research - street| > 15 points AND (1 + street) / (1 + research) outside [0.67, 1.5] (both, so a
+# 20-point gap on a 60%-growth name with the ratio inside the band still runs, flagged). Years 1-2 then run on the
+# street's FY+1 / FY+2 (revenue, EBITDA, EPS per scenario: FMP low / avg / high).
+_SCOPE_GATE_DIFF = 0.15
+_SCOPE_GATE_RATIO = (0.67, 1.5)
+_SCOPE_GATE_MIN_ANALYSTS = 5
+
+
+def _scope_gate_check(est: Optional[dict], forward_consensus: Optional[dict],
+                      revenue_base: Optional[float]) -> Optional[dict]:
+    """The research-vs-street comparison behind the gate, or None when there is nothing to compare (no research FY+1
+    growth, fewer than 5 analysts, the years differ, a filed forecast, a user override, EPS-only guidance)."""
+    if not isinstance(est, dict) or not est:
+        return None
+    if ((est.get("guidance") or {}).get("status") == "filed" or est.get("user_override")
+            or est.get("_revenue_from_consensus") or est.get("_street_fallback")):
+        return None
+    g_res = ((est.get("estimates") or {}).get("base") or {}).get("revenue_growth_fy1")
+    if not isinstance(g_res, (int, float)) or not isinstance(revenue_base, (int, float)) or revenue_base <= 0:
+        return None
+    fc = forward_consensus or {}
+    n_an = int(fc.get("analyst_count_revenue") or 0)
+    v1 = ((((fc.get("_fy1_fy2") or {}).get("revenue") or {}).get("base")) or (None, None))[0]
+    if n_an < _SCOPE_GATE_MIN_ANALYSTS or not isinstance(v1, (int, float)) or v1 <= 0:
+        return None
+    y_res = _year_of(str(est.get("fiscal_year_1") or ""))
+    _pe = _parse_iso_date(fc.get("period_end"))
+    if y_res and _pe and y_res != _pe.year:
+        return None
+    g_st = float(v1) / float(revenue_base) - 1.0
+    diff = float(g_res) - g_st
+    ratio = (1.0 + g_st) / (1.0 + float(g_res)) if (1.0 + float(g_res)) > 0 else float("inf")
+    lo, hi = _SCOPE_GATE_RATIO
+    gross = abs(diff) > _SCOPE_GATE_DIFF and not (lo <= ratio <= hi)
+    return {"research_growth_fy1": round(float(g_res), 6), "street_growth_fy1": round(g_st, 6), "diff": round(diff, 6),
+            "ratio": round(ratio, 4) if ratio != float("inf") else None, "analysts": n_an, "gross": gross,
+            "rule": f"|research - street| > {_SCOPE_GATE_DIFF * 100:.0f} points and (1 + street) / (1 + research) "
+                    f"outside {lo:.2f}-{hi:.2f}"}
+
+
+def _street_fallback_block(est: dict, forward_consensus: Optional[dict], revenue_base: float, chk: dict,
+                           valuation_ccy: Optional[str] = None) -> dict:
+    """The block the DCF runs on when the gate fires: the street's FY+1 / FY+2 per scenario (FMP low / avg / high
+    revenue, EBITDA and EPS, already in the valuation currency), the research's block kept as `_research_block`."""
+    import copy as _copy
+    f12 = ((forward_consensus or {}).get("_fy1_fy2") or {})
+    rows: dict = {}
+
+    def _pair(m, sc):
+        p = (f12.get(m) or {}).get(sc) or (f12.get(m) or {}).get("base") or (None, None)
+        return [x if isinstance(x, (int, float)) and x > 0 else None for x in (list(p) + [None, None])[:2]]
+    # The margin is the street's AVERAGE EBITDA over its average revenue in every scenario: FMP's low EBITDA over low
+    # revenue is not a bear margin (Kioxia: 97% "bear" against an 83% base); the scenario's own margin move spreads them.
+    rb1, rb2 = _pair("revenue", "base")
+    eb1, eb2 = _pair("ebitda", "base")
+    m1 = (eb1 / rb1) if (eb1 and rb1) else None
+    m2 = (eb2 / rb2) if (eb2 and rb2) else None
+    for sc in ("bear", "base", "bull"):
+        r1, r2 = _pair("revenue", sc)
+        if r1 is None:
+            continue
+        p1, p2 = _pair("eps", sc)
+        row = {"revenue_growth_fy1": round(r1 / float(revenue_base) - 1.0, 6)}
+        if r2:
+            row["revenue_growth_fy2"] = round(r2 / r1 - 1.0, 6)
+        if m1 is not None and -0.5 <= m1 <= 0.95:
+            row["ebitda_margin_fy1"] = round(m1, 6)
+        if m2 is not None and -0.5 <= m2 <= 0.95:
+            row["ebitda_margin_fy2"] = round(m2, 6)
+        if p1:
+            row["eps_fy1"] = round(p1, 4)
+        if p2:
+            row["eps_fy2"] = round(p2, 4)
+        rows[sc] = row
+    reason = (f"research FY+1 revenue growth {chk['research_growth_fy1']:+.1%} vs street {chk['street_growth_fy1']:+.1%} "
+              f"({chk['analysts']} analysts) is a gross disagreement ({chk['diff'] * 100:+.0f} points"
+              + (f"; street / research {chk['ratio']:.2f}x" if chk.get("ratio") is not None else "")
+              + "): the research estimates are not applied")
+    out = _copy.deepcopy(est)
+    out["_research_block"] = {k: _copy.deepcopy(v) for k, v in est.items() if k != "_research_block"}
+    out["_scope_gate"] = chk
+    if "base" not in rows:
+        out["estimates"] = {}
+        out["_street_fallback"] = {"available": False, "reason": reason + "; the street has no FY+1 revenue to fall "
+                                                                          "back on, so the engine's own path runs"}
+        return out
+    out["estimates"] = rows
+    out["confidence"] = "MEDIUM"
+    out["medium_term_target"] = None
+    out["_eps_in_valuation_ccy"] = True                    # FMP EPS is FX'd to the valuation currency already
+    if isinstance(rows["base"].get("ebitda_margin_fy1"), (int, float)):
+        out["_street_ebitda_margin_fy1"] = rows["base"]["ebitda_margin_fy1"]
+    out["_street_fallback"] = {"available": True, "source": "FMP analyst estimates", "analysts": chk["analysts"],
+                               "fy1_period": str((forward_consensus or {}).get("period_end") or "")[:10] or None,
+                               "currency": valuation_ccy, "reason": reason}
+    return out
+
+
+def _apply_scope_gate(est: Optional[dict], forward_consensus: Optional[dict], revenue_base: Optional[float],
+                      valuation_ccy: Optional[str], flags: Optional[list] = None) -> Optional[dict]:
+    """The block unchanged, or the street fallback when the research disagrees grossly with the street."""
+    chk = _scope_gate_check(est, forward_consensus, revenue_base)
+    if not chk or not chk["gross"]:
+        return est
+    out = _street_fallback_block(est, forward_consensus, float(revenue_base), chk, valuation_ccy)
+    if flags is not None:
+        sf = out["_street_fallback"]
+        flags.append("Guidance scope gate: " + sf["reason"]
+                     + ("; DCF years 1-2 run on street consensus (FMP analyst estimates, "
+                        f"{chk['analysts']} analysts) -- revenue, EBITDA margin and EPS per scenario"
+                        if sf.get("available") else "; " + sf["reason"].split("; ")[-1]))
+    return out
+
+
+# ── Consensus EPS sanity (owner, 2026-12-01; V run e9c3a1c5) ───────────────────────────────────────────────────
+# The research quoted Visa's consensus EPS as 0.12 -- 12% EPS growth put into the EPS field -- and the card, the PDF
+# and the Excel model showed it as EPS. A consensus "EPS" below 1 for a stock whose trailing EPS (or the model's own
+# FY+1 EPS) is above 5 is a rate, not a level: shown as "—" with the reason.
+_EPS_LEVEL_FLOOR = 1.0
+_EPS_LEVEL_REFERENCE = 5.0
+
+
+def _consensus_eps_sanity(est: Optional[dict], trailing_eps: Optional[float]) -> Optional[dict]:
+    if not isinstance(est, dict) or not est:
+        return est
+    c = est.get("consensus")
+    if not isinstance(c, dict):
+        return est
+    v = c.get("eps_fy1")
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return est
+    own = ((est.get("estimates") or {}).get("base") or {}).get("eps_fy1")
+    refs = [x for x in (trailing_eps, own) if isinstance(x, (int, float)) and x > _EPS_LEVEL_REFERENCE]
+    if abs(float(v)) >= _EPS_LEVEL_FLOOR or not refs:
+        return est
+    out = dict(est)
+    c2 = dict(c)
+    c2["eps_fy1"] = None
+    c2["eps_fy1_rejected"] = float(v)
+    _ref_txt = " and ".join(([f"trailing EPS {trailing_eps:,.2f}"] if trailing_eps in refs else [])
+                            + ([f"the model's own FY+1 EPS {own:,.2f}"] if own in refs else []))
+    c2["eps_fy1_note"] = (f"quoted consensus EPS {float(v):g} rejected: below {_EPS_LEVEL_FLOOR:g} against {_ref_txt} -- "
+                          f"a growth rate ({float(v):.0%}) read as EPS, not a per-share figure")
+    out["consensus"] = c2
+    return out
+
+
+# ── TDnet 決算短信 forecast into the block (filing plan P0-4, owner D4) ─────────────────────────────────────────
+def _apply_tdnet_forecast(est: Optional[dict], ticker: str, state: dict, most_recent: dict, series: list,
+                          revenue_base: Optional[float], reported_currency: Optional[str],
+                          flags: Optional[list] = None) -> Optional[dict]:
+    """The block with the issuer's filed full-year forecast as its guidance (REPLACES the web-derived guidance), the
+    model's bear / base / bull anchored on it; the block unchanged for a non-Tokyo name, no forecast, or a forecast
+    that cannot be placed (the reason is flagged)."""
+    from src.markets import japan as _jpm
+    if not _jpm.is_jp_ticker(ticker):
+        return est
+    from src.filings import tdnet_forecast as _tdf
+    if not _tdf.enabled():
+        return est
+    ref = (((state or {}).get("data") or {}).get("edgar_filing_refs") or {}).get(ticker)
+    fc = _tdf.latest_forecast(ticker, ref)
+    if not fc:
+        return est
+    if str(reported_currency or "JPY").upper() != "JPY":
+        if flags is not None:
+            flags.append(f"TDnet forecast ({fc.get('source')}) not applied: the statements are in {reported_currency}, "
+                         "the forecast in yen")
+        return est
+    fy0 = _year_of(str(most_recent.get("period") or most_recent.get("date") or ""))
+    rev0 = most_recent.get("revenue") if isinstance(most_recent.get("revenue"), (int, float)) else revenue_base
+    try:
+        from src.agents.analysis import guidance_forecast as _gfm
+        da_pct = _gfm.history_ratios(series, _gfm.load_cfg()).get("da_pct_revenue")
+    except Exception:                                      # noqa: BLE001
+        da_pct = None
+    out, note = _tdf.apply_to_block(est, fc, revenue_fy0=rev0, fy0_year=fy0, da_pct=da_pct)
+    if not isinstance(out, dict) or ((out.get("guidance") or {}).get("status") != "filed"):
+        if flags is not None:
+            flags.append(f"TDnet forecast ({fc.get('source')}) not applied: {note or 'it could not be placed'}")
+        return est
+    if flags is not None:
+        ff = out.get("filed_forecast") or {}
+        _y = lambda v: (f"¥{v / 1e9:,.1f}bn" if isinstance(v, (int, float)) and abs(v) >= 1e9 else (f"¥{v:,.2f}" if isinstance(v, (int, float)) else "n/a"))  # noqa: E731
+        flags.append(f"Company forecast from the filing ({ff.get('source')}): {out.get('fiscal_year_1')} revenue "
+                     f"{_y(ff.get('revenue'))}"
+                     + (f" ({ff['revenue_growth']:+.1%})" if isinstance(ff.get("revenue_growth"), (int, float)) else "")
+                     + f", operating income {_y(ff.get('operating_income'))}, EPS {_y(ff.get('eps'))}; it replaces the "
+                     "web-derived guidance and anchors the model's bear / base / bull"
+                     + (f" (replaced: {ff.get('replaced_guidance_source')})" if ff.get("replaced_guidance_source") else ""))
+        if note:
+            flags.append("TDnet forecast: " + note)
+    return out
+
+
+def _margin_carry_record(gf_base: Optional[dict], est: Optional[dict], bank: bool,
+                         gc_applied: Optional[dict]) -> Optional[dict]:
+    """How the base estimate's margin and EPS reached DCF years 1-2, or why not (owner, 2026-12-01)."""
+    if not isinstance(est, dict) or not est:
+        return None
+    if bank:
+        return {"carried": False, "reason": "a bank / insurer earnings-and-capital model prices this name: no EBITDA "
+                                            "margin is carried into an operating DCF"}
+    if isinstance(gf_base, dict) and isinstance(gf_base.get("margin_carry"), dict):
+        return gf_base["margin_carry"]
+    if gc_applied:
+        return {"carried": False, "reason": "the guidance forecast did not build: the FY+1 / FY+2 channel sets growth "
+                                            "only and the margin follows the engine's own path"}
+    return None
+
+
 def _guidance_estimates_payload(est: Optional[dict], applied: Optional[dict],
-                                scope_checks: Optional[list] = None, not_applied: Optional[str] = None) -> Optional[dict]:
+                                scope_checks: Optional[list] = None, not_applied: Optional[str] = None,
+                                margin_carry: Optional[dict] = None) -> Optional[dict]:
     """What the report shows: the research block plus how (or why not) the DCF used it."""
     if not est or not isinstance(est, dict):
         return None
     out = {k: v for k, v in est.items() if not k.startswith("_")}
+    out["margin_carry"] = margin_carry
     out["scope_checks"] = list(scope_checks or [])
     out["model"] = est.get("_model")
     if est.get("_revenue_from_consensus"):
@@ -5412,6 +5629,26 @@ def _guidance_estimates_payload(est: Optional[dict], applied: Optional[dict],
             out["not_applied_reason"] = f"confidence {est.get('confidence')} is below the channel's minimum ({cfg['min_confidence']})"
         else:
             out["not_applied_reason"] = "the DCF leg did not price for this name"
+    # Owner, 2026-12-01 (scope gate): the research's estimates are NOT applied; `estimates` are the street figures the
+    # DCF ran on (so the workbench rebuilds what ran), the research's are kept beside them, labelled not applied.
+    sf = est.get("_street_fallback")
+    if isinstance(sf, dict):
+        rb = est.get("_research_block") or {}
+        out["research_estimates"] = rb.get("estimates")
+        out["research_confidence"] = rb.get("confidence")
+        out["research_medium_term_target"] = rb.get("medium_term_target")
+        out["scope_gate"] = est.get("_scope_gate")
+        out["street_fallback"] = {"applied": bool(applied) and bool(sf.get("available")),
+                                  **{k: sf.get(k) for k in ("available", "source", "analysts", "fy1_period", "currency")}}
+        if applied and sf.get("available"):
+            out["channel"] = {**(out.get("channel") or {}),
+                              "source": f"street consensus ({sf.get('source')}, {sf.get('analysts')} analysts)"
+                                        + (f" -> {applied.get('source')}" if applied.get("source") else "")}
+        out["applied"] = False
+        out["not_applied_reason"] = (sf.get("reason") or "the scope gate fired") + (
+            f"; DCF years 1-2 run on street consensus ({sf.get('source')}, {sf.get('analysts')} analysts)"
+            if (applied and sf.get("available")) else ("" if sf.get("available") is False else
+                                                         "; the street fallback did not reach the DCF either"))
     return out
 
 
@@ -15813,6 +16050,21 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # Tokyo: an issuer's start-year FY label (MUFG "FY2026" = year to March 2027) moves to the end-year convention.
         from src.markets.japan import relabel_fiscal_years as _jp_relabel
         _guid_est = _jp_relabel(_guid_est, ticker, most_recent.get("period"))
+        # ── TDnet 決算短信 forecast (filing plan P0-4, owner D4, 2026-12-01) ──────────────────────────
+        # A Tokyo issuer's own full-year forecast, read from the filing's summary iXBRL, REPLACES the web-derived
+        # guidance; the model's bear / base / bull stay its own, anchored on it. TDNET_FORECAST=off disables.
+        try:
+            _guid_est = _apply_tdnet_forecast(_guid_est, ticker, state, most_recent, series, revenue_base,
+                                              reported_currency, ticker_forward_flags)
+        except Exception as _tdf_exc:                      # noqa: BLE001
+            ticker_forward_flags.append(f"TDnet forecast not read ({type(_tdf_exc).__name__}: {str(_tdf_exc)[:120]})")
+        # Owner, 2026-12-01 (V prod): a consensus "EPS" that is a growth rate (0.12 for +12%) is not an EPS.
+        try:
+            _guid_est = _consensus_eps_sanity(
+                _guid_est, (float(most_recent.get("net_income")) / float(shares))
+                if (most_recent.get("net_income") is not None and shares) else None)
+        except Exception:                                  # noqa: BLE001
+            pass
         # Owner, 2026-10-03 (interactive agent): the user's latest saved estimates for this name are
         # carried into the run -- their numbers replace the research's in the guidance block, their
         # engine inputs reach the forecast, their WACC / terminal growth replace the engine's below.
@@ -15842,6 +16094,16 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             _guid_est = _fill_revenue_from_consensus(_guid_est, forward_consensus, revenue_base, ticker_forward_flags)
         except Exception:                                  # noqa: BLE001
             pass
+        # ── Scope gate (owner, 2026-12-01; Kioxia 285A.T) ─────────────────────────────────────────
+        # Research FY+1 revenue growth that disagrees GROSSLY with the street's is not applied: years 1-2 run on
+        # street consensus (FMP analyst estimates) and the payload records applied=false with the reason. A filed
+        # company forecast (TDnet) is the company's own number and is not gated.
+        try:
+            _guid_est = _apply_scope_gate(_guid_est, forward_consensus, revenue_base,
+                                          (_target_ccy if (fx_rate and fx_rate != 1.0) else reported_currency),
+                                          ticker_forward_flags)
+        except Exception as _sg_exc:                       # noqa: BLE001
+            ticker_forward_flags.append(f"Guidance scope gate did not run ({type(_sg_exc).__name__}: {str(_sg_exc)[:120]})")
         # ── Guided-margin sanity (owner, 2026-10-04, Visa review) ─────────────────────────────────
         # A guided EBITDA margin that sits more than _GUIDED_MARGIN_TOLERANCE from BOTH the company's own
         # latest margin and consensus is an extraction error, not guidance (Visa: "~50% EBITDA margin" --
@@ -15855,7 +16117,10 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             _hist_e = most_recent.get("ebitda_core") if most_recent.get("ebitda_core") is not None else most_recent.get("ebitda")
             _hist_m = (float(_hist_e) / float(most_recent["revenue"])) if (_hist_e is not None and most_recent.get("revenue")) else None
             _gb = (_est_blk.get("base") or {}).get("ebitda_margin_fy1")
-            if (_cons_m is not None and _hist_m is not None and isinstance(_gb, (int, float))
+            # 2026-12-01: a filed company forecast or the street fallback is not an extraction to second-guess.
+            _gm_exempt = (((_guid_est or {}).get("guidance") or {}).get("status") == "filed"
+                          or bool((_guid_est or {}).get("_street_fallback")))
+            if (not _gm_exempt and _cons_m is not None and _hist_m is not None and isinstance(_gb, (int, float))
                     and abs(_gb - _cons_m) > _GUIDED_MARGIN_TOLERANCE and abs(_gb - _hist_m) > _GUIDED_MARGIN_TOLERANCE):
                 import copy as _copy
                 _guid_est = _copy.deepcopy(_guid_est)
@@ -15886,7 +16151,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _ge = ((_guid_est.get("estimates") or {}).get("base") or {}).get("eps_fy1")
                     _ge = _ge if isinstance(_ge, (int, float)) else _g_eps.get("mid")
                     if isinstance(_ge, (int, float)) and _ge > 0:
-                        _same_ccy = str(_g_eps.get("currency") or "").upper() == str(_target_ccy or "").upper()
+                        _same_ccy = (str(_g_eps.get("currency") or "").upper() == str(_target_ccy or "").upper()
+                                     or bool(_guid_est.get("_eps_in_valuation_ccy")))
                         _ge_v = float(_ge) * (1.0 if (_same_ccy or not fx_rate) else float(fx_rate))
                         _ni_g = most_recent.get("net_income_core") if most_recent.get("net_income_core") is not None else most_recent.get("net_income")
                         _g1_g = ((_guid_est.get("estimates") or {}).get("base") or {}).get("revenue_growth_fy1") or 0.0
@@ -18236,9 +18502,13 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _fc_ctx = None
             if scenario == "base" and _guid_est and "_guidance_scope" not in most_recent:
                 try:
+                    # The checks read the research's own block (the street fallback, when the gate fired, would pass).
                     most_recent["_guidance_scope"] = _guidance_scope_checks(
-                        _guid_est, (series[-1].get("revenue") if series else None), forward_consensus, revenue_base)
+                        (_guid_est.get("_research_block") or _guid_est), (series[-1].get("revenue") if series else None),
+                        forward_consensus, revenue_base)
                     for _sc_chk in most_recent["_guidance_scope"]:
+                        if _guid_est.get("_street_fallback") and _sc_chk.get("check") == "research growth vs street":
+                            _sc_chk["acted"] = "not applied: years 1-2 run on street consensus (scope gate)"
                         ticker_forward_flags.append(f"Guidance scope ({_sc_chk['check']}): {_sc_chk['detail']}")
                 except Exception:                          # noqa: BLE001
                     most_recent["_guidance_scope"] = []
@@ -18296,7 +18566,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 # reported -- the block is corrected (rebuilt on street / rebased to the model), the forecast rebuilt
                 # and the check re-run; the base scenario decides and bear / bull build on the corrected block.
                 try:
-                    if _gf and scenario == "base" and not (_guid_est or {}).get("_share_count_intervention"):
+                    if (_gf and scenario == "base" and not (_guid_est or {}).get("_share_count_intervention")
+                            and not (_guid_est or {}).get("_eps_filed")):   # a filed EPS is on the company's own count
                         _sci_cur = (_target_ccy if (fx_rate and fx_rate != 1.0) else reported_currency)
                         _sci_r, _sci_rb = _adjusted_reported_ratio(
                             ticker, end_date, shares,
@@ -21755,7 +22026,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             "guidance_estimates": _guidance_estimates_payload(
                 _guid_est, (None if _bank_models else _gc_applied), most_recent.get("_guidance_scope"),
                 not_applied=("a bank earnings-and-capital model prices this name; the DCF that read the guidance "
-                             "carries no weight" if _bank_models else None)),
+                             "carries no weight" if _bank_models else None),
+                margin_carry=_margin_carry_record(_gf_base, _guid_est, bool(_bank_models), _gc_applied)),
             # Owner, 2026-10-03 (five principles): the guidance-to-forecast table the DCF ran on --
             # archetype, deconstruction, the intermediate years, the fade, the invariants.
             "guidance_forecast": _guidance_forecast_payload(_gf_base),

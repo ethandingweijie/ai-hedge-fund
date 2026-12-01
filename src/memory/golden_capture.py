@@ -679,6 +679,9 @@ PINNED_ENV = {
     # which a fixture does not carry, so the reconciliation is `not_run` and the overrides switch stays off.
     "FILING_FACTS": "off",
     "RECONCILE_OVERRIDE": "off",
+    # Owner, 2026-12-01 (filing plan P0-4): the TDnet 決算短信 forecast is a download (and a store read) the fixtures
+    # hold no record of; no golden name is Japanese, and a replay must not reach the network.
+    "TDNET_FORECAST": "off",
     "PYTHONUTF8": "1",
 }
 

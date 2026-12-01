@@ -1592,6 +1592,18 @@ def _normalize_guidance_estimates(parsed: dict) -> dict:
         "as_of": (str(c_in.get("as_of")) if c_in.get("as_of") else None),
         "source": (str(c_in.get("source"))[:160] if c_in.get("source") else None),
     }
+    # Owner, 2026-12-01 (V prod: consensus EPS "0.12" was 12% EPS growth): an EPS quoted as a percentage or a growth
+    # rate, or below 1 while the model's own FY+1 EPS is above 5, is a rate, not a per-share figure.
+    _ceps_raw = c_in.get("eps_fy1")
+    _own_eps = est["base"].get("eps_fy1")
+    if isinstance(_ceps_raw, str) and re.search(r"%|growth|grow|yoy|y/y", _ceps_raw, re.IGNORECASE):
+        consensus["eps_fy1"] = None
+        consensus["eps_fy1_note"] = f"quoted consensus EPS '{_ceps_raw[:40]}' is a growth rate, not a per-share figure"
+    elif (isinstance(consensus["eps_fy1"], (int, float)) and abs(consensus["eps_fy1"]) < 1.0
+          and isinstance(_own_eps, (int, float)) and _own_eps > 5.0):
+        consensus["eps_fy1_note"] = (f"quoted consensus EPS {consensus['eps_fy1']:g} rejected: below 1 against the model's "
+                                     f"own FY+1 EPS {_own_eps:,.2f} -- a growth rate read as EPS")
+        consensus["eps_fy1"] = None
     conf = str(parsed.get("confidence") or "").strip().upper()
     if conf not in _GUIDANCE_CONFIDENCE:
         conf = "LOW" if guidance["revenue_growth"] is None and guidance["revenue"] is None else "MEDIUM"

@@ -1,0 +1,178 @@
+{
+ "_source": "production web_runs 8af51035-634e-4749-8f6d-f33a9cde2724, data.dcf_range[285A.T] (trimmed, 2026-12-01)",
+ "ticker": "285A.T",
+ "research_block": {
+  "family_metrics": null,
+  "medium_term_target": null,
+  "as_of": "2026-10-30",
+  "fiscal_year_1": "FY2027",
+  "fiscal_year_2": "FY2028",
+  "guidance": {
+   "revenue_growth": null,
+   "revenue": null,
+   "ebitda_margin": null,
+   "eps": null,
+   "basis": null,
+   "status": "none",
+   "quote": "通期業績予想は非開示。Q3: 売上¥2,500bn, 営業益¥1,995bn. Capex ¥450–480bn/yr FY27-29 reaffirmed.",
+   "source": "決算短信/TDnet & Nikkei, 2026-10-30; Kioxia Investor Day / EE Times Japan, Jun–Nov 2026"
+  },
+  "consensus": {
+   "revenue_growth_fy1": 0.03265,
+   "eps_fy1": 3515.0,
+   "as_of": "2026-11",
+   "source": "Simply Wall St (16 analysts); Stockopedia; Nikkei QUICK"
+  },
+  "guidance_vs_consensus_pct": null,
+  "track_record": "No annual guidance history (通期非開示). Q3 FY3/27 issued 2026-10-30; capex reaffirmed. No prior beat/miss bias.",
+  "estimates": {
+   "bear": {
+    "revenue_growth_fy1": 0.0264,
+    "revenue_growth_fy2": 0.02,
+    "ebitda_margin_fy1": 0.62,
+    "ebitda_margin_fy2": 0.45,
+    "eps_fy1": 2750.0,
+    "eps_fy2": 2200.0
+   },
+   "base": {
+    "revenue_growth_fy1": 0.0327,
+    "revenue_growth_fy2": 0.15,
+    "ebitda_margin_fy1": 0.75,
+    "ebitda_margin_fy2": 0.62,
+    "eps_fy1": 3515.0,
+    "eps_fy2": 3900.0
+   },
+   "bull": {
+    "revenue_growth_fy1": 0.0362,
+    "revenue_growth_fy2": 0.28,
+    "ebitda_margin_fy1": 0.79,
+    "ebitda_margin_fy2": 0.7,
+    "eps_fy1": 4100.0,
+    "eps_fy2": 4500.0
+   }
+  },
+  "rationale": "No FY guidance (non-disclosure). Base = consensus ¥9,970bn rev (327% YoY off FY3/26 ¥2,337.6bn) & S&P EBITDA mid ¥7.5tn (75% margin). Bear = faster NAND price normalization post-peak cycle, rev to ¥8.5tn. Bull extends peak pricing on enterprise SSD/LTA demand. FY+2: thin data; LTA 50% and SSD 15-17% targets support mid-teens growth but margin compression risk as capex ¥470bn/yr adds supply.",
+  "confidence": "MEDIUM",
+  "citations": [
+   "決算短信/TDnet, 2026-10-30",
+   "Nikkei (通期予想非開示; Q3 guide), 2026-10-30",
+   "Kioxia Investor Day Q&A, 2026-06-02",
+   "EE Times Japan (capex reaffirm), Nov 2026",
+   "S&P Global Ratings (EBITDA est FY3/27), Jun 2026",
+   "Simply Wall St / Stockopedia consensus, Nov 2026",
+   "TrendForce (LTA 50%), Jul 2026",
+   "Quartr (bit growth high-teens), Oct 2026"
+  ]
+ },
+ "payload_guidance_estimates": {
+  "applied": true,
+  "scope_checks": [
+   {
+    "check": "research growth vs street",
+    "ok": false,
+    "detail": "research FY+1 revenue growth +3.3% vs street +326.8% (12 analysts): check whether the research quoted a segment's growth as the company's"
+   }
+  ],
+  "channel": {
+   "explicit": [
+    0.0327,
+    0.15
+   ],
+   "explicit_years": 2,
+   "fade_years": 4,
+   "engine_year1": 0.15,
+   "schedule": [
+    0.0327,
+    0.15,
+    0.125,
+    0.1,
+    0.075,
+    0.05,
+    0.025,
+    0.025,
+    0.025,
+    0.025
+   ],
+   "confidence": "MEDIUM",
+   "source": "guidance forecast (Platform & network scale)"
+  },
+  "consensus": {
+   "revenue_growth_fy1": 0.03265,
+   "eps_fy1": 3515.0,
+   "as_of": "2026-11",
+   "source": "Simply Wall St (16 analysts); Stockopedia; Nikkei QUICK"
+  }
+ },
+ "street_consensus": {
+  "source": "FMP analyst estimates",
+  "fy1_period": "2027-03-31",
+  "fy2_period": "2028-03-31",
+  "eps": {
+   "fy1": 3475.87221,
+   "fy2": 4983.88431,
+   "ntm": 4475.020541827515
+  },
+  "revenue": {
+   "fy1": 9976922127529.0,
+   "fy2": 13473203147765.0,
+   "ntm": 12293417697404.734
+  },
+  "analyst_count_eps": 12,
+  "analyst_count_revenue": 12,
+  "ntm_elapsed_share": 0.6626
+ },
+ "revenue_base": 2337628000000.0,
+ "shares_outstanding": 1621805134.412372,
+ "base_projection_year1": {
+  "year_label": "Yr 1",
+  "revenue": 2414068435600.0,
+  "growth_pct": 0.0327,
+  "fcf_margin": 0.216114,
+  "wacc": 0.09915,
+  "fcf": 260142244784.9582,
+  "flow_fraction": 0.49863,
+  "discount_factor": 0.9767060614415488,
+  "discount_factor_end": 0.9539547304566627,
+  "pv_fcf": 254082507318.4798,
+  "reinvest_margin_deduction": 0.0,
+  "below_fcf_floor": false
+ },
+ "guidance_forecast_year1": {
+  "year": 1,
+  "revenue": 2414068435600.0,
+  "growth": 0.03269999999999995,
+  "ebit_margin": 0.3055991714678298,
+  "ebit": 737737313786.0,
+  "net_income": 453322863144.2387,
+  "eps": 279.51746700351333,
+  "ufcf": 521712789324.10205,
+  "fcf_margin": 0.21611350433585946,
+  "capex": 312826000000.0,
+  "capex_growth": 0.0,
+  "delta_nwc": 0.0,
+  "phase": "guided"
+ },
+ "history": {
+  "non_operating_ratio": -0.010765184294740566,
+  "non_operating_ratio_used": 0.0,
+  "revenue": 2337628000000.0,
+  "ebit": 866323000000.0,
+  "ebit_margin": 0.3705991714678298,
+  "da": 312826000000.0,
+  "da_pct_revenue": 0.13382197680725932,
+  "capex": 281062000000.0,
+  "net_income": 554490000000.0,
+  "interest": 96708000000.0,
+  "shares": 1648383000.0,
+  "tax_rate": 0.29282038528494636,
+  "tax_rate_source": "history",
+  "capex_alpha": 0.0,
+  "capex_alpha_n": 2,
+  "nwc_intensity": 0.0,
+  "nwc_n": 0,
+  "buyback_median": 322998000000.0,
+  "roic_median": 0.10088071494484625,
+  "years": 5,
+  "fy0": 2026
+ }
+}

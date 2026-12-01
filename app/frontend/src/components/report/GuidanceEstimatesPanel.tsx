@@ -82,6 +82,42 @@ function amountBn(v: number | null | undefined): string {
   if (v == null || !isFinite(v)) return '—';
   return (v / 1e9).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
+/** A filed amount in full currency units (TDnet), shown in billions with its currency. */
+function amountBnRange(r: { low?: number | null; mid?: number | null; high?: number | null; currency?: string | null } | null | undefined): string {
+  if (!r) return '—';
+  const body = range(r, (v) => (v == null ? '—' : `${amountBn(v)}bn`));
+  return body === '—' ? body : `${body}${r.currency ? ` ${r.currency}` : ''}`;
+}
+
+/** Owner, 2026-12-01: the margin and EPS that reached DCF years 1-2, or why not. */
+function MarginCarry({ mc }: { mc: NonNullable<GuidanceEstimates['margin_carry']> }) {
+  const years = mc.years ?? [];
+  const eps = mc.eps ?? [];
+  return (
+    <div className="mt-3 text-[13px]">
+      <span className={LABEL_CLS}>Margin and EPS in DCF years 1–2</span>
+      {years.length ? (
+        <ul className="mt-1 space-y-0.5 tabular-nums text-foreground/85">
+          {years.map((y) => (
+            <li key={y.year}>
+              Y{y.year} carries the {y.fy} {y.basis === 'EBITDA margin' ? `EBITDA margin ${margin(y.estimate)}` : `EPS ${num(y.estimate)}`} → EBIT margin {margin(y.ebit_margin)}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {eps.length ? (
+        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 tabular-nums text-muted-foreground">
+          {eps.map((e) => (
+            <span key={e.year}>
+              {e.fy} EPS est. {num(e.estimate)} · model {num(e.model)}{e.gap != null ? ` (${pct(e.gap)})` : ''}{e.basis ? ` · ${e.basis}` : ''}
+            </span>
+          ))}
+        </div>
+      ) : null}
+      {mc.reason ? <ClampText text={`${mc.carried ? 'Partly carried' : 'Not carried'}: ${mc.reason}`} lines={2} className="mt-1 text-muted-foreground" /> : null}
+    </div>
+  );
+}
 
 /** Model checks: failures and flags shown, passes folded into one line. */
 function Checks({ invariants, flags }: { invariants: NonNullable<GuidanceForecast['invariants']>; flags: string[] }) {
@@ -247,20 +283,27 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
   const explicitYears = ch?.explicit_years ?? 0;
   const fadeYears = ch?.fade_years ?? 0;
   const canWork = !!runId && !!ticker && !!(dcfRange?.forecast_context || forecast);
+  // Owner, 2026-12-01: the scope gate set the research aside and years 1-2 ran on street consensus.
+  const sf = block.street_fallback;
+  const streetRan = !!sf?.applied;
+  const filed = g.status === 'filed';
+  const mc = block.margin_carry;
 
   return (
     <Card className="p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <div className={LABEL_CLS}>Management guidance → estimates</div>
           <div className="mt-1 text-[15px] font-medium text-foreground">
-            {block.applied ? `Drives DCF years 1–${explicitYears}` : 'Not used in the DCF'}
+            {block.applied ? `Drives DCF years 1–${explicitYears}`
+              : streetRan ? `Research estimates not used · DCF years 1–${explicitYears} run on street consensus`
+                : 'Not used in the DCF'}
           </div>
           {block.applied
             ? <div className="text-[13px] text-muted-foreground">Fades onto the engine path by year {explicitYears + fadeYears + 1}</div>
-            : <ClampText text={block.not_applied_reason ?? 'the DCF did not use it'} lines={2} className="text-[13px] text-muted-foreground" />}
+            : <ClampText text={block.not_applied_reason ?? 'the DCF did not use it'} lines={3} className="text-[13px] text-muted-foreground" />}
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="outline" className="text-xs">confidence {block.confidence ?? '—'}</Badge>
           {g.status && g.status !== 'none' ? <Badge variant="outline" className="text-xs">guidance {g.status}</Badge> : null}
           {block.as_of ? <span className="text-xs text-muted-foreground">as of {block.as_of}</span> : null}
@@ -270,12 +313,16 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
       {/* 1. Guidance as stated vs consensus */}
       <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-[13px] sm:grid-cols-2">
         <div>
-          <div className={LABEL_CLS}>Guidance ({fy1})</div>
+          <div className={LABEL_CLS}>{filed ? `Company forecast, filed (${fy1})` : `Guidance (${fy1})`}</div>
           <dl className="mt-1 space-y-1 tabular-nums">
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Revenue growth</dt><dd>{range(g.revenue_growth, pct)}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Revenue</dt><dd>{amountRange(g.revenue)}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">EBITDA / op. margin</dt><dd>{range(g.ebitda_margin, margin)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Revenue</dt><dd>{filed ? amountBnRange(g.revenue) : amountRange(g.revenue)}</dd></div>
+            {g.operating_income ? <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Operating income</dt><dd>{amountBnRange(g.operating_income)}</dd></div> : null}
+            {g.operating_margin
+              ? <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Operating margin</dt><dd>{range(g.operating_margin, margin)}</dd></div>
+              : <div className="flex justify-between gap-3"><dt className="text-muted-foreground">EBITDA / op. margin</dt><dd>{range(g.ebitda_margin, margin)}</dd></div>}
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">EPS{g.eps?.currency ? ` (${g.eps.currency})` : ''}</dt><dd>{range(g.eps, (v) => num(v))}</dd></div>
+            {g.dps ? <div className="flex justify-between gap-3"><dt className="text-muted-foreground">DPS{g.dps.currency ? ` (${g.dps.currency})` : ''}</dt><dd>{range(g.dps, (v) => num(v))}</dd></div> : null}
             {g.basis ? <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Basis</dt><dd>{g.basis}</dd></div> : null}
           </dl>
         </div>
@@ -287,9 +334,19 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Guidance vs cons.</dt><dd>{pct(block.guidance_vs_consensus_pct)}</dd></div>
             {c.as_of ? <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Consensus as of</dt><dd>{c.as_of}</dd></div> : null}
           </dl>
+          {c.eps_fy1_note ? <ClampText text={`EPS: ${c.eps_fy1_note}`} lines={2} className="mt-1 text-xs text-muted-foreground" /> : null}
         </div>
       </div>
-      {g.quote ? (
+      {filed ? (
+        <div className="mt-2 text-[13px] text-muted-foreground">
+          Source: {g.source ?? 'TDnet 決算短信'}
+          {g.revised ? ' · revised this quarter' : ''}
+          {block.filed_forecast?.replaced_guidance_source ? ` · replaces web-derived guidance (${block.filed_forecast.replaced_guidance_source})` : ''}
+          {g.url ? <> · <a href={g.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">XBRL</a></> : null}
+          {g.pdf_url ? <> · <a href={g.pdf_url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">PDF</a></> : null}
+          {block.filed_forecast?.revenue_growth_note ? <ClampText text={block.filed_forecast.revenue_growth_note} lines={2} className="mt-0.5 text-xs" /> : null}
+        </div>
+      ) : g.quote ? (
         <ClampText text={`“${g.quote}”${g.source ? ` — ${g.source}` : ''}`} lines={2} className="mt-2 text-[13px] italic leading-snug text-muted-foreground" />
       ) : null}
 
@@ -298,7 +355,9 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
         <table className="w-full text-[13px] tabular-nums">
           <thead>
             <tr className="whitespace-nowrap text-xs uppercase tracking-[0.08em] text-muted-foreground/70">
-              <th className="pb-1.5 text-left font-medium">Model estimate</th>
+              <th className="pb-1.5 text-left font-medium">
+                {streetRan ? `Street consensus (${sf?.source ?? 'FMP'}, ${sf?.analysts ?? '?'} analysts) — applied` : 'Model estimate'}
+              </th>
               {SCENARIOS.map((s) => <th key={s} className="pb-1.5 text-right font-medium">{s}</th>)}
             </tr>
           </thead>
@@ -312,6 +371,25 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
           </tbody>
         </table>
       </div>
+      {block.research_estimates && Object.keys(block.research_estimates).length ? (
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-[13px] tabular-nums text-muted-foreground">
+            <thead>
+              <tr className="whitespace-nowrap text-xs uppercase tracking-[0.08em] text-muted-foreground/70">
+                <th className="pb-1.5 text-left font-medium">Research estimate — not applied</th>
+                {SCENARIOS.map((s) => <th key={s} className="pb-1.5 text-right font-medium">{s}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              <EstimateRow label={`Revenue growth ${fy1}`} rows={block.research_estimates} field="revenue_growth_fy1" fmt={pct} />
+              <EstimateRow label={`Revenue growth ${fy2}`} rows={block.research_estimates} field="revenue_growth_fy2" fmt={pct} />
+              <EstimateRow label={`EBITDA margin ${fy1}`} rows={block.research_estimates} field="ebitda_margin_fy1" fmt={margin} />
+              <EstimateRow label={`EPS ${fy1}`} rows={block.research_estimates} field="eps_fy1" fmt={(v) => num(v)} />
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+      {mc ? <MarginCarry mc={mc} /> : null}
 
       {/* 3. How the DCF used it */}
       {ch?.schedule?.length ? (
@@ -325,7 +403,7 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
             ))}
           </div>
           <div className="mt-1 text-xs">
-            Bold = from guidance · engine Y1 was {pct(ch.engine_year1)}
+            Bold = {streetRan ? 'from street consensus' : filed ? 'from the filed forecast and the model' : 'from guidance'} · engine Y1 was {pct(ch.engine_year1)}
           </div>
         </div>
       ) : null}
