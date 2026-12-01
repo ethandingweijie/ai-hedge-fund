@@ -674,6 +674,11 @@ PINNED_ENV = {
     "CAPM_LIVE_RF": "off",
     # Owner, 2026-11-25 (moat): the ROIC history fetch (FMP key metrics) is a call the fixtures hold no record of.
     "MOAT_HISTORY": "off",
+    # Filing value plan P0 (2026-12-01): SEC companyfacts / TDnet XBRL reads are calls the fixtures hold no record
+    # of, and a replay must not move with what a filer publishes next. The DCF reads filed facts only from state,
+    # which a fixture does not carry, so the reconciliation is `not_run` and the overrides switch stays off.
+    "FILING_FACTS": "off",
+    "RECONCILE_OVERRIDE": "off",
     "PYTHONUTF8": "1",
 }
 

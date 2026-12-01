@@ -173,12 +173,53 @@ def check_accepted_inputs(inputs_used: list[dict], run_date: Optional[str]) -> l
     return out
 
 
+_FILED_LABELS = {"revenue": "revenue matches the company's filing",
+                  "net_income": "net income matches the company's filing",
+                  "equity": "shareholders' equity matches the company's filing",
+                  "shares": "the per-share divisor matches the filed shares outstanding"}
+
+
+def check_filed_figures(filing_reconciliation: Optional[dict]) -> list[dict]:
+    """The filed-figure comparison (src/filings/reconcile.py, 2026-12-01) as checks in this list's shape.
+
+    Only the fields that were actually compared become checks: a figure with no filed counterpart for the same
+    period and basis is not a check that ran. flag / unit_defect / withhold -> fail (a stated data limitation);
+    override -> warn (corrected, disclosed); ok -> pass."""
+    out: list[dict] = []
+    fr = filing_reconciliation or {}
+    doc = fr.get("form") or fr.get("source") or "filing"
+    for field, r in (fr.get("fields") or {}).items():
+        st = (r or {}).get("status")
+        if st in (None, "not_run", "not_comparable"):
+            continue
+        status = {"ok": "pass", "override": "warn"}.get(st, "fail")
+        when = r.get("period_end") or r.get("as_of") or ""
+        detail = (f"FMP {r.get('fmp')!s} vs filed {r.get('filed')!s} ({doc}{' ' + str(when) if when else ''}"
+                  f"{', ' + format(r['diff_pct'], '.2f') + '% apart' if isinstance(r.get('diff_pct'), (int, float)) else ''})")
+        if field != "shares" and isinstance(r.get("fmp"), (int, float)) and isinstance(r.get("filed"), (int, float)):
+            detail = (f"FMP {r['fmp'] / 1e6:,.1f}m vs filed {r['filed'] / 1e6:,.1f}m ({doc}"
+                      f"{' ' + str(when) if when else ''}, {r.get('diff_pct', 0):.2f}% apart)")
+        elif field == "shares" and isinstance(r.get("filed"), (int, float)):
+            _c = r.get("fmp_compared") or r.get("fmp")
+            detail = (f"{(_c or 0) / 1e6:,.1f}m vs {r['filed'] / 1e6:,.1f}m filed ({doc}"
+                      f"{', as of ' + str(when) if when else ''}, {r.get('diff_pct', 0):.2f}% apart)")
+        if r.get("note"):
+            detail += f": {r['note']}"
+        out.append(_check(_FILED_LABELS.get(field, field), status, detail, field=field, filed_status=st,
+                          gap=(r.get("diff_pct") / 100.0 if isinstance(r.get("diff_pct"), (int, float)) else None)))
+    return out
+
+
 def reconcile(row: dict, *, shares: Optional[float], run_date: Optional[str] = None,
-              interest_is_cost: bool = False, inputs_used: Optional[list[dict]] = None) -> dict:
-    """{'checks': [...], 'failed': n, 'run': n, 'flags': [...]} for the run's key inputs."""
+              interest_is_cost: bool = False, inputs_used: Optional[list[dict]] = None,
+              filing_reconciliation: Optional[dict] = None) -> dict:
+    """{'checks': [...], 'failed': n, 'run': n, 'flags': [...]} for the run's key inputs.
+
+    `filing_reconciliation` (src/filings/reconcile.py) adds the FMP-vs-filed comparisons as checks."""
     checks = [check_bvps(row, shares), check_net_debt(row),
               check_ebitda_bridge(row, interest_is_cost), check_dividends(row, shares),
-              check_freshness(row, run_date), *check_accepted_inputs(inputs_used or [], run_date)]
+              check_freshness(row, run_date), *check_accepted_inputs(inputs_used or [], run_date),
+              *check_filed_figures(filing_reconciliation)]
     failed = [c for c in checks if c["status"] == "fail"]
     warned = [c for c in checks if c["status"] == "warn"]
     return {"checks": checks, "failed": len(failed), "warned": len(warned),

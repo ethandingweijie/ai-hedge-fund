@@ -644,7 +644,7 @@ def run_advanced_pipeline(
         _f_intel  = _ctx_submit(_front_ex, _timed_call, "2_5_intelligence",
                                 _run_intelligence_agents_parallel, _st_intel)
         _f_edgar  = _ctx_submit(_front_ex, _timed_call, "2_7_edgar_hkex",
-                                run_edgar_hkex_resolver, _st_edgar)
+                                _edgar_and_filing_facts, _st_edgar)
         # L2: 5th leg — the one freshness web search runs CONCURRENTLY with
         # the four research legs instead of sequentially after them. It needs
         # only _prior_reports (built in the pre-block 2_8) and writes no
@@ -875,6 +875,14 @@ def run_advanced_pipeline(
         print('='*60)
         with _timed("3_deep_research_router"):
             state = run_data_router(state)
+        # Owner D1 (2026-12-01): a citation is verified only when its number matches a filed figure.
+        try:
+            from src.filings.verify import apply_to_state as _cite_honesty
+            _cv = _cite_honesty(state)
+            if _cv:
+                print(f"  [citations] verification: {_cv}")
+        except Exception as _cv_err:                              # noqa: BLE001
+            print(f"  [citations] verification skipped: {_cv_err!r}")
         # Emit comprehensive partial_data so the frontend populates Valuation
         # Key Metrics + Commentary cards mid-run (2026-04-25).
         # Previous emit only surfaced the raw deep_research text + citations,
@@ -976,6 +984,11 @@ def run_advanced_pipeline(
                               f"({type(_bm_err).__name__}: {_bm_err}) — falling back to specialist")
                 if not _merged_ok:
                     state = run_industry_specialist(state)
+        try:                                   # D1 again: the specialist merges its own footnotes into the registry
+            from src.filings.verify import apply_to_state as _cite_honesty
+            _cite_honesty(state)
+        except Exception:                                         # noqa: BLE001
+            pass
         brief_lines = state["data"].get("industry_brief", "").splitlines()
         for line in brief_lines[:80]:
             print(f"  {line}")
@@ -1805,6 +1818,10 @@ def run_advanced_pipeline(
             # Partial FMP statement fetches during this run, per ticker
             # (src.tools.api.statement_gaps); also in data_limitations.
             "fmp_data_gaps":      _fmp_data_gaps,
+            # Filing value plan P0: the filed figures read this run (SEC companyfacts / TDnet XBRL), and the
+            # citation verification counts under D1. The comparison itself is dcf_range[t].input_reconciliation.
+            "filing_facts":       state["data"].get("filing_facts", {}),
+            "citation_verification": state["data"].get("citation_verification", {}),
             "analyst_signals":    state["data"]["analyst_signals"],
             "macro_regime":       state["data"].get("macro_regime"),
             "sector":             state["data"].get("sector"),
@@ -2027,6 +2044,25 @@ def _merge_front_block(router_state: AgentState, macro_state: AgentState,
         if _k in intel_state["data"]:
             state["data"][_k] = intel_state["data"][_k]
     state["data"]["edgar_filing_refs"] = edgar_state["data"].get("edgar_filing_refs", {})
+    state["data"]["filing_facts"] = edgar_state["data"].get("filing_facts", {})
+    return state
+
+
+def _edgar_and_filing_facts(state: AgentState) -> AgentState:
+    """Phase 2.7 (filing refs) then 2.7b (filed facts, src/filings/phase.py) on the same front-block leg.
+
+    The facts read the refs (a TDnet ref carries the XBRL zip URL), so they run after them, on the edgar copy of
+    the state and in parallel with the other front-block legs. 2.7b is soft-fail and FILING_FACTS=off skips it:
+    a failure leaves filing_facts empty and the run proceeds on FMP alone."""
+    state = run_edgar_hkex_resolver(state)
+    try:
+        from src.filings.phase import run_filing_facts
+        _t0 = time.perf_counter()
+        state = run_filing_facts(state)
+        print(f"  [timing] 2_7b_filing_facts: {time.perf_counter() - _t0:.1f}s")
+    except Exception as exc:                                   # noqa: BLE001 -- a filing read never fails a run
+        print(f"  [filing_facts] skipped: {exc!r}")
+        state["data"].setdefault("filing_facts", {})
     return state
 
 

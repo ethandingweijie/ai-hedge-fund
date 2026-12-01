@@ -4384,6 +4384,30 @@ class _Book:
         for f in (self.scen("base").get("forward_flags") or []):
             if any(k in str(f) for k in ("FAILED", "did not build", "DEGRADED", "not compatible")):
                 run_gaps.append(("This run", str(f)[:400], "Engine flag", "Medium"))
+        # Filing value plan P0 (2026-12-01): FMP against the company's filing. Differences are gaps; every
+        # compared field is listed on the Checks tab as information (outside the master flag: the workbook's
+        # checks are its own arithmetic, this is the data provider's).
+        _fr = self.dr.get("input_reconciliation") or {}
+        _doc = _fr.get("form") or _fr.get("source") or "filing"
+        for _fld, _r in (_fr.get("fields") or {}).items():
+            _st = (_r or {}).get("status")
+            if _st in (None, "not_run"):
+                continue
+            _lab = {"revenue": "Revenue", "net_income": "Net income", "equity": "Shareholders' equity",
+                    "shares": "Shares (per-share divisor)"}.get(_fld, _fld)
+            _when = _r.get("period_end") or _r.get("as_of") or ""
+            _dp = _r.get("diff_pct")
+            _desc = (f"Filed-figure check, {_lab}: FMP vs {_doc} {_when}".rstrip()
+                     + (f" ({_dp:.2f}% apart)" if isinstance(_dp, (int, float)) else "")
+                     + (f" -- {_r.get('note')}" if _r.get("note") else ""))
+            self.info_checks.append(("Filed figures", _desc[:200], str(_st)))
+            if _st in ("flag", "unit_defect", "withhold", "override"):
+                run_gaps.append(("Filed figures", _desc[:400],
+                                 {"withhold": "Per-share figures withheld (share count does not tie to the filing)",
+                                  "unit_defect": "A unit error in the provider's figure",
+                                  "override": "The filed figure replaced the provider's"}.get(
+                                     _st, "Disclosed; the valuation uses the provider's figure"),
+                                 "High" if _st in ("withhold", "unit_defect") else "Medium"))
         sh.header(4, ["Area", "Gap", "Impact", "Severity"])
         r = 5
         for area, gap, impact, sev in run_gaps + gaps + self._structural_gaps():
