@@ -118,7 +118,8 @@ def _year(s) -> Optional[int]:
 # ── assumptions ──────────────────────────────────────────────────────────────
 
 def bank_assumptions(opening: dict, bank_metrics: Optional[dict], block: Optional[dict], *, coe: Optional[float] = None,
-                     target_roe: Optional[float] = None, cet1_target: Optional[float] = None) -> dict:
+                     target_roe: Optional[float] = None, cet1_target: Optional[float] = None,
+                     filed: Optional[dict] = None) -> dict:
     """Each assumption from the first source that has it: family guidance → bank-metrics extraction → audited line items → default."""
     bm = bank_metrics or {}
     fam = (((block or {}).get("family_metrics") or {}).get("bank")) or {}
@@ -173,7 +174,10 @@ def bank_assumptions(opening: dict, bank_metrics: Optional[dict], block: Optiona
     tax_hist = None
     if opening.get("pretax") and opening.get("tax") is not None and opening["pretax"] > 0:
         tax_hist = abs(opening["tax"]) / opening["pretax"]
-    pick("tax_rate", "income tax", (tax_hist, "line items: tax / pre-tax"), bounds=cfg["tax_rate_bounds"], default=cfg["tax_rate_default"])
+    # Owner, 2026-12-02 (HSBC, option B): the bank's own filing first (src/filings/bank_income.filed_bank_inputs).
+    _filed = filed or {}
+    pick("tax_rate", "income tax", ((_filed.get("tax_rate") or {}).get("value"), (_filed.get("tax_rate") or {}).get("source") or "filing"),
+         (tax_hist, "line items: tax / pre-tax"), bounds=cfg["tax_rate_bounds"], default=cfg["tax_rate_default"])
     # Plan IN2 (2026-10-04): the bank's own payout from the filing (ordinary and special dividends per
     # share x shares over net income) before the 40% default -- DBS runs a capital-return programme.
     _dps, _sh, _ni = _f(opening.get("dps")), _f(opening.get("shares")), _f(opening.get("net_income"))
@@ -184,7 +188,12 @@ def bank_assumptions(opening: dict, bank_metrics: Optional[dict], block: Optiona
          (payout_hist, "line items: dividends per share x shares / net income"), bounds=cfg["payout_bounds"], default=0.40)
     pick("cet1_target", "the capital constraint on distributions", (fam.get("cet1_target"), "guidance: CET1 target"), (cet1_target, "profile calibration: target CET1"), bounds=(0.06, 0.25), default=cfg["cet1_target_default"])
     pick("cet1_ratio_opening", "opening CET1 ratio", (bm.get("cet1_ratio"), "bank metrics: CET1"), bounds=(0.04, 0.30), default=a["cet1_target"]["value"])
-    a["loan_share_of_assets"] = _src(cfg["loan_share_of_assets"], "default (PROPOSED)", "loans for the credit-cost charge")
+    _fl = (_filed.get("loan_share_of_assets") or {}).get("value")
+    if _fl is not None and 0.05 <= float(_fl) <= 0.95:
+        a["loan_share_of_assets"] = _src(float(_fl), _filed["loan_share_of_assets"].get("source") or "filing",
+                                         "loans for the credit-cost charge")
+    else:
+        a["loan_share_of_assets"] = _src(cfg["loan_share_of_assets"], "default (PROPOSED)", "loans for the credit-cost charge")
     a["earning_asset_share"] = _src(cfg["earning_asset_share"], "default (PROPOSED)", "earning assets for NII")
     a["cet1_capital_share_of_equity"] = _src(cfg["cet1_capital_share_of_equity"], "default (PROPOSED)", "CET1 capital from equity")
     a["buyback_annual"] = _src(0.0, "default: none unless guided", "share repurchases")

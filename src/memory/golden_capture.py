@@ -684,6 +684,9 @@ PINNED_ENV = {
     # Owner, 2026-12-01 (filing plan P0-4): the TDnet 決算短信 forecast is a download (and a store read) the fixtures
     # hold no record of; no golden name is Japanese, and a replay must not reach the network.
     "TDNET_FORECAST": "off",
+    # Owner, 2026-12-02 (HSBC, option B): a bank's filed total income / loan book / tax rate are SEC companyfacts
+    # reads the fixtures hold no record of; a replay must not reach the network or move with the next 20-F.
+    "BANK_FILED_TOTAL_INCOME": "off",
     "PYTHONUTF8": "1",
 }
 

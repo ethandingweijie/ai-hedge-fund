@@ -16905,6 +16905,22 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         _bm_ti, _bm_ti_why = _bti_series(series)[-1]
                     except Exception as _bti_exc:                # noqa: BLE001
                         _bm_ti, _bm_ti_why = None, f"total income series failed ({type(_bti_exc).__name__})"
+                # Owner request, 2026-12-02 (HSBC): when the provider's figure is withheld, the bank's own FILED total
+                # income for the same fiscal year (SEC company facts, e.g. IFRS RevenueAndOperatingIncome = net
+                # operating income before credit losses) opens the model instead. Same year only, filing currency only,
+                # converted at this run's FX rate. BANK_FILED_TOTAL_INCOME=off restores the withhold.
+                if _bm_kind == "bank" and not _bm_ti:
+                    try:
+                        from src.filings import bank_income as _bank_inc
+                        _bft = _bank_inc.filed_total_income(ticker, str(most_recent.get("report_period") or "")[:10])
+                        if _bft and str(_bft.get("unit") or "").upper() == str(reported_currency or "").upper():
+                            _bm_ti = float(_bft["value"]) * float(fx_rate or 1.0)
+                            ticker_forward_flags.append(
+                                f"Bank total income from the filing: {_bft['concept']} {_bft['value'] / 1e9:,.2f}bn "
+                                f"{_bft['unit']} for the year to {_bft['end']} ({_bft['form']}, accession {_bft['accn']}); "
+                                f"the provider's figure is withheld ({_bm_ti_why or 'not derivable'})")
+                    except Exception as _bft_exc:            # noqa: BLE001 -- a filing read never fails a run
+                        print(f"  [bank-income] {ticker}: filed total income failed: {_bft_exc}")
                 if _bm_kind == "bank" and not _bm_ti:
                     _bm_open = None
                     ticker_forward_flags.append(
@@ -16921,8 +16937,16 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                             _bm_open, ((state["data"].get("insurance_metrics_all") or {}).get(ticker) or {}), _guid_est or {},
                             coe=_bm_ggm.get("coe"))
                     else:
+                        # Owner, 2026-12-02 (HSBC, option B): the filing's loan book and tax rate for the same year,
+                        # before the 55% loans-to-assets default and the provider's tax lines.
+                        try:
+                            from src.filings import bank_income as _bank_inc2
+                            _bm_filed = _bank_inc2.filed_bank_inputs(ticker, str(most_recent.get("report_period") or "")[:10])
+                        except Exception:                    # noqa: BLE001
+                            _bm_filed = {}
                         _bm_a = _bmod.bank_assumptions(_bm_open, _bm_override, _guid_est or {}, coe=_bm_ggm.get("coe"),
-                                                       target_roe=_bank_cfg.get("target_roe"), cet1_target=_bank_cfg.get("target_cet1"))
+                                                       target_roe=_bank_cfg.get("target_roe"), cet1_target=_bank_cfg.get("target_cet1"),
+                                                       filed=_bm_filed)
                     for _sc in ("bear", "base", "bull"):
                         _bm_out = (_bmod.build_insurer if _bm_kind == "insurer" else _bmod.build_bank)(_bm_open, _bm_a, scenario=_sc)
                         if _bm_out and not _bm_out.get("skipped"):
