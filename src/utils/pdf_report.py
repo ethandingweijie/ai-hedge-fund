@@ -3382,6 +3382,9 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
             attribution = " · ".join(p for p in attribution_parts if p)
             if src_type and src_type not in ("knowledge_base", "web_search"):
                 attribution = f"({src_type}) {attribution}"
+            # Owner D1 (2026-12-01): only a figure matched to the company's filing is marked as such.
+            if fn.get("verification") == "matched_filing":
+                attribution = f"{attribution} · figure matches the filing"
 
             # Build body: claim + optional quote
             body_parts = [claim] if claim else []

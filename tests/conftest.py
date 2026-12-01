@@ -76,6 +76,9 @@ def _strip_live_api_keys():
     """Remove real keys leaked into the process env by import-time dotenv
     loads (collection imports production modules before any test runs)."""
     removed = {k: os.environ.pop(k) for k in _SENSITIVE_ENV_KEYS if k in os.environ}
+    # Filing value plan P0: the filed-facts phase (SEC companyfacts, TDnet XBRL) is off unless a test turns it on;
+    # its own tests mock HTTP and set FILING_FACTS=on through monkeypatch.
+    os.environ.setdefault("FILING_FACTS", "off")
     if removed:
         print(
             "\n[conftest] stripped live keys leaked by import-time load_dotenv: "

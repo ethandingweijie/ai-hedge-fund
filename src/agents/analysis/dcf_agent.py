@@ -14143,6 +14143,41 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 _ba_flag += "; convertible preferred counted in the shares, not deducted in the bridge"
             most_recent["_shares_override_flag"] = _ba_flag
 
+        # Filing value plan P0 (owner D3, 2026-12-01): FMP's revenue, net income, equity and the share count this
+        # valuation divides by, against the company's own filing (state["data"]["filing_facts"], src/filings/),
+        # in the reporting currency, before any FX conversion. Flag-only for the money figures unless
+        # RECONCILE_OVERRIDE is on; a share count >15% from the filed outstanding count with no known explanation
+        # withholds the per-share figures (below, through the unrated path).
+        _filing_recon: dict = {"status": "not_run", "fields": {}, "flags": [], "withhold": None}
+        try:
+            _ff = ((state["data"].get("filing_facts") or {}).get(ticker))
+            if _ff:
+                from src.filings.reconcile import reconcile as _filing_reconcile
+                _filing_recon = _filing_reconcile(
+                    most_recent, _ff, ticker=ticker, reported_currency=reported_currency,
+                    shares=shares, shares_source=_shares_source,
+                    shares_dilution=(_dilution if _shares_source == "quote_current_diluted" else None))
+                for _fld, _fv in (_filing_recon.get("overrides") or {}).items():
+                    if not isinstance(_fv, (int, float)):
+                        continue
+                    if _fld == "revenue":
+                        most_recent["revenue"] = float(_fv)
+                        revenue_base = float(_fv)
+                    elif _fld == "net_income":
+                        most_recent["net_income"] = float(_fv)
+                    elif _fld == "equity":
+                        for _ek in ("shareholders_equity", "total_equity"):
+                            if most_recent.get(_ek) is not None:
+                                most_recent[_ek] = float(_fv)
+                    elif _fld == "shares":
+                        shares = float(_fv)
+                        _shares_source = f"filed:{_filing_recon.get('doc_id')}"
+                if _filing_recon.get("flags"):
+                    print(f"  [filing-check] {ticker}: " + " | ".join(_filing_recon["flags"])[:600])
+        except Exception as _fr_exc:                       # noqa: BLE001 -- a check must never fail a run
+            _filing_recon = {"status": "error", "fields": {}, "flags": [], "withhold": None,
+                             "error": str(_fr_exc)[:200]}
+
         # ── FX Conversion (ADR / cross-listed tickers) ───────────────────
         # Some tickers trade on US exchanges (ADRs or direct listings) but
         # report financials in their home currency (e.g. BABA/BIDU in CNY,
@@ -21577,6 +21612,10 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 _lst_ccy = "HKD" if _is_hk else (locals().get("_target_ccy") or _output_currency)
                 _verdict = _ccy_verdict(_output_currency, _lst_ccy, reported_currency,
                                         _base_sr.get("intrinsic_value"), _spot_price)
+            if not _verdict:
+                # Owner D3 (2026-12-01): the per-share divisor is >15% from the filed outstanding count with no
+                # known explanation (src/filings/reconcile.py).
+                _verdict = (_filing_recon or {}).get("withhold")
             if not _verdict:                     # D-CN-6: A-share life insurer without an accepted EV input
                 from src.markets.china import ev_withhold_verdict as _cn_ev
                 _verdict = _cn_ev(ticker, profile_name, _base_sr)
@@ -21627,7 +21666,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             _input_checks = _irc.reconcile(
                 most_recent, shares=shares, run_date=end_date,
                 interest_is_cost=bool(_interest_heavy(series)),
-                inputs_used=_accepted_inputs_used(ticker))
+                inputs_used=_accepted_inputs_used(ticker),
+                filing_reconciliation=_filing_recon)
             if _input_checks["flags"] and isinstance(scenario_results.get("base"), dict):
                 scenario_results["base"].setdefault("forward_flags", []).extend(_input_checks["flags"])
         except Exception as _irc_exc:                       # noqa: BLE001 -- a check must never fail a run
@@ -21636,6 +21676,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         dcf_range[ticker] = {
             **scenario_results,
             "input_checks":       _input_checks,
+            # Filing value plan P0: FMP vs the company's filing, per field (src/filings/reconcile.py).
+            "input_reconciliation": _filing_recon,
             "rating_state":       _rating_state,
             "wacc":               round(wacc, 4),
             "c_macro":            round(c_macro, 4),

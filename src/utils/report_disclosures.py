@@ -313,6 +313,20 @@ def build_report_disclosures(data: dict, ticker: str, model: Optional[str] = Non
                "Company filings, earnings releases and news found by live web research"
                + ("" if tier not in ("none", "knowledge_only") else " (not available for this report)"),
                "Damodaran (January 2026): risk-free rate, equity risk premium and country risk premia"]
+    # Filing value plan P0: the filed figures the provider's numbers were checked against, with the document.
+    _ff = _t(data, "filing_facts", ticker) or {}
+    if _ff.get("source") in ("sec_companyfacts", "tdnet_summary"):
+        _venue = "SEC EDGAR (XBRL company facts)" if _ff["source"] == "sec_companyfacts" else "TDnet (決算短信 XBRL)"
+        _rec = (dcf_t.get("input_reconciliation") or {})
+        _st = _rec.get("status")
+        _what = {"ok": "reconciled with no differences above tolerance",
+                 "flag": "reconciled; differences are listed under data limitations",
+                 "unit_defect": "reconciled; a unit error in the provider's data is listed under data limitations",
+                 "withhold": "reconciled; the share count did not tie and the valuation is withheld",
+                 "override": "reconciled; filed figures replaced the provider's where they differed"}.get(
+                     _st, "read; no figure for the same period was available to compare")
+        sources.append(f"{_venue}: {_ff.get('form') or 'filing'} filed {_ff.get('filed') or 'n/a'}"
+                       + (f" ({_ff.get('url')})" if _ff.get("url") else "") + f" -- {_what}")
     target = None if unrated else (dec.get("price_target") or scen.get("12m_price_target"))
     return {
         "horizon": HORIZON_LABEL,

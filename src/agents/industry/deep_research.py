@@ -1373,7 +1373,8 @@ def parse_reference_entries(sections: dict) -> dict[int, dict]:
                     md = _REF_DATE_RE.search(body) or _REF_PERIOD_RE.search(body)
                     out[n] = {"ref_id": n, "source_name": body[:240], "date": (md.group(0) if md else ""),
                               "url": (None if (url or "").lower().startswith("url unavailable") else url),
-                              "section": key, "source_type": "web", "claim": "", "verified": bool(url)}
+                              "section": key, "source_type": "web", "claim": "", "verified": False,
+                              "verification": "not_numeric"}
                 i = j
             else:
                 i += 1
@@ -1399,7 +1400,8 @@ def resolve_brief_references(brief_text: str, sections: dict) -> list[dict]:
             rows.append(dict(e))
         else:
             rows.append({"ref_id": n, "source_name": "source not resolved from the research notes", "date": "",
-                         "url": None, "section": None, "source_type": "unresolved", "claim": "", "verified": False})
+                         "url": None, "section": None, "source_type": "unresolved", "claim": "", "verified": False,
+                         "verification": "not_numeric"})
     return rows
 
 
@@ -3819,7 +3821,7 @@ EXTRACTION PRIORITY ORDER:
    blocks at the end of each section. Extract from these REFERENCES blocks first — they are
    pre-structured and accurate. Map each [n] marker in the text to its matching reference entry.
 2. INLINE FALLBACK: For claims without a [n] marker, extract the claim and set
-   source_type="knowledge_base", verified=false — these are the only ones needing audit work.
+   source_type="knowledge_base" — these are the only ones needing audit work.
 
 For each extracted item, provide these exact fields:
 - ref_id: integer starting at 1, incrementing
@@ -3836,10 +3838,9 @@ For each extracted item, provide these exact fields:
 - quote: exact direct quote (include in full, do not truncate) or ""
 - url: URL from REFERENCES block if present, else ""
 - section: "2a", "2b", "2c", "2d", "2e", "2f", or "unknown"
-- verified: true ONLY if source_name is a specific named document AND date is present
-  (this includes named third-party publishers like "IDC", "Gartner", "IoT Analytics"
-  with a publication date — these ARE verified even without a URL);
-  false for "knowledge_base", "unknown", or vague sources ("industry sources", "analysts say")
+- verified: always false. Do not set it true for any entry. A figure is marked verified later, and only when
+  its number is matched against the company's filed figures (owner decision D1, 2026-12-01); a named document,
+  a date or a URL alone never makes a claim verified.
 
 Rules:
 - Extract ALL quantitative claims: revenue, margins, growth rates, market share %, KPIs,
@@ -3910,9 +3911,9 @@ def _extract_citation_registry(
             f"  • Revenue, net income, free cash flow, capex, net debt, EPS, margins → "
             f"source_type='Annual Report',\n"
             f"    source_name='{_co_name} Annual Report FY{_fy}',\n"
-            f"    url='{_filing_url}', verified=true\n"
-            f"  • Business overview, risk factors, strategy → source_type='Annual Report', verified=true\n"
-            f"  • Market share estimates, analyst targets → verified=false\n\n"
+            f"    url='{_filing_url}' (the source document; do not set verified)\n"
+            f"  • Business overview, risk factors, strategy → source_type='Annual Report'\n"
+            f"  • Market share estimates, analyst targets → name their actual publisher\n\n"
         )
     elif _edgar and (_acc or _is_stub):
         _filing_type = _edgar.get("filing_type", "20-F")
@@ -3934,7 +3935,7 @@ def _extract_citation_registry(
                 f"  EDGAR company page: {_viewer_url}\n\n"
                 f"ATTRIBUTION RULES — apply these for {ticker}:\n"
                 f"  • All financial figures → source_type='FMP_API',\n"
-                f"    source_name='{_co_name} (via Financial Data API)', verified=false\n"
+                f"    source_name='{_co_name} (via Financial Data API)'\n"
                 f"  • Flag as 'pre-annual-report' — no 20-F/10-K filed yet\n\n"
             )
         elif _is_ipo:
@@ -3951,12 +3952,12 @@ def _extract_citation_registry(
                 f"ATTRIBUTION RULES — apply these for {ticker}:\n"
                 f"  • Revenue, net income, margins, cash flow, GMV → source_type='{_filing_type}',\n"
                 f"    source_name='{_co_name} Form {_filing_type} (IPO Prospectus, SEC EDGAR)',\n"
-                f"    url='{_url_for_attr}', verified=true\n"
+                f"    url='{_url_for_attr}' (the source document; do not set verified)\n"
                 f"  • IPO proceeds, ADS price, listing details → source_type='{_filing_type}',\n"
-                f"    source_name='{_co_name} Form {_filing_type} — Offering Details', verified=true\n"
+                f"    source_name='{_co_name} Form {_filing_type} — Offering Details'\n"
                 f"  • Company history, business model, risk factors → source_type='{_filing_type}',\n"
-                f"    source_name='{_co_name} Form {_filing_type} — Business Overview', verified=true\n"
-                f"  • Analyst targets, market share estimates → verified=false\n\n"
+                f"    source_name='{_co_name} Form {_filing_type} — Business Overview'\n"
+                f"  • Analyst targets, market share estimates → name their actual publisher\n\n"
             )
         else:
             # Normal annual report (20-F or 10-K)
@@ -3970,13 +3971,13 @@ def _extract_citation_registry(
                 f"  • Revenue, net income, operating/free cash flow, capex, net debt, EPS,\n"
                 f"    gross/net margin, EBITDA → source_type='{_filing_type}',\n"
                 f"    source_name='{_co_name} Form {_filing_type} FY{_fy}',\n"
-                f"    url='{_url_for_attr}', verified=true\n"
+                f"    url='{_url_for_attr}' (the source document; do not set verified)\n"
                 f"  • IPO proceeds, listing date, ADS price → source_type='press_release',\n"
-                f"    source_name='Form F-1/424B4 Final Prospectus (SEC EDGAR)', verified=true\n"
+                f"    source_name='Form F-1/424B4 Final Prospectus (SEC EDGAR)'\n"
                 f"  • Company founding, history, business overview → source_type='{_filing_type}',\n"
-                f"    source_name='{_co_name} Form {_filing_type} — Business Overview', verified=true\n"
-                f"  • Store count, GMV, active users (if disclosed in filing) → source_type='{_filing_type}', verified=true\n"
-                f"  • Industry margin estimates, analyst targets, market share → verified=false\n\n"
+                f"    source_name='{_co_name} Form {_filing_type} — Business Overview'\n"
+                f"  • Store count, GMV, active users (if disclosed in filing) → source_type='{_filing_type}'\n"
+                f"  • Industry margin estimates, analyst targets, market share → name their actual publisher\n\n"
             )
     else:
         _filing_ctx = ""
@@ -4021,7 +4022,10 @@ def _extract_citation_registry(
                 "quote":        str(entry.get("quote", ""))[:200],
                 "url":          str(entry.get("url", "")),
                 "section":      str(entry.get("section", "unknown")),
-                "verified":     bool(entry.get("verified", False)),
+                # Owner D1 (2026-12-01): the model's own flag is ignored. src/filings/verify.py marks an entry
+                # verified only when its number matches a filed figure.
+                "verified":     False,
+                "verification": "unmatched",
             })
 
         return registry
@@ -5554,15 +5558,15 @@ def _research_one_ticker(
     if _is_hkex and _filing_url:
         # HKEX Annual Report — cite HKEXnews PDF directly
         _fin_cite_label = (
-            f"[PRIMARY SOURCE: {_co_name} {_filing_type} FY{_fy} "
+            f"[data provider: Financial Modeling Prep; source document: {_co_name} {_filing_type} FY{_fy} "
             f"(HKEXnews, filed: {_filing_date}) — {_filing_url}]"
         )
         _fin_cite_as        = f"({_co_name} {_filing_type} FY{_fy}, HKEXnews)"
         _insider_cite_label = "[source: HKEX disclosure filings / AKShare insider data]"
         _insider_cite_as    = "(HKEX disclosure filings)"
     elif _is_cninfo and _filing_url:
-        _fin_cite_label = (f"[PRIMARY SOURCE: {_co_name} {_filing_type} FY{_fy} "
-                           f"(cninfo, filed: {_filing_date}) — {_filing_url}]")
+        _fin_cite_label = (f"[data provider: Financial Modeling Prep; source document: {_co_name} {_filing_type} "
+                           f"FY{_fy} (cninfo, filed: {_filing_date}) — {_filing_url}]")
         _fin_cite_as        = f"({_co_name} Annual Report FY{_fy}, cninfo)"
         _insider_cite_label = "[source: SSE/SZSE shareholding-change disclosures (cninfo)]"
         _insider_cite_as    = "(exchange shareholding-change disclosures)"
@@ -5570,14 +5574,14 @@ def _research_one_ticker(
         if _is_ipo:
             # IPO prospectus — valid primary source, different label
             _fin_cite_label = (
-                f"[PRIMARY SOURCE: {_co_name} Form {_filing_type} IPO Prospectus "
-                f"(SEC EDGAR, acc: {_accession}, filed: {_filing_date})]"
+                f"[data provider: Financial Modeling Prep; source document: {_co_name} Form {_filing_type} IPO "
+                f"Prospectus (SEC EDGAR, acc: {_accession}, filed: {_filing_date})]"
             )
             _fin_cite_as = f"({_co_name} Form {_filing_type} IPO Prospectus, SEC EDGAR)"
         else:
             # Standard annual report (20-F / 10-K)
             _fin_cite_label = (
-                f"[PRIMARY SOURCE: {_co_name} Form {_filing_type} "
+                f"[data provider: Financial Modeling Prep; source document: {_co_name} Form {_filing_type} "
                 f"(SEC EDGAR, acc: {_accession}, filed: {_filing_date}, period: {_period})]"
             )
             _fin_cite_as = f"({_co_name} Form {_filing_type} FY{_fy}, SEC EDGAR)"
@@ -5656,8 +5660,8 @@ def _research_one_ticker(
         pass
     if _edgar.get("exchange") == "DART" and _filing_url:
         _fin_cite_as = f"({_co_name} {_filing_type} FY{_fy}, DART)"
-        _fin_cite_label = (f"[PRIMARY SOURCE: {_co_name} {_filing_type} FY{_fy} (DART, filed: {_filing_date}) "
-                           f"— {_filing_url}]")
+        _fin_cite_label = (f"[data provider: Financial Modeling Prep; source document: {_co_name} {_filing_type} "
+                           f"FY{_fy} (DART, filed: {_filing_date}) — {_filing_url}]")
 
     # ── Inject FMP pre-loaded data ────────────────────────────────────────────
     _fmp_block = ""
@@ -6790,6 +6794,8 @@ def _research_one_ticker(
             "url":          e.get("url") or "",
             "section":      "unknown",
             "verified":     True,
+            # the search API resolved the URL and the quoted span: a located web source, not a filed figure
+            "verification": "matched_server_citation",
         }
         for i, e in enumerate(server_citations)
         if e.get("url")

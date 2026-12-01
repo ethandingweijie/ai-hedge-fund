@@ -1,8 +1,8 @@
 """
 Phase 7f — Governance & Citation Auditor: Data Provenance & Source of Truth
 
-  Phase 0 — EDGAR pre-resolution: upgrade unverified financial-metric entries
-             to PARTIAL using the SEC filing ref from Phase 2.7
+  Phase 0 — filed-figure verification: an entry is verified only when its number
+             matches a filed figure (src/filings/verify.py, owner D1 2026-12-01)
   Phase 1 — Classify citations from the deep_research citation_registry
   Phase 2 — LLM audit: hallucination flags + source gap list + audit score
 
@@ -76,7 +76,7 @@ def run_citation_auditor(state: AgentState) -> AgentState:
     edgar_refs_map: dict = state["data"].get("edgar_filing_refs") or {}
 
     for ticker in tickers:
-        progress.update_status(agent_id, ticker, "Phase 0 — EDGAR pre-resolution")
+        progress.update_status(agent_id, ticker, "Phase 0 — filed-figure verification")
 
         # ── Pipeline data for audit context ───────────────────────────────────
         decision      = (state["data"].get("decisions") or {}).get(ticker, {})
@@ -92,126 +92,37 @@ def run_citation_auditor(state: AgentState) -> AgentState:
         fx_note     = dcf_ticker.get("fx_note", "")
         reported_currency = dcf_ticker.get("reported_currency", "USD")
 
-        # ── Phase 0: EDGAR pre-resolution ─────────────────────────────────────
-        # Use the filing ref from Phase 2.7 to upgrade unverified financial-metric
-        # entries to PARTIAL before Phase 2 LLM resolver runs.
-        # This avoids wasting Phase 2 search slots on facts we already know the
-        # primary source for (the company's 20-F/10-K on SEC EDGAR).
+        # ── Phase 0: filed-figure verification (owner D1, 2026-12-01) ─────────
+        # The keyword upgrade that lived here set verified=True on any claim containing "revenue", "margin", ...
+        # because "FMP financial data originates from this filing" -- no number was ever compared. A citation is
+        # now verified only when its number matches a filed figure for the same period (src/filings/verify.py).
+        # Entries already attributed to a filing form still get the filing URL as their source document.
         edgar_ref = edgar_refs_map.get(ticker) or {}
         edgar_preresolved: list[dict] = []
-
-        if edgar_ref and edgar_ref.get("accession_number"):
-            _ft  = edgar_ref["filing_type"]
-            _acc = edgar_ref["accession_number"]
-            _fd  = edgar_ref.get("filing_date", "")
-            _pr  = edgar_ref.get("period_of_report", "")
-            _fy  = edgar_ref.get("fiscal_year", "") or _pr[:4]
-            _cn  = edgar_ref.get("company_name", ticker)
-            _url = edgar_ref.get("filing_url", "")
-
-            _FIN_KW = {
-                "revenue", "net income", "profit", "loss", "cash flow", "capex",
-                "capital expenditure", "net debt", "ebitda", "margin", "sales",
-                "earnings", "fcf", "ocf", "free cash", "fy20", "fy19", "fy18",
-                "store count", "gmv", "active user", "active member", "membership",
-                "franchis", "royalt", "gross profit", "operating income",
-            }
-            _IPO_KW = {
-                "ipo", "initial public offering", "listed", "nasdaq", "nyse",
-                "f-1", "424b4", "prospectus", "ads price", "ipo proceeds",
-            }
-            # Claims that must NOT be bound to the company's 10-K/20-F:
-            # market share, CAGR, and industry size figures come from third-party
-            # research publishers (IDC, Gartner, IoT Analytics, etc.) whose publication
-            # date differs from the company's SEC filing period.
-            # Analyst inferences about undisclosed segments (e.g. AFS margin) are
-            # not in the filing and should remain unverified for the LLM auditor to flag.
-            _THIRD_PARTY_KW = {
-                "market share", "cagr", "industry size", "market size", "tam",
-                "addressable market", "global market", "market growth", "forecast",
-                "gartner", "idc", "forrester", "cb insights", "pitchbook",
-                "iot analytics", "cognitive market", "frost & sullivan",
-                "wood mackenzie", "ihs markit", "analyst estimate",
-                "undisclosed segment", "not formally disclosed", "inferred",
-            }
-
-            for entry in citation_registry:
-                if entry.get("verified"):
-                    continue  # Already verified — skip
-                claim_lc  = (entry.get("claim") or "").lower()
-                src_type  = (entry.get("source_type") or "").lower()
-                src_name  = (entry.get("source_name") or "").lower()
-
-                is_already_sourced = src_type in ("10-k", "20-f", "10-q", "press_release",
-                                                   "earnings_transcript", "regulatory_filing")
-                if is_already_sourced:
-                    if src_type == "earnings_transcript":
-                        # Transcripts live on the IR page or as 8-K exhibits under a
-                        # *different* accession from the annual filing — do NOT inject
-                        # the 10-K EDGAR URL.  Preserve source_name / source_type as-is.
-                        # The entry remains unverified so the auditor LLM can flag gaps.
-                        pass
-                    elif not entry.get("url") and _url:
-                        # For actual filing types (10-K, 20-F, 10-Q etc.) fill in the
-                        # EDGAR URL if none was captured during web search.
-                        entry["url"] = _url
-                    continue
-
-                is_third_party = any(kw in claim_lc for kw in _THIRD_PARTY_KW)
-                if is_third_party:
-                    continue  # Do not bind third-party research claims to the company's SEC filing
-
-                # Guard: entry already carries a named non-EDGAR publisher — do not
-                # overwrite its source_name / url with the company's SEC filing.
-                # Checks src_name because source_type alone (e.g. "web_search") does
-                # not distinguish between an EDGAR page and an external publisher URL.
-                _NAMED_PUBLISHERS = {
-                    "yahoo", "quartr", "bloomberg", "reuters", "ginnie", "fhfa",
-                    "hud", "treasury", "federal reserve", "fed reserve", "wsj",
-                    "financial times", "cnbc", "seeking alpha", "s&p global",
-                    "moody", "fitch", "investor relations", "earnings call",
-                    "press release", "conference call", "mortgage bankers",
-                    "urban institute", "cfpb", "hmda", "sifma", "finra",
-                    # FMP / data-API sourced entries must not be re-attributed to the
-                    # company's SEC filing — the API is the actual source of record.
-                    "financial data api", "fmp", "pre-loaded", "financial modelling prep",
-                    "financial modeling prep", "api data", "api (pre-loaded",
-                }
-                has_named_source = any(kw in src_name for kw in _NAMED_PUBLISHERS)
-                if has_named_source:
-                    continue  # Preserve the existing named-publisher attribution
-
-                is_ipo = any(kw in claim_lc for kw in _IPO_KW)
-                is_fin = any(kw in claim_lc for kw in _FIN_KW)
-
-                if is_ipo:
-                    entry["source_type"] = "press_release"
-                    entry["source_name"] = f"{ticker} Form F-1/424B4 Final Prospectus (SEC EDGAR)"
-                    entry["url"]  = edgar_ref.get("viewer_url", "").replace(_ft, "F-1")
-                    entry["date"] = entry.get("date") or _fd
-                    entry["verified"] = True   # IPO metadata is definitively in the F-1
-                    edgar_preresolved.append(entry)
-                elif is_fin:
-                    entry["source_type"] = _ft
-                    entry["source_name"] = f"{_cn} Form {_ft} FY{_fy} (SEC EDGAR, acc: {_acc})"
-                    entry["url"]  = _url
-                    entry["date"] = entry.get("date") or _pr
-                    # Mark as verified=True — FMP financial data originates from this filing
-                    entry["verified"] = True
-                    edgar_preresolved.append(entry)
-
-            if edgar_preresolved:
-                progress.update_status(
-                    agent_id, ticker,
-                    f"Phase 0 EDGAR pre-resolution: {len(edgar_preresolved)} entries upgraded "
-                    f"to {_ft} (acc: {_acc})"
-                )
+        _url = edgar_ref.get("filing_url", "") if edgar_ref.get("accession_number") else ""
+        for entry in citation_registry:
+            src_type = (entry.get("source_type") or "").lower()
+            if (src_type in ("10-k", "20-f", "10-q", "regulatory_filing") and not entry.get("url") and _url):
+                entry["url"] = _url
+        try:
+            from src.filings.verify import apply_verification
+            _ff = (state["data"].get("filing_facts") or {}).get(ticker)
+            _vcounts = apply_verification(citation_registry, _ff)
+            edgar_preresolved = [e for e in citation_registry if e.get("verification") == "matched_filing"]
+        except Exception:                                  # noqa: BLE001 -- verification never fails the audit
+            _vcounts = {}
+        if edgar_preresolved:
+            progress.update_status(
+                agent_id, ticker,
+                f"Phase 0 filed-figure match: {len(edgar_preresolved)} entries matched a filed figure")
 
         n_total   = len(citation_registry)
         n_sourced = sum(1 for e in citation_registry if e.get("verified"))
         progress.update_status(
             agent_id, ticker,
-            f"Phase 0 complete: {n_sourced}/{n_total} EDGAR pre-resolved | running audit"
+            f"Phase 0 complete: {n_sourced}/{n_total} verified "
+            f"({_vcounts.get('matched_filing', 0)} filed, {_vcounts.get('matched_server_citation', 0)} web) | "
+            f"running audit"
         )
 
         # ── Audit LLM call ────────────────────────────────────────────────────
@@ -222,7 +133,8 @@ def run_citation_auditor(state: AgentState) -> AgentState:
         if citation_registry:
             lines = []
             for e in citation_registry[:40]:
-                status = "VERIFIED" if e.get("verified") else "UNVERIFIED"
+                status = ({"matched_filing": "VERIFIED-FILED", "matched_server_citation": "WEB-SOURCE"}.get(
+                    e.get("verification"), "VERIFIED") if e.get("verified") else "UNVERIFIED")
                 src    = e.get("source_name", "") or "?"
                 date   = e.get("date", "")
                 url    = e.get("url", "")
@@ -250,9 +162,9 @@ def run_citation_auditor(state: AgentState) -> AgentState:
         if edgar_preresolved:
             _er = edgar_ref
             edgar_preresolve_block = (
-                f"EDGAR PRE-RESOLUTION — {len(edgar_preresolved)} claims resolved to "
-                f"{_er.get('company_name', ticker)} Form {_er.get('filing_type')} "
-                f"(acc: {_er.get('accession_number')}, period: {_er.get('period_of_report')})"
+                f"FILED-FIGURE MATCH — {len(edgar_preresolved)} claims matched a filed figure "
+                f"({_er.get('company_name', ticker)} {_er.get('filing_type') or ''}, "
+                f"period: {_er.get('period_of_report')})"
             )
 
         template = ChatPromptTemplate.from_messages([
