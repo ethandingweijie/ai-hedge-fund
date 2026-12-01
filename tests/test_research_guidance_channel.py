@@ -354,7 +354,9 @@ _SECTIONS = {
 def test_the_brief_markers_resolve_to_the_sections_references_in_order():
     entries = dr.parse_reference_entries(_SECTIONS)
     assert sorted(entries) == [1, 2, 3]
-    assert entries[1]["url"] == "https://www.sec.gov/Archives/edgar/x" and entries[1]["verified"] is True
+    # Owner D1 (2026-12-01): a reference with a URL is a source link, not a verified figure.
+    assert entries[1]["url"] == "https://www.sec.gov/Archives/edgar/x" and entries[1]["verified"] is False
+    assert entries[1]["verification"] == "not_numeric"
     assert entries[2]["url"] is None and entries[2]["date"] == "January 2025"          # paywalled: no url, the date read
     assert entries[3]["date"] == "20 November 2025" and entries[3]["section"] == "2g"
     rows = dr.resolve_brief_references(_SECTIONS["brief"], _SECTIONS)

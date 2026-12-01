@@ -253,6 +253,43 @@ def test_store_roundtrip(tmp_db):
     assert store.save({"source": "x"}) is False
 
 
+def test_store_postgres_path_with_a_fake_cursor(monkeypatch):
+    """No Postgres server here: the PG branch of src.data.db runs against a recording cursor. Checks the DDL splits
+    into its two statements, placeholders become %s, no literal % reaches the SQL (psycopg), and a dict row reads."""
+    import contextlib
+    from src.data import db
+    from src.filings import store
+    sent: list = []
+
+    class Cur:
+        rowcount = 1
+
+        def execute(self, sql, params=None):
+            sent.append((sql, params))
+
+        def fetchall(self):
+            return [{"payload_json": json.dumps({"doc_id": "acc-1", "source": "sec_companyfacts"}),
+                     "fetched_at": "2026-12-01T00:00:00Z"}]
+
+    @contextlib.contextmanager
+    def fake_cursor():
+        yield None, Cur()
+
+    monkeypatch.setattr(db, "is_postgres", lambda: True)
+    monkeypatch.setattr(db, "_pg_cursor", fake_cursor)
+    monkeypatch.setattr(store, "_ensured_for", None)
+    assert store.save({"source": "sec_companyfacts", "doc_id": "acc-1", "ticker": "EXM", "note": "100% filed"})
+    ddl = [s for s, _ in sent if s.startswith("CREATE")]
+    assert len(ddl) == 2 and ddl[0].startswith("CREATE TABLE IF NOT EXISTS filing_facts")
+    ins = next((s, p) for s, p in sent if s.startswith("INSERT"))
+    assert "?" not in ins[0] and ins[0].count("%s") == 7 and "%" not in ins[0].replace("%s", "")
+    assert "100% filed" in ins[1][-1]                       # a literal % travels as a parameter only
+    assert store.latest_for("EXM", "sec_companyfacts")["doc_id"] == "acc-1"
+    sel = [s for s, _ in sent if s.startswith("SELECT")][-1]
+    assert "%s" in sel and "?" not in sel
+    monkeypatch.setattr(store, "_ensured_for", None)
+
+
 def test_store_failure_is_soft(monkeypatch, tmp_db):
     from src.data import db
     from src.filings import store
