@@ -48,7 +48,9 @@ def review_needed(delta: Optional[dict], prior_target, new_target) -> Optional[d
 
 def source_block(dev: dict) -> str:
     """The development as search-result text: what the amend synthesis reads in place of a fresh search."""
-    lines = [f"USER-RAISED DEVELOPMENT (verified against the sources below): {dev.get('headline') or ''}",
+    head = ("REGULATORY FILING(S) since the prior report (primary source; the filer's own words)"
+            if dev.get("kind") == "filing" else "USER-RAISED DEVELOPMENT (verified against the sources below)")
+    lines = [f"{head}: {dev.get('headline') or ''}",
              f"Date: {dev.get('date') or 'unknown'}"]
     if dev.get("summary"):
         lines.append(f"Summary: {dev['summary']}")
@@ -65,16 +67,26 @@ def merge(delta: Optional[dict], dev: dict) -> dict:
     """One ticker's freshness delta with the development on top. Always material; the development is event #1."""
     d = dict(delta or {})
     d.setdefault("events", [])
+    filing = dev.get("kind") == "filing"
     ev = {"headline": str(dev.get("headline") or "")[:200], "date": str(dev.get("date") or "")[:10],
-          "relevance": str(dev.get("relevance") or dev.get("summary") or "")[:300], "source": "user_question"}
+          "relevance": str(dev.get("relevance") or dev.get("summary") or "")[:300],
+          "source": "filing" if filing else "user_question"}
     d["events"] = [ev] + [e for e in (d.get("events") or []) if isinstance(e, dict)][:_MAX_EVENTS - 1]
     d["material"] = True
     prior_snips = str(d.get("snippets") or "").strip()
     d["snippets"] = source_block(dev) + (("\n\n" + prior_snips) if prior_snips else "")
     prior_verdict = str(d.get("verdict") or "").strip()
-    d["verdict"] = f"User-raised development: {ev['headline']}" + (f". {prior_verdict}" if prior_verdict else "")
-    d["user_development"] = {"ask_id": dev.get("ask_id"), "headline": ev["headline"], "date": ev["date"],
-                             "sources": [s for s in (dev.get("sources") or []) if isinstance(s, dict)][:6]}
+    d["verdict"] = (f"{'Filed since the prior report' if filing else 'User-raised development'}: {ev['headline']}"
+                    + (f". {prior_verdict}" if prior_verdict else ""))
+    rec = {"headline": ev["headline"], "date": ev["date"],
+           "sources": [s for s in (dev.get("sources") or []) if isinstance(s, dict)][:6]}
+    if filing:
+        # Owner, 2026-12-02 (filing watcher): the issuer's own filing, not a user's question. It rides the same amend
+        # path; the user-development review rule (target move > 20% -> Under Review) applies to it as well.
+        d["filing_development"] = rec
+        d.setdefault("user_development", {**rec, "ask_id": None, "kind": "filing"})
+    else:
+        d["user_development"] = {"ask_id": dev.get("ask_id"), **rec}
     return d
 
 
@@ -82,8 +94,9 @@ def merge_all(deltas: Optional[dict], developments: Optional[dict]) -> dict:
     """{ticker: delta} with each ticker's development merged in (tickers with no prior get a delta of their own)."""
     out = dict(deltas or {})
     for t, dev in (developments or {}).items():
-        if isinstance(dev, dict) and dev.get("headline"):
-            out[t] = merge(out.get(t), dev)
+        for one in (dev if isinstance(dev, list) else [dev]):
+            if isinstance(one, dict) and one.get("headline"):
+                out[t] = merge(out.get(t), one)
     return out
 
 
@@ -93,6 +106,10 @@ def research_brief(delta: Optional[dict]) -> str:
     if not ud.get("headline"):
         return ""
     srcs = "; ".join(f"{s.get('title') or s.get('url')}" for s in ud.get("sources") or [] if isinstance(s, dict))[:600]
+    if ud.get("kind") == "filing":
+        return (f"\nNEW REGULATORY FILING ({ud.get('date') or 'recent'}): {ud['headline']}. Sources: {srcs}. "
+                f"Read the filing: research its effect on revenue, margins, guidance, capital and risk, state the "
+                f"figures it gives, and say plainly whether it changes the thesis.\n")
     return (f"\nUSER-RAISED DEVELOPMENT ({ud.get('date') or 'recent'}): {ud['headline']}. Sources: {srcs}. "
             f"This analysis was requested to reflect it: research its effect on revenue, margins, guidance and "
             f"risk, state the figures, and say plainly whether it changes the thesis.\n")

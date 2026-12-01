@@ -10,6 +10,7 @@
 import type { FreshnessDelta, ResearchView } from '@/lib/reportTypes';
 import { ratingOneLiner, ratingWords, wordsFromResearch } from '@/lib/ratingVocab';
 import { MaterialNewsLine } from '@/components/report/shared/MaterialNewsLine';
+import { FilingWatchLine } from '@/components/report/shared/FilingWatchLine';
 import { actionTone } from '@/lib/semanticColors';
 import { cn, currencySymbol } from '@/lib/utils';
 import { useI18n } from '@/i18n';
@@ -170,6 +171,7 @@ export function ResearchRatingBlock({ view, ticker, compact = false, delta, prio
         <div className="rounded-lg border border-dashed border-[var(--hairline)] bg-surface-2 px-3 py-2 text-content-high leading-relaxed">
           {view.callout}
         </div>
+        <FilingWatchLine watch={view.filing_watch} ticker={ticker} compact={compact} />
         <p className={`${compact ? 'text-xs' : 'text-xs'} text-content-muted leading-relaxed`}>
           {view.rating_definition} {view.disclaimer}
         </p>
@@ -191,6 +193,9 @@ export function ResearchRatingBlock({ view, ticker, compact = false, delta, prio
 
       {/* Owner, 2026-11-27: what this report did with material news since the prior one, in plain words. */}
       <MaterialNewsLine view={view} delta={delta} priorRunAt={priorRunAt} compact={compact} />
+
+      {/* Owner, 2026-12-02: material filings made after this report (filing watcher, attached on read). */}
+      <FilingWatchLine watch={view.filing_watch} ticker={ticker} compact={compact} />
 
       {isRangeView(view) && view.publication?.reason && (
         <p className={`${compact ? 'text-xs' : 'text-[12.5px]'} text-foreground -mt-1`}>

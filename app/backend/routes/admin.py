@@ -1917,3 +1917,119 @@ async def vgpm_backfill(request: Request,
         dry_run=dry_run,
         sample_limit=sample_limit,
     )
+
+
+# ── Valuation steward (owner, 2026-12-02) ───────────────────────────────────
+
+@router.get("/admin/steward")
+async def steward_overview(request: Request, secret: str = "", issues: int = 1):
+    """The latest digest, the proposals awaiting approval, and (issues=1) the open issues."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from src.monitoring import steward
+    out = {"digest": await asyncio.to_thread(steward.latest_digest),
+           "pending": await asyncio.to_thread(steward.list_proposals, "pending"),
+           "running": await asyncio.to_thread(steward.list_proposals, "running")}
+    if issues:
+        out["open_issues"] = await asyncio.to_thread(steward.open_issues)
+    if out["digest"]:
+        out["text"] = steward.format_text(out["digest"])
+    return out
+
+
+@router.post("/admin/steward/run")
+async def steward_run(request: Request, secret: str = "", hygiene: bool = False):
+    """Run a pass now. hygiene=false (default) only detects, records and proposes: the comps / TDnet refreshes can
+    take minutes and belong to the nightly worker job."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from src.monitoring import steward
+    d = await asyncio.to_thread(steward.run_steward, hygiene=hygiene)
+    return {"digest": d, "text": steward.format_text(d)}
+
+
+@router.post("/admin/steward/proposals/{pid}/approve")
+async def steward_approve(request: Request, pid: str, secret: str = "", note: str = ""):
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    from app.backend.services import steward_actions as sa
+    try:
+        return await sa.approve(pid, by="owner", note=note or None)
+    except sa.StewardActionError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail)
+
+
+@router.post("/admin/steward/proposals/{pid}/reject")
+async def steward_reject(request: Request, pid: str, secret: str = "", note: str = ""):
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from src.monitoring import steward
+    if not await asyncio.to_thread(steward.reject, pid, note or "rejected"):
+        raise HTTPException(status_code=409, detail=f"proposal {pid} is not pending")
+    return {"id": pid, "status": "rejected"}
+
+
+@router.post("/admin/steward/issues/{fingerprint}/settle")
+async def steward_settle(request: Request, fingerprint: str, secret: str = "", note: str = ""):
+    """The owner's decision: known and accepted; never raised again unless reopened."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    if not note.strip():
+        raise HTTPException(status_code=400, detail="a settle needs a note (the decision, in a line)")
+    import asyncio
+    from src.monitoring import steward
+    if not await asyncio.to_thread(steward.settle, fingerprint, note.strip()):
+        raise HTTPException(status_code=404, detail=f"no issue {fingerprint}")
+    return {"fingerprint": fingerprint, "status": "settled"}
+
+
+@router.post("/admin/steward/issues/{fingerprint}/reopen")
+async def steward_reopen(request: Request, fingerprint: str, secret: str = ""):
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from src.monitoring import steward
+    if not await asyncio.to_thread(steward.reopen, fingerprint):
+        raise HTTPException(status_code=404, detail=f"no issue {fingerprint}")
+    return {"fingerprint": fingerprint, "status": "open"}
+
+
+# ── Filing and event watcher (owner, 2026-12-02) ────────────────────────────
+
+@router.get("/admin/filing-watch")
+async def filing_watch_list(request: Request, secret: str = "", ticker: str = "", days: int = 7, material: int = 1):
+    """Recent filings the watcher stored (material only by default), newest first."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from datetime import datetime, timedelta, timezone
+    from src.data import db as _db
+    from app.backend.services import filing_watcher as fw
+
+    def _q():
+        fw.ensure_table()
+        since = (datetime.now(timezone.utc) - timedelta(days=max(1, min(days, 180)))).replace(tzinfo=None).isoformat()
+        sql = ("SELECT ticker, source, form, title, url, filed_at, signal, material, severity, direction, why, judged_by "
+               "FROM filing_events WHERE filed_at > ?")
+        params: list = [since]
+        if ticker:
+            sql += " AND ticker = ?"
+            params.append(ticker.upper())
+        if material:
+            sql += " AND material = 1"
+        rows = _db.query(sql + " ORDER BY filed_at DESC LIMIT 300", params) or []
+        return [dict(r) for r in rows]
+    return {"events": await asyncio.to_thread(_q)}
+
+
+@router.post("/admin/filing-watch/poll")
+async def filing_watch_poll(request: Request, secret: str = ""):
+    """Run one watcher poll now (the hourly worker job's body)."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    from app.backend.services import filing_watcher as fw
+    res = await fw.run_poll()
+    return {k: v for k, v in res.items() if k != "_new_events"}

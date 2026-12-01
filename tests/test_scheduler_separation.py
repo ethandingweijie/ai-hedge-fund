@@ -54,10 +54,11 @@ def test_registry_shape():
     # valuation outcome labels, and the weekly calibration fit.
     # 15 since 2026-09-21: the quarterly through-cycle comps history backfill.
     # 16 since 2026-11-28: the daily production health report; 17 with the nightly canary.
-    assert len(specs) == 17
+    # 18 since 2026-12-02: the valuation steward; 19 with the filing watcher.
+    assert len(specs) == 19
 
     names = [s.name for s in specs]
-    assert len(set(names)) == 17  # unique lock/job-id namespaces
+    assert len(set(names)) == 19  # unique lock/job-id namespaces
 
     catch_up = {s.name for s in specs if s.catch_up}
     # Only these two had startup catch-up in the web-era code — preserved.

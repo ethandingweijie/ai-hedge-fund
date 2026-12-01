@@ -1172,7 +1172,7 @@ def get_run_result(run_id: str, user_id: int = None, apply_overrides: bool = Tru
 
     # ── 1. Try web_runs (full JSON) ───────────────────────────────────────
     row = _fetch_one(
-        "SELECT full_result_json, user_id FROM web_runs WHERE run_id = ?",
+        "SELECT full_result_json, user_id, run_at FROM web_runs WHERE run_id = ?",
         [run_id],
     )
     if row and row["full_result_json"]:
@@ -1189,6 +1189,13 @@ def get_run_result(run_id: str, user_id: int = None, apply_overrides: bool = Tru
             _eo.apply_saved(run_id, _payload)
         _attach_statement_forecast(_payload)
         _attach_risk_metrics(_payload)
+        # Owner, 2026-12-02 (filing watcher): material filings made after this report, attached on read so web, mobile
+        # and PDF all say what the numbers do not reflect yet. The stored run is never rewritten.
+        try:
+            from app.backend.services import filing_watcher as _fw
+            _fw.attach_to_payload(_payload, row["run_at"])
+        except Exception as _fw_exc:  # noqa: BLE001
+            logger.info("filing watch attach failed for %s: %s", run_id, _fw_exc)
         return _sanitize_floats(_payload)
 
     # ── 2. Try reconstructing from CLI archive tables ─────────────────────
@@ -1961,6 +1968,20 @@ async def run_analysis_pipeline(
             # stored copy -- never the request body. {} for an ordinary run.
             from app.backend.services import market_ask as _market_ask
             _developments = _market_ask.development_for_run(run_id) or None
+            # Owner, 2026-12-02 (filing watcher): material filings made since the ticker's last report ride in as a
+            # development, so the research is amended from the filer's own words and the valuation repriced.
+            try:
+                from app.backend.services import filing_watcher as _fw
+                _prev = _fetch_one("SELECT run_at FROM web_runs WHERE ticker = ? AND is_checkpoint = 0 AND run_id <> ? "
+                                   "ORDER BY run_at DESC LIMIT 1", [ticker.upper(), run_id])
+                _fdev = _fw.development_for(ticker.upper(), _prev["run_at"] if _prev else None)
+                if _fdev:
+                    _developments = dict(_developments or {})
+                    _prior_dev = _developments.get(ticker.upper())
+                    _developments[ticker.upper()] = ([_prior_dev, _fdev] if _prior_dev else _fdev)
+                    print(f"  [filing-watch] {ticker.upper()}: {_fdev['headline'][:120]}")
+            except Exception as _fw_exc:  # noqa: BLE001 -- the watcher never fails a run
+                logger.warning("filing watch development failed for %s: %s", ticker, _fw_exc)
             if resume_bundle:
                 print(
                     f"  [resume] checkpoint '{resume_bundle['checkpoint']}' from run "

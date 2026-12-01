@@ -40,6 +40,7 @@ SCHEDULED_TABLES: tuple[tuple[str, str, str, float, float, str], ...] = (
     ("job_valuation_outcomes", "valuation_outcome_sweeps", "finished_at", DAILY_WARN_H, DAILY_FAIL_H,
      "valuation outcome labels (daily 04:40 UTC)"),
     ("job_news_poll", "news_poll_state", "polled_at", 2.0, 6.0, "news poll (every 15 min)"),
+    ("job_steward", "steward_digests", "generated_at", DAILY_WARN_H, DAILY_FAIL_H, "valuation steward (daily 23:45 UTC)"),
 )
 # macro_regime_daily is written on demand by a run, not on a schedule (2026-11-28): not a freshness check.
 

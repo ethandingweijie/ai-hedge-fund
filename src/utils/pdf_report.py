@@ -2026,6 +2026,15 @@ def _decision_block(decision: dict, scen: dict, dcf_t: dict, styles, width: floa
     _mu_s = (rv.get("material_update") or {}).get("sentence")
     if _mu_s:
         out += [Paragraph(_strip(str(_mu_s)), styles["RptBody"]), Spacer(1, 4)]
+    # Owner, 2026-12-02 (filing watcher): material filings made after this report, attached when the PDF is built.
+    _fwv = rv.get("filing_watch") or {}
+    if _fwv.get("events"):
+        _fe = _fwv["events"][:3]
+        _fw_txt = ("New since this report (not yet reflected in the estimates or target): "
+                   + "; ".join(f"{str(e.get('filed_at'))[:10]} {e.get('source')}: "
+                               f"{str(e.get('why') or e.get('title') or '').rstrip('. ')}" for e in _fe)
+                   + (f"; and {_fwv['count'] - len(_fe)} more" if (_fwv.get("count") or 0) > len(_fe) else "") + ".")
+        out += [Paragraph(_strip(_fw_txt), styles["RptBody"]), Spacer(1, 4)]
     # Owner, 2026-10-03: the PM's one-line headline (at most 18 words), featured under the rating.
     if decision.get("headline"):
         _hl_style = ParagraphStyle("_pm_headline", parent=styles["RptBody"], fontName="Helvetica-Bold",

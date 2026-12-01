@@ -209,7 +209,8 @@ def material_update_sentence(mu: Optional[dict], sym: str = "$") -> Optional[str
     ud = mu.get("user_development") or {}
     if ud.get("headline"):
         # Owner, 2026-11-28: say when a reader's market question triggered the update (it supersedes the shared report).
-        s = "Updated at a reader's request for a verified development. " + s
+        s = ("Updated for the company's filing since our previous report. " if ud.get("kind") == "filing"
+             else "Updated at a reader's request for a verified development. ") + s
     ch = mu.get("estimate_changes")
     if ch:
         bits = []

@@ -252,6 +252,22 @@ def _seconds_until_canary_fire() -> float:
     return (target - now).total_seconds()
 
 
+#: Filing and event watcher: hourly (SEC / HKEXnews / TDnet / DART / cninfo publish through the day).
+FILING_WATCH_MINUTES = 60
+
+#: Valuation steward: after the health report (23:30), whose latest row it reads.
+STEWARD_FIRE_HOUR_UTC = 23
+STEWARD_FIRE_MINUTE_UTC = 45
+
+
+def _seconds_until_steward_fire() -> float:
+    now = datetime.now(timezone.utc)
+    target = now.replace(hour=STEWARD_FIRE_HOUR_UTC, minute=STEWARD_FIRE_MINUTE_UTC, second=0, microsecond=0)
+    if target <= now:
+        target += timedelta(days=1)
+    return (target - now).total_seconds()
+
+
 def _seconds_until_prod_health_fire() -> float:
     now = datetime.now(timezone.utc)
     target = now.replace(hour=PROD_HEALTH_FIRE_HOUR_UTC, minute=PROD_HEALTH_FIRE_MINUTE_UTC, second=0, microsecond=0)
@@ -545,6 +561,24 @@ def build_schedules() -> list[ScheduleSpec]:
             lock_ttl_s=_TTL_DAILY_S,
             is_disabled=lambda: _env_flag("PROD_HEALTH_DISABLED"),
             # No gate: read-only apart from one report row; a missed day reports tomorrow.
+        ),
+        ScheduleSpec(
+            name="filing_watch",
+            task="run_filing_watch_task",
+            next_fire_fn=lambda: _seconds_until_bucket(FILING_WATCH_MINUTES),
+            slot_fn=lambda: _bucket_slot(FILING_WATCH_MINUTES),
+            lock_ttl_s=FILING_WATCH_MINUTES * 60,
+            is_disabled=lambda: _env_flag("FILING_WATCH_DISABLED"),
+            # No gate: each filing is stored once (event_id), so a repeated slot judges nothing twice.
+        ),
+        ScheduleSpec(
+            name="steward",
+            task="run_steward_task",
+            next_fire_fn=_seconds_until_steward_fire,
+            slot_fn=_daily_slot,
+            lock_ttl_s=_TTL_DAILY_S,
+            is_disabled=lambda: _env_flag("STEWARD_DISABLED"),
+            # No gate: hygiene actions self-gate on staleness, the ledger and proposals are idempotent per day.
         ),
     ]
 

@@ -405,14 +405,16 @@ def build_research_view(
 
     # Owner, 2026-11-28: a run made at a reader's request to fold in a verified development says so; a target move
     # past the review threshold holds the rating Under Review until a regular run confirms it.
+    _filed = (user_development or {}).get("kind") == "filing"
     if user_development:
-        notes.insert(0, (f"This analysis was updated at a reader's request to reflect a verified development: "
-                         f"{str(user_development.get('headline') or '')[:160]}"
+        notes.insert(0, ((f"This analysis folds in the company's filing since the previous report: " if _filed else
+                          f"This analysis was updated at a reader's request to reflect a verified development: ")
+                         + f"{str(user_development.get('headline') or '')[:160]}"
                          + (f" ({user_development.get('date')})" if user_development.get("date") else "") + "."))
     if user_development_review:
         status = "under_review"
         under_review = True
-        notes.insert(0, (f"Rating Under Review: a reader-raised development moved the 12-month target "
+        notes.insert(0, (f"Rating Under Review: {'a new filing' if _filed else 'a reader-raised development'} moved the 12-month target "
                          f"{user_development_review['move']:+.0%} (from {user_development_review['prior']:,.2f} to "
                          f"{user_development_review['new']:,.2f}); it is held until a regular analysis confirms it."))
 

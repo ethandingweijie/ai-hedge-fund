@@ -870,6 +870,29 @@ async def run_canary_task(ctx: dict) -> dict:
     return {"ran": True, "status": report["status"], "commit": report.get("commit")}
 
 
+async def run_filing_watch_task(ctx: dict) -> dict:
+    """Filing and event watcher (owner, 2026-12-02), hourly: SEC EDGAR, HKEXnews, TDnet, DART and cninfo for every
+    watched / held / reported ticker; routine filings dropped by type, the rest judged for materiality against the
+    ticker's last report; non-routine filings land in the News feed and are pushed live."""
+    from app.backend.services import filing_watcher
+    res = await filing_watcher.run_poll()
+    logger.info("[sched] filing_watch: %s", {k: v for k, v in res.items() if k != "material_events"})
+    return {"ran": True, **{k: res.get(k) for k in ("tickers", "new", "judged", "material", "news_items")}}
+
+
+async def run_steward_task(ctx: dict) -> dict:
+    """Valuation steward (owner, 2026-12-02), 23:45 UTC after the health report: data hygiene (stale comps, the
+    cross-market through-cycle baskets, TDnet forecast capture), the issue ledger, and re-valuation proposals that
+    wait for the owner's approval. Records one digest row; posts to Slack when something is new or pending."""
+    from src.monitoring import steward
+    digest = await asyncio.to_thread(steward.run_steward)
+    posted = await asyncio.to_thread(steward.post_to_slack, digest)
+    logger.info("[sched] steward: %s, new=%d regressions=%d pending=%d, slack=%s", digest.get("status"),
+                len(digest.get("new") or []), len(digest.get("regressions") or []),
+                len(digest.get("proposals_pending") or []), posted)
+    return {"ran": True, "status": digest.get("status")}
+
+
 def _log_publish_outcome(task: asyncio.Task) -> None:
     if not task.cancelled() and task.exception():
         logger.warning("worker: progress publish failed: %s", task.exception())
@@ -1002,6 +1025,10 @@ class WorkerSettings:
         run_prod_health_task,
         # Roadmap #4 part 2 -- nightly valuation canary (scheduler_service: canary, 22:30 UTC)
         run_canary_task,
+        # Valuation steward (owner, 2026-12-02; scheduler_service: steward, 23:45 UTC)
+        run_steward_task,
+        # Filing and event watcher (owner, 2026-12-02; scheduler_service: filing_watch, hourly)
+        run_filing_watch_task,
     ]
     # R1.e — arq-native daily cron. Railway workers run UTC, so set
     # DRIVE_SYNC_CRON_HOUR to the UTC hour matching local 8am (this knob

@@ -960,6 +960,13 @@ export interface ResearchProvenance {
   earnings_since_prior?: string | null;
 }
 
+/** Owner, 2026-12-02 (filing watcher): material filings made after the report, attached on read. */
+export interface FilingWatchEvent {
+  event_id: string; ticker: string; source: string; form?: string | null; title: string; url?: string | null;
+  filed_at: string; severity?: 'high' | 'medium' | 'low' | null; direction?: string | null; drivers?: string[]; why?: string | null;
+}
+export interface FilingWatch { since: string; count: number; highest: 'high' | 'medium'; events: FilingWatchEvent[] }
+
 /** D3 (owner, 2026-11-28): 'range' when the valuation methods disagree -- no single target is headlined. */
 export interface Publication { mode: 'point' | 'range'; low?: number; high?: number; reason?: string }
 
@@ -992,6 +999,7 @@ export interface ResearchView {
    *  estimates ('amended' / 'fresh') or not yet ('not_reflected', rating Under Review). */
   material_unreflected?: boolean;
   material_update?: { status: 'amended' | 'fresh' | 'not_reflected' | null; sentence: string } | null;
+  filing_watch?: FilingWatch | null;
   callout: string;
   rating_definition: string;
   disclaimer: string;

@@ -365,8 +365,13 @@ export function ReportPage() {
   // ── React to navigation state changes (fresh / resume) ──────────────────────
   // Since navigate to same URL with replace doesn't remount, we watch location.state.
   useEffect(() => {
-    const s = location.state as { fresh?: boolean; resume?: boolean; switchTicker?: string } | null;
-    if (s?.fresh) {
+    const s = location.state as { fresh?: boolean; resume?: boolean; switchTicker?: string; runTicker?: string } | null;
+    if (s?.runTicker) {
+      // Owner, 2026-12-02: "Update analysis" on a report's new-filing line -- a fresh run of that ticker, which folds
+      // the material filings in (filing watcher). The standard run path, so credits and dedup apply as usual.
+      window.history.replaceState({}, '');
+      startRun(s.runTicker);
+    } else if (s?.fresh) {
       freshHoldRef.current = true;  // keep bookkeeping effects off the live view
       setLiveMode(false);
       setTicker('');
