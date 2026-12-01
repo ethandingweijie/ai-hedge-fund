@@ -559,7 +559,9 @@ def read_comps(ticker: str) -> dict | None:
 #: 2026-10-10: these read the LOCAL store live during replay, so refreshing it moved four goldens (AAPL, V, BABA,
 #: 09988.HK) with no code change. They are now recorded into comps.json["store_calls"] and served from there.
 _STORE_READERS = ("profile_basket_multiples", "basket_multiples", "label_multiples_ruled",
-                  "developer_cluster_multiples", "label_member_symbols", "basket_field_values")
+                  "developer_cluster_multiples", "label_member_symbols", "basket_field_values",
+                  # owner, 2026-12-01 (D-new-5): the memory through-cycle P/E; unrecorded -> {} (the trailing P/E)
+                  "through_cycle_pe_basket")
 _LIST_READERS = ("label_member_symbols", "basket_field_values")
 
 

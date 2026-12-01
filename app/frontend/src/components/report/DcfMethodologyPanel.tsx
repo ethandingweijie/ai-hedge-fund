@@ -123,6 +123,7 @@ export function DcfMethodologyPanel({ dcfRange, ticker, skipReason }: DcfMethodo
   const hasScenarioData = SCENARIOS.some(({ key }) => dcfRange[key]) && inBlend(dcfRange, DCF_FAMILY_LEGS);
   const anyLegacy = SCENARIOS.some(({ key }) => dcfRange[key] && dcfAssumptionsUsed(dcfRange[key]).source === 'legacy');
   const sym = currencySymbol(ticker);
+  const legNotes: Record<string, string> = dcfRange.base?.leg_notes ?? {};
   const fmtIv = (v: number | null | undefined) =>
     v == null || !Number.isFinite(v) ? '—'
       : `${sym}${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -275,7 +276,16 @@ export function DcfMethodologyPanel({ dcfRange, ticker, skipReason }: DcfMethodo
             <tbody>
               {methodBadges.map((m) => (
                 <tr key={m.name} className="border-b border-border/50">
-                  <td className="py-1.5 pr-1.5 sm:pr-3 font-medium">{m.name}</td>
+                  <td className="py-1.5 pr-1.5 sm:pr-3 font-medium">
+                    {m.name}
+                    {/* The basis the leg priced on, as the engine recorded it (owner, 2026-12-01: the memory
+                        P/E (norm) leg's through-cycle P/E). The number shown is the one used. */}
+                    {legNotes[m.name] && (
+                      <p className="mt-0.5 font-normal text-[12px] text-muted-foreground">
+                        {legNotes[m.name]}
+                      </p>
+                    )}
+                  </td>
                   <td className="text-right py-1.5 px-1.5 sm:px-3 tabular-nums">
                     {m.weight != null ? `${(m.weight * 100).toFixed(0)}%` : '—'}
                   </td>

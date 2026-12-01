@@ -2057,3 +2057,11 @@ This entry supersedes nothing: the 2026-09-18T14:40:47 entry above records the f
 - tolerance: ±5% on numeric leaves
 - reason: merge CN/JP/KR markets (constants + profile map v27)
 
+## 2026-12-01T13:53:33+00:00
+
+- regenerated at HEAD: `bd6ff18a`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: D-new-5 memory through-cycle P/E: MU replay adds the flag that its fixture records no through-cycle basket (unrecorded store call -> {}), so P/E (norm) stays on the trailing basis; no value moves
+

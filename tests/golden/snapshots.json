@@ -1,9 +1,9 @@
 {
  "_meta": {
-  "generated_at": "2026-11-28T12:21:12+00:00",
+  "generated_at": "2026-12-01T13:53:33+00:00",
   "commit": "30b26702d3c786e1835dd8e5cc629191e3d75c95",
-  "regenerated_at_commit": "d7602607",
-  "reason": "merge CN/JP/KR markets (constants + profile map v27)",
+  "regenerated_at_commit": "bd6ff18a",
+  "reason": "D-new-5 memory through-cycle P/E: MU replay adds the flag that its fixture records no through-cycle basket (unrecorded store call -> {}), so P/E (norm) stays on the trailing basis; no value moves",
   "tolerance": 0.05,
   "tickers": 14,
   "note": "Written by --update-snapshots. Do not edit by hand."
@@ -4957,6 +4957,7 @@
     "Long-term investments of 4.11bn counted as cash in net debt (audit E18): value no operating leg prices; net debt -20.88bn -> -24.99bn",
     "Normalized NI: TTM $8.54B \u2192 5y-cycle $7.01B (-18%) \u2014 P/E (norm) will use normalized figure",
     "Operating earnings: with long-term investments counted as cash, the EV legs price operating earnings only (their income is not capitalised twice): EBITDA 18.49bn -> 18.22bn, EBIT 10.14bn -> 9.87bn",
+    "P/E (norm): no through-cycle P/E for the memory basket in the comps store (refresh the XMKT baskets); the leg prices on the trailing peer P/E, a different basis from its normalised EPS",
     "Product segments (2025-08-28): DRAM Products 77%, NAND Products 23%",
     "Segment scenarios (2 segments, conf=medium): DRAM [-5%\u2192+55%], NAND [-5%\u2192+35%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 3.9% vs 3.7% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
@@ -5029,6 +5030,7 @@
     "Long-term investments of 4.11bn counted as cash in net debt (audit E18): value no operating leg prices; net debt -20.88bn -> -24.99bn",
     "Normalized NI: TTM $8.54B \u2192 5y-cycle $7.01B (-18%) \u2014 P/E (norm) will use normalized figure",
     "Operating earnings: with long-term investments counted as cash, the EV legs price operating earnings only (their income is not capitalised twice): EBITDA 18.49bn -> 18.22bn, EBIT 10.14bn -> 9.87bn",
+    "P/E (norm): no through-cycle P/E for the memory basket in the comps store (refresh the XMKT baskets); the leg prices on the trailing peer P/E, a different basis from its normalised EPS",
     "Product segments (2025-08-28): DRAM Products 77%, NAND Products 23%",
     "Segment scenarios (2 segments, conf=medium): DRAM [-5%\u2192+55%], NAND [-5%\u2192+35%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 3.9% vs 3.7% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
@@ -5100,6 +5102,7 @@
     "Long-term investments of 4.11bn counted as cash in net debt (audit E18): value no operating leg prices; net debt -20.88bn -> -24.99bn",
     "Normalized NI: TTM $8.54B \u2192 5y-cycle $7.01B (-18%) \u2014 P/E (norm) will use normalized figure",
     "Operating earnings: with long-term investments counted as cash, the EV legs price operating earnings only (their income is not capitalised twice): EBITDA 18.49bn -> 18.22bn, EBIT 10.14bn -> 9.87bn",
+    "P/E (norm): no through-cycle P/E for the memory basket in the comps store (refresh the XMKT baskets); the leg prices on the trailing peer P/E, a different basis from its normalised EPS",
     "Product segments (2025-08-28): DRAM Products 77%, NAND Products 23%",
     "Segment scenarios (2 segments, conf=medium): DRAM [-5%\u2192+55%], NAND [-5%\u2192+35%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 3.9% vs 3.7% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",

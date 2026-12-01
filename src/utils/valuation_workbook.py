@@ -3025,7 +3025,7 @@ class _Book:
             if k in self.peer_cell:
                 continue
             src, val = k
-            m = _re.search(r"through-cycle (\w+)", src)
+            m = _re.search(r"through-cycle ([\w/]+)", src)
             name = m.group(1) if m else None
             title = (f"Through-cycle {name} -- " if name else "Leg peer multiple -- ") + ", ".join(sorted(legs))
             sh.section(r, title, 7); r += 1
@@ -3085,6 +3085,16 @@ class _Book:
         _price = all(isinstance(m.get("price"), (int, float)) for m in mem)
         sh.header(r, ["Ticker", "Currency", "Price", _den or "basis", "Recorded multiple", "Multiple (rebuilt)"]); r += 1
         first = r
+        # Owner, 2026-12-01 (D-new-5): a blended basket (Samsung's through-cycle P/E: 68% memory / 32% Korean Tech
+        # Hardware) records each member's part; each part's median is taken on its own rows, then weighted.
+        _parts: list = []                                  # [part, weight, first row, last row]
+        for i, m in enumerate(mem):
+            if not m.get("part"):
+                continue
+            if not _parts or _parts[-1][0] != m.get("part"):
+                _parts.append([m.get("part"), _num(m.get("part_weight")), first + i, first + i])
+            else:
+                _parts[-1][3] = first + i
         for m in mem:
             sh.put(r, 1, m.get("symbol")).font = Font(color=BLACK)
             sh.put(r, 2, m.get("currency") or "").font = Font(color=BLACK)
@@ -3102,8 +3112,16 @@ class _Book:
         if _miss:
             sh.note(r, 1, "Cohort members without a usable figure (excluded by the engine): " + ", ".join(map(str, _miss)))
             r += 1
-        sh.label(r, 5, "Median", bold=True)
-        sh.put(r, 6, f"=MEDIAN(F{first}:F{last})", "0.0000", bold=True); _md = r; r += 1
+        if len(_parts) > 1 and all(p[1] is not None for p in _parts):
+            _prow = []
+            for p in _parts:
+                sh.label(r, 5, f"Median, {p[0]} ({p[1]:.0%})")
+                sh.put(r, 6, f"=MEDIAN(F{p[2]}:F{p[3]})", "0.0000"); _prow.append((r, p[1])); r += 1
+            sh.label(r, 5, "Weighted blend", bold=True)
+            sh.put(r, 6, "=" + "+".join(f"F{pr}*{w:g}" for pr, w in _prow), "0.0000", bold=True); _md = r; r += 1
+        else:
+            sh.label(r, 5, "Median", bold=True)
+            sh.put(r, 6, f"=MEDIAN(F{first}:F{last})", "0.0000", bold=True); _md = r; r += 1
         sh.label(r, 5, "Median, engine precision", bold=True)
         sh.put(r, 6, f"=ROUND(F{_md},{self.A['dp_comps']})", "0.0000", bold=True); _rd = r; r += 1
         sh.label(r, 5, "Engine (leg's peer multiple)")

@@ -499,10 +499,21 @@ CROSS_MARKET_BASKETS["Hyper-Growth Platform"] = {"markets": ("US",),
 GLOBAL_PEER_TABLE_BASKETS: dict[str, str] = {"Payment Networks": "Payment Networks: Global"}
 
 
-def refresh_cross_market_baskets(fetch=None) -> int:
+def refresh_cross_market_baskets(fetch=None, tc_fetch=None) -> int:
     """Fetch every cross-market basket member's multiples and store them as members of
-    CROSS_MARKET_EXCHANGE (same row format as a market's members). Returns rows written."""
+    CROSS_MARKET_EXCHANGE (same row format as a market's members). Returns rows written.
+
+    Owner, 2026-12-01 (D-new-5): a member of a through-cycle basket (through_cycle_pe.BASKETS) also stores its
+    through-cycle P/E -- price over its ten-year average EPS -- with every input (as_of, price, the EPS by year), so
+    the memory `P/E (norm)` leg prices normalised EPS on a multiple of the same basis. `tc_fetch(symbol, as_of)`
+    defaults to the live reader only when `fetch` does too (a test's injected fetch never reaches FMP)."""
+    from src.data import through_cycle_pe as _tc
+    if tc_fetch is None and fetch is None:
+        tc_fetch = _tc.fetch_peer_reading
     fetch = fetch or fetch_name_multiples
+    as_of = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    _tc_syms = {s.upper() for b in _tc.BASKETS for s in ((CROSS_MARKET_BASKETS.get(b) or {}).get("symbols") or ())}
+    _tc_seen: dict[str, dict] = {}
     rows: list[dict] = []
     _seen: dict[str, dict] = {}                 # a name in two baskets is fetched once
     for profile, spec in CROSS_MARKET_BASKETS.items():
@@ -531,10 +542,18 @@ def refresh_cross_market_baskets(fetch=None) -> int:
             _store_investment_shares(vals, sym, _cls.get("sector"), _cls.get("industry"), mm)
             if _multiples_mcap(mm):
                 vals["_mcap_multiples"] = {"value": _multiples_mcap(mm), "in_band": False}
+            if tc_fetch is not None and sym.upper() in _tc_syms:
+                if sym.upper() not in _tc_seen:
+                    try:
+                        _tc_seen[sym.upper()] = tc_fetch(sym, as_of) or {}
+                    except Exception:                          # noqa: BLE001
+                        _tc_seen[sym.upper()] = {}
+                if _tc_seen[sym.upper()]:
+                    vals[_tc.FIELD] = dict(_tc_seen[sym.upper()])
             rows.append({"level": "profile", "key": profile, "cohort": "all", "symbol": sym.upper(),
                          "name": mm.get("name") or _cls.get("name") or sym, "market_cap": mm.get("market_cap"),
                          "metrics": vals})
-    return save_members(CROSS_MARKET_EXCHANGE, rows, datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    return save_members(CROSS_MARKET_EXCHANGE, rows, as_of)
 
 
 def profile_basket_multiples(exchange: str, profile: Optional[str],
@@ -582,6 +601,97 @@ def profile_basket_multiples(exchange: str, profile: Optional[str],
     if not syms:
         return {}
     return basket_multiples(exchange, tuple(syms), profile or "", max_age_days=max_age_days, exclude=exclude)
+
+
+def through_cycle_pe_basket(profile: Optional[str], exclude: Optional[str] = None,
+                            max_age_days: float = MAX_AGE_DAYS, _part: bool = False) -> dict:
+    """The through-cycle P/E a memory `P/E (norm)` leg prices on (owner, 2026-12-01, D-new-5), or {}.
+
+    Median of the stored per-member through-cycle P/Es (price / ten-year average EPS, written by the XMKT refresh)
+    over the profile's cross-market basket, the valued company excluded (a Korean preferred line's common too). A
+    ticker with a basket blend (Samsung: 68% memory / 32% Korean Tech Hardware) takes the same weighted blend of the
+    parts' through-cycle medians; any part without one leaves the blend unpriced ({}). The basket's own floor
+    applies (BASKET_FLOORS). Read for any listing market: the memory makers' through-cycle P/E has no US-label
+    equivalent, so MU and the US storage pins price this one leg on it.
+
+    Returns {value, basis, cohort, peer_count, key, exchange, members_used: [{symbol, name, value, price, currency,
+    eps, years, fy_first, fy_last, n}], excluded: [{symbol, reason}], window, min_years, as_of, blend?}."""
+    from src.data import through_cycle_pe as _tc
+    if not profile:
+        return {}
+    _blend = None if _part else TICKER_BASKET_BLENDS.get(str(exclude or "").upper())
+    try:
+        from src.markets.korea import common_of as _kr_common
+        exclude = _kr_common(exclude) or exclude
+    except Exception:                                      # noqa: BLE001
+        pass
+    if _blend:
+        parts = [(p, w, through_cycle_pe_basket(p, exclude=exclude, max_age_days=max_age_days, _part=True))
+                 for p, w in _blend]
+        if not all(b.get("value") for _, _, b in parts):
+            return {}
+        return {"value": round(sum(float(b["value"]) * w for _, w, b in parts), 4), "basis": "profile", "cohort": "all",
+                "peer_count": sum(int(b.get("peer_count") or 0) for _, _, b in parts),
+                "key": " + ".join(f"{p} {w:.0%}" for p, w, _ in parts), "exchange": CROSS_MARKET_EXCHANGE,
+                "members_used": [{**m, "part": p, "part_weight": w} for p, w, b in parts for m in b["members_used"]],
+                "excluded": [{**x, "part": p} for p, _, b in parts for x in (b.get("excluded") or [])],
+                "blend": [{"part": p, "weight": w, "value": b["value"],
+                           "members": [m["symbol"] for m in b["members_used"]]} for p, w, b in parts],
+                "window": parts[0][2].get("window"), "min_years": parts[0][2].get("min_years"),
+                "as_of": min(str(b.get("as_of") or "") for _, _, b in parts),
+                **({"subject_excluded": True} if any(b.get("subject_excluded") for _, _, b in parts) else {})}
+    spec = CROSS_MARKET_BASKETS.get(profile) or {}
+    syms = [str(s).upper() for s in (spec.get("symbols") or ())]
+    if not syms:
+        return {}
+    _self = str(exclude or "").upper()
+    _self_removed = _self in syms
+    syms = [s for s in syms if s != _self]
+    if not syms:
+        return {}
+    _ensure_table()
+    try:
+        marks = ",".join("?" for _ in syms)
+        rows = _db.query(f"SELECT symbol, name, metrics_json, computed_at FROM regional_comps_members "
+                         f"WHERE exchange = ? AND symbol IN ({marks})", [CROSS_MARKET_EXCHANGE, *syms]) or []
+    except Exception as exc:                               # noqa: BLE001
+        logger.warning("regional_comps through-cycle basket %r failed: %s", profile, exc)
+        return {}
+    cells: dict[str, tuple] = {}
+    for r in rows:
+        r = dict(r)
+        age = _age_days(r.get("computed_at") or "")
+        if r["symbol"] in cells or (age is not None and age > max_age_days):
+            continue
+        try:
+            cell = (json.loads(r["metrics_json"] or "{}") or {}).get(_tc.FIELD)
+        except (TypeError, ValueError):
+            continue
+        if isinstance(cell, dict):
+            cells[r["symbol"]] = (cell, r.get("name") or r["symbol"], r.get("computed_at"))
+    used, excluded = [], []
+    for s in syms:
+        if s not in cells:
+            excluded.append({"symbol": s, "reason": "no through-cycle reading in the store"})
+            continue
+        cell, name, _at = cells[s]
+        v = cell.get("value")
+        if cell.get("in_band") and isinstance(v, (int, float)) and v > 0:
+            used.append({"symbol": s, "name": name, "value": float(v), "pe": float(v), "price": cell.get("price"),
+                         "currency": cell.get("currency"), "eps": cell.get("eps"), "years": cell.get("years"),
+                         "fy_first": cell.get("fy_first"), "fy_last": cell.get("fy_last"), "n": cell.get("n"),
+                         "as_of": cell.get("as_of") or _at})
+        else:
+            excluded.append({"symbol": s, "reason": cell.get("excluded") or "no positive through-cycle P/E",
+                             "eps": cell.get("eps"), "n": cell.get("n")})
+    floor = BASKET_FLOORS.get(profile, 3)
+    if len(used) < floor:
+        return {}
+    return {"value": round(statistics.median(m["value"] for m in used), 4), "basis": "profile", "cohort": "all",
+            "peer_count": len(used), "key": profile, "exchange": CROSS_MARKET_EXCHANGE, "members_used": used,
+            "excluded": excluded, "window": _tc.WINDOW_YEARS, "min_years": _tc.MIN_YEARS,
+            "as_of": min(str(m.get("as_of") or "") for m in used),
+            **({"subject_excluded": True} if _self_removed else {})}
 
 
 #: Wave 8c (owner verdict D): the developer cluster's basket and band.

@@ -63,7 +63,13 @@ def fetch_long_history(ticker: str, api_key: Optional[str] = None, years: int = 
             continue
         out.append({"period": str(r.get("date") or r.get("fiscalYear") or ""),
                     "revenue": r.get("revenue"), "ebit": r.get("operatingIncome"), "ebitda": r.get("ebitda"),
-                    "depreciation_and_amortization": r.get("depreciationAndAmortization")})
+                    "depreciation_and_amortization": r.get("depreciationAndAmortization"),
+                    # owner, 2026-12-01 (D-new-5): the per-share line, for the memory through-cycle EPS
+                    # (src/data/through_cycle_pe.py); the cycle measure itself does not read these
+                    "fiscal_year": str(r.get("fiscalYear") or str(r.get("date") or "")[:4]),
+                    "eps": r.get("eps"), "eps_diluted": r.get("epsDiluted"),
+                    "shares_diluted": r.get("weightedAverageShsOutDil"), "net_income": r.get("netIncome"),
+                    "reported_currency": r.get("reportedCurrency")})
     return sorted(out, key=lambda x: x["period"])
 
 
