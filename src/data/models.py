@@ -216,6 +216,26 @@ class MacroRegimeOutput(BaseModel):
     position_size_cap: float
     regime_notes: str
 
+    @model_validator(mode="before")
+    @classmethod
+    def _nest_flat_regime(cls, data):
+        """qwen3.8-flash answers FLAT ({"risk_appetite": ..., "agent_weights": ...}) with no "regime" wrapper. That
+        failed validation on all 3 attempts and the classifier silently fell back to the hard-coded default
+        (risk-on / neutral) -- prod 2026-12-01, Kioxia run, where the model's real answer was risk-off / tightening.
+        Nest the regime fields here so every provider's shape validates."""
+        if not isinstance(data, dict) or isinstance(data.get("regime"), dict):
+            return data
+        keys = [k for k in MacroRegime.model_fields if k != "regime_notes"]
+        if not any(k in data for k in keys):
+            return data
+        out = {k: v for k, v in data.items() if k not in keys}
+        notes = data.get("regime_notes") or ""
+        out["regime"] = {**{k: data[k] for k in keys if k in data}, "regime_notes": notes}
+        out.setdefault("regime_notes", notes)
+        out.setdefault("agent_weights", {})
+        out.setdefault("position_size_cap", 1.0)
+        return out
+
 
 class StrategicRouterOutput(BaseModel):
     sector: Literal["Consumer", "Tech", "Biopharma", "Telco",
