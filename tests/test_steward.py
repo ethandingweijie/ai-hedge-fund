@@ -133,19 +133,36 @@ def test_comps_hygiene_refreshes_only_stale_markets_and_the_through_cycle_basket
     calls = []
     acts = sw.hygiene_comps(refresh_market=lambda ex: calls.append(ex) or {"industries": 3},
                             refresh_xmkt=lambda: calls.append("XMKT") or 12, age_fn=ages.get,
-                            xmkt_age_fn=lambda: 1.0, needs_tc=lambda: True, warn_days=8.0)
+                            xmkt_age_fn=lambda: 1.0, needs_tc=lambda: True, missing_fn=lambda: [], warn_days=8.0)
     assert calls == ["SES", "XMKT"]
     assert [a["detail"].get("why") for a in acts if a["action"] == "xmkt_refresh"] == ["through-cycle P/E missing"]
     calls.clear()
     sw.hygiene_comps(refresh_market=lambda ex: calls.append(ex) or {}, refresh_xmkt=lambda: calls.append("XMKT") or 1,
-                     age_fn=lambda ex: 1.0, xmkt_age_fn=lambda: 1.0, needs_tc=lambda: False, warn_days=8.0)
+                     age_fn=lambda ex: 1.0, xmkt_age_fn=lambda: 1.0, needs_tc=lambda: False, missing_fn=lambda: [], warn_days=8.0)
     assert calls == []                                    # fresh everywhere: nothing runs
+
+
+def test_a_basket_new_in_code_is_fetched_the_next_night(temp_db):
+    """Owner, 2026-12-02 (Mitsui): the segment baskets were in code but not the store, so every row was unpriced."""
+    calls = []
+    acts = sw.hygiene_comps(refresh_market=lambda ex: {}, refresh_xmkt=lambda: calls.append("XMKT") or 40,
+                            age_fn=lambda ex: 1.0, xmkt_age_fn=lambda: 1.0, needs_tc=lambda: False,
+                            missing_fn=lambda: ["Segment: Metals & Mining"], warn_days=8.0)
+    assert calls == ["XMKT"]
+    assert "Segment: Metals & Mining" in [a for a in acts if a["action"] == "xmkt_refresh"][0]["detail"]["why"]
+
+
+def test_missing_baskets_reads_the_store(temp_db):
+    from src.data import regional_comps as rc
+    missing = sw._xmkt_missing_baskets()                  # empty store: every basket with symbols is missing
+    assert "Segment: Metals & Mining" in missing and len(missing) == sum(
+        1 for spec in rc.CROSS_MARKET_BASKETS.values() if (spec or {}).get("symbols"))
 
 
 def test_a_failed_hygiene_action_becomes_a_finding(temp_db):
     acts = sw.hygiene_comps(refresh_market=lambda ex: {"error": "FMP 500"}, refresh_xmkt=lambda: 1,
                             age_fn=lambda ex: None if ex == "US" else 1.0, xmkt_age_fn=lambda: 1.0,
-                            needs_tc=lambda: False, warn_days=8.0)
+                            needs_tc=lambda: False, missing_fn=lambda: [], warn_days=8.0)
     fs = sw.hygiene_findings({"comps": acts, "tdnet": {"failed": ["7203.T: Timeout"]}})
     assert {f["key"] for f in fs} == {"comps_refresh:US", "tdnet_capture"}
 

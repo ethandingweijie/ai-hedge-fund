@@ -911,5 +911,16 @@ def needs_extractor(
             except Exception:
                 pass
         return _is_saas_profile
+    if extractor == "framework_metrics":
+        # Owner, 2026-12-02 (Mitsui): a profile with no KPI framework returns {} and was reported to the reader as
+        # "sector data could not be extracted"; nothing was asked, so nothing failed.
+        try:
+            from src.data.sector_kpi_framework import SECTOR_KPI_FRAMEWORK
+            return bool(profile_name) and profile_name in SECTOR_KPI_FRAMEWORK
+        except Exception:
+            return bool(profile_name)
+    if extractor == "insurance_metrics":
+        # Owner, 2026-12-02: ran for a trading house. Insurers only (profile or sector names an insurer).
+        return "insur" in f"{profile_name} {sector}".lower()
     # Unknown extractor — conservative default: run
     return True

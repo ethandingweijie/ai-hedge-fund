@@ -216,6 +216,7 @@ def data_limitations(data: dict, ticker: str) -> list[str]:
     out: list[str] = []
     dcf_t = _t(data, "dcf_range", ticker) or {}
     profile = str(dcf_t.get("profile") or "").lower()
+    profile_name_raw = str(dcf_t.get("profile") or "")
     # research quality
     for r in data.get("research_degraded_reasons") or []:
         if isinstance(r, dict) and r.get("text"):
@@ -276,6 +277,18 @@ def data_limitations(data: dict, ticker: str) -> list[str]:
         keys = _EXTRACTOR_RELEVANCE.get(name)
         if keys and not any(k in profile for k in keys):
             continue
+        # Owner, 2026-12-02 (Mitsui): the research extractor came back empty, but the company's filed forecast
+        # (TDnet / filed facts) supplied the guidance and it was applied -- the report IS informed by guidance.
+        if name == "guidance_estimates" and (dcf_t.get("guidance_estimates") or {}).get("applied"):
+            continue
+        # A profile with no KPI framework asks the framework extractor nothing; that is not a failure.
+        if name == "framework_metrics":
+            try:
+                from src.data.sector_kpi_framework import SECTOR_KPI_FRAMEWORK
+                if profile_name_raw and profile_name_raw not in SECTOR_KPI_FRAMEWORK:
+                    continue
+            except Exception:                              # noqa: BLE001
+                pass
         label = name.replace("_", " ")
         out.append(f"Sector data ({label}) could not be extracted from the research; it does not inform this report.")
     # value trap

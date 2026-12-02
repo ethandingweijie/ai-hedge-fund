@@ -460,8 +460,22 @@ def _xmkt_needs_tc() -> bool:
     return True
 
 
+def _xmkt_missing_baskets() -> list[str]:
+    """Cross-market baskets defined in code that have no member rows in the store (a new basket, before any fetch)."""
+    from src.data import db
+    from src.data import regional_comps as rc
+    try:
+        rc._ensure_table()
+        rows = db.query("SELECT DISTINCT key FROM regional_comps_members WHERE exchange = ? AND level = 'profile'",
+                        [rc.CROSS_MARKET_EXCHANGE]) or []
+    except Exception:                                      # noqa: BLE001
+        return []
+    have = {str(_row_get(r, "key", 0)) for r in rows}
+    return sorted(b for b, spec in rc.CROSS_MARKET_BASKETS.items() if (spec or {}).get("symbols") and b not in have)
+
+
 def hygiene_comps(*, refresh_market=None, refresh_xmkt=None, age_fn=None, xmkt_age_fn=None,
-                  needs_tc=None, warn_days: Optional[float] = None) -> list[dict]:
+                  needs_tc=None, missing_fn=None, warn_days: Optional[float] = None) -> list[dict]:
     """Re-run a stale market's comps refresh (older than the health report's warn age) and the cross-market baskets."""
     from src.data import regional_comps as rc
     from src.monitoring.prod_health import COMPS_WARN_DAYS
@@ -494,7 +508,12 @@ def hygiene_comps(*, refresh_market=None, refresh_xmkt=None, age_fn=None, xmkt_a
             xage = (_now() - xt).total_seconds() / 86400 if xt else None
         else:
             xage = xmkt_age_fn()
-        why = ("stale" if (xage is None or xage > warn_days) else None) or ("through-cycle P/E missing" if needs_tc() else None)
+        missing = (missing_fn or _xmkt_missing_baskets)()
+        why = (("stale" if (xage is None or xage > warn_days) else None)
+               or ("through-cycle P/E missing" if needs_tc() else None)
+               # Owner, 2026-12-02 (Mitsui segment SOTP read JPY 0 on every row): a basket added in code has no rows
+               # until the weekly refresh; fetch it the next night instead.
+               or (f"basket(s) not in the store: {', '.join(missing[:5])}" if missing else None))
         if why:
             n = refresh_xmkt()
             out.append(_log_action("xmkt_refresh", rc.CROSS_MARKET_EXCHANGE, "ok" if n else "fail",

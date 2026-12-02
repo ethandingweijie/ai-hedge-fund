@@ -6129,6 +6129,51 @@ SECTOR_KPI_FRAMEWORK.update({
     },
 })
 
+# -- Trading House (Sogo Shosha) KPI spec (owner, 2026-12-02) ---------------
+# The profile prices P/E on reported profit and P/B against ROE (10-year median). The desk reads the
+# houses on what their results decks disclose every quarter: segment net income by business, core
+# operating cash flow (the cash the equity-method stakes actually remit), ROE against the medium-term
+# target, net D/E, and total shareholder returns. Figures are yen, as the houses report them.
+SECTOR_KPI_FRAMEWORK.update({
+    "Trading House (Sogo Shosha)": {
+        "sector": "Industrials",
+        "anchor_methods": ["P/E", "P/B (ROE vs CoE)", "SOTP (segment earnings)"],
+        "source_priority": ["Quarterly results presentation (segment profit, core operating cash flow)",
+                            "Medium-term management plan (ROE target, shareholder returns)",
+                            "Annual securities report segment note"],
+        "kpis": [
+            {"key": "core_operating_cash_flow_jpy", "mandatory": True,
+             "search_phrases": ["core operating cash flow", "core operating cash flow forecast",
+                                "基礎営業キャッシュ・フロー"],
+             "compute_hint": "Latest fiscal-year (or full-year guided) core operating cash flow in yen",
+             "clamp": (1e11, 3e13), "source": "W", "extractor_only": True},
+            {"key": "resource_profit_share_pct", "mandatory": True,
+             "search_phrases": ["mineral and metal resources profit share", "energy and metals profit contribution",
+                                "resource vs non-resource profit"],
+             "compute_hint": "Share of profit attributable from mineral/metal resources + energy segments (decimal)",
+             "clamp": (0.0, 0.9), "source": "W", "extractor_only": True, "decimal_format": True},
+            {"key": "equity_method_income_jpy", "mandatory": False,
+             "search_phrases": ["share of profit of investments accounted for using the equity method",
+                                "equity in earnings of associated companies"],
+             "compute_hint": "Latest fiscal-year equity-method income in yen",
+             "clamp": (1e10, 2e13), "source": "W", "extractor_only": True},
+            {"key": "roe_target_pct", "mandatory": False,
+             "search_phrases": ["medium-term management plan ROE target", "ROE target"],
+             "compute_hint": "Management's medium-term ROE target (decimal; midpoint if a range)",
+             "clamp": (0.03, 0.30), "source": "W", "extractor_only": True, "decimal_format": True},
+            {"key": "net_debt_to_equity", "mandatory": True,
+             "search_phrases": ["net DER", "net debt-to-equity ratio", "net D/E ratio"],
+             "compute_hint": "Net interest-bearing debt / total equity attributable (times, e.g. 0.45)",
+             "clamp": (0.0, 3.0), "source": "W", "extractor_only": True},
+            {"key": "total_payout_ratio_pct", "mandatory": False,
+             "search_phrases": ["total payout ratio", "shareholder returns dividends and share buybacks",
+                                "total shareholder return policy"],
+             "compute_hint": "(Dividends + buybacks) / profit attributable for the year (decimal)",
+             "clamp": (0.0, 1.5), "source": "W", "extractor_only": True, "decimal_format": True},
+        ],
+    },
+})
+
 # ── Singapore REIT spec ─────────────────────────────────────────────────
 # Derived from the "REIT" spec so the KPI set, extractor phrases and card
 # layout stay in lockstep. Registered here because the valuation profile
