@@ -17,15 +17,15 @@ ROOT = Path(__file__).resolve().parents[1]
 KR = ("028260.KS", "034730.KS", "003550.KS", "402340.KS")
 
 
-def _builder():
+from src.markets import korea_holdco_builder as B   # noqa: E402  (importable since 2026-12-02; the script is a CLI)
+
+
+def test_the_cli_script_still_exposes_the_builder():
     spec = importlib.util.spec_from_file_location("build_kr_holdco_templates",
                                                   ROOT / "scripts" / "build_kr_holdco_templates.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod
-
-
-B = _builder()
+    assert mod.build_one is B.build_one and callable(mod.main)
 
 
 # ── builder: pure helpers ───────────────────────────────────────────────────

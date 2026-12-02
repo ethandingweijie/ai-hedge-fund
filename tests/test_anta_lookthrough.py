@@ -255,8 +255,8 @@ class TestTheSchema:
         # `version` -- it is pinned so a correction to a SOURCED figure cannot
         # land silently in a file whose whole convention is that its numbers
         # are checked.
-        # 12 (2026-12-02) added the DART-built Korean holdco templates.
-        assert _doc()["version"] == 12
+        # 12 (2026-12-02) added the DART-built Korean holdco templates; 13 dated every template (built_as_of).
+        assert _doc()["version"] == 13
 
     def test_every_template_in_the_file_declares_a_two_element_discount(self):
         # Nothing validates this file at load, and `look_through_value` unpacks

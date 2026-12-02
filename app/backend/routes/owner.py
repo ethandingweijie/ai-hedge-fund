@@ -25,6 +25,16 @@ class NoteBody(BaseModel):
     note: str = Field(default="", max_length=1000)
 
 
+class ApproveBody(NoteBody):
+    #: template_update proposals: also queue a re-valuation on the accepted template (revalue proposals always run).
+    revalue: bool = False
+
+
+class RollbackBody(NoteBody):
+    #: the version to make live again; None reverts to the repo template file.
+    version: Optional[int] = None
+
+
 class HoldBody(BaseModel):
     ticker: str = Field(min_length=1, max_length=20)
     reason: str = Field(min_length=20, max_length=600)
@@ -57,12 +67,33 @@ async def run_pass(user=Depends(require_admin)):
 
 
 @router.post("/steward/proposals/{pid}/approve")
-async def approve(pid: str, body: NoteBody, user=Depends(require_admin)):
+async def approve(pid: str, body: ApproveBody, user=Depends(require_admin)):
     from app.backend.services import steward_actions as sa
     try:
-        return await sa.approve(pid, by=_who(user), note=body.note or None)
+        return await sa.approve(pid, by=_who(user), note=body.note or None, revalue=body.revalue)
     except sa.StewardActionError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.detail)
+
+
+@router.get("/holdco/{ticker}/versions")
+async def holdco_versions(ticker: str, user=Depends(require_admin)):
+    """Every database version of a holdco template (proposed / accepted / superseded / rejected), newest first."""
+    from src.data import holdco_template_store as store
+    return {"ticker": ticker.upper(), "versions": await asyncio.to_thread(store.list_versions, ticker)}
+
+
+@router.post("/holdco/{ticker}/rollback")
+async def holdco_rollback(ticker: str, body: RollbackBody, user=Depends(require_admin)):
+    """Make an earlier version live again (version=N), or revert to the repo template file (version omitted)."""
+    from src.data import holdco_template_store as store
+    if not body.note.strip():
+        raise HTTPException(status_code=400, detail="Say why in a line, so the rollback is on record")
+    if body.version is None:
+        n = await asyncio.to_thread(store.revert_to_baseline, ticker, _who(user), body.note.strip())
+        return {"ticker": ticker.upper(), "live": "repo", "superseded": n}
+    if not await asyncio.to_thread(store.accept, ticker, body.version, _who(user), f"rollback: {body.note.strip()}"):
+        raise HTTPException(status_code=404, detail=f"no acceptable version {body.version} for {ticker.upper()}")
+    return {"ticker": ticker.upper(), "live": body.version}
 
 
 @router.post("/steward/proposals/{pid}/reject")

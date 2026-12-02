@@ -25,13 +25,16 @@
     "v10: Anta Sports (02020.HK) added -- the first CNY-reporting HK-listed template, and the first whose only listed stake is a US-listed ASSOCIATE below 50% (Amer Sports at 42.5% through AS Holding). Two consequences. The TEMPLATE currency is HKD while the statements are CNY, which is the v6b rule: parent net debt reaches the bridge in the listing currency, and residual_ebitda converts the CNY group EBITDA to HKD itself. And because Amer is under 50% it is equity-accounted, so residual_ebitda correctly subtracts nothing from group EBITDA and parent_net_debt correctly removes nothing from consolidated net debt -- the same shape as GenScript's Legend. The owner's 15% discount is applied at STAKE level with a group discount of zero, following v4. The core multiple band is SOURCED, not an assumption: nine peers measured on annual FY rows with every market cap cross-checked against price x shares. Anta's Puma stake is left unmarked because its percentage is not sourced. Also wired into _LOOKTHROUGH_PROMOTE so the template runs deterministically instead of waiting on an analyst PDF note.",
     "v11: the 02020.HK net-debt note is CORRECTED, not the bridge. The note quoted CNY 20.590bn of net debt at the 2025 year end, which is FMP's raw `netDebt` field -- total debt less cash and equivalents only -- and the engine's `_net_debt_net_of_investments` counts short-term investments as cash, precisely to stop that figure being used. Anta holds CNY 26.206bn of them, so the same year end is CNY 5.616bn of net CASH and the 30-Jun-2026 interim the engine refreshes to is CNY 11.1bn of net cash, HKD 12.959bn. The bridge therefore ADDS liquidity where the note said it deducted debt, a HKD 37.125bn swing, and the published `SOTP / NAV` leg is HKD 93.68/share (+30.1% on a HKD 72.00 close) rather than the HKD 81.03 the note previewed. No shipped code used the bad figure -- `value_per_share` takes net debt from its caller and this template has no `net_debt_override` -- so this is a documentation fix, found by running the name in production. Two general lessons are recorded in the notes: quote the LATEST QUARTER the way S08.SI and C38U.SI do, and never state a net-debt figure without saying which liquidity definition it uses. The corrected note also records that the look-through leg is SCENARIO-INVARIANT, so promoting it to anchor puts a scenario-blind number at the largest weight in the blend, and WITHDRAWS the claim that the 7-11x band straddles the price: on net cash the band low reads +7.3% and the high +53.3%, so the whole band sits above the HKD 72.00 close and the +10%-to-price convention the promote is documented against does not hold anywhere in it.",
     "2026-11-27 (owner, D2): a template may set `bridge_equity_accounted_stakes: true`. Its NON-CONSOLIDATED rows (the equity bases: market_stake, pe_range, fixed_value, nil) are then also added to the ONE equity bridge every EV leg and the DCF use, at market less the template's holding-company discount (midpoint; 15% when none is stated), and the DCF's associates-income line is removed so they are not counted twice (dcf_agent._equity_accounted_stakes). The consolidated rows are the business the EV legs already price. Set on Z74.SI only: its EBITDA excludes the associates (operating income + D&A), so its EV/EBITDA leg never priced S$66bn of stakes.",
-    "v12 (2026-12-02): Korean chaebol holdcos (028260.KS Samsung C&T, 034730.KS SK Inc, 003550.KS LG Corp, 402340.KS SK Square) built from DART by scripts/build_kr_holdco_templates.py and marked PROPOSED (owner to accept). Stakes are the filed SHARE COUNTS (shares_held, priced shares x last close), parent net debt is the dated separate-statement figure (net_debt_override), and each holdco_discount is that holdco's own 36-month median discount to the same-scope NAV (discount_measurement). Unlisted / unpriced investees are listed under `unmarked`, never valued. The engine values these four on the look-through alone (korea.lookthrough_only_methods) once the ticker is on FEATURE_RESOURCE_HOLDCO_TICKERS."
+    "v12 (2026-12-02): Korean chaebol holdcos (028260.KS Samsung C&T, 034730.KS SK Inc, 003550.KS LG Corp, 402340.KS SK Square) built from DART by scripts/build_kr_holdco_templates.py and marked PROPOSED (owner to accept). Stakes are the filed SHARE COUNTS (shares_held, priced shares x last close), parent net debt is the dated separate-statement figure (net_debt_override), and each holdco_discount is that holdco's own 36-month median discount to the same-scope NAV (discount_measurement). Unlisted / unpriced investees are listed under `unmarked`, never valued. The engine values these four on the look-through alone (korea.lookthrough_only_methods) once the ticker is on FEATURE_RESOURCE_HOLDCO_TICKERS.",
+    "v13 (2026-12-02): every template carries `built_as_of`. The 17 entries written before the Korean builder had none; theirs is INFERRED from git (the latest commit that changed the entry, recorded in `built_as_of_inferred`). The steward's holdco refresh (src/monitoring/holdco_refresh.py) raises a review when a template is older than 180 days or its holdco has filed a periodic report since, re-measures each discount monthly, and rebuilds the Korean ones from DART; an accepted change is a versioned database overlay (holdco_template_versions), never an edit to this file."
   ],
-  "version": 12,
+  "version": 13,
   "flag": "FEATURE_RESOURCE_HOLDCO_MAP_V2",
   "templates": {
     "00267.HK": {
       "name": "CITIC Limited",
+      "built_as_of": "2026-09-12",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (245436c3, 2026-09-12); no build date was recorded",
       "holdco_discount": [
         0.25,
         0.3
@@ -65,6 +68,8 @@
     },
     "00001.HK": {
       "name": "CK Hutchison Holdings",
+      "built_as_of": "2026-09-12",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (245436c3, 2026-09-12); no build date was recorded",
       "holdco_discount": [
         0.2,
         0.25
@@ -107,6 +112,8 @@
     },
     "00019.HK": {
       "name": "Swire Pacific A",
+      "built_as_of": "2026-09-13",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (ce5a5cce, 2026-09-13); no build date was recorded",
       "holdco_discount": [
         0.2,
         0.2
@@ -148,6 +155,8 @@
     },
     "C07.SI": {
       "name": "Jardine Cycle & Carriage",
+      "built_as_of": "2026-09-13",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (037f6293, 2026-09-13); no build date was recorded",
       "currency": "SGD",
       "holdco_discount": [
         0.05,
@@ -174,6 +183,8 @@
     },
     "P15.SI": {
       "name": "Pacific Century Regional Developments",
+      "built_as_of": "2026-09-15",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (d75fd5ac, 2026-09-15); no build date was recorded",
       "currency": "SGD",
       "holdco_discount": [
         0.2,
@@ -199,6 +210,8 @@
     },
     "00148.HK": {
       "name": "Kingboard Holdings",
+      "built_as_of": "2026-09-13",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (56e9eb36, 2026-09-13); no build date was recorded",
       "currency": "HKD",
       "holdco_discount": [
         0.0,
@@ -233,6 +246,8 @@
     },
     "Y92.SI": {
       "name": "Thai Beverage",
+      "built_as_of": "2026-09-13",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (037f6293, 2026-09-13); no build date was recorded",
       "currency": "SGD",
       "holdco_discount": [
         0.05,
@@ -260,6 +275,8 @@
     },
     "F34.SI": {
       "name": "Wilmar International",
+      "built_as_of": "2026-09-13",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (037f6293, 2026-09-13); no build date was recorded",
       "currency": "SGD",
       "holdco_discount": [
         0.15,
@@ -294,6 +311,8 @@
     },
     "01548.HK": {
       "name": "GenScript Biotech",
+      "built_as_of": "2026-09-15",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (d75fd5ac, 2026-09-15); no build date was recorded",
       "currency": "HKD",
       "holdco_discount": [
         0.0,
@@ -322,6 +341,8 @@
     },
     "VC2.SI": {
       "name": "Olam Group",
+      "built_as_of": "2026-09-15",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (d75fd5ac, 2026-09-15); no build date was recorded",
       "currency": "SGD",
       "holdco_discount": [
         0.1,
@@ -369,6 +390,8 @@
     },
     "S08.SI": {
       "name": "Singapore Post",
+      "built_as_of": "2026-09-15",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (d75fd5ac, 2026-09-15); no build date was recorded",
       "currency": "SGD",
       "holdco_discount": [
         0.1,
@@ -427,6 +450,8 @@
     },
     "BN4.SI": {
       "name": "Keppel Ltd",
+      "built_as_of": "2026-09-15",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (cc652f12, 2026-09-15); no build date was recorded",
       "currency": "SGD",
       "holdco_discount": [
         0.1,
@@ -532,6 +557,8 @@
     },
     "U96.SI": {
       "name": "Sembcorp Industries",
+      "built_as_of": "2026-09-15",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (cc652f12, 2026-09-15); no build date was recorded",
       "currency": "SGD",
       "holdco_discount": [
         0.05,
@@ -589,6 +616,8 @@
     },
     "BIDU": {
       "name": "Baidu Inc",
+      "built_as_of": "2026-09-15",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (f5b8af82, 2026-09-15); no build date was recorded",
       "stage": "staging",
       "currency": "USD",
       "holdco_discount": [
@@ -678,6 +707,8 @@
     },
     "02020.HK": {
       "name": "Anta Sports Products",
+      "built_as_of": "2026-09-18",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (4ad14a71, 2026-09-18); no build date was recorded",
       "currency": "HKD",
       "holdco_discount": [
         0.0,
@@ -709,6 +740,8 @@
     },
     "Z74.SI": {
       "name": "Singapore Telecommunications (Singtel)",
+      "built_as_of": "2026-11-27",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (b17cfb09, 2026-11-27); no build date was recorded",
       "currency": "SGD",
       "bridge_equity_accounted_stakes": true,
       "holdco_discount": [
@@ -771,6 +804,8 @@
     },
     "00941.HK": {
       "name": "China Mobile",
+      "built_as_of": "2026-11-27",
+      "built_as_of_inferred": "inferred 2026-12-02 from git: the latest commit that changed this entry (b17cfb09, 2026-11-27); no build date was recorded",
       "currency": "HKD",
       "bridge_equity_accounted_stakes": true,
       "holdco_discount": [
