@@ -586,6 +586,22 @@ export interface SotpBreakdown {
   sources?: Record<string, unknown>;
   confidence?: Record<string, unknown>;
   data_limitations?: string;
+  /** Owner, 2026-12-02: a cross-check (weight 0), never a blend leg -- the profit-based segment SOTP. */
+  cross_check?: boolean;
+  /** The current-market derivation of each segment multiple (basket, members, median). */
+  derivation?: SotpDerivation[] | null;
+  vs_intrinsic_value?: number | null;
+  complete?: boolean;
+}
+
+export interface SotpDerivation {
+  segment: string;
+  basket?: string | null;
+  field: string;
+  median: number;
+  peer_count?: number | null;
+  members?: { symbol?: string | null; name?: string | null; value?: number | null }[];
+  trimmed?: (string | null)[];
 }
 
 // ── Tier 2.6: past-run PT track record (GS-style accountability strip) ──────
@@ -677,6 +693,8 @@ export interface DcfRange {
   reit_breakdown?: ReitBreakdown | null;
   bank_breakdown?: BankBreakdown | null;
   sotp_breakdown?: SotpBreakdown | null;
+  /** Owner, 2026-12-02: the profit-based segment SOTP, published as a cross-check beside the blend (weight 0). */
+  sotp_crosscheck?: SotpBreakdown | null;
   /** Management guidance → the model's bear/base/bull estimates and how the DCF used them
    *  (owner, 2026-10-03; dcf_agent._guidance_estimates_payload). GuidanceEstimatesPanel. */
   guidance_estimates?: GuidanceEstimates | null;

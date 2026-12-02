@@ -494,6 +494,46 @@ CROSS_MARKET_BASKETS["Korean Tech Hardware"] = {"markets": (),
 CROSS_MARKET_BASKETS["Hyper-Growth Platform"] = {"markets": ("US",),
                                                 "symbols": ("EBAY", "ETSY", "AMZN", "BABA", "PDD", "SE")}
 
+#: Owner, 2026-12-02 (Japan segment SOTP; baskets, mapping and floor ACCEPTED 2026-12-02): the peer sets the profit-based segment
+#: SOTP cross-check (src/agents/analysis/segment_earnings_sotp.py) reads, one per segment type. Japanese listings
+#: where Japan has the business (games, IT services, steel, chemicals, utilities, real estate, trading), global ones
+#: where it does not (recorded music, film studios, image sensors, grid equipment, rail, two-wheelers, miners).
+#: No `markets`: read only by the cross-check, refreshed weekly with the rest of this exchange. EV/EBIT baskets
+#: price operating-profit segments (Sony, Hitachi, Toyota, Honda); P/E baskets price the trading houses' segment net
+#: income. The valued company is always excluded from its own basket.
+SEGMENT_BASKETS: dict[str, tuple[str, ...]] = {
+    # EV/EBIT -- operating-profit filers
+    "Segment: Video Games": ("7974.T", "9697.T", "9684.T", "7832.T", "9766.T", "3635.T", "6460.T"),
+    "Segment: Recorded Music": ("UMG.AS", "WMG", "352820.KS", "035900.KQ", "041510.KQ", "122870.KQ", "7860.T"),
+    "Segment: Film & TV Content": ("9602.T", "9605.T", "9468.T", "9601.T", "DIS", "WBD"),
+    "Segment: Image Sensors & Semiconductors": ("6723.T", "6963.T", "ON", "STM", "NXPI", "603501.SS"),
+    "Segment: Consumer Electronics": ("6752.T", "7751.T", "6724.T", "6753.T", "6632.T", "066570.KS"),
+    "Segment: IT Services": ("6702.T", "6701.T", "4307.T", "9719.T", "3626.T", "4739.T"),
+    "Segment: Power & Grid Equipment": ("6504.T", "6508.T", "ENR.DE", "GEV", "ABBN.SW", "SU.PA"),
+    "Segment: Rail & Mobility Systems": ("ALO.PA", "WAB", "CAF.MC", "KBX.DE", "7012.T", "TLGO.MC"),
+    "Segment: Industrial & Building Systems": ("6503.T", "6367.T", "6954.T", "6506.T", "6273.T", "OTIS"),
+    # Hyundai and Kia join the Japanese makers: ex-Toyota, Honda (loss) and Nissan (loss) the Japan-only set was four
+    # names and fell below its floor after the screen on the 2026-12-02 refresh.
+    "Segment: Automakers": ("7203.T", "7267.T", "7269.T", "7270.T", "7261.T", "7211.T", "7201.T", "7202.T",
+                            "005380.KS", "000270.KS"),
+    "Segment: Motorcycles & Power Products": ("7272.T", "HOG", "EICHERMOT.NS", "BAJAJ-AUTO.NS", "HEROMOTOCO.NS",
+                                              "TVSMOTOR.NS"),
+    # P/E -- the trading houses' segment net income
+    "Segment: Metals & Mining": ("BHP", "RIO", "VALE", "GLEN.L", "5713.T", "5711.T"),
+    "Segment: Energy & Resources": ("1605.T", "1662.T", "5020.T", "5019.T", "SHEL", "WDS.AX"),
+    "Segment: Chemicals": ("4005.T", "4188.T", "4183.T", "3407.T", "4043.T", "4021.T"),
+    "Segment: Food & Agri": ("2802.T", "2282.T", "2269.T", "2897.T", "ADM", "BG"),
+    "Segment: Machinery & Mobility": ("6301.T", "6326.T", "7011.T", "7012.T", "8015.T", "7211.T"),
+    "Segment: Steel": ("5401.T", "5411.T", "5406.T", "5444.T", "5463.T", "5471.T"),
+    "Segment: Consumer & Retail": ("3382.T", "8267.T", "3402.T", "8233.T", "3086.T", "9983.T"),
+    "Segment: Telecom, Media & IT": ("9432.T", "9433.T", "9434.T", "4739.T", "4307.T", "9719.T"),
+    "Segment: Real Estate & Leasing": ("8801.T", "8802.T", "8830.T", "3289.T", "8591.T", "8593.T"),
+    "Segment: Power & Infrastructure": ("9502.T", "9503.T", "9513.T", "9519.T", "9506.T", "9531.T"),
+}
+for _seg_basket, _seg_syms in SEGMENT_BASKETS.items():
+    CROSS_MARKET_BASKETS[_seg_basket] = {"markets": (), "symbols": _seg_syms}
+    BASKET_FLOORS[_seg_basket] = 4          # accepted (owner, 2026-12-02): four must survive the screen (3x-capped)
+
 #: Owner, 2026-11-27: the peer table's global columns for a profile whose label is a different business
 #: abroad. Display only; the valuation keeps its own basket.
 GLOBAL_PEER_TABLE_BASKETS: dict[str, str] = {"Payment Networks": "Payment Networks: Global"}
@@ -933,7 +973,8 @@ def basket_multiples(exchange: str, syms: tuple, key: str, *, max_age_days: floa
         # and must still clear its floor after the screen.
         sm = screened_median(field, cand, floor, value_of=lambda s_: metrics[s_][field]["value"],
                              symbol_of=lambda s_: s_, mcap_of=lambda s_: (ident.get(s_) or {}).get("market_cap"),
-                             metrics_of=lambda s_: metrics.get(s_))
+                             metrics_of=lambda s_: metrics.get(s_),
+                             max_ratio=SEGMENT_TRIM_MAX_RATIO if key in SEGMENT_BASKETS else None)
         if "value" not in sm:
             continue
         used = [s_ for s_, _ in sm["kept"]]
@@ -1496,9 +1537,17 @@ _LINEAR_FIELDS = frozenset({"growth_avg", "roic"})
 #: and revenue the screener cap does not support.
 MCAP_SANITY_RATIO = 3.0
 
+#: Owner, 2026-12-02 (Japan segment SOTP, baskets accepted with outlier trimming): the "Segment: ..." baskets run the
+#: same MAD screen with its fence capped at 3x the median. Those baskets mix listings across markets and their
+#: dispersion is wide enough that 3 scaled MADs reached past 20x: on Sony's EV basis Recorded Music read HYBE 109.2x
+#: and Avex 1.3x around a 16.1x median, MAD fence 21x, and neither was trimmed. With the cap both are; the 2x floor
+#: still holds (a member within 2x of the median is never trimmed). Log fields only.
+SEGMENT_TRIM_MAX_RATIO = 3.0
 
-def robust_trim(field: str, pairs: list) -> tuple[list, list]:
-    """(kept, trimmed) for [(member, value), ...] under the MAD screen above."""
+
+def robust_trim(field: str, pairs: list, max_ratio: Optional[float] = None) -> tuple[list, list]:
+    """(kept, trimmed) for [(member, value), ...] under the MAD screen above. `max_ratio` caps the log fence at that
+    multiple of the median (never below the 2x floor); None leaves the screen as every other basket runs it."""
     pairs = list(pairs)
     if len(pairs) < TRIM_MIN_N:
         return pairs, []
@@ -1511,6 +1560,8 @@ def robust_trim(field: str, pairs: list) -> tuple[list, list]:
         return pairs, []
     fence = TRIM_MAD_K * _MAD_SCALE * mad
     fence = max(fence, _TRIM_MIN_FENCE_LOG if use_log else _TRIM_MIN_FENCE_ABS)
+    if use_log and max_ratio and max_ratio > 1.0:
+        fence = min(fence, max(math.log(float(max_ratio)), _TRIM_MIN_FENCE_LOG))
     kept, trimmed = [], []
     for p, x in zip(pairs, xs):
         (trimmed if abs(x - med) > fence else kept).append(p)
@@ -1544,7 +1595,7 @@ def mcap_mismatch(market_cap: Optional[float], metrics: Optional[dict]) -> bool:
 
 
 def screened_median(field: str, members: list, floor: int, *, value_of, symbol_of,
-                    mcap_of=None, metrics_of=None) -> dict:
+                    mcap_of=None, metrics_of=None, max_ratio: Optional[float] = None) -> dict:
     """The shared screen behind every basket median: market-cap sanity, then the MAD trim, then the floor.
 
     Returns {"value", "kept", "trimmed", "mcap_mismatch"} or {"short": n} when fewer than `floor` survive."""
@@ -1555,7 +1606,7 @@ def screened_median(field: str, members: list, floor: int, *, value_of, symbol_o
             mism.append(m)
             continue
         pool.append((m, float(value_of(m))))
-    kept, trimmed = robust_trim(field, pool)
+    kept, trimmed = robust_trim(field, pool, max_ratio=max_ratio)
     if len(kept) < max(floor, 1):
         return {"short": len(kept), "trimmed": trimmed, "mcap_mismatch": mism}
     return {"value": statistics.median(v for _, v in kept), "kept": kept, "trimmed": trimmed,
