@@ -38,9 +38,10 @@
     "v25: HK/SG audit (owner, 2026-11-25). S68.SI's comps_exchange_overrides entry to the US Financial - Data & Stock Exchanges label is removed: that label is mostly ratings and data firms (SPGI, MCO, MSCI, TRU, FDS, MORN). SGX now prices on the owner's cross-market exchanges basket (regional_comps.CROSS_MARKET_BASKETS 'Market Infrastructure (SG)').",
     "v26: Japan (owner, 2026-11-28). 34 Tokyo ticker overrides from src/markets/japan_profile_pins.json (SoftBank Group excluded until its holdco inputs exist); the megabanks route to the new Money Center Bank (JP) calibration. Each pinned ticker joins routing_scope_tickers so the pin applies with FEATURE_INDUSTRY_ROUTING off, and the names become tuned coverage.",
     "v27: Korea (owner, 2026-11-28, relayed by the lead). 36 KOSPI/KOSDAQ pins accepted (src/markets/korea.ACCEPTED_PROFILE_PINS carries the reason for each): Samsung Electronics (and its preferred line) -> the new Memory-led Tech Conglomerate (SOTP); battery makers -> Battery & Energy Storage; Samsung Biologics -> CDMO; Alteogen -> Commercial Biotech; NAVER / Kakao -> Mature Platform; the four bank groups -> Money Center Bank; the chaebol holdcos -> Asian Holding Company (Look-Through), which routes only once an owner-verified look-through template exists; shipbuilders -> Long-Cycle E&C; KEPCO -> Regulated Utility; SKT / KT -> Telecom Carrier; KT&G -> Tobacco.",
-    "v28: Kioxia (owner, 2026-12-01, option A). 285A.T pinned to Semiconductor / Memory / DRAM-NAND: on IDM / Foundry the peak-boom 69% EBIT margin was held to the terminal (DCF leg 81k, IV 3.7x spot); the memory treatment reverts to mid-cycle like MU and SK hynix. The memory cross-market basket now also serves JPX."
+    "v28: Kioxia (owner, 2026-12-01, option A). 285A.T pinned to Semiconductor / Memory / DRAM-NAND: on IDM / Foundry the peak-boom 69% EBIT margin was held to the terminal (DCF leg 81k, IV 3.7x spot); the memory treatment reverts to mid-cycle like MU and SK hynix. The memory cross-market basket now also serves JPX.",
+    "v29: Korean chaebol holdcos (2026-12-02). 028260.KS, 034730.KS, 003550.KS and 402340.KS join routing_scope_tickers so their v27 Asian Holding Company (Look-Through) pins apply with FEATURE_INDUSTRY_ROUTING off: SK Square (402340.KS) carries an FMP label outside routing_scope and was reaching the financial ladder as Mature SaaS. Their DART-built look-through templates (scripts/build_kr_holdco_templates.py) value them on the look-through alone (korea.lookthrough_only_methods)."
   ],
-  "version": 28,
+  "version": 29,
   "map": {
     "Agricultural - Machinery": [
       "Industrials",
@@ -1378,7 +1379,11 @@
     "9434.T",
     "9983.T",
     "RXS.SI",
-    "S59.SI"
+    "S59.SI",
+    "003550.KS",
+    "028260.KS",
+    "034730.KS",
+    "402340.KS"
   ],
   "comps_industry_overrides": {
     "00006.HK": "Regulated Electric",

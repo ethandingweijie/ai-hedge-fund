@@ -428,15 +428,24 @@ def test_pe_norm_disclosure_is_guarded_by_its_swaps():
 
 
 def test_korean_holdcos_withheld_until_stakes_verified(monkeypatch):
-    """Owner, 2026-11-28 (decision 6): look-through on each holdco's own discount, only after DART-verified stakes."""
+    """Owner, 2026-11-28 (decision 6): look-through on each holdco's own discount, only after DART-verified stakes.
+
+    Updated 2026-12-02: the four templates now exist (DART-built, PROPOSED), so the no-template hold is exercised with
+    template_for stubbed to None; with a template the hold lifts only when the look-through priced a weighted leg."""
     from src.agents.analysis import holdco_sotp
     for t in ("402340.KS", "028260.KS", "003550.KS", "034730.KS"):
-        v = korea.holdco_pending_verdict(t)
-        assert v["code"] == "holdco_lookthrough_pending" and "DART" in v["reason"]
-        assert holdco_sotp.template_for(t) is None                # none added: stakes unverified
+        assert holdco_sotp.template_for(t) is not None             # built from DART 2026-12-02
+        assert korea.holdco_pending_verdict(t) is None              # no base scenario: the template lifts the hold
+        v = korea.holdco_pending_verdict(t, {"effective_weights": [{"method": "P/BV", "weight": 1.0}],
+                                             "leg_inputs": {"P/BV": {}}})
+        assert v["code"] == "holdco_lookthrough_inactive" and "look-through" in v["reason"]
+        lt = {"effective_weights": [{"method": "SOTP / NAV", "value_key": "SOTP / NAV", "weight": 1.0}],
+              "leg_inputs": {"SOTP / NAV": {"kind": "sotp", "source": "look-through template"}}}
+        assert korea.holdco_pending_verdict(t, lt) is None
     assert korea.holdco_pending_verdict("005930.KS") is None
-    monkeypatch.setattr(holdco_sotp, "template_for", lambda t: {"name": "x"})
-    assert korea.holdco_pending_verdict("402340.KS") is None       # a verified template lifts the hold
+    monkeypatch.setattr(holdco_sotp, "template_for", lambda t: None)
+    v = korea.holdco_pending_verdict("402340.KS")
+    assert v["code"] == "holdco_lookthrough_pending" and "DART" in v["reason"]
 
 
 _LINES = {  # FMP shares-float outstandingShares, 2026-11-28

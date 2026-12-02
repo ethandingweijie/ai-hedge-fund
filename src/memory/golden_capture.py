@@ -691,6 +691,9 @@ PINNED_ENV = {
     # of. get_segment_footnote is frozen above, so a replay never calls through; the pin is the second lock, and it
     # also routes .T names back to the plain SEC route they had when every fixture was recorded.
     "EDINET_SEGMENTS": "off",
+    # Owner, 2026-12-02 (Korean holdcos): a look-through stake recorded as a filed share count is priced on the
+    # line's last close, a price read the fixtures hold no record of.
+    "HOLDCO_SHARES_HELD_PRICING": "off",
     "PYTHONUTF8": "1",
 }
 

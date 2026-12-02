@@ -132,6 +132,37 @@ def _market_value(listed: str, end_date: str) -> Optional[float]:
         return None
 
 
+#: Owner, 2026-12-02 (Korean holdcos): a stake recorded as the SHARE COUNT a filing reports (`shares_held`, DART
+#: 타법인출자현황) is priced as shares x the line's last close, not as a percentage of a market cap. FMP's Korean
+#: marketCap is not one basis -- Samsung's is common price x common+preferred, LG Chem's is the common only -- so a
+#: percentage times that figure moves with whichever basis FMP chose, while the filed share count does not.
+#: The price read is a network call, so it has a kill switch, pinned off in golden replay.
+SHARES_PRICING_ENV = "HOLDCO_SHARES_HELD_PRICING"
+
+
+def shares_pricing_enabled() -> bool:
+    return os.getenv(SHARES_PRICING_ENV, "on").strip().lower() not in ("0", "false", "no", "off")
+
+
+def _share_price(listed: str, end_date: str) -> Optional[float]:
+    """The listing's last close on or before `end_date` (14-day lookback), in its own currency, or None."""
+    if not shares_pricing_enabled() or not listed:
+        return None
+    try:
+        from datetime import date, timedelta
+        from src.tools.api import get_prices
+        from src.tools.fmp_transcripts import to_fmp_symbol
+        end = date.fromisoformat(str(end_date)[:10])
+        rows = get_prices(to_fmp_symbol(listed), (end - timedelta(days=14)).isoformat(), end.isoformat()) or []
+        rows = [r for r in rows if isinstance(getattr(r, "close", None), (int, float)) and r.close > 0
+                and str(getattr(r, "time", ""))[:10] <= end.isoformat()]
+        if not rows:
+            return None
+        return float(max(rows, key=lambda r: str(r.time)).close)
+    except Exception:                                      # noqa: BLE001
+        return None
+
+
 def _fx(from_ccy: str, to_ccy: str) -> Optional[float]:
     """Rate from_ccy -> to_ccy, or None when it cannot be resolved.
 
@@ -199,6 +230,7 @@ def listed_minority_at_market(ticker: str, end_date: str, to_ccy: str) -> Option
     a partial sum would understate the claim.
     """
     stakes: list[tuple[str, float]] = []
+    _held_by: dict[str, float] = {}
     try:
         from src.data import valuation_constants as _vc
         for e in (((_vc.load().get("listed_subsidiaries") or {}).get("entries") or {}).get(ticker.upper()) or []):
@@ -219,11 +251,18 @@ def listed_minority_at_market(ticker: str, end_date: str, to_ccy: str) -> Option
             st = d.get("stake_pct")
             if d.get("basis") == "market_stake" and d.get("listed") and isinstance(st, (int, float)) and 0.5 <= st < 1.0:
                 stakes.append((str(d["listed"]), float(st)))
+                if isinstance(d.get("shares_held"), (int, float)) and d["shares_held"] > 0:
+                    _held_by[str(d["listed"])] = float(d["shares_held"])
     if not stakes:
         return None
     total, parts = 0.0, []
     for listed, stake in stakes:
-        mv = _market_value(listed, end_date)
+        if listed in _held_by:
+            # A filed share count: the subsidiary's value on the same basis the look-through prices it.
+            _px = _share_price(listed, end_date)
+            mv = (_held_by[listed] * _px / stake) if _px else None
+        else:
+            mv = _market_value(listed, end_date)
         rate = _fx(currency_of(listed), to_ccy)
         if mv is None or rate is None:
             return None
@@ -518,11 +557,24 @@ def look_through_value(ticker: str, end_date: str, *,
                                 "reason": "ownership percentage not sourced"})
                 continue
             listed = div.get("listed") or ""
-            mcap = _market_value(listed, end_date)
-            if not mcap:
-                skipped.append({"division": name,
-                                "reason": f"no market cap for {listed}"})
-                continue
+            _held = div.get("shares_held")
+            _px = None
+            if isinstance(_held, (int, float)) and _held > 0:
+                # A filed share count: shares x last close. `stake_pct` stays as the filed ratio for the
+                # report, but the value never depends on which share basis the feed's market cap used.
+                _px = _share_price(listed, end_date)
+                if not _px:
+                    skipped.append({"division": name,
+                                    "reason": f"no share price for {listed}"})
+                    continue
+                stake_value = float(_held) * _px
+            else:
+                mcap = _market_value(listed, end_date)
+                if not mcap:
+                    skipped.append({"division": name,
+                                    "reason": f"no market cap for {listed}"})
+                    continue
+                stake_value = float(mcap) * float(stake)
             src_ccy = currency_of(listed)
             rate = _fx(src_ccy, ccy)
             if rate is None:
@@ -543,8 +595,9 @@ def look_through_value(ticker: str, end_date: str, *,
                           "listed": listed, "stake_pct": stake,
                           "currency": src_ccy, "fx_to_reporting": rate,
                           "discount_pct": _d,
-                          "gross_value": mcap * stake * rate,
-                          "value": mcap * stake * rate * (1.0 - _d)})
+                          **({"shares_held": float(_held), "share_price": _px} if _px else {}),
+                          "gross_value": stake_value * rate,
+                          "value": stake_value * rate * (1.0 - _d)})
             continue
         # ── bases that carry their own figure ────────────────────────────
         # SGX publishes no machine-readable segment note, so for Olam and

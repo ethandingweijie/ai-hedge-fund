@@ -248,12 +248,15 @@ class TestTheSchema:
             "sorted insertion would drop 02020.HK at index 3 between 00019.HK "
             "and C07.SI for no reason a reader could explain"
         )
-        assert len(keys) == 17      # 00941.HK (2026-11-27, owner 6B) appended last
+        # 00941.HK (2026-11-27, owner 6B) was the 17th; the four Korean holdcos (2026-12-02, DART-built) follow it.
+        assert len(keys) == 21 and keys[16] == "00941.HK"
+        assert keys[17:] == ["028260.KS", "034730.KS", "003550.KS", "402340.KS"]
         # 10 shipped the template; 11 corrected its net-debt note. Nothing reads
         # `version` -- it is pinned so a correction to a SOURCED figure cannot
         # land silently in a file whose whole convention is that its numbers
         # are checked.
-        assert _doc()["version"] == 11
+        # 12 (2026-12-02) added the DART-built Korean holdco templates.
+        assert _doc()["version"] == 12
 
     def test_every_template_in_the_file_declares_a_two_element_discount(self):
         # Nothing validates this file at load, and `look_through_value` unpacks
