@@ -233,8 +233,63 @@ def _consolidated(facts: list[dict], element: Optional[str]) -> Optional[tuple[f
     return None
 
 
-def build_segment_map(facts: list[dict], labels: Optional[dict] = None) -> tuple[Optional[dict], str]:
-    """The provider contract from one annual report's facts, or (None, reason)."""
+def _consolidated_profit(facts: list[dict], element: Optional[str]) -> Optional[tuple[float, str]]:
+    """The group figure of the segment profit element (no member), e.g. consolidated profit attributable."""
+    if not element:
+        return None
+    for f in facts:
+        if f["element"] == element and f["context"] == "CurrentYearDuration" and not f["members"]:
+            return f["value"], f["unit"]
+    return None
+
+
+def _equity_method_investments(facts: list[dict]) -> Optional[float]:
+    """Consolidated investments accounted for using the equity method (carrying amount), when tagged."""
+    for f in facts:
+        if (f["context"] == "CurrentYearInstant" and not f["members"]
+                and re.match(r"^InvestmentsAccountedForUsingEquityMethod", f["local"])):
+            return f["value"]
+    return None
+
+
+def _profit_only_map(segs: list[dict], units: set, cons_profit, profit_el, profit_label, basis,
+                     why_no_revenue: str, recon_profit: float = 0.0) -> tuple[Optional[dict], str]:
+    """A revenue-less segment map (net income per segment), reconciled to consolidated net income attributable."""
+    if cons_profit:
+        units = set(units) | {cons_profit[1]}
+    units.discard("")
+    ccys = {u for u in units if re.fullmatch(r"[A-Z]{3}", u)}
+    if len(ccys) != 1 or units - ccys:
+        return None, f"segment facts carry no single currency unit ({sorted(units) or 'none'}) -- not defaulted"
+    priced = [s for s in segs if s["profit"] is not None]
+    if len(priced) < 2 or not cons_profit or not cons_profit[0]:
+        return None, why_no_revenue + "; no consolidated net income to reconcile the profit-only map against"
+    psum = sum(s["profit"] for s in priced)
+    ratio = psum / cons_profit[0]
+    if abs(ratio - 1) > _TOLERANCE:
+        return None, why_no_revenue + f"; segment net income does not reconcile ({ratio:.3f}x consolidated)"
+    return {
+        "segments": segs, "n_segments": len(segs),
+        "revenue_disclosed": False,
+        "consolidated_revenue": None, "segment_sum_revenue": None, "sum_vs_consolidated": None,
+        "external_sum_vs_consolidated": None,
+        "consolidated_profit": cons_profit[0], "segment_sum_profit": psum, "profit_sum_vs_consolidated": ratio,
+        "profit_label": profit_label, "profit_element": profit_el, "profit_is_operating_income": False,
+        "profit_basis": basis, "profit_disclosed": True,
+        "assets_disclosed": any(s["assets"] is not None for s in segs),
+        "reported_currency": ccys.pop(), "units_multiplier": 1.0, "revenue_element": None,
+        "segment_axis": "business_line", "reconciling_items": {"profit": recon_profit},
+        "warnings": ["segment revenue is not tagged in the note -- profit-only map for the P/E segment SOTP; "
+                     f"segment net income reconciles at {ratio:.3f}x consolidated"],
+    }, ""
+
+
+def build_segment_map(facts: list[dict], labels: Optional[dict] = None,
+                      profit_only_ok: bool = False) -> tuple[Optional[dict], str]:
+    """The provider contract from one annual report's facts, or (None, reason).
+
+    `profit_only_ok` admits a note with no segment revenue at all when its segment profit is net income
+    attributable that reconciles to the consolidated figure (the P/E segment SOTP; owner, 2026-12-02)."""
     labels = labels or {}
     dur = _segment_table(facts, "CurrentYearDuration")
     inst = _segment_table(facts, "CurrentYearInstant")
@@ -258,7 +313,13 @@ def build_segment_map(facts: list[dict], labels: Optional[dict] = None) -> tuple
     anchor = rev_el or ext_el or profit_el or gross_el
     if not anchor:
         return None, "segment note carries no revenue or profit element"
-    members = [m for m in dur[anchor] if _member_local(m)[1] or _member_local(m)[0] in _OTHER_MEMBERS]
+    # The union over every segment element, so a segment the revenue line omits is reported missing rather than
+    # silently dropped from the map.
+    members: list[str] = []
+    for el in (rev_el, ext_el, profit_el, gross_el):
+        for m in (dur.get(el) or {}) if el else ():
+            if m not in members and (_member_local(m)[1] or _member_local(m)[0] in _OTHER_MEMBERS):
+                members.append(m)
     rows = []
     for m in members:
         loc, comp = _member_local(m)
@@ -305,13 +366,23 @@ def build_segment_map(facts: list[dict], labels: Optional[dict] = None) -> tuple
     segs = [s for s in segs if not (s["is_other"] and not s["revenue"] and s["profit"] is None)]
 
     missing = [s["name"] for s in segs if s["revenue"] is None and not s["is_other"]]
+    cons_profit = _consolidated_profit(facts, profit_el)
     if missing:
         what = ", ".join(x for x in (
             "gross profit" if gross_el else None, "equity-method income" if eq_el else None,
             (profit_label or "").lower() or None) if x)
-        return None, (f"segment revenue is not tagged in the note for {len(missing)} of "
-                      f"{len(reportable)} segments ({what or 'no other measure'} only) -- reported missing, not "
-                      f"estimated")
+        why = (f"segment revenue is not tagged in the note for {len(missing)} of "
+               f"{len(reportable)} segments ({what or 'no other measure'} only) -- reported missing, not estimated")
+        # Owner, 2026-12-02 (Mitsubishi Corp.): a note with NO segment revenue at all may still serve the P/E
+        # segment SOTP, which prices net income, not revenue. Reconciled on profit instead; a note with SOME
+        # revenue is a partial disclosure and stays rejected (the revenue check applies wherever revenue exists).
+        all_missing = len(missing) == len(reportable) and all(s["revenue"] is None for s in segs)
+        if not (profit_only_ok and all_missing and basis == "net_income_attributable"):
+            return None, why
+        recon_p = sum(pair[0] for m, pair in dur.get(profit_el, {}).items()
+                      if _member_local(m)[0] in _RECONCILING_MEMBERS
+                      or (_member_local(m)[1] and _RECONCILING_NAME_RE.search(_member_local(m)[0])))
+        return _profit_only_map(segs, units, cons_profit, profit_el, profit_label, basis, why, recon_p)
 
     cons = _consolidated(facts, rev_el or ext_el)
     if cons:
@@ -365,6 +436,8 @@ def build_segment_map(facts: list[dict], labels: Optional[dict] = None) -> tuple
         "external_sum_vs_consolidated": ext_ratio,
         "profit_label": profit_label,
         "profit_element": profit_el,
+        "consolidated_profit": cons_profit[0] if cons_profit else None,
+        "revenue_disclosed": True,
         "profit_is_operating_income": bool(is_opinc),
         "profit_basis": basis if not is_opinc else "reported",
         "profit_disclosed": any(s["profit"] is not None for s in segs),
@@ -521,8 +594,11 @@ def _fy_end_candidates(ticker: str, end_date: str) -> list[str]:
 def get_segment_footnote(ticker: str, end_date: str, *, api_key: Optional[str] = None,
                          find_annual: Optional[Callable[..., Optional[dict]]] = None,
                          fetch_doc: Optional[Callable[[str, int, str], Optional[bytes]]] = None,
-                         fy_ends: Optional[list[str]] = None) -> Optional[dict]:
-    """Reportable segments from the latest 有価証券報告書 filed on or before `end_date`, or None (see last_reason)."""
+                         fy_ends: Optional[list[str]] = None, profit_only_ok: bool = False) -> Optional[dict]:
+    """Reportable segments from the latest 有価証券報告書 filed on or before `end_date`, or None (see last_reason).
+
+    `profit_only_ok` (the P/E segment SOTP only) also admits a note with no segment revenue whose segment net
+    income reconciles to the consolidated figure; every revenue consumer calls without it."""
     from src.markets import japan
     t = japan.to_canonical(ticker)
     if not enabled():
@@ -535,7 +611,7 @@ def get_segment_footnote(ticker: str, end_date: str, *, api_key: Optional[str] =
     if not japan.is_jp_ticker(t):
         _LAST_REASON[ticker] = "not a Tokyo listing"
         return None
-    memo = (t, str(end_date or "")[:10])
+    memo = (t, str(end_date or "")[:10], bool(profit_only_ok))
     if memo in _MEM:
         hit = _MEM[memo]
         return dict(hit, ticker=ticker) if hit else None
@@ -576,7 +652,7 @@ def get_segment_footnote(ticker: str, end_date: str, *, api_key: Optional[str] =
         labels = labels_from_xbrl_zip(xb) if xb else {}
     except Exception:                                      # noqa: BLE001
         labels = {}
-    out, why = build_segment_map(facts, labels)
+    out, why = build_segment_map(facts, labels, profit_only_ok=profit_only_ok)
     if not out:
         _LAST_REASON[ticker] = f"EDINET {ref['doc_id']}: {why}"
         _MEM[memo] = None
@@ -595,6 +671,7 @@ def get_segment_footnote(ticker: str, end_date: str, *, api_key: Optional[str] =
         "source_url": ref.get("viewer_url"),
         "source_api": EDINET_DOC_API.format(doc_id=ref["doc_id"]) + "?type=5",
         "form": "有価証券報告書 (Annual Securities Report, EDINET)",
+        "equity_method_investments": _equity_method_investments(facts),
     })
     _MEM[memo] = out
     _LAST_REASON.pop(ticker, None)

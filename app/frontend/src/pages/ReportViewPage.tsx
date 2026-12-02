@@ -342,6 +342,10 @@ export function ReportViewPage() {
         {(() => { const _s = sotpFor(dcfRange); return _s ? (
           <SotpAnalystPanel breakdown={_s.breakdown} weight={_s.weight} />
         ) : null; })()}
+        {/* Owner, 2026-12-02: the profit-based segment SOTP, a cross-check (weight 0), never a blend leg. */}
+        {dcfRange?.sotp_crosscheck && (dcfRange.sotp_crosscheck.rows?.length ?? 0) > 0 ? (
+          <SotpAnalystPanel breakdown={dcfRange.sotp_crosscheck} weight={0} crossCheck />
+        ) : null}
         {/* Owner, 2026-10-03: management guidance → the model's estimates, and how the DCF used them. */}
         {dcfRange && (dcfRange.guidance_estimates || dcfRange.forecast_context) ? (
           <GuidanceEstimatesPanel block={dcfRange.guidance_estimates} forecast={dcfRange.guidance_forecast} dcfRange={dcfRange}

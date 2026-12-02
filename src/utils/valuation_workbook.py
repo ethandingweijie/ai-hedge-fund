@@ -531,6 +531,9 @@ class _Book:
             self.sotp_tab()
         if self._has_bank():
             self.banks_tab()
+        # Owner, 2026-12-02: the profit-based segment SOTP, a cross-check (weight 0) with its multiple derivations.
+        if ((self.dr or {}).get("sotp_crosscheck") or {}).get("rows"):
+            self.sotp_crosscheck_tab()
         # Cross-sector audit E7 (2026-10-10): a weighted leg that values its own path (PPA project finance, depleting
         # asset) shows that path -- one revenue / cash path per leg, on a tab, never only inside the trace.
         if self._overlay_paths():
@@ -3350,6 +3353,67 @@ class _Book:
         sh.label(r, 1, "Value per share (floored at zero)", bold=True)
         sh.put(r, 7, f"=IFERROR(MAX(G{eq}/G{shr},0),0)", NUM, bold=True); ps = r; r += 1
         return self._sotp_check(sh, r, s, name, tr, ps)
+
+    # ── Segment SOTP cross-check (owner, 2026-12-02) ──────────────────────────
+    def sotp_crosscheck_tab(self) -> None:
+        """The profit-based segment SOTP: each segment's reported earnings × the screened median of its named peer
+        basket (current market, comps store), the bridge, the per-share figure. NOT in the blend: no cell here feeds
+        the Blend tab. The derivation of every multiple (members and values) is listed below the bridge."""
+        xc = (self.dr or {}).get("sotp_crosscheck") or {}
+        rows = xc.get("rows") or []
+        sh = self.sheet("SOTP cross-check", "Segment earnings × peer multiples -- a cross-check, not in the valuation")
+        sh.title("Segment SOTP cross-check (not in the valuation)", str(xc.get("sentence") or ""))
+        r = 4
+        sh.header(r, ["Segment", "Method", f"{xc.get('earnings_label') or 'Earnings'} (m)", "Multiple", "Value (m)", "Basis"])
+        first = r + 1
+        for row in rows:
+            r += 1
+            sh.put(r, 1, row.get("name")).font = Font(color=BLACK)
+            sh.put(r, 2, row.get("method")).font = Font(color=BLACK)
+            sh.put(r, 3, (_num(row.get("ebit")) or 0.0) / 1e6, MIL)
+            mult = _num(row.get("multiple"))
+            if mult is not None and str(row.get("method") or "") != "P/TBV":
+                sh.put(r, 4, mult, "0.00")
+                sh.put(r, 5, f"=C{r}*D{r}", MIL)
+            else:
+                if mult is not None:
+                    sh.put(r, 4, mult, "0.00")
+                sh.put(r, 5, (_num(row.get("value")) or 0.0) / 1e6, MIL)
+            sh.note(r, 6, str(row.get("rationale") or "")[:250])
+        last = r
+        r += 1
+        sh.label(r, 1, "Sum of segments", bold=True)
+        sh.put(r, 5, f"=SUM(E{first}:E{last})" if last >= first else 0.0, MIL, bold=True); seg = r; r += 1
+        adj_rows = []
+        for a in xc.get("adjustments") or []:
+            sh.label(r, 1, str(a.get("label") or ""))
+            sh.put(r, 5, (_num(a.get("amount")) or 0.0) / 1e6, MIL); adj_rows.append(r); r += 1
+        sh.label(r, 1, "Net cash (net debt when negative)")
+        sh.put(r, 5, (_num(xc.get("net_cash")) or 0.0) / 1e6, MIL); nc = r; r += 1
+        sh.label(r, 1, "Equity value (engine)", bold=True)
+        sh.put(r, 5, (_num(xc.get("final")) / 1e6) if _num(xc.get("final")) is not None else "no total", MIL, bold=True)
+        r += 1
+        sh.label(r, 1, "Shares (millions)")
+        sh.put(r, 5, (_num(xc.get("shares")) or 0.0) / 1e6, MIL); r += 1
+        sh.label(r, 1, "Per share (engine)", bold=True)
+        sh.put(r, 5, _num(xc.get("per_share")) if _num(xc.get("per_share")) is not None else "no total", NUM, bold=True)
+        r += 2
+        sh.section(r, "Multiple derivations (current market, comps store)", 6); r += 1
+        sh.header(r, ["Segment", "Basket", "Field", "Median", "Peers", "Members (value)"])
+        for d in xc.get("derivation") or []:
+            r += 1
+            sh.put(r, 1, d.get("segment")).font = Font(color=BLACK)
+            sh.put(r, 2, d.get("basket") or "justified (RoTE / CoE)").font = Font(color=BLACK)
+            sh.put(r, 3, d.get("field")).font = Font(color=BLACK)
+            sh.put(r, 4, _num(d.get("median")), "0.00")
+            sh.put(r, 5, d.get("peer_count"))
+            sh.note(r, 6, ", ".join(f"{m.get('symbol')} {float(m['value']):.1f}x" for m in (d.get("members") or [])
+                                    if _num(m.get("value")) is not None)[:250])
+        r += 2
+        for line in (xc.get("reminders") or []) + [xc.get("basis_note") or ""]:
+            if line:
+                sh.note(r, 1, str(line)[:300]); r += 1
+        sh.widths({"A": 34, "B": 22, "C": 16, "D": 10, "E": 16, "F": 90})
 
     # ── Guidance → estimates (owner, 2026-10-03) ──────────────────────────────
     def guidance_tab(self) -> None:

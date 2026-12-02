@@ -2631,17 +2631,24 @@ def _guidance_forecast_block_pdf(dcf_t: dict, styles, width: float) -> list:
     return out
 
 
-def _analyst_sotp_block_pdf(dcf_t: dict, styles, width: float) -> list:
+def _analyst_sotp_block_pdf(dcf_t: dict, styles, width: float, cross_check: bool = False) -> list:
     """The analyst sum-of-the-parts (dcf_range.sotp_breakdown): each segment's
     forward revenue, the method and multiple it was valued on, its value, then
     the bridge -- associates, net cash, holdco discount -- to a per-share figure.
     Web (both render paths) and the Excel model already show it; the PDF did not.
+
+    `cross_check` (owner, 2026-12-02) prints dcf_range.sotp_crosscheck instead: the profit-based segment SOTP,
+    labelled as a cross-check that is not in the valuation, with its multiple derivations; it prints its rows even
+    when no total is published (an unpriced part says why).
     """
-    b = dcf_t.get("sotp_breakdown") or {}
+    b = (dcf_t.get("sotp_crosscheck") if cross_check else dcf_t.get("sotp_breakdown")) or {}
     rows = b.get("rows") or []
-    if not _leg_carries_weight(dcf_t, _SOTP_FAMILY_LEGS):
+    if cross_check:
+        if not rows:
+            return []
+    elif not _leg_carries_weight(dcf_t, _SOTP_FAMILY_LEGS):
         rows = []                                  # not in the blend: no SOTP table
-    if not rows or b.get("per_share_reporting") is None:
+    if not cross_check and (not rows or b.get("per_share_reporting") is None):
         return _degraded_sotp_block_pdf(dcf_t, styles, width)
     ccy = b.get("reporting_currency") or ""
     st_l = ParagraphStyle("_asl", fontName="Helvetica", fontSize=6.5, leading=8)
@@ -2691,8 +2698,9 @@ def _analyst_sotp_block_pdf(dcf_t: dict, styles, width: float) -> list:
                            ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]))
     _method = str(b.get("method") or "SOTP (analyst)")
     _w = b.get("weight")
-    out = [Paragraph(f"Sum of the parts — {_strip(_method)}" + (f" · {float(_w):.0%} of the valuation" if isinstance(_w, (int, float)) and _w > 0 else ""),
-                     styles["RptLabel"])]
+    _tail = (" · cross-check, not in the valuation" if cross_check
+             else (f" · {float(_w):.0%} of the valuation" if isinstance(_w, (int, float)) and _w > 0 else ""))
+    out = [Paragraph(f"Sum of the parts — {_strip(_method)}" + _tail, styles["RptLabel"])]
     if b.get("sentence"):
         out.append(Paragraph(_strip(str(b["sentence"])), styles["RptBody"]))
     out += [t, Spacer(1, 4)]
@@ -2700,6 +2708,11 @@ def _analyst_sotp_block_pdf(dcf_t: dict, styles, width: float) -> list:
         out.append(Paragraph(_strip(str(rem)), styles["RptBody"]))
     if b.get("basis_note"):
         out.append(Paragraph(_strip(str(b["basis_note"])), styles["RptBody"]))
+    if cross_check:
+        for r in rows:                              # every multiple with its current-market derivation
+            if r.get("rationale"):
+                out.append(Paragraph(f"{_strip(str(r.get('name') or ''))}: {_strip(str(r['rationale']))[:300]}",
+                                     st_l))
     if (b.get("sources") or {}).get("all") in ("gemini_grounded", "gemini_accepted"):
         out.append(Paragraph("Segments and multiple ranges: owner-accepted, cited inputs (midpoint of each "
                              "range applied). Source: Financial Modeling Prep for the group anchors.",
@@ -3530,6 +3543,7 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
         story.append(Paragraph("Valuation Summary", styles["RptSubsection"]))
         story.extend(_valuation_summary(dcf_ticker, scen, styles, page_w))
         story.extend(_analyst_sotp_block_pdf(dcf_ticker, styles, page_w))
+        story.extend(_analyst_sotp_block_pdf(dcf_ticker, styles, page_w, cross_check=True))   # owner, 2026-12-02
         story.extend(_guidance_estimates_block_pdf(dcf_ticker, styles, page_w))   # owner, 2026-10-03
         story.append(Spacer(1, 8))
 

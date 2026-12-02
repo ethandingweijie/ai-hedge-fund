@@ -2928,6 +2928,12 @@ _SEGMENT_TYPE_KEYWORDS: list[tuple[tuple[str, ...], str]] = [
     # match "store" alone (which would mix into the higher retail multiple).
     (("online store", "1p retail", "first-party retail",
       "e-commerce"),                                                      "retail_1p"),
+    # Financial -- BEFORE services (owner, 2026-12-02): "Financial Services" (Toyota, Honda's captive arms) matched
+    # "service" first and was priced at the 6.0x services revenue multiple, ¥29tn of EV for Toyota Financial Services.
+    # "financ" also catches "Finance, Leasing and Real Estate" (Marubeni); "fintech" does not contain it.
+    (("financial", "finance", "financing", "leasing", "credit",
+      "bank", "loan", "lending", "deposit", "insurance",
+      "asset management"),                                                "financial"),
     # Services (generic recurring / cloud / subscription)
     (("service", "cloud", "aws", "azure", "gcp", "saas", "subscription"), "services"),
     # Software — includes productivity / office / linkedin / workplace
@@ -2944,8 +2950,6 @@ _SEGMENT_TYPE_KEYWORDS: list[tuple[tuple[str, ...], str]] = [
     (("gaming", "games", "entertainment", "media"),                       "media"),
     (("automotive", "auto", "vehicle", "ev ", "battery"),                 "auto"),
     (("energy", "oil", "gas", "power", "utility"),                        "energy"),
-    (("bank", "loan", "lending", "deposit", "insurance",
-      "asset management"),                                                "financial"),
     (("health", "medical", "pharmacy", "drug", "clinical"),               "healthcare"),
 ]
 
@@ -22131,6 +22135,34 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # publishes in the one analyst format, with its weight; the segment-only block is retired.
         sotp_breakdown = _sotp_family_breakdown(scenario_results, _legs_in_blend, sotp_breakdown, shares, _output_currency)
 
+        # Owner, 2026-12-02 (Japan recommendation 1): the profit-based segment SOTP, published as a CROSS-CHECK beside
+        # the blend (weight 0) for the Tokyo conglomerates in its segment table. Never feeds the IV, the target or
+        # the rating; SEGMENT_EARNINGS_SOTP=off disables it.
+        _seg_xc = None
+        try:
+            from src.agents.analysis import segment_earnings_sotp as _ses
+            if _ses.enabled() and _ses.covered(ticker):
+                from src.tools.segment_providers import get_segment_footnote as _gsf_x
+                _fn_x = _gsf_x(ticker, end_date, profit_only_ok=True)
+                if _fn_x:
+                    _fn_ccy = (_fn_x.get("reported_currency") or "").upper()
+                    _fx_x = 1.0 if _fn_ccy == str(_output_currency or "").upper() else get_fx_rate(
+                        _fn_ccy, _output_currency, api_key)
+                    if isinstance(_fx_x, (int, float)) and _fx_x > 0:
+                        _seg_xc = _ses.build(
+                            _fn_x, ticker, shares=shares, net_debt=net_debt,
+                            minority_interest=_minority_interest(most_recent),
+                            preferred_equity=_preferred_equity(most_recent), currency=_output_currency,
+                            fx=float(_fx_x), cost_of_equity=most_recent.get("_firm_cost_of_equity"),
+                            growth=float(tgr),
+                            intrinsic_value=(scenario_results.get("base") or {}).get("intrinsic_value"))
+                        _xc_line = _ses.flag_line(_seg_xc)
+                        if _xc_line and isinstance(scenario_results.get("base"), dict):
+                            scenario_results["base"].setdefault("forward_flags", []).append(_xc_line)
+        except Exception as _ses_exc:                      # noqa: BLE001 -- a cross-check must never fail a run
+            _log.info("[dcf] %s: segment SOTP cross-check skipped (%s)", ticker, _ses_exc)
+            _seg_xc = None
+
         # Owner, 2026-11-25 (CFA review item 5): the run reconciles its key inputs (src/data/input_reconciliation.py).
         try:
             from src.data import input_reconciliation as _irc
@@ -22215,6 +22247,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             # `dcfRange?.sotp_breakdown`. Rides the existing persistence chain
             # (pipeline allowlist → analysis_service → web_runs) untouched.
             "sotp_breakdown":     sotp_breakdown,
+            # Owner, 2026-12-02: the profit-based segment SOTP, a cross-check (weight 0) -- never in the blend.
+            "sotp_crosscheck":    _seg_xc,
             # D2 (owner, 2026-11-27): the equity-accounted stakes every EV leg and the DCF add in the bridge
             # (None for a name whose template does not opt in).
             "equity_accounted_stakes": _bridge_stakes,

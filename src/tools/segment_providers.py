@@ -50,9 +50,9 @@ def _sgx_provider(ticker: str, end_date: str) -> Optional[dict]:
     return get_segment_footnote(ticker, end_date)
 
 
-def _edinet_provider(ticker: str, end_date: str) -> Optional[dict]:
+def _edinet_provider(ticker: str, end_date: str, profit_only_ok: bool = False) -> Optional[dict]:
     from src.tools.edinet_segments import get_segment_footnote
-    return get_segment_footnote(ticker, end_date)
+    return get_segment_footnote(ticker, end_date, profit_only_ok=profit_only_ok)
 
 
 def _sec_adr_provider(ticker: str, end_date: str) -> Optional[dict]:
@@ -246,12 +246,16 @@ def _normalize_profit(out: dict, ticker: str, end_date: str) -> dict:
     return out
 
 
-def get_segment_footnote(ticker: str, end_date: str) -> Optional[dict]:
-    """Segment map for `ticker`, from whichever market source has one."""
+def get_segment_footnote(ticker: str, end_date: str, *, profit_only_ok: bool = False) -> Optional[dict]:
+    """Segment map for `ticker`, from whichever market source has one.
+
+    `profit_only_ok` is for the P/E segment SOTP alone: it lets a provider that supports it (EDINET) return a
+    map whose segments carry net income but no revenue (Mitsubishi Corp.). Revenue consumers never pass it."""
     reasons = []
     for name, provider in _routes(ticker):
         try:
-            out = provider(ticker, end_date)
+            out = (provider(ticker, end_date, profit_only_ok=True)
+                   if (profit_only_ok and name == "edinet") else provider(ticker, end_date))
         except Exception as exc:                       # noqa: BLE001
             reasons.append(f"{name}: {type(exc).__name__}: {exc}")
             continue

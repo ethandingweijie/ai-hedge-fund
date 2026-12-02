@@ -396,7 +396,7 @@ function methodLabel(m?: string): string {
   return METHOD_LABEL[m ?? ''] ?? (m || 'Analyst');
 }
 
-export function SotpAnalystPanel({ breakdown, weight }: { breakdown: SotpBreakdown; weight?: number | null }) {
+export function SotpAnalystPanel({ breakdown, weight, crossCheck }: { breakdown: SotpBreakdown; weight?: number | null; crossCheck?: boolean }) {
   // Mounted only when SOTP (analyst) carries weight in the blend (owner, 2026-09-27; lib/blendLegs).
   const w = weight ?? breakdown.weight ?? null;
   const ccy = (breakdown.reporting_currency ?? 'USD').toUpperCase();
@@ -413,7 +413,9 @@ export function SotpAnalystPanel({ breakdown, weight }: { breakdown: SotpBreakdo
     <Card className="p-5">
       {/* 1. Header + valuation sentence */}
       <div className={LABEL_CLS}>
-        Sum-of-the-Parts ({methodLabel(breakdown.method)}){w != null && w > 0 ? ` · ${(w * 100).toFixed(0)}% of the valuation` : ''}
+        Sum-of-the-Parts ({methodLabel(breakdown.method)}){crossCheck || breakdown.cross_check
+          ? ' · cross-check, not in the valuation'
+          : (w != null && w > 0 ? ` · ${(w * 100).toFixed(0)}% of the valuation` : '')}
       </div>
       {breakdown.sentence && (
         <ClampText text={breakdown.sentence} lines={3} className="mt-2 text-[12.5px] font-medium leading-relaxed text-foreground/90" />

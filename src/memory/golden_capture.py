@@ -697,6 +697,9 @@ PINNED_ENV = {
     # Owner, 2026-12-02: accepted holdco template versions live in the database (holdco_template_versions); a replay
     # values the repo templates only, so it cannot move with an approval.
     "HOLDCO_TEMPLATE_OVERLAY": "off",
+    # 2026-12-02 (Japan recommendation 1): the profit-based segment SOTP cross-check reads the segment note and the
+    # cross-market comps store; no golden name is in its table, and a replay must not depend on either.
+    "SEGMENT_EARNINGS_SOTP": "off",
     "PYTHONUTF8": "1",
 }
 
