@@ -73,6 +73,79 @@ def fetch_long_history(ticker: str, api_key: Optional[str] = None, years: int = 
     return sorted(out, key=lambda x: x["period"])
 
 
+# ── Through-cycle reported ROE (owner, 2026-12-02: trading houses' justified P/B) ────────────────────────────────
+#: the window the justified-P/B ROE is read over: a full commodity cycle (ten fiscal years), and the fewest years
+#: the median is taken on when the feed holds less
+ROE_WINDOW_YEARS = 10
+ROE_MIN_YEARS = 5
+
+
+def roe_history_enabled() -> bool:
+    """PB_ROE_LONG_HISTORY=off skips the long ROE fetch (golden replay pins it off: its fixtures hold no such call)."""
+    import os
+    return os.environ.get("PB_ROE_LONG_HISTORY", "on").strip().lower() not in ("0", "false", "no", "off")
+
+
+def roe_rows(income: list, balance: list) -> list[dict]:
+    """FMP annual income statements + balance sheets -> [{fiscal_year, period, net_income, equity_open, equity_close,
+    roe, equity_basis}], oldest first. ROE as the companies report it: profit attributable to owners of the parent
+    over the AVERAGE of opening and closing shareholders' equity (parent, ex minorities); the closing balance alone
+    when there is no prior year on file. A year with no positive closing equity carries no ROE."""
+    eq = {}
+    for b in balance if isinstance(balance, list) else []:
+        if isinstance(b, dict) and b.get("date"):
+            eq[str(b["date"])] = _f(b.get("totalStockholdersEquity"))
+    dates = sorted(eq)
+    out = []
+    for r in income if isinstance(income, list) else []:
+        if not isinstance(r, dict) or not r.get("date"):
+            continue
+        d = str(r["date"])
+        ni, close = _f(r.get("netIncome")), eq.get(d)
+        prior = [x for x in dates if x < d]
+        opening = eq.get(prior[-1]) if prior else None
+        roe, basis = None, None
+        if ni is not None and close and close > 0:
+            if opening and opening > 0:
+                roe, basis = ni / ((opening + close) / 2.0), "average equity"
+            else:
+                roe, basis = ni / close, "closing equity"
+        out.append({"fiscal_year": str(r.get("fiscalYear") or d[:4]), "period": d, "net_income": ni,
+                    "equity_open": opening, "equity_close": close, "roe": roe, "equity_basis": basis})
+    return sorted(out, key=lambda x: x["period"])
+
+
+def fetch_roe_history(ticker: str, api_key: Optional[str] = None,
+                      years: int = ROE_WINDOW_YEARS) -> list[dict]:
+    """roe_rows() over the last `years` fiscal years (one more balance sheet for the first year's opening equity).
+    [] when disabled or on any failure."""
+    if not roe_history_enabled():
+        return []
+    try:
+        from src.tools.api import _STABLE, _fmp_get
+        inc = _fmp_get(f"{_STABLE}/income-statement", {"symbol": ticker, "period": "annual", "limit": years},
+                       api_key, uncap=True) or []
+        bs = _fmp_get(f"{_STABLE}/balance-sheet-statement", {"symbol": ticker, "period": "annual",
+                                                             "limit": years + 1}, api_key, uncap=True) or []
+    except Exception:                                      # noqa: BLE001
+        return []
+    return roe_rows(inc, bs)
+
+
+def through_cycle_roe(rows: list, window: int = ROE_WINDOW_YEARS, min_years: int = ROE_MIN_YEARS) -> Optional[dict]:
+    """The MEDIAN reported ROE over the last `window` fiscal years with a reading, or None when fewer than
+    `min_years` exist. A median, not a mean: one loss year (Marubeni FY2020/3, Sumitomo FY2021/3) or one resource
+    peak does not move it. Returns {value, n, window, fy_first, fy_last, years: [[fy, roe]], equity_basis}; the
+    fiscal years are named by their period end (YYYY-MM: "2026-03" is the year to March 2026)."""
+    pts = [r for r in rows or [] if isinstance(r.get("roe"), (int, float))][-window:]
+    if len(pts) < min_years:
+        return None
+    bases = sorted({r.get("equity_basis") for r in pts if r.get("equity_basis")})
+    return {"value": median(r["roe"] for r in pts), "n": len(pts), "window": window,
+            "fy_first": pts[0]["period"][:7], "fy_last": pts[-1]["period"][:7],
+            "years": [[r["period"][:7], round(r["roe"], 6)] for r in pts], "equity_basis": " / ".join(bases)}
+
+
 def _f(v) -> Optional[float]:
     try:
         return float(v) if v is not None else None

@@ -208,9 +208,9 @@
       ],
       "proposed": [
         "Industrials",
-        "Blended Industrial OpCo"
+        "Trading House (Sogo Shosha)"
       ],
-      "change": "owner choice",
+      "change": "owner accepted 2026-12-02: Trading House (Sogo Shosha) profile, P/E 0.5 + P/B (ROE vs CoE) 0.5 (weights accepted 2026-12-02)",
       "reason": "Sogo shosha (trading house): equity-method resource and consumer stakes plus trading. Desks price on P/E and P/B vs ROE, with a SOTP cross-check. The JPX 'Conglomerates' comps cohort is dominated by the five trading houses, so the relative legs are effectively a trading-house basket; a dedicated 'Trading House' profile is the cleaner fix (owner)."
     },
     "8001.T": {
@@ -222,9 +222,9 @@
       ],
       "proposed": [
         "Industrials",
-        "Blended Industrial OpCo"
+        "Trading House (Sogo Shosha)"
       ],
-      "change": "owner choice",
+      "change": "owner accepted 2026-12-02: Trading House (Sogo Shosha) profile, P/E 0.5 + P/B (ROE vs CoE) 0.5 (weights accepted 2026-12-02)",
       "reason": "Trading house; see 8058.T."
     },
     "8031.T": {
@@ -236,9 +236,9 @@
       ],
       "proposed": [
         "Industrials",
-        "Blended Industrial OpCo"
+        "Trading House (Sogo Shosha)"
       ],
-      "change": "owner choice",
+      "change": "owner accepted 2026-12-02: Trading House (Sogo Shosha) profile, P/E 0.5 + P/B (ROE vs CoE) 0.5 (weights accepted 2026-12-02)",
       "reason": "Trading house; see 8058.T."
     },
     "8053.T": {
@@ -250,9 +250,9 @@
       ],
       "proposed": [
         "Industrials",
-        "Blended Industrial OpCo"
+        "Trading House (Sogo Shosha)"
       ],
-      "change": "owner choice",
+      "change": "owner accepted 2026-12-02: Trading House (Sogo Shosha) profile, P/E 0.5 + P/B (ROE vs CoE) 0.5 (weights accepted 2026-12-02)",
       "reason": "Trading house; see 8058.T."
     },
     "8002.T": {
@@ -264,9 +264,9 @@
       ],
       "proposed": [
         "Industrials",
-        "Blended Industrial OpCo"
+        "Trading House (Sogo Shosha)"
       ],
-      "change": "owner choice",
+      "change": "owner accepted 2026-12-02: Trading House (Sogo Shosha) profile, P/E 0.5 + P/B (ROE vs CoE) 0.5 (weights accepted 2026-12-02)",
       "reason": "Trading house; see 8058.T."
     },
     "8306.T": {

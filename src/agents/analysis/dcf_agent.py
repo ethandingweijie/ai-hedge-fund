@@ -494,6 +494,12 @@ def _depletion_profile(entry: dict, years_cap: Optional[int] = None) -> Optional
 _TRAILING_PE_NONRECURRING_MULTIPLE = 2.0
 
 
+#: Profiles whose trailing P/E prices REPORTED profit, not the core-earnings strip (see `_compute_method_value`).
+_REPORTED_EARNINGS_PROFILES: frozenset[str] = frozenset({"Trading House (Sogo Shosha)"})
+#: Profiles whose "P/B (ROE vs CoE)" leg reads the ten-year MEDIAN reported ROE (owner, 2026-12-02).
+_PB_ROE_MEDIAN_PROFILES: frozenset[str] = frozenset({"Trading House (Sogo Shosha)"})
+
+
 def _trailing_pe_earnings(most_recent: dict, net_income: Optional[float], shares: float,
                           forward_consensus: Optional[dict]) -> tuple[Optional[float], str, Optional[dict]]:
     """(earnings, label, flag) for the trailing P/E leg.
@@ -9183,6 +9189,13 @@ def _compute_method_value(
     ebitda = most_recent.get("ebitda_core") if most_recent.get("ebitda_core") is not None else most_recent.get("ebitda")
     net_income = (most_recent.get("net_income_core") if most_recent.get("net_income_core") is not None
                   else most_recent.get("net_income"))
+    # 2026-12-02 (Japan recommendation 4; ACCEPTED by the owner 2026-12-02): a trading house's equity-method income and
+    # investment gains ARE its business, and FMP's operating income excludes them, so the core-earnings strip read
+    # 478bn of Mitsubishi Corp.'s 800bn FY2026/3 profit as non-recurring (P/E leg 1,359 vs 5,303 spot) while the
+    # basket's P/E is on reported profit. The profile prices reported profit attributable -- the figure the EDINET
+    # segment note reconciles to -- on the reported-basis peer multiple.
+    if profile_name in _REPORTED_EARNINGS_PROFILES and isinstance(most_recent.get("net_income"), (int, float)):
+        net_income = most_recent.get("net_income")
     ebit = most_recent.get("ebit_core") if most_recent.get("ebit_core") is not None else most_recent.get("ebit")
     bvps = most_recent.get("book_value_per_share")
     total_equity = most_recent.get("total_equity")
@@ -11312,6 +11325,62 @@ def _compute_method_value(
     # the blended WACC it is charged, so the spread is understated and the
     # justified P/B overstated. The gate records the substitution in its basis
     # rather than leaving it implicit.
+    # ── P/B (ROE vs CoE) — justified book multiple for a non-bank (owner, 2026-12-02: trading houses) ─────
+    # P/B = (ROE - g) / (CoE - g) on book equity per share, the GGM form the bank leg uses, with the firm CAPM cost
+    # of EQUITY (not the WACC "P/B-ROE (mid-cycle)" charges) and ROE = the ten-year median reported ROE (owner,
+    # 2026-12-02: a full commodity cycle), so a resource-price peak does not set the multiple. The bank leg's scenario drivers: ROE -/+10% of itself, CoE
+    # +/-50bp. Same floor / cap / rounding as `_compute_ggm_pb`, so the workbook's Banks tab reproduces it.
+    if method_name == "P/B (ROE vs CoE)":
+        _ni_pb = most_recent.get("normalized_net_income")
+        if _ni_pb is None or not total_equity or total_equity <= 0 or shares <= 0:
+            return None
+        _bv_pb = bvps if bvps and bvps > 0 else total_equity / shares
+        _ke_pb = most_recent.get("_firm_cost_of_equity")
+        _ke_src = "firm CAPM cost of equity"
+        if not isinstance(_ke_pb, (int, float)) or _ke_pb <= 0:
+            _ke_pb, _ke_src = wacc, "WACC (no firm cost of equity this run)"
+        _g_pb = min(float(tgr), float(_ke_pb) - _PB_ROE_MIN_SPREAD)
+        # Owner, 2026-12-02: the company's own TEN-YEAR MEDIAN reported ROE (a full commodity cycle; profit
+        # attributable / average shareholders' equity; at least five years, the window used stated on the row).
+        # Without that history: the five-year mean reported ROE when three or more years exist (the bank
+        # through-cycle basis), then the normalised net income -- a net margin x today's revenue on the core-stripped
+        # series, which for a trading house (revenue = gross trading turnover, equity-method income stripped as
+        # "non-operating") read Mitsui at 6.0% against a reported ~9-10%.
+        _roe_tc = most_recent.get("_roe_through_cycle") if profile_name in _PB_ROE_MEDIAN_PROFILES else None
+        _roe5 = most_recent.get("_roe_mean_5y")
+        if isinstance(_roe_tc, dict) and isinstance(_roe_tc.get("value"), (int, float)):
+            _roe_src = (f"{_roe_tc['n']}-year median reported ROE (FY to {_roe_tc['fy_first']} .. "
+                        f"{_roe_tc['fy_last']}; profit attributable / {_roe_tc.get('equity_basis') or 'equity'}"
+                        + (f"; {_roe_tc['n']} of the {_roe_tc['window']}-year window on file"
+                           if _roe_tc["n"] < _roe_tc["window"] else "") + ")")
+            _roe_pb = float(_roe_tc["value"])
+        else:
+            _roe_src = ((f"{int(most_recent.get('_roe_mean_5y_n') or 0)}-year mean reported ROE"
+                         if isinstance(_roe5, (int, float)) else
+                         f"5-year normalised net income / book equity "
+                         f"({most_recent.get('_normalized_net_income_basis') or 'normalised'})")
+                        + ("; no ten-year median: fewer than five years of ROE history on file, or the history fetch "
+                           "is off"
+                           if profile_name in _PB_ROE_MEDIAN_PROFILES else ""))
+            _roe_pb = float(_roe5) if isinstance(_roe5, (int, float)) else float(_ni_pb) / float(total_equity)
+        _sg = -1.0 if sm < 1.0 else (1.0 if sm > 1.0 else 0.0)
+        _roe_s = _roe_pb * (1.0 + _sg * _BANK_SCENARIO_ROE_SHIFT)
+        _ke_s = float(_ke_pb) - _sg * _BANK_SCENARIO_COE_SHIFT
+        if _ke_s <= _g_pb:
+            return None
+        _pb_j = max(0.3, min((_roe_s - _g_pb) / (_ke_s - _g_pb), 4.0))
+        _v_pb = round(float(_bv_pb) * _pb_j, 4)
+        _leg_trace(kind="ggm", target_pb=round(_pb_j, 4), value_before_band=float(_v_pb), scenario_band=1.0,
+                   assumptions={"roe_book": _roe_s, "coe": _ke_s, "g": _g_pb, "bvps": float(_bv_pb),
+                                "basis": (f"ROE = {_roe_src}; CoE = {_ke_src}; g = terminal growth, capped below "
+                                          f"CoE"),
+                                **({"roe_window": {k: _roe_tc.get(k) for k in ("n", "window", "fy_first", "fy_last",
+                                                                               "years", "equity_basis")}}
+                                   if isinstance(_roe_tc, dict) and _roe_tc.get("value") is not None else {}),
+                                **({"scenario_drivers": f"ROE {_sg * _BANK_SCENARIO_ROE_SHIFT:+.0%} of itself, "
+                                                        f"CoE {-_sg * _BANK_SCENARIO_COE_SHIFT:+.2%}"} if _sg else {})})
+        return _v_pb
+
     if method_name == "P/B-ROE (mid-cycle)":
         norm_ni = most_recent.get("normalized_net_income")
         if norm_ni is None or not total_equity or total_equity <= 0 or shares <= 0:
@@ -18094,6 +18163,17 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # own cycle-average EPS) -- one basis on both sides. A peak trailing P/E (4-9x) applied to a mid-cycle EPS was
         # the mismatch. A subject without the history (Kioxia: seven reported-EPS years in the window) or with a
         # non-positive average moves the leg's weight to EV/EBITDA (norm). MEMORY_TC_PE=off restores the trailing P/E.
+        # Owner, 2026-12-02 (trading houses): the justified P/B prices ROE over a full commodity cycle -- the MEDIAN
+        # reported ROE (profit attributable / average shareholders' equity) over ten fiscal years, at least five --
+        # read from a long statement fetch, since the valuation series holds seven years at most.
+        most_recent["_roe_through_cycle"] = None
+        if profile_name in _PB_ROE_MEDIAN_PROFILES:
+            try:
+                from src.agents.analysis import cycle as _cyc_roe
+                most_recent["_roe_through_cycle"] = _cyc_roe.through_cycle_roe(
+                    _cyc_roe.fetch_roe_history(ticker, api_key))
+            except Exception as _roe_exc:                  # noqa: BLE001
+                _log.info("[dcf] %s: through-cycle ROE history skipped (%s)", ticker, _roe_exc)
         most_recent["_memory_tc"] = None
         try:
             _pe_norm_methods, _tc_flag, most_recent["_memory_tc"] = _memory_through_cycle_setup(

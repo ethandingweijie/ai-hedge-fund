@@ -118,6 +118,7 @@ PROFILE_INDUSTRY: dict[str, str] = {
     "Industrial Route & Uniform Services": "Business & Consumer Services", "Information Services": "Information Services",
     "Marketplace / Salvage Platform": "Business & Consumer Services", "Blended Industrial OpCo": "Diversified",
     "Battery & Energy Storage": "Electrical Equipment",
+    "Trading House (Sogo Shosha)": "Diversified",      # same industry beta the houses carried on Blended Industrial OpCo
     # Telco, crypto, property
     "Telco / Infrastructure (SG)": "Telecom. Services", "Telecom Carrier": "Telecom. Services",
     "Digital Asset Mining": "Software (Internet)", "BTC Treasury / Proxy": "Software (Internet)",
