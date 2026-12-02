@@ -144,21 +144,26 @@ class TestCaptiveFinance:
         assert ses.captive_input("7203.T", p) is None
         assert ses.captive_input("7267.T", p)["tangible_equity"] == 2.0
 
-    def test_the_shipped_input_file_is_proposed_sourced_and_never_read(self):
+    def test_the_shipped_input_file_toyota_accepted_honda_proposed(self):
         doc = json.loads(ses._CAPTIVE_INPUTS_PATH.read_text(encoding="utf-8"))
         assert set(doc["entries"]) == {"7203.T", "7267.T"}
-        for e in doc["entries"].values():
-            assert e["status"] == "PROPOSED" and e["source_url"].startswith("https://") and e["where"]
-        # Toyota: the FY2026 Financial Summary's financial-services balance sheet, to the yen million
+        # Toyota (owner accepted 2026-12-02): the FY2026 Financial Summary's financial-services balance sheet
         ty = doc["entries"]["7203.T"]
+        assert ty["status"] == "accepted" and ty["source_url"].startswith("https://") and ty["where"]
         c = ty["components_millions"]
         assert ty["tangible_equity"] == (c["total_assets"] - c["total_liabilities"]) * 10**6
         assert ty["net_debt"] == (c["short_term_and_current_portion_of_long_term_debt"] + c["long_term_debt"]
                                   - c["cash_and_cash_equivalents"]) * 10**6
-        # Honda: no equity disclosed -> null with a note, never a made-up figure
+        assert ses.captive_input("7203.T")["tangible_equity"] == ty["tangible_equity"]
+        # Honda: AHFC 10-K grossed up to the segment by asset share -- PROPOSED, never read until accepted
         hm = doc["entries"]["7267.T"]
-        assert hm["tangible_equity"] is None and hm["net_debt"] is None and hm["tangible_equity_note"]
-        assert ses.captive_input("7203.T") is None and ses.captive_input("7267.T") is None
+        assert hm["status"] == "PROPOSED" and hm["ahfc_source_url"].startswith("https://www.sec.gov/")
+        a, fx = hm["ahfc_components_usd_millions"], hm["fx_usdjpy_2026_03_31"]
+        cov = a["total_assets"] * 10**6 * fx / (hm["segment_assets_millions"] * 10**6)
+        assert hm["tangible_equity"] == pytest.approx(a["stockholders_equity_attributable"] * 10**6 * fx / cov, rel=1e-3)
+        assert hm["net_debt"] == pytest.approx((a["total_debt"] - a["cash_and_cash_equivalents"]) * 10**6 * fx / cov,
+                                               rel=1e-3)
+        assert ses.captive_input("7267.T") is None
 
     def test_the_arm_is_discounted_at_the_parents_cost_of_equity(self):
         inp = {"tangible_equity": 5000 * BN, "net_debt": 25000 * BN, "source": "test", "as_of": "2026-03-31"}

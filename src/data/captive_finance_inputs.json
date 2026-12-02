@@ -1,10 +1,10 @@
 {
   "_doc": "Captive finance arms for the auto SOTP (owner rule 2026-11-25: captive at P/TBV vs RoTE / CoE; owner 2026-12-02: the arm is discounted at the PARENT's firm CAPM cost of equity). The EDINET segment note tags the arm's revenue, operating profit and assets but NOT its equity or its debt, and neither the 有価証券報告書 XBRL nor the ADR 20-F rendered XBRL carries a financial-services balance sheet (checked 2026-12-02: Toyota S100Y8NY, Honda S100YDD9; TM and HMC 20-F FilingSummary). The figures below are read from the companies' own results materials (2026-12-02). The segment SOTP cross-check reads an entry only when status is 'accepted' and tangible_equity and net_debt are numbers (full units of `currency`, the arm's figures at the fiscal year end the segment note covers). PROPOSED entries are never read: the owner accepts them.",
-  "status": "PROPOSED",
+  "status": "mixed: see each entry",
   "entries": {
     "7203.T": {
       "arm": "Toyota Financial Services (Financial Services Business)",
-      "status": "PROPOSED",
+      "status": "accepted",
       "currency": "JPY",
       "as_of": "2026-03-31",
       "tangible_equity": 6644162000000,
@@ -24,23 +24,44 @@
       "source_url": "https://global.toyota/pages/global_toyota/ir/financial-results/2026_4q_summary_en.pdf",
       "where": "pages 15-16 (PDF pages 19-20): '(iii) Consolidated Financial Statements on Non-Financial Services Businesses and Financial Services Business' -- 'Consolidated Statement of Financial Position on Non-Financial Services Businesses and Financial Services Business', column March 31, 2026, (Financial Services Business) block",
       "units": "table in yen millions; tangible_equity / net_debt above in full yen",
-      "note": "Before elimination of intersegment balances (assets elimination 1,614,601m, liabilities 1,618,136m at the consolidated level)."
+      "note": "Before elimination of intersegment balances (assets elimination 1,614,601m, liabilities 1,618,136m at the consolidated level).",
+      "accepted": "owner, 2026-12-02 (segment equity used as tangible equity; disclosed on the row)"
     },
     "7267.T": {
       "arm": "Honda Financial Services Business (finance subsidiaries)",
       "status": "PROPOSED",
       "currency": "JPY",
       "as_of": "2026-03-31",
-      "tangible_equity": null,
-      "tangible_equity_note": "Not found. Honda's FY2026/3 決算短信 (May 14, 2026), the 102nd AGM convocation notice (business report) and the FY2026 Form 20-F (filed 2026-06-18) give the Financial Services segment's assets (17,282,581m) but no equity, and no statement of financial position split between non-financial services businesses and finance subsidiaries was found in those documents or the Honda Report 2026 financial section. Left null: the captive row stays unpriced until the owner supplies it.",
-      "net_debt": null,
-      "net_debt_note": "Only the GROSS figure is disclosed: 'The outstanding balance of liabilities for Honda's financial services subsidiaries at the end of the fiscal year ended March 31, 2026 was JPY 12,252.7 billion' (interest-bearing funding: medium-term notes, bank loans, securitisations, commercial paper, bonds). The finance subsidiaries' own cash is not disclosed, so no net figure is recorded; the owner may accept the gross figure as the net-debt proxy.",
+      "tangible_equity": 3138900000000.0,
+      "net_debt": 11805400000000.0,
       "financing_liabilities": 12252700000000,
       "segment_assets_millions": 17282581,
       "source": "Honda Motor Co., Ltd., Notice of Convocation of the 102nd Ordinary General Meeting of Shareholders (English abridged translation, mailed June 8, 2026), Business Report '(3) Liquidity and Capital Resources'",
       "source_url": "https://global.honda/en/investors/library/filings/auto_20260602560203/pdfFile.pdf",
       "where": "page 31, '(3) Liquidity and Capital Resources'; segment assets from the Consolidated Financial Results for the Fiscal Year Ended March 31, 2026 (IFRS), May 14, 2026, page 12, 'Segment information based on products and services' (https://global.honda/en/investors/library/filings/auto_20260514532752/pdfFile.pdf)",
-      "units": "JPY billions in the text (12,252.7); recorded in full yen"
+      "units": "JPY billions in the text (12,252.7); recorded in full yen",
+      "tangible_equity_basis": "American Honda Finance Corp. (AHFC, US + Honda Canada Finance, consolidated) equity attributable USD 16,565m (no goodwill or intangibles on its balance sheet, so book = tangible), converted at USDJPY 158.711 (2026-03-31) = JPY 2,629.0bn, then GROSSED UP to Honda's whole Financial Services segment by asset share: AHFC assets USD 91,206m = JPY 14,475.4bn vs segment assets JPY 17,282.6bn -> coverage 83.8%. Gross-up assumes the non-AHFC arms (Japan, Europe, Asia, Brazil) run AHFC's leverage. Needed because the row's RoTE uses the WHOLE segment's operating profit; a US-only equity would overstate RoTE and the value.",
+      "net_debt_basis": "AHFC total debt USD 64,788m (medium-term notes 40,726 + secured/ABS 15,344 + other LTD 3,407 + bank loans 2,382 + commercial paper 2,929) less cash USD 2,487m (restricted 639m excluded) = USD 62,301m = JPY 9,887.9bn at 158.711, grossed up by the same 83.8% coverage. Cross-check: AHFC debt JPY 10,282.6bn is 83.9% of Honda's disclosed gross finance-subsidiary liabilities of JPY 12,252.7bn, consistent with the asset coverage.",
+      "us_only_alternative": {
+        "tangible_equity": 2629000000000.0,
+        "net_debt": 9887900000000.0,
+        "coverage": 0.8376,
+        "note": "AHFC alone, not grossed up. Not usable as-is: the engine's RoTE would divide the whole segment's profit by US-only equity."
+      },
+      "ahfc_components_usd_millions": {
+        "stockholders_equity_attributable": 16565,
+        "noncontrolling_interest": 1144,
+        "total_assets": 91206,
+        "total_debt": 64788,
+        "cash_and_cash_equivalents": 2487,
+        "restricted_cash": 639
+      },
+      "fx_usdjpy_2026_03_31": 158.711,
+      "ahfc_source": "American Honda Finance Corporation, Form 10-K for the fiscal year ended March 31, 2026, filed 2026-06-18 (accession 0000864270-26-000006), consolidated balance sheet; values read from the filing's XBRL (SEC companyfacts)",
+      "ahfc_source_url": "https://www.sec.gov/Archives/edgar/data/864270/000086427026000006/ahfc-20260331.htm",
+      "fx_source": "FMP USDJPY end-of-day 2026-03-31",
+      "honda_disclosure_note": "Not found. Honda's FY2026/3 決算短信 (May 14, 2026), the 102nd AGM convocation notice (business report) and the FY2026 Form 20-F (filed 2026-06-18) give the Financial Services segment's assets (17,282,581m) but no equity, and no statement of financial position split between non-financial services businesses and finance subsidiaries was found in those documents or the Honda Report 2026 financial section. Hence the AHFC 10-K route below (2026-12-02).",
+      "gross_liabilities_note": "Only the GROSS figure is disclosed: 'The outstanding balance of liabilities for Honda's financial services subsidiaries at the end of the fiscal year ended March 31, 2026 was JPY 12,252.7 billion' (interest-bearing funding: medium-term notes, bank loans, securitisations, commercial paper, bonds). The finance subsidiaries' own cash is not disclosed, so no net figure is recorded; the owner may accept the gross figure as the net-debt proxy."
     }
   }
 }
