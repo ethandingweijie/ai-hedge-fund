@@ -687,6 +687,9 @@ PINNED_ENV = {
     # Owner, 2026-12-02 (HSBC, option B): a bank's filed total income / loan book / tax rate are SEC companyfacts
     # reads the fixtures hold no record of; a replay must not reach the network or move with the next 20-F.
     "BANK_FILED_TOTAL_INCOME": "off",
+    # Owner, 2026-12-02 (Korean holdcos): a look-through stake recorded as a filed share count is priced on the
+    # line's last close, a price read the fixtures hold no record of.
+    "HOLDCO_SHARES_HELD_PRICING": "off",
     "PYTHONUTF8": "1",
 }
 

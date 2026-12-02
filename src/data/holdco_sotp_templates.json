@@ -24,9 +24,10 @@
     "v6b: Olam's template currency is SGD, not USD. Divisions stay in their reported USD and convert per-division; the TEMPLATE currency has to be the listing currency because parent net debt reaches the bridge in it. Stated in USD, the bridge subtracted an SGD net debt from a USD gross asset value.",
     "v10: Anta Sports (02020.HK) added -- the first CNY-reporting HK-listed template, and the first whose only listed stake is a US-listed ASSOCIATE below 50% (Amer Sports at 42.5% through AS Holding). Two consequences. The TEMPLATE currency is HKD while the statements are CNY, which is the v6b rule: parent net debt reaches the bridge in the listing currency, and residual_ebitda converts the CNY group EBITDA to HKD itself. And because Amer is under 50% it is equity-accounted, so residual_ebitda correctly subtracts nothing from group EBITDA and parent_net_debt correctly removes nothing from consolidated net debt -- the same shape as GenScript's Legend. The owner's 15% discount is applied at STAKE level with a group discount of zero, following v4. The core multiple band is SOURCED, not an assumption: nine peers measured on annual FY rows with every market cap cross-checked against price x shares. Anta's Puma stake is left unmarked because its percentage is not sourced. Also wired into _LOOKTHROUGH_PROMOTE so the template runs deterministically instead of waiting on an analyst PDF note.",
     "v11: the 02020.HK net-debt note is CORRECTED, not the bridge. The note quoted CNY 20.590bn of net debt at the 2025 year end, which is FMP's raw `netDebt` field -- total debt less cash and equivalents only -- and the engine's `_net_debt_net_of_investments` counts short-term investments as cash, precisely to stop that figure being used. Anta holds CNY 26.206bn of them, so the same year end is CNY 5.616bn of net CASH and the 30-Jun-2026 interim the engine refreshes to is CNY 11.1bn of net cash, HKD 12.959bn. The bridge therefore ADDS liquidity where the note said it deducted debt, a HKD 37.125bn swing, and the published `SOTP / NAV` leg is HKD 93.68/share (+30.1% on a HKD 72.00 close) rather than the HKD 81.03 the note previewed. No shipped code used the bad figure -- `value_per_share` takes net debt from its caller and this template has no `net_debt_override` -- so this is a documentation fix, found by running the name in production. Two general lessons are recorded in the notes: quote the LATEST QUARTER the way S08.SI and C38U.SI do, and never state a net-debt figure without saying which liquidity definition it uses. The corrected note also records that the look-through leg is SCENARIO-INVARIANT, so promoting it to anchor puts a scenario-blind number at the largest weight in the blend, and WITHDRAWS the claim that the 7-11x band straddles the price: on net cash the band low reads +7.3% and the high +53.3%, so the whole band sits above the HKD 72.00 close and the +10%-to-price convention the promote is documented against does not hold anywhere in it.",
-    "2026-11-27 (owner, D2): a template may set `bridge_equity_accounted_stakes: true`. Its NON-CONSOLIDATED rows (the equity bases: market_stake, pe_range, fixed_value, nil) are then also added to the ONE equity bridge every EV leg and the DCF use, at market less the template's holding-company discount (midpoint; 15% when none is stated), and the DCF's associates-income line is removed so they are not counted twice (dcf_agent._equity_accounted_stakes). The consolidated rows are the business the EV legs already price. Set on Z74.SI only: its EBITDA excludes the associates (operating income + D&A), so its EV/EBITDA leg never priced S$66bn of stakes."
+    "2026-11-27 (owner, D2): a template may set `bridge_equity_accounted_stakes: true`. Its NON-CONSOLIDATED rows (the equity bases: market_stake, pe_range, fixed_value, nil) are then also added to the ONE equity bridge every EV leg and the DCF use, at market less the template's holding-company discount (midpoint; 15% when none is stated), and the DCF's associates-income line is removed so they are not counted twice (dcf_agent._equity_accounted_stakes). The consolidated rows are the business the EV legs already price. Set on Z74.SI only: its EBITDA excludes the associates (operating income + D&A), so its EV/EBITDA leg never priced S$66bn of stakes.",
+    "v12 (2026-12-02): Korean chaebol holdcos (028260.KS Samsung C&T, 034730.KS SK Inc, 003550.KS LG Corp, 402340.KS SK Square) built from DART by scripts/build_kr_holdco_templates.py and marked PROPOSED (owner to accept). Stakes are the filed SHARE COUNTS (shares_held, priced shares x last close), parent net debt is the dated separate-statement figure (net_debt_override), and each holdco_discount is that holdco's own 36-month median discount to the same-scope NAV (discount_measurement). Unlisted / unpriced investees are listed under `unmarked`, never valued. The engine values these four on the look-through alone (korea.lookthrough_only_methods) once the ticker is on FEATURE_RESOURCE_HOLDCO_TICKERS."
   ],
-  "version": 11,
+  "version": 12,
   "flag": "FEATURE_RESOURCE_HOLDCO_MAP_V2",
   "templates": {
     "00267.HK": {
@@ -808,6 +809,1719 @@
         }
       ],
       "unmarked_note": "True Corporation (TRUE.BK): Thai press (Aug 2026) put China Mobile at 7.81%, but neither report lists it as an associate; if held, it sits in the FVOCI book counted as cash. Not marked. Other cash caveats, not yet adjusted: FVOCI CNY 48.6bn may be partly listed equity; China Mobile Finance statutory reserves (~CNY 10bn at Dec 2025) inside long-term deposits are restricted."
+    },
+    "028260.KS": {
+      "name": "Samsung C&T",
+      "currency": "KRW",
+      "status": "PROPOSED (owner to accept)",
+      "built_by": "scripts/build_kr_holdco_templates.py",
+      "built_as_of": "2026-12-01",
+      "holdco_discount": [
+        0.5561,
+        0.5561
+      ],
+      "discount_source": "MEASURED (owner rule: the holdco discount is not a constant): median of 36 month-end discounts 2023-12-31..2026-11-30, each 1 - market cap / look-through NAV on this template's scope (listed stakes at that month end's closes, less parent net debt, with the stake table, balance sheet and share count of the latest report on or before that date). Median 55.6%, interquartile 52.2%-57.6%, range 48.9%-63.4%; 2026-12-01 discount 54.9%. Unlisted stakes and the parent's own operations are NOT in the NAV, so their value sits inside the measured discount on both sides of the comparison.",
+      "discount_measurement": {
+        "method": "1 - (holdco price x outstanding common+preferred) / (sum of listed stakes at market - parent net debt)",
+        "window_months": 36,
+        "n": 36,
+        "median": 0.5561,
+        "p25": 0.5216,
+        "p75": 0.576,
+        "min": 0.4886,
+        "max": 0.6339,
+        "current": {
+          "date": "2026-12-01",
+          "discount": 0.5487,
+          "nav": 102982377016955.0,
+          "market_cap": 46472388564000.0,
+          "holdco_price": 284000.0,
+          "shares": 163635171.0
+        },
+        "samples": [
+          {
+            "date": "2023-12-31",
+            "discount": 0.5787
+          },
+          {
+            "date": "2024-01-31",
+            "discount": 0.5553
+          },
+          {
+            "date": "2024-02-29",
+            "discount": 0.4886
+          },
+          {
+            "date": "2024-03-31",
+            "discount": 0.5211
+          },
+          {
+            "date": "2024-04-30",
+            "discount": 0.5125
+          },
+          {
+            "date": "2024-05-31",
+            "discount": 0.5337
+          },
+          {
+            "date": "2024-06-30",
+            "discount": 0.5375
+          },
+          {
+            "date": "2024-07-31",
+            "discount": 0.5597
+          },
+          {
+            "date": "2024-08-31",
+            "discount": 0.57
+          },
+          {
+            "date": "2024-09-30",
+            "discount": 0.566
+          },
+          {
+            "date": "2024-10-31",
+            "discount": 0.6332
+          },
+          {
+            "date": "2024-11-30",
+            "discount": 0.6116
+          },
+          {
+            "date": "2024-12-31",
+            "discount": 0.6179
+          },
+          {
+            "date": "2025-01-31",
+            "discount": 0.6274
+          },
+          {
+            "date": "2025-02-28",
+            "discount": 0.6339
+          },
+          {
+            "date": "2025-03-31",
+            "discount": 0.6325
+          },
+          {
+            "date": "2025-04-30",
+            "discount": 0.6208
+          },
+          {
+            "date": "2025-05-31",
+            "discount": 0.5369
+          },
+          {
+            "date": "2025-06-30",
+            "discount": 0.5145
+          },
+          {
+            "date": "2025-07-31",
+            "discount": 0.5403
+          },
+          {
+            "date": "2025-08-31",
+            "discount": 0.5262
+          },
+          {
+            "date": "2025-09-30",
+            "discount": 0.521
+          },
+          {
+            "date": "2025-10-31",
+            "discount": 0.6198
+          },
+          {
+            "date": "2025-11-30",
+            "discount": 0.5751
+          },
+          {
+            "date": "2025-12-31",
+            "discount": 0.54
+          },
+          {
+            "date": "2026-01-31",
+            "discount": 0.497
+          },
+          {
+            "date": "2026-02-28",
+            "discount": 0.5144
+          },
+          {
+            "date": "2026-03-31",
+            "discount": 0.5661
+          },
+          {
+            "date": "2026-04-30",
+            "discount": 0.5682
+          },
+          {
+            "date": "2026-05-31",
+            "discount": 0.5163
+          },
+          {
+            "date": "2026-06-30",
+            "discount": 0.4953
+          },
+          {
+            "date": "2026-07-31",
+            "discount": 0.5524
+          },
+          {
+            "date": "2026-08-31",
+            "discount": 0.5218
+          },
+          {
+            "date": "2026-09-30",
+            "discount": 0.56
+          },
+          {
+            "date": "2026-10-31",
+            "discount": 0.5569
+          },
+          {
+            "date": "2026-11-30",
+            "discount": 0.5608
+          }
+        ],
+        "scope": {
+          "unlisted_book_share_by_table": {
+            "2022-06-30": 0.1088,
+            "2022-12-31": 0.1104,
+            "2023-06-30": 0.1025,
+            "2023-12-31": 0.0955,
+            "2024-06-30": 0.0954,
+            "2024-12-31": 0.1231,
+            "2025-06-30": 0.1126,
+            "2025-12-31": 0.0662,
+            "2026-06-30": 0.0244
+          },
+          "tolerance": 0.1,
+          "excluded_months": []
+        }
+      },
+      "net_debt_override": {
+        "value": -860728466050,
+        "currency": "KRW",
+        "as_of": "2026-09-30",
+        "source": "DART Q3 report for the period ended 2026-09-30 (rcept_no 20261116001150), SEPARATE statements (fs_div OFS): debt 882,552,809,273 - cash 1,743,281,275,323. Parent level: every listed stake is marked at market with its own debt inside its price, so consolidated net debt would count the subsidiaries' twice.",
+        "components": {
+          "debt": {
+            "단기차입금 (-표준계정코드 미사용-)": 506308618879.0,
+            "유동성장기채무 (ifrs-full_CurrentPortionOfLongtermBorrowings)": 370038909236.0,
+            "사채및장기차입금 (ifrs-full_LongtermBorrowings)": 6205281158.0
+          },
+          "cash": {
+            "현금및현금성자산 (ifrs-full_CashAndCashEquivalents)": 1463482455499.0,
+            "당기손익-공정가치측정금융자산 (ifrs-full_CurrentFinancialAssetsAtFairValueThroughProfitOrLossMandatorilyMeasuredAtFairValue)": 201726847123.0,
+            "단기금융상품 (ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents)": 78071972701.0
+          }
+        }
+      },
+      "divisions": [
+        {
+          "name": "SAMSUNG ELECTRONICS CO,.LTD (005930.KS)",
+          "basis": "market_stake",
+          "listed": "005930.KS",
+          "shares_held": 298818100.0,
+          "stake_pct": 0.045,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002969), 타법인출자현황: 298,818,100 shares, 4.50% as filed (DART name '삼성전자㈜', matched to 005930.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "Grail, Inc. (GRAL)",
+          "basis": "market_stake",
+          "listed": "GRAL",
+          "shares_held": 785154.0,
+          "stake_pct": 0.018,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002969), 타법인출자현황: 785,154 shares, 1.80% as filed (DART name 'Grail, Inc.', matched to GRAL by owner-curated foreign listing). Priced as shares x last close."
+        },
+        {
+          "name": "Samsung Life Insurance co., Ltd (032830.KS)",
+          "basis": "market_stake",
+          "listed": "032830.KS",
+          "shares_held": 38688000.0,
+          "stake_pct": 0.193,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002969), 타법인출자현황: 38,688,000 shares, 19.30% as filed (DART name '삼성생명보험㈜', matched to 032830.KS by alias). Priced as shares x last close."
+        },
+        {
+          "name": "SAMSUNG SDS CO., LTD. (018260.KS)",
+          "basis": "market_stake",
+          "listed": "018260.KS",
+          "shares_held": 13215822.0,
+          "stake_pct": 0.171,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002969), 타법인출자현황: 13,215,822 shares, 17.10% as filed (DART name '삼성에스디에스㈜', matched to 018260.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SungEel HiTech Co., Ltd. (365340.KQ)",
+          "basis": "market_stake",
+          "listed": "365340.KQ",
+          "shares_held": 582430.0,
+          "stake_pct": 0.048,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002969), 타법인출자현황: 582,430 shares, 4.80% as filed (DART name '성일하이텍㈜', matched to 365340.KQ by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SAMSUNG BIOLOGICS CO.,LTD. (207940.KS)",
+          "basis": "market_stake",
+          "listed": "207940.KS",
+          "shares_held": 19932350.0,
+          "stake_pct": 0.431,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002969), 타법인출자현황: 19,932,350 shares, 43.10% as filed (DART name '삼성바이오로직스㈜', matched to 207940.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SAMSUNG HEAVY INDUSTRIES CO.,LTD (010140.KS)",
+          "basis": "market_stake",
+          "listed": "010140.KS",
+          "shares_held": 989379.0,
+          "stake_pct": 0.001,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002969), 타법인출자현황: 989,379 shares, 0.10% as filed (DART name '삼성중공업㈜', matched to 010140.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SAMSUNG E&A CO.,LTD (028050.KS)",
+          "basis": "market_stake",
+          "listed": "028050.KS",
+          "shares_held": 13668989.0,
+          "stake_pct": 0.07,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002969), 타법인출자현황: 13,668,989 shares, 7.00% as filed (DART name '삼성E&A(구 삼성엔지니어링)', matched to 028050.KS by alias). Priced as shares x last close."
+        },
+        {
+          "name": "iMarketKorea Inc. (122900.KS)",
+          "basis": "market_stake",
+          "listed": "122900.KS",
+          "shares_held": 817667.0,
+          "stake_pct": 0.024,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002969), 타법인출자현황: 817,667 shares, 2.40% as filed (DART name '㈜아이마켓코리아', matched to 122900.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SAMSUNG EPIS HOLDINGS Co., Ltd. (0126Z0.KS)",
+          "basis": "market_stake",
+          "listed": "0126Z0.KS",
+          "shares_held": 10714354.0,
+          "stake_pct": 0.431,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002969), 타법인출자현황: 10,714,354 shares, 43.10% as filed (DART name '삼성에피스홀딩스㈜', matched to 0126Z0.KS by registry name). Priced as shares x last close."
+        }
+      ],
+      "unmarked": [
+        {
+          "name": "㈜서울레이크사이드",
+          "stake_pct": 1.0,
+          "carrying_value": 350000000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "삼성웰스토리㈜",
+          "stake_pct": 1.0,
+          "carrying_value": 301687000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "강릉에코파워 주식회사",
+          "stake_pct": 0.29,
+          "carrying_value": 239744000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Samsung C&T Deutschland GmbH",
+          "stake_pct": 1.0,
+          "carrying_value": 228684000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "북경삼성치업유한공사",
+          "stake_pct": 0.1,
+          "carrying_value": 216450000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "Samsung Renewable Energy Inc.",
+          "stake_pct": 1.0,
+          "carrying_value": 200890000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Samsung C&T America, Inc.",
+          "stake_pct": 1.0,
+          "carrying_value": 153699000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "동두천드림파워㈜",
+          "stake_pct": 0.315,
+          "carrying_value": 87874000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "이지스일반사모부동산투자신탁421호",
+          "stake_pct": 0.259,
+          "carrying_value": 80000000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "SAM investment Manzanillo.B.V",
+          "stake_pct": 0.5329999999999999,
+          "carrying_value": 72933000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "미래에셋맵스전문투자형사모부동산투자신탁65호(판교구청사)",
+          "stake_pct": 0.2,
+          "carrying_value": 72800000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "SVIC 54호 신기술사업투자조합",
+          "stake_pct": 0.66,
+          "carrying_value": 59927000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "Samsung C&T Japan Corporation",
+          "stake_pct": 1.0,
+          "carrying_value": 50541000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "건설공제조합",
+          "stake_pct": 0.006999999999999999,
+          "carrying_value": 44905000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SCNT Power Kelar Inversiones Limitada",
+          "stake_pct": 1.0,
+          "carrying_value": 42699000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "삼성벤처투자㈜",
+          "stake_pct": 0.16699999999999998,
+          "carrying_value": 42362000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Samsung Fashion Trading Co.,Ltd.",
+          "stake_pct": 1.0,
+          "carrying_value": 37078000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "SVIC 66호 신기술사업투자조합",
+          "stake_pct": 0.99,
+          "carrying_value": 35428000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "Vista Contracting and Investment Global Pte. Ltd.",
+          "stake_pct": 1.0,
+          "carrying_value": 30955000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SAMSUNG C&T (SHANGHAI) CO,. LTD",
+          "stake_pct": 1.0,
+          "carrying_value": 29955000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "Qurayyah Investment Company",
+          "stake_pct": 0.2,
+          "carrying_value": 29867000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "㈜시큐아이",
+          "stake_pct": 0.087,
+          "carrying_value": 27829000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SINGAPORE-SUZHOU TOWNSHIP DEVELOPMENT PTE. LTD.",
+          "stake_pct": 0.042,
+          "carrying_value": 26557000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Samsung C&T (KL) Sdn.,Bhd.",
+          "stake_pct": 1.0,
+          "carrying_value": 25582000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SAMSUNG C&T PHILIPPINES, CORP.",
+          "stake_pct": 1.0,
+          "carrying_value": 25478000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SVIC 68호 신기술사업투자조합",
+          "stake_pct": 0.99,
+          "carrying_value": 24899000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "NuScale Power, LLC",
+          "stake_pct": 0.006,
+          "carrying_value": 24519000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Samsung E&C America, Inc",
+          "stake_pct": 1.0,
+          "carrying_value": 24227000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Samsung SDI (Hong Kong) Ltd.",
+          "stake_pct": 0.024,
+          "carrying_value": 23617000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Nakkas PEIF(K-FUND)",
+          "stake_pct": 0.244,
+          "carrying_value": 23306000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "우리일반사모부동산제1호투자유한회사",
+          "stake_pct": 0.135,
+          "carrying_value": 23300000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "KOREA LNG LTD",
+          "stake_pct": 0.2,
+          "carrying_value": 23291000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "㈜삼우종합건축사사무소",
+          "stake_pct": 1.0,
+          "carrying_value": 21712000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "KOREA RAS LAFFAN LNG LTD.",
+          "stake_pct": 0.1,
+          "carrying_value": 18355000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "㈜한국경제신문",
+          "stake_pct": 0.064,
+          "carrying_value": 18133000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "오일허브코리아여수",
+          "stake_pct": 0.1,
+          "carrying_value": 14410000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SVIC 69호 신기술사업투자조합",
+          "stake_pct": 0.495,
+          "carrying_value": 13088000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "SVIC 64호 신기술사업투자조합",
+          "stake_pct": 0.693,
+          "carrying_value": 12042000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "Samsung C&T U.K. Ltd.",
+          "stake_pct": 1.0,
+          "carrying_value": 11983000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Samsung C&T Singapore Pte. Ltd.",
+          "stake_pct": 1.0,
+          "carrying_value": 11943000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SVIC 70호 신기술사업투자조합",
+          "stake_pct": 0.99,
+          "carrying_value": 11880000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "SAMSUNG C&T HONGKONG  Ltd.",
+          "stake_pct": 1.0,
+          "carrying_value": 11825000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Samsung SDI America, Inc.",
+          "stake_pct": 0.083,
+          "carrying_value": 10186000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "87 other investees",
+          "stake_pct": null,
+          "carrying_value": 198651000000.0,
+          "reason": "each below KRW 10bn carrying value; listed in the DART table"
+        }
+      ],
+      "unmarked_note": "130 investees in the half-year report (2026-06-30, rcept_no 20260814002969) are not valued -- unlisted, unmatched or unpriced. Owner rule: a stake that cannot be valued is reported, never assumed. Filed carrying amount of those: KRW 3.04tn (book, not a valuation)."
+    },
+    "034730.KS": {
+      "name": "SK Inc",
+      "currency": "KRW",
+      "status": "PROPOSED (owner to accept)",
+      "built_by": "scripts/build_kr_holdco_templates.py",
+      "built_as_of": "2026-12-01",
+      "holdco_discount": [
+        0.486,
+        0.486
+      ],
+      "discount_source": "MEASURED (owner rule: the holdco discount is not a constant): median of 24 month-end discounts 2024-12-31..2026-11-30, each 1 - market cap / look-through NAV on this template's scope (listed stakes at that month end's closes, less parent net debt, with the stake table, balance sheet and share count of the latest report on or before that date). Median 48.6%, interquartile 46.0%-52.3%, range 32.9%-58.1%; 2026-12-01 discount 32.2%. Unlisted stakes and the parent's own operations are NOT in the NAV, so their value sits inside the measured discount on both sides of the comparison. 12 month(s) excluded as a different NAV scope (stake tables 2023-12-31, 2024-06-30: unlisted share of carrying value more than 10% from the latest table's 33%).",
+      "discount_measurement": {
+        "method": "1 - (holdco price x outstanding common+preferred) / (sum of listed stakes at market - parent net debt)",
+        "window_months": 36,
+        "n": 24,
+        "median": 0.486,
+        "p25": 0.46,
+        "p75": 0.5225,
+        "min": 0.3287,
+        "max": 0.5813,
+        "current": {
+          "date": "2026-12-01",
+          "discount": 0.3224,
+          "nav": 44647158717225.0,
+          "market_cap": 30253323564000.0,
+          "holdco_price": 549000.0,
+          "shares": 55106236.0
+        },
+        "samples": [
+          {
+            "date": "2024-12-31",
+            "discount": 0.4982
+          },
+          {
+            "date": "2025-01-31",
+            "discount": 0.5251
+          },
+          {
+            "date": "2025-02-28",
+            "discount": 0.5266
+          },
+          {
+            "date": "2025-03-31",
+            "discount": 0.5776
+          },
+          {
+            "date": "2025-04-30",
+            "discount": 0.5289
+          },
+          {
+            "date": "2025-05-31",
+            "discount": 0.4015
+          },
+          {
+            "date": "2025-06-30",
+            "discount": 0.473
+          },
+          {
+            "date": "2025-07-31",
+            "discount": 0.4119
+          },
+          {
+            "date": "2025-08-31",
+            "discount": 0.3675
+          },
+          {
+            "date": "2025-09-30",
+            "discount": 0.4279
+          },
+          {
+            "date": "2025-10-31",
+            "discount": 0.4765
+          },
+          {
+            "date": "2025-11-30",
+            "discount": 0.4704
+          },
+          {
+            "date": "2025-12-31",
+            "discount": 0.5082
+          },
+          {
+            "date": "2026-01-31",
+            "discount": 0.5345
+          },
+          {
+            "date": "2026-02-28",
+            "discount": 0.5046
+          },
+          {
+            "date": "2026-03-31",
+            "discount": 0.5217
+          },
+          {
+            "date": "2026-04-30",
+            "discount": 0.5813
+          },
+          {
+            "date": "2026-05-31",
+            "discount": 0.4737
+          },
+          {
+            "date": "2026-06-30",
+            "discount": 0.4601
+          },
+          {
+            "date": "2026-07-31",
+            "discount": 0.4595
+          },
+          {
+            "date": "2026-08-31",
+            "discount": 0.4956
+          },
+          {
+            "date": "2026-09-30",
+            "discount": 0.4973
+          },
+          {
+            "date": "2026-10-31",
+            "discount": 0.4602
+          },
+          {
+            "date": "2026-11-30",
+            "discount": 0.3287
+          }
+        ],
+        "scope": {
+          "unlisted_book_share_by_table": {
+            "2022-06-30": 0.5286,
+            "2022-12-31": 0.5406,
+            "2023-06-30": 0.5427,
+            "2023-12-31": 0.5246,
+            "2024-06-30": 0.5266,
+            "2024-12-31": 0.3744,
+            "2025-06-30": 0.365,
+            "2025-12-31": 0.3227,
+            "2026-06-30": 0.3283
+          },
+          "tolerance": 0.1,
+          "excluded_months": [
+            {
+              "date": "2023-12-31",
+              "stake_table": "2023-12-31",
+              "discount": -0.3476
+            },
+            {
+              "date": "2024-01-31",
+              "stake_table": "2023-12-31",
+              "discount": -0.7087
+            },
+            {
+              "date": "2024-02-29",
+              "stake_table": "2023-12-31",
+              "discount": -0.4761
+            },
+            {
+              "date": "2024-03-31",
+              "stake_table": "2023-12-31",
+              "discount": -0.3157
+            },
+            {
+              "date": "2024-04-30",
+              "stake_table": "2023-12-31",
+              "discount": -0.3396
+            },
+            {
+              "date": "2024-05-31",
+              "stake_table": "2023-12-31",
+              "discount": -0.4158
+            },
+            {
+              "date": "2024-06-30",
+              "stake_table": "2024-06-30",
+              "discount": 0.0198
+            },
+            {
+              "date": "2024-07-31",
+              "stake_table": "2024-06-30",
+              "discount": -0.0363
+            },
+            {
+              "date": "2024-08-31",
+              "stake_table": "2024-06-30",
+              "discount": 0.1533
+            },
+            {
+              "date": "2024-09-30",
+              "stake_table": "2024-06-30",
+              "discount": 0.0877
+            },
+            {
+              "date": "2024-10-31",
+              "stake_table": "2024-06-30",
+              "discount": 0.2087
+            },
+            {
+              "date": "2024-11-30",
+              "stake_table": "2024-06-30",
+              "discount": 0.1004
+            }
+          ]
+        }
+      },
+      "net_debt_override": {
+        "value": 8699467000000,
+        "currency": "KRW",
+        "as_of": "2026-09-30",
+        "source": "DART Q3 report for the period ended 2026-09-30 (rcept_no 20261116001074), SEPARATE statements (fs_div OFS): debt 8,981,327,000,000 - cash 281,860,000,000. Parent level: every listed stake is marked at market with its own debt inside its price, so consolidated net debt would count the subsidiaries' twice.",
+        "components": {
+          "debt": {
+            "단기차입금 (dart_CurrentLoansReceived)": 1585000000000.0,
+            "유동성장기부채 (ifrs-full_CurrentPortionOfLongtermBorrowings)": 1697616000000.0,
+            "사채및장기차입금 (ifrs-full_LongtermBorrowings)": 5698711000000.0
+          },
+          "cash": {
+            "현금및현금성자산 (ifrs-full_CashAndCashEquivalents)": 40031000000.0,
+            "단기금융상품 (ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents)": 241829000000.0
+          }
+        }
+      },
+      "divisions": [
+        {
+          "name": "SK Innovation Co., Ltd. (096770.KS)",
+          "basis": "market_stake",
+          "listed": "096770.KS",
+          "shares_held": 88052777.0,
+          "stake_pct": 0.517,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002185), 타법인출자현황: 88,052,777 shares, 51.70% as filed (DART name 'SK이노베이션㈜', matched to 096770.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SK REIT Co., Ltd. (395400.KS)",
+          "basis": "market_stake",
+          "listed": "395400.KS",
+          "shares_held": 87554915.0,
+          "stake_pct": 0.2919,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002185), 타법인출자현황: 87,554,915 shares, 29.19% as filed (DART name '에스케이위탁관리부동산투자회사', matched to 395400.KS by alias). Priced as shares x last close."
+        },
+        {
+          "name": "SK TELECOM CO.,LTD (017670.KS)",
+          "basis": "market_stake",
+          "listed": "017670.KS",
+          "shares_held": 65668397.0,
+          "stake_pct": 0.3057,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002185), 타법인출자현황: 65,668,397 shares, 30.57% as filed (DART name 'SK텔레콤㈜', matched to 017670.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SK Square Co., Ltd. (402340.KS)",
+          "basis": "market_stake",
+          "listed": "402340.KS",
+          "shares_held": 42452202.0,
+          "stake_pct": 0.3217,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002185), 타법인출자현황: 42,452,202 shares, 32.17% as filed (DART name 'SK스퀘어㈜', matched to 402340.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SOCAR, Inc. (403550.KS)",
+          "basis": "market_stake",
+          "listed": "403550.KS",
+          "shares_held": 2936225.0,
+          "stake_pct": 0.0894,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002185), 타법인출자현황: 2,936,225 shares, 8.94% as filed (DART name '㈜쏘카', matched to 403550.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SKNetworksCompanyLimited (001740.KS)",
+          "basis": "market_stake",
+          "listed": "001740.KS",
+          "shares_held": 97142856.0,
+          "stake_pct": 0.4841,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002185), 타법인출자현황: 97,142,856 shares, 48.41% as filed (DART name 'SK네트웍스㈜', matched to 001740.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SKC LTD (011790.KS)",
+          "basis": "market_stake",
+          "listed": "011790.KS",
+          "shares_held": 20865272.0,
+          "stake_pct": 0.4207,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002185), 타법인출자현황: 20,865,272 shares, 42.07% as filed (DART name 'SKC㈜', matched to 011790.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "SK biopharmaceuticals Co., Ltd. (326030.KS)",
+          "basis": "market_stake",
+          "listed": "326030.KS",
+          "shares_held": 39217912.0,
+          "stake_pct": 0.5008,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002185), 타법인출자현황: 39,217,912 shares, 50.08% as filed (DART name 'SK바이오팜㈜', matched to 326030.KS by registry name). Priced as shares x last close."
+        }
+      ],
+      "unmarked": [
+        {
+          "name": "SK에코플랜트㈜",
+          "stake_pct": 0.7119,
+          "carrying_value": 1669373000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK Pharmteco, Inc.",
+          "stake_pct": 0.8654999999999999,
+          "carrying_value": 1651228000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK실트론(주)",
+          "stake_pct": 0.51,
+          "carrying_value": 622606000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK China Company,Ltd.",
+          "stake_pct": 0.2742,
+          "carrying_value": 557117000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK스페셜티㈜",
+          "stake_pct": 0.15,
+          "carrying_value": 445128000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK South East Asia Investment Pte. Ltd.",
+          "stake_pct": 0.2,
+          "carrying_value": 345010000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "㈜휘찬",
+          "stake_pct": 1.0,
+          "carrying_value": 335912000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "에스케이시그넷㈜",
+          "stake_pct": 0.7490000000000001,
+          "carrying_value": 281600000000.0,
+          "reason": "stock code 260870 is not a KOSPI/KOSDAQ listing"
+        },
+        {
+          "name": "Golden Pearl EV Solutions Limited",
+          "stake_pct": 1.0,
+          "carrying_value": 281360000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK해운㈜",
+          "stake_pct": 0.1635,
+          "carrying_value": 201880000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK hynix NAND Product Solutions Corp.",
+          "stake_pct": 0.0127,
+          "carrying_value": 199738000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Einstein Cayman Limited",
+          "stake_pct": 1.0,
+          "carrying_value": 182625000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK임업㈜",
+          "stake_pct": 1.0,
+          "carrying_value": 61387000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "I Cube Capital, Inc.",
+          "stake_pct": 1.0,
+          "carrying_value": 52652000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "엘티씨에이엠 주식회사",
+          "stake_pct": 0.385,
+          "carrying_value": 44438000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Prostar Asia-Pacific EnergyInfrastructure SK Fund L.P.",
+          "stake_pct": 0.2475,
+          "carrying_value": 40612000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "Group14 Technologies, Inc.",
+          "stake_pct": 0.1119,
+          "carrying_value": 35052000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Auxo Capital Inc.",
+          "stake_pct": 1.0,
+          "carrying_value": 34917000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "9352-7281 Quebec Inc.",
+          "stake_pct": 0.40090000000000003,
+          "carrying_value": 31558000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK AX Beijing Co., Ltd.(舊, SK C&C Beijing Co., Ltd.)",
+          "stake_pct": 1.0,
+          "carrying_value": 25481000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "Hummingbird Bioscience Holdings Pte., Ltd. (전환우선주)",
+          "stake_pct": 0.0897,
+          "carrying_value": 19026000000.0,
+          "reason": "preferred holding: owner rule (d) resolves a preferred line through its common, not auto-priced"
+        },
+        {
+          "name": "Republic AEF International LP",
+          "stake_pct": 1.0,
+          "carrying_value": 18392000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "Tellus Investment Partners, Inc.",
+          "stake_pct": 1.0,
+          "carrying_value": 17291000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Swift Navigation",
+          "stake_pct": 0.0629,
+          "carrying_value": 13711000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK Americas, Inc.",
+          "stake_pct": 0.2,
+          "carrying_value": 13013000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Planeta Pte.Ltd",
+          "stake_pct": 0.3333,
+          "carrying_value": 11366000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Primer Sazze Fund II, L.P.",
+          "stake_pct": 0.037000000000000005,
+          "carrying_value": 11169000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "PLUTUS CAPITAL NY, INC.",
+          "stake_pct": 1.0,
+          "carrying_value": 10082000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "42 other investees",
+          "stake_pct": null,
+          "carrying_value": 114844000000.0,
+          "reason": "each below KRW 10bn carrying value; listed in the DART table"
+        }
+      ],
+      "unmarked_note": "70 investees in the half-year report (2026-06-30, rcept_no 20260814002185) are not valued -- unlisted, unmatched or unpriced. Owner rule: a stake that cannot be valued is reported, never assumed. Filed carrying amount of those: KRW 7.33tn (book, not a valuation)."
+    },
+    "003550.KS": {
+      "name": "LG Corp",
+      "currency": "KRW",
+      "status": "PROPOSED (owner to accept)",
+      "built_by": "scripts/build_kr_holdco_templates.py",
+      "built_as_of": "2026-12-01",
+      "holdco_discount": [
+        0.3707,
+        0.3707
+      ],
+      "discount_source": "MEASURED (owner rule: the holdco discount is not a constant): median of 36 month-end discounts 2023-12-31..2026-11-30, each 1 - market cap / look-through NAV on this template's scope (listed stakes at that month end's closes, less parent net debt, with the stake table, balance sheet and share count of the latest report on or before that date). Median 37.1%, interquartile 34.4%-40.6%, range 23.5%-45.8%; 2026-12-01 discount 37.4%. Unlisted stakes and the parent's own operations are NOT in the NAV, so their value sits inside the measured discount on both sides of the comparison.",
+      "discount_measurement": {
+        "method": "1 - (holdco price x outstanding common+preferred) / (sum of listed stakes at market - parent net debt)",
+        "window_months": 36,
+        "n": 36,
+        "median": 0.3707,
+        "p25": 0.3442,
+        "p75": 0.406,
+        "min": 0.2347,
+        "max": 0.4583,
+        "current": {
+          "date": "2026-12-01",
+          "discount": 0.3745,
+          "nav": 22951597753600.0,
+          "market_cap": 14356318199300.0,
+          "holdco_price": 93100.0,
+          "shares": 154203203.0
+        },
+        "samples": [
+          {
+            "date": "2023-12-31",
+            "discount": 0.4127
+          },
+          {
+            "date": "2024-01-31",
+            "discount": 0.378
+          },
+          {
+            "date": "2024-02-29",
+            "discount": 0.3096
+          },
+          {
+            "date": "2024-03-31",
+            "discount": 0.3501
+          },
+          {
+            "date": "2024-04-30",
+            "discount": 0.389
+          },
+          {
+            "date": "2024-05-31",
+            "discount": 0.3564
+          },
+          {
+            "date": "2024-06-30",
+            "discount": 0.3532
+          },
+          {
+            "date": "2024-07-31",
+            "discount": 0.2547
+          },
+          {
+            "date": "2024-08-31",
+            "discount": 0.3221
+          },
+          {
+            "date": "2024-09-30",
+            "discount": 0.371
+          },
+          {
+            "date": "2024-10-31",
+            "discount": 0.3266
+          },
+          {
+            "date": "2024-11-30",
+            "discount": 0.3124
+          },
+          {
+            "date": "2024-12-31",
+            "discount": 0.2763
+          },
+          {
+            "date": "2025-01-31",
+            "discount": 0.2347
+          },
+          {
+            "date": "2025-02-28",
+            "discount": 0.3964
+          },
+          {
+            "date": "2025-03-31",
+            "discount": 0.4076
+          },
+          {
+            "date": "2025-04-30",
+            "discount": 0.3732
+          },
+          {
+            "date": "2025-05-31",
+            "discount": 0.3121
+          },
+          {
+            "date": "2025-06-30",
+            "discount": 0.3105
+          },
+          {
+            "date": "2025-07-31",
+            "discount": 0.3913
+          },
+          {
+            "date": "2025-08-31",
+            "discount": 0.3979
+          },
+          {
+            "date": "2025-09-30",
+            "discount": 0.4192
+          },
+          {
+            "date": "2025-10-31",
+            "discount": 0.4583
+          },
+          {
+            "date": "2025-11-30",
+            "discount": 0.4412
+          },
+          {
+            "date": "2025-12-31",
+            "discount": 0.4246
+          },
+          {
+            "date": "2026-01-31",
+            "discount": 0.3617
+          },
+          {
+            "date": "2026-02-28",
+            "discount": 0.4056
+          },
+          {
+            "date": "2026-03-31",
+            "discount": 0.407
+          },
+          {
+            "date": "2026-04-30",
+            "discount": 0.4159
+          },
+          {
+            "date": "2026-05-31",
+            "discount": 0.3767
+          },
+          {
+            "date": "2026-06-30",
+            "discount": 0.4557
+          },
+          {
+            "date": "2026-07-31",
+            "discount": 0.3562
+          },
+          {
+            "date": "2026-08-31",
+            "discount": 0.3601
+          },
+          {
+            "date": "2026-09-30",
+            "discount": 0.3703
+          },
+          {
+            "date": "2026-10-31",
+            "discount": 0.3564
+          },
+          {
+            "date": "2026-11-30",
+            "discount": 0.366
+          }
+        ],
+        "scope": {
+          "unlisted_book_share_by_table": {
+            "2022-06-30": 0.1327,
+            "2022-12-31": 0.1364,
+            "2023-06-30": 0.1383,
+            "2023-12-31": 0.1528,
+            "2024-06-30": 0.1799,
+            "2024-12-31": 0.1727,
+            "2025-06-30": 0.1701,
+            "2025-12-31": 0.169,
+            "2026-06-30": 0.1616
+          },
+          "tolerance": 0.1,
+          "excluded_months": []
+        }
+      },
+      "net_debt_override": {
+        "value": -1215267000000,
+        "currency": "KRW",
+        "as_of": "2026-09-30",
+        "source": "DART Q3 report for the period ended 2026-09-30 (rcept_no 20261116001243), SEPARATE statements (fs_div OFS): debt 1,758,000,000 - cash 1,217,025,000,000. Parent level: every listed stake is marked at market with its own debt inside its price, so consolidated net debt would count the subsidiaries' twice.",
+        "components": {
+          "debt": {
+            "유동성리스부채 (ifrs-full_CurrentLeaseLiabilities)": 1220000000.0,
+            "리스부채 (ifrs-full_NoncurrentLeaseLiabilities)": 538000000.0
+          },
+          "cash": {
+            "현금및현금성자산 (ifrs-full_CashAndCashEquivalents)": 167025000000.0,
+            "금융기관예치금 (ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents)": 1050000000000.0
+          }
+        }
+      },
+      "divisions": [
+        {
+          "name": "LG ELECTRONICS INC. (066570.KS)",
+          "basis": "market_stake",
+          "listed": "066570.KS",
+          "shares_held": 57433029.0,
+          "stake_pct": 0.35,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002972), 타법인출자현황: 57,433,029 shares, 35.00% as filed (DART name '엘지전자(주)', matched to 066570.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "LS ELECTRIC CO., LTD (010120.KS)",
+          "basis": "market_stake",
+          "listed": "010120.KS",
+          "shares_held": 3450835.0,
+          "stake_pct": 0.02,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002972), 타법인출자현황: 3,450,835 shares, 2.00% as filed (DART name '엘에스일렉트릭(주)(*1)', matched to 010120.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "LG CHEM LTD (051910.KS)",
+          "basis": "market_stake",
+          "listed": "051910.KS",
+          "shares_held": 24670331.0,
+          "stake_pct": 0.35,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002972), 타법인출자현황: 24,670,331 shares, 35.00% as filed (DART name '(주)엘지화학', matched to 051910.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "LG Uplus Corp (032640.KS)",
+          "basis": "market_stake",
+          "listed": "032640.KS",
+          "shares_held": 164422375.0,
+          "stake_pct": 0.39,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002972), 타법인출자현황: 164,422,375 shares, 39.00% as filed (DART name '(주)엘지유플러스', matched to 032640.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "LG H&H Co., Ltd. (051900.KS)",
+          "basis": "market_stake",
+          "listed": "051900.KS",
+          "shares_held": 5315500.0,
+          "stake_pct": 0.35,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002972), 타법인출자현황: 5,315,500 shares, 35.00% as filed (DART name '(주)엘지생활건강', matched to 051900.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "LG CNS Co., Ltd. (064400.KS)",
+          "basis": "market_stake",
+          "listed": "064400.KS",
+          "shares_held": 43557218.0,
+          "stake_pct": 0.45,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814002972), 타법인출자현황: 43,557,218 shares, 45.00% as filed (DART name '(주)엘지씨엔에스', matched to 064400.KS by registry name). Priced as shares x last close."
+        }
+      ],
+      "unmarked": [
+        {
+          "name": "(주)디앤오",
+          "stake_pct": 1.0,
+          "carrying_value": 250054000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "LG Holdings Japan Co., Ltd.",
+          "stake_pct": 1.0,
+          "carrying_value": 191080000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "VAST Data, LTD.(*2)",
+          "stake_pct": 0.03,
+          "carrying_value": 116894000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "(주)엘지스포츠",
+          "stake_pct": 1.0,
+          "carrying_value": 106097000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "VEPF VIII Co-Invest 2-A, L.P.",
+          "stake_pct": 0.24,
+          "carrying_value": 101484000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "(주)카카오모빌리티",
+          "stake_pct": 0.02,
+          "carrying_value": 100000000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "General Atlantic (GRSH) Bermuda Coinvest, L.P.",
+          "stake_pct": 0.5,
+          "carrying_value": 77443000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "VFF IV Co-Invest 4-C, L.P.",
+          "stake_pct": 0.45,
+          "carrying_value": 73190000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "General Atlantic BnZ Companion Fund (Lux), SCSp",
+          "stake_pct": 0.02,
+          "carrying_value": 63837000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "Vista Equity Partners Fund VIII-A, L.P.",
+          "stake_pct": 0.01,
+          "carrying_value": 63583000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "(주)에이치에스애드",
+          "stake_pct": 0.36,
+          "carrying_value": 39496000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "ZKW Holding GmbH",
+          "stake_pct": 0.3,
+          "carrying_value": 39082000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "(주)한국경제신문",
+          "stake_pct": 0.14,
+          "carrying_value": 38787000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "VEPF VIII Co-Invest 4-A, L.P.",
+          "stake_pct": 0.09,
+          "carrying_value": 36459000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "(주)엘지경영개발원",
+          "stake_pct": 1.0,
+          "carrying_value": 17203000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "VAST Data, LTD.(우선주)(*2)(*3)",
+          "stake_pct": 0.0,
+          "carrying_value": 14908000000.0,
+          "reason": "preferred holding: owner rule (d) resolves a preferred line through its common, not auto-priced"
+        },
+        {
+          "name": "Primer Sazze Fund II, LP",
+          "stake_pct": 0.06,
+          "carrying_value": 12820000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "Cartography Biosciences, Inc.",
+          "stake_pct": 0.07,
+          "carrying_value": 10403000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "12 other investees",
+          "stake_pct": null,
+          "carrying_value": 60884000000.0,
+          "reason": "each below KRW 10bn carrying value; listed in the DART table"
+        }
+      ],
+      "unmarked_note": "30 investees in the half-year report (2026-06-30, rcept_no 20260814002972) are not valued -- unlisted, unmatched or unpriced. Owner rule: a stake that cannot be valued is reported, never assumed. Filed carrying amount of those: KRW 1.41tn (book, not a valuation)."
+    },
+    "402340.KS": {
+      "name": "SK Square",
+      "currency": "KRW",
+      "status": "PROPOSED (owner to accept)",
+      "built_by": "scripts/build_kr_holdco_templates.py",
+      "built_as_of": "2026-12-01",
+      "holdco_discount": [
+        0.538,
+        0.538
+      ],
+      "discount_source": "MEASURED (owner rule: the holdco discount is not a constant): median of 36 month-end discounts 2023-12-31..2026-11-30, each 1 - market cap / look-through NAV on this template's scope (listed stakes at that month end's closes, less parent net debt, with the stake table, balance sheet and share count of the latest report on or before that date). Median 53.8%, interquartile 45.6%-59.6%, range 41.3%-66.8%; 2026-12-01 discount 42.6%. Unlisted stakes and the parent's own operations are NOT in the NAV, so their value sits inside the measured discount on both sides of the comparison.",
+      "discount_measurement": {
+        "method": "1 - (holdco price x outstanding common+preferred) / (sum of listed stakes at market - parent net debt)",
+        "window_months": 36,
+        "n": 36,
+        "median": 0.538,
+        "p25": 0.4564,
+        "p75": 0.5958,
+        "min": 0.4129,
+        "max": 0.6677,
+        "current": {
+          "date": "2026-12-01",
+          "discount": 0.4261,
+          "nav": 184822854493439.47,
+          "market_cap": 106078149695000.0,
+          "holdco_price": 805000.0,
+          "shares": 131774099.0
+        },
+        "samples": [
+          {
+            "date": "2023-12-31",
+            "discount": 0.6677
+          },
+          {
+            "date": "2024-01-31",
+            "discount": 0.6566
+          },
+          {
+            "date": "2024-02-29",
+            "discount": 0.5992
+          },
+          {
+            "date": "2024-03-31",
+            "discount": 0.6106
+          },
+          {
+            "date": "2024-04-30",
+            "discount": 0.6042
+          },
+          {
+            "date": "2024-05-31",
+            "discount": 0.6296
+          },
+          {
+            "date": "2024-06-30",
+            "discount": 0.6215
+          },
+          {
+            "date": "2024-07-31",
+            "discount": 0.6051
+          },
+          {
+            "date": "2024-08-31",
+            "discount": 0.5981
+          },
+          {
+            "date": "2024-09-30",
+            "discount": 0.589
+          },
+          {
+            "date": "2024-10-31",
+            "discount": 0.5951
+          },
+          {
+            "date": "2024-11-30",
+            "discount": 0.5928
+          },
+          {
+            "date": "2024-12-31",
+            "discount": 0.5935
+          },
+          {
+            "date": "2025-01-31",
+            "discount": 0.5777
+          },
+          {
+            "date": "2025-02-28",
+            "discount": 0.5769
+          },
+          {
+            "date": "2025-03-31",
+            "discount": 0.5609
+          },
+          {
+            "date": "2025-04-30",
+            "discount": 0.5516
+          },
+          {
+            "date": "2025-05-31",
+            "discount": 0.4962
+          },
+          {
+            "date": "2025-06-30",
+            "discount": 0.448
+          },
+          {
+            "date": "2025-07-31",
+            "discount": 0.511
+          },
+          {
+            "date": "2025-08-31",
+            "discount": 0.5132
+          },
+          {
+            "date": "2025-09-30",
+            "discount": 0.4861
+          },
+          {
+            "date": "2025-10-31",
+            "discount": 0.5843
+          },
+          {
+            "date": "2025-11-30",
+            "discount": 0.4979
+          },
+          {
+            "date": "2025-12-31",
+            "discount": 0.495
+          },
+          {
+            "date": "2026-01-31",
+            "discount": 0.4381
+          },
+          {
+            "date": "2026-02-28",
+            "discount": 0.4546
+          },
+          {
+            "date": "2026-03-31",
+            "discount": 0.4824
+          },
+          {
+            "date": "2026-04-30",
+            "discount": 0.4129
+          },
+          {
+            "date": "2026-05-31",
+            "discount": 0.5245
+          },
+          {
+            "date": "2026-06-30",
+            "discount": 0.4238
+          },
+          {
+            "date": "2026-07-31",
+            "discount": 0.4569
+          },
+          {
+            "date": "2026-08-31",
+            "discount": 0.4433
+          },
+          {
+            "date": "2026-09-30",
+            "discount": 0.4233
+          },
+          {
+            "date": "2026-10-31",
+            "discount": 0.4315
+          },
+          {
+            "date": "2026-11-30",
+            "discount": 0.4408
+          }
+        ],
+        "scope": {
+          "unlisted_book_share_by_table": {
+            "2022-06-30": 0.4896,
+            "2022-12-31": 0.4727,
+            "2023-06-30": 0.4687,
+            "2023-12-31": 0.4086,
+            "2024-06-30": 0.4233,
+            "2024-12-31": 0.3977,
+            "2025-06-30": 0.4064,
+            "2025-12-31": 0.348,
+            "2026-06-30": 0.3489
+          },
+          "tolerance": 0.1,
+          "excluded_months": []
+        }
+      },
+      "net_debt_override": {
+        "value": -688544000000,
+        "currency": "KRW",
+        "as_of": "2026-09-30",
+        "source": "DART Q3 report for the period ended 2026-09-30 (rcept_no 20261116001068), SEPARATE statements (fs_div OFS): debt 0 - cash 688,544,000,000. Parent level: every listed stake is marked at market with its own debt inside its price, so consolidated net debt would count the subsidiaries' twice.",
+        "components": {
+          "debt": {},
+          "cash": {
+            "현금및현금성자산 (ifrs-full_CashAndCashEquivalents)": 643690000000.0,
+            "단기금융상품 (ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents)": 44854000000.0
+          }
+        }
+      },
+      "divisions": [
+        {
+          "name": "IONQ, Inc. (IONQ)",
+          "basis": "market_stake",
+          "listed": "IONQ",
+          "shares_held": 1307720.0,
+          "stake_pct": 0.004,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814003471), 타법인출자현황: 1,307,720 shares, 0.40% as filed (DART name 'IONQ, Inc.', matched to IONQ by owner-curated foreign listing). Priced as shares x last close."
+        },
+        {
+          "name": "SK hynix Inc. (000660.KS)",
+          "basis": "market_stake",
+          "listed": "000660.KS",
+          "shares_held": 146100000.0,
+          "stake_pct": 0.205,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260814003471), 타법인출자현황: 146,100,000 shares, 20.50% as filed (DART name '에스케이하이닉스㈜', matched to 000660.KS by registry name). Priced as shares x last close."
+        }
+      ],
+      "unmarked": [
+        {
+          "name": "SK플래닛㈜",
+          "stake_pct": 1.0,
+          "carrying_value": 668624000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK쉴더스㈜",
+          "stake_pct": 0.32,
+          "carrying_value": 426953000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "티맵모빌리티㈜",
+          "stake_pct": 0.632,
+          "carrying_value": 317576000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "SK Square Americas, Inc.",
+          "stake_pct": 1.0,
+          "carrying_value": 267858000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "콘텐츠웨이브㈜",
+          "stake_pct": 0.36700000000000005,
+          "carrying_value": 74226000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "에스케이텔레콤씨에스티원㈜",
+          "stake_pct": 0.521,
+          "carrying_value": 66835000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "㈜드림어스컴퍼니",
+          "stake_pct": 0.222,
+          "carrying_value": 38907000000.0,
+          "reason": "listed as 060570.KQ but no price from FMP"
+        },
+        {
+          "name": "넥써쓰㈜",
+          "stake_pct": 0.149,
+          "carrying_value": 20504000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "TGC Square Pte. Ltd (우선주)",
+          "stake_pct": null,
+          "carrying_value": 18095000000.0,
+          "reason": "preferred holding: owner rule (d) resolves a preferred line through its common, not auto-priced"
+        },
+        {
+          "name": "에프에스케이엘앤에스㈜",
+          "stake_pct": 0.6,
+          "carrying_value": 17757000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "2 other investees",
+          "stake_pct": null,
+          "carrying_value": 8751000000.0,
+          "reason": "each below KRW 10bn carrying value; listed in the DART table"
+        }
+      ],
+      "unmarked_note": "12 investees in the half-year report (2026-06-30, rcept_no 20260814003471) are not valued -- unlisted, unmatched or unpriced. Owner rule: a stake that cannot be valued is reported, never assumed. Filed carrying amount of those: KRW 1.93tn (book, not a valuation)."
     }
   }
 }

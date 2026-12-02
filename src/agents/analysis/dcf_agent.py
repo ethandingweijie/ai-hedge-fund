@@ -9658,7 +9658,11 @@ def _compute_method_value(
                     # reporting currency.
                     from src.tools.api import get_listing_currency
                     _listing_ccy = get_listing_currency(ticker)
-                    _needs_debt = _all_assoc or _any_ev
+                    # A template that states its own dated, filed parent net debt (`net_debt_override`)
+                    # always takes it: the Korean holdcos are all-equity templates with majority-owned
+                    # listed stakes (SK Inc: SK Innovation 51.7%), which neither rule above reaches, and
+                    # their parent borrowings (SK Inc KRW 9.0tn separate) are real claims ahead of equity.
+                    _needs_debt = _all_assoc or _any_ev or isinstance(_tpl.get("net_debt_override"), dict)
                     # Parent-level only: majority-owned listed stakes are
                     # marked at market with their own debt inside, so their
                     # borrowings come out of the consolidated figure
@@ -16728,6 +16732,20 @@ def run_dcf_agent(state: AgentState) -> AgentState:
 
         profile_data, _lt_sotp_on = _promote_lookthrough_sotp(
             profile_data, ticker, end_date)
+        # Owner, 2026-11-28 (Korea decision 6), wired 2026-12-02: a templated Korean chaebol holdco is valued ONLY by
+        # its look-through, at its own measured discount -- the profile's P/BV / DDM legs are not the owner's method.
+        # When the look-through cannot complete the profile is left alone and korea.holdco_pending_verdict withholds.
+        try:
+            from src.markets.korea import lookthrough_only_methods as _kr_lt_only
+            _kr_lt_methods = _kr_lt_only(ticker)
+            if _kr_lt_methods and profile_data:
+                from src.agents.analysis import holdco_sotp as _hs_kr
+                if _hs_kr.enabled_for(ticker) and _hs_kr.can_value(
+                        ticker, end_date, ebitda_by_division=_accepted_division_ebitda(ticker)):
+                    profile_data = {**profile_data, "methods": _kr_lt_methods, "leg_fallback": {}}
+                    _lt_sotp_on = True
+        except Exception:                                  # noqa: BLE001
+            pass
         if _lt_sotp_on:
             _log.info("[dcf] %s: SOTP / NAV promoted from a complete "
                       "look-through", ticker)
@@ -22059,7 +22077,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 # multiples (src/markets/korea.static_multiples_verdict).
                 from src.markets.korea import holdco_pending_verdict as _kr_holdco_verdict
                 from src.markets.korea import static_multiples_verdict as _kr_static_verdict
-                _verdict = _kr_holdco_verdict(ticker) or _kr_static_verdict(ticker, _base_sr)
+                _verdict = _kr_holdco_verdict(ticker, _base_sr) or _kr_static_verdict(ticker, _base_sr)
             if _verdict:
                 _rating_state = {
                     "state": "unrated", **_verdict,

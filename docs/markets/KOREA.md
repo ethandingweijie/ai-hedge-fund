@@ -20,7 +20,7 @@ differ.
 | 3 | Accept the sector pins | **36** pins (the first report said 37: a miscount) in `industry_profile_map.json` `ticker_overrides` (map v26); `korea.ACCEPTED_PROFILE_PINS` keeps the reasons; all 36 are TUNED for billing |
 | 4 | CRP 0.50% everywhere | `country_risk_premium.by_currency.KRW` 0.70% → **0.50%**, now equal to `MARKET_REGISTRY["KSC"]["crp"]`. KOSPI hurdle = 3.78% + 4.41% + 0.50% = **8.69%** (was 10.05% on the UST) |
 | 5 | Korean autos basket, else withhold | `PROFILE_PEER_BASKETS["Automotive (OEM)"]["KSC"]` (below); plus a Korea-wide rule: a weighted leg on the static default multiples withholds the valuation (`korea.static_multiples_verdict`, unrated path, code `no_market_multiples`) |
-| 6 | Holdcos on their own measured discount, only with verified stakes | stakes NOT verifiable from DART here (no API key; press figures disagree, below). No templates added; the four holdcos are **withheld** (`korea.holdco_pending_verdict`, code `holdco_lookthrough_pending`) until a verified template exists |
+| 6 | Holdcos on their own measured discount, only with verified stakes | 2026-12-02: templates built from DART (`scripts/build_kr_holdco_templates.py`: filed share counts from 타법인출자현황, parent net debt from the separate statements, each holdco's own 36-month median discount), marked **PROPOSED (owner to accept)**. Valued on the look-through alone (`korea.lookthrough_only_methods`) once the ticker is on `FEATURE_RESOURCE_HOLDCO_TICKERS`; until then **withheld** (`korea.holdco_pending_verdict`, code `holdco_lookthrough_inactive`; `holdco_lookthrough_pending` when no template exists) |
 | 7 | Samsung = segment SOTP | new profile `Semiconductor / Memory-led Tech Conglomerate (SOTP)`: SOTP (analyst) 0.50, P/E (norm) 0.30 anchor, EV/EBITDA 0.20, SOTP falls back to the memory legs; cyclical rules apply. Gemini `sotp` pre-fill built and **pending owner acceptance** in `industry_inputs.json`; comps-derived segment multiples below |
 | 8 | Pool KOSDAQ into the KSC refresh | `regional_comps.MARKETS["KSC"] = ("KSC", "KOE")`; the read-only alias is now empty. Effect measured below |
 | — | CJK fonts in the image | `fonts-nanum`, `fonts-ipafont-gothic`, `fonts-wqy-zenhei` in `docker/Dockerfile.web` and `Dockerfile.worker`, AFTER `poetry install`. Not `fonts-noto-cjk`: its OpenType/CFF outlines cannot be read by ReportLab's TTFont, so it would install ~100MB the PDF cannot use. `cjk_font.py` already looks for these three paths. The image build itself was not run here |
@@ -40,7 +40,7 @@ on a local KSC+KOE refresh (984 rows, 1,698 members, written to the temp archive
 | 196170.KQ Alteogen | 186,300 | Pre-approval Biotech · 45,829 | routed Commercial Biotech, then sent back to Pre-approval Biotech by the biopharma method layer · 45,240 | the pin is overridden downstream (D-new-3) |
 | 035420.KS NAVER | 163,400 | Mature Platform · 274,652 | same · 297,698 | rf / CRP |
 | 105560.KS KB Financial | 145,000 | Super-Regional Bank · 194,746 | Money Center Bank · 230,288 | the pin |
-| 028260 / 402340 / 003550 / 034730 holdcos | — | various | **withheld** (look-through pending verified stakes) | decision 6 |
+| 028260 / 402340 / 003550 / 034730 holdcos | — | various | **withheld** until the PROPOSED DART-built templates are accepted and the tickers allowlisted (2026-12-02) | decision 6 |
 
 ### Korean autos basket (decision 5) — derivation
 

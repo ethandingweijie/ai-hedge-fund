@@ -232,21 +232,63 @@ def listing_currency(ticker: Optional[str]) -> Optional[str]:
 HOLDCOS_PENDING_VERIFICATION = frozenset({"402340.KS", "028260.KS", "003550.KS", "034730.KS"})
 
 
-def holdco_pending_verdict(ticker: Optional[str]) -> Optional[dict]:
-    """The withheld state for a Korean holdco without a verified look-through template, else None."""
+#: Owner, 2026-12-02: the same four names, once templated, are valued ONLY by the look-through (decision 6: "the
+#: profile's P/BV fallback is not the owner's method"). Templates are built from DART by
+#: scripts/build_kr_holdco_templates.py.
+LOOKTHROUGH_ONLY_HOLDCOS = HOLDCOS_PENDING_VERIFICATION
+
+_LOOKTHROUGH_LEG_SOURCE = "look-through template"
+
+
+def lookthrough_priced(base_scenario: Optional[dict]) -> bool:
+    """True when a weighted leg of the base scenario was priced by the look-through template (its leg trace says
+    so). A `SOTP / NAV` leg whose look-through did not complete falls through to a P/BV proxy under the same name,
+    so the method name alone does not prove the look-through priced."""
+    if not isinstance(base_scenario, dict):
+        return False
+    legs = base_scenario.get("leg_inputs") or {}
+    for e in base_scenario.get("effective_weights") or []:
+        if not isinstance(e, dict) or not (e.get("weight") or 0) > 0:
+            continue
+        li = legs.get(e.get("value_key") or e.get("method")) or legs.get(e.get("method")) or {}
+        if isinstance(li, dict) and li.get("source") == _LOOKTHROUGH_LEG_SOURCE:
+            return True
+    return False
+
+
+def holdco_pending_verdict(ticker: Optional[str], base_scenario: Optional[dict] = None) -> Optional[dict]:
+    """The withheld state for a Korean holdco without a verified look-through template, else None.
+
+    With a template, and when the caller passes the base scenario, the hold lifts only if the look-through actually
+    priced a weighted leg: a template that exists but did not run (the look-through flag / allowlist off for the
+    ticker, a stake without a price, or no verified parent net debt) would otherwise publish the profile's
+    fallback legs, which are not the owner's method."""
     c = to_canonical(ticker)
     if c not in HOLDCOS_PENDING_VERIFICATION:
         return None
     try:
         from src.agents.analysis import holdco_sotp
         if holdco_sotp.template_for(c):
-            return None
+            if base_scenario is None or lookthrough_priced(base_scenario):
+                return None
+            return {"code": "holdco_lookthrough_inactive", "label": "Valuation withheld",
+                    "reason": ("a Korean holding company is valued only on the look-through of its DART-verified "
+                               "stakes at its own measured holdco discount; a template exists but the look-through "
+                               "did not price this run (not enabled for the ticker, or a stake or the parent net "
+                               "debt could not be valued), so the valuation is withheld")}
     except Exception:                                      # noqa: BLE001
         pass
     return {"code": "holdco_lookthrough_pending", "label": "Valuation withheld",
             "reason": ("a Korean holding company is valued on a look-through of its listed stakes at its own measured "
                        "holdco discount; the stake percentages have not yet been verified from DART filings, so no "
                        "look-through template exists and the valuation is withheld")}
+
+
+def lookthrough_only_methods(ticker: Optional[str]) -> Optional[list[dict]]:
+    """The method set for a templated Korean holdco: the look-through alone at full weight, else None."""
+    if to_canonical(ticker) not in LOOKTHROUGH_ONLY_HOLDCOS:
+        return None
+    return [{"name": "SOTP / NAV", "weight": 1.0, "anchor": True, "implementable": True}]
 
 
 def static_multiples_verdict(ticker: Optional[str], base_scenario: Optional[dict]) -> Optional[dict]:
