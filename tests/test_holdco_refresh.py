@@ -260,24 +260,105 @@ def test_pass_unchanged_rebuild_is_only_hygiene(temp_db, monkeypatch):
     assert any("unchanged" in h for h in out["hygiene"])
 
 
-def test_pass_discount_drift_proposes_the_median_and_records_the_check(temp_db, monkeypatch):
-    out = hr.run(today=TODAY, templates={"00019.HK": _kr(currency="KRW")}, filings_fn=lambda t, s: [],
-                 **_stubs(monkeypatch, mcap=3000.0))
+def test_pass_discount_drift_is_an_issue_until_it_persists_three_months(temp_db, monkeypatch):
+    """Owner, 2026-12-02: drift is a review prompt. Reading 1 and 2 outside the range are issues only (with the
+    consecutive count); the third consecutive reading on the same side raises the template_update proposal."""
+    tpl = {"00019.HK": _kr(currency="KRW")}
+    out = hr.run(today=TODAY, templates=tpl, filings_fn=lambda t, s: [], **_stubs(monkeypatch, mcap=3000.0))
     assert out["checked"] == ["00019.HK"] and hr.drifted(out["measurements"]["00019.HK"])
-    p = sw.get_proposal(out["proposals"][0]["id"])
-    assert p["causes"][0]["code"] == "discount_drift" and "ONE observation" in p["causes"][0]["why"]
-    assert store.version_for_proposal(p["id"])["template"]["holdco_discount"] == [0.7, 0.7]
-    assert [f["kind"] for f in out["findings"]] == [hr.KIND_DRIFT]
+    assert not out["proposals"] and sw.list_proposals() == []
+    f = out["findings"][0]
+    assert f["kind"] == hr.KIND_DRIFT and f["evidence"]["consecutive_drifted"] == 1
+    assert f["evidence"]["measured"] == pytest.approx(0.7) and f["evidence"]["template_effective"] == pytest.approx(0.4)
+    assert f["evidence"]["direction"] == "wider" and "1 consecutive monthly reading" in f["title"]
     # monthly: the next pass the same day does not re-measure
-    out2 = hr.run(today=TODAY, templates={"00019.HK": _kr()}, filings_fn=lambda t, s: [],
+    assert hr.run(today=TODAY, templates=tpl, filings_fn=lambda t, s: [],
+                  **_stubs(monkeypatch, mcap=3000.0))["checked"] == []
+    out2 = hr.run(today=TODAY, templates=tpl, filings_fn=lambda t, s: [], force_check=True,
                   **_stubs(monkeypatch, mcap=3000.0))
-    assert out2["checked"] == []
+    assert not out2["proposals"] and out2["findings"][0]["evidence"]["consecutive_drifted"] == 2
+    out3 = hr.run(today=TODAY, templates=tpl, filings_fn=lambda t, s: [], force_check=True,
+                  **_stubs(monkeypatch, mcap=3000.0))
+    assert out3["findings"][0]["evidence"]["consecutive_drifted"] == 3
+    p = sw.get_proposal(out3["proposals"][0]["id"])
+    why = p["causes"][0]["why"]
+    assert p["kind"] == "template_update" and p["causes"][0]["code"] == "discount_drift"
+    assert "REVIEW PROMPT" in why and "toward the market" in why and "value toward" in why
+    assert store.version_for_proposal(p["id"])["template"]["holdco_discount"] == [0.7, 0.7]
+
+
+def test_a_reading_back_inside_the_range_resets_the_streak(temp_db, monkeypatch):
+    tpl = {"00019.HK": _kr(currency="KRW")}
+    for _ in range(2):
+        hr.run(today=TODAY, templates=tpl, filings_fn=lambda t, s: [], force_check=True,
+               **_stubs(monkeypatch, mcap=3000.0))
+    inside = hr.run(today=TODAY, templates=tpl, filings_fn=lambda t, s: [], force_check=True,
+                    **_stubs(monkeypatch, mcap=5000.0))
+    assert not hr.drifted(inside["measurements"]["00019.HK"]) and not inside["findings"]
+    again = hr.run(today=TODAY, templates=tpl, filings_fn=lambda t, s: [], force_check=True,
+                   **_stubs(monkeypatch, mcap=3000.0))
+    assert again["findings"][0]["evidence"]["consecutive_drifted"] == 1 and not again["proposals"]
+
+
+def test_drift_streak_needs_the_same_side_and_the_same_template_version():
+    band = [0.3, 0.5]
+    wide = {"status": "ok", "measured": 0.7, "band": band}
+    h = lambda m, v="repo": {"measured": m, "band": band, "template_version": v}      # noqa: E731
+    assert hr.drift_streak([h(0.6), h(0.65)], wide, "repo") == [0.6, 0.65, 0.7]
+    assert hr.drift_streak([h(0.6), h(0.2), h(0.65)], wide, "repo") == [0.65, 0.7]      # other side breaks it
+    assert hr.drift_streak([h(0.6), h(0.4), h(0.65)], wide, "repo") == [0.65, 0.7]      # inside breaks it
+    assert hr.drift_streak([h(0.6, "repo"), h(0.65, 3)], wide, 3) == [0.65, 0.7]        # accepted update: new run
+    assert hr.drift_streak([{"measured": 0.6}, h(0.65)], wide, "repo") == [0.65, 0.7]   # no band recorded
+    assert hr.drift_streak([h(0.6)], {"status": "ok", "measured": 0.45, "band": band}) == []
+    assert hr.drift_direction(0.1, band) == "narrower" and hr.drift_direction(0.4, band) is None
+
+
+# ── held templates (owner, 2026-12-02) ─────────────────────────────────────
+
+def test_held_reason_reads_every_spelling_of_a_hold():
+    from src.agents.analysis import holdco_sotp as hs
+    tpls = hs._load()["templates"]
+    for t in ("BIDU", "034730.KS", "402340.KS"):
+        assert hr.held_reason(tpls[t]), t
+    assert "owner discount window" in hr.held_reason(tpls["402340.KS"])
+    for t in ("028260.KS", "003550.KS", "00001.HK", "02020.HK"):
+        assert hr.held_reason(tpls[t]) is None, t
+    assert hr.held_reason({"discount_measurement": {"owner_window": {"window_months": 24}}}) == "owner discount window"
+    assert hr.held_reason({"status": "PROPOSED (owner held 2026-12-02: x)"}) == "status: owner held"
+
+
+@pytest.mark.parametrize("hold", [{"stage": "staging"},
+                                  {"discount_measurement": {"owner_window": {"window_months": 24, "median": 0.49}}}])
+def test_held_template_drift_keeps_the_issue_but_never_proposes(temp_db, monkeypatch, hold):
+    tpl = {"00019.HK": _kr(currency="KRW", **hold)}
+    for i in range(4):
+        out = hr.run(today=TODAY, templates=tpl, filings_fn=lambda t, s: [], force_check=True,
+                     **_stubs(monkeypatch, mcap=3000.0))
+        f = out["findings"][0]
+        assert f["kind"] == hr.KIND_DRIFT and f["evidence"]["consecutive_drifted"] == i + 1
+        assert f["evidence"]["held"] and "no proposal" in f["title"] and not out["proposals"]
+    assert sw.list_proposals() == []
+
+
+@pytest.mark.parametrize("hold", [{"stage": "staging"},
+                                  {"discount_measurement": {"owner_window": {"window_months": 24, "median": 0.49}}}])
+def test_held_korean_template_is_not_rebuilt_or_proposed(temp_db, monkeypatch, hold):
+    called = []
+    stubs = _stubs(monkeypatch, rebuilt=_kr(holdco_discount=[0.6, 0.6]))
+    stubs["rebuild_fn"] = lambda *a: called.append(a) or {"template": _kr(holdco_discount=[0.6, 0.6])}
+    dart = [{"source": "DART", "title": "분기보고서 (2026.09)", "filed_at": "2026-11-16T00:00:00"}]
+    out = hr.run(today=TODAY, templates={"034730.KS": _kr(built_as_of="2026-11-01", **hold)},
+                 filings_fn=lambda t, s: dart, **stubs)
+    assert called == [] and out["rebuilds"]["034730.KS"]["status"] == "held" and not out["proposals"]
+    kinds = {f["kind"] for f in out["findings"]}
+    assert hr.KIND_HELD_REBUILD in kinds and hr.KIND_REVIEW in kinds           # findings / issues are kept
+    assert sw.list_proposals() == []
 
 
 def test_dry_run_writes_nothing(temp_db, monkeypatch):
     out = hr.run(today=TODAY, write=False, templates={"00019.HK": _kr()}, filings_fn=lambda t, s: [],
                  **_stubs(monkeypatch, mcap=3000.0))
-    assert out["proposals"] and out["proposals"][0]["dry_run"]
+    assert out["findings"][0]["kind"] == hr.KIND_DRIFT and not out["proposals"]     # one reading: an issue only
     assert sw.list_proposals() == [] and hr.recorded_measurements("00019.HK") == []
 
 

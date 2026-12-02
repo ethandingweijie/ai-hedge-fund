@@ -229,4 +229,82 @@ def test_wording_says_filing_not_reader():
 def test_covered_tickers_are_canonical_and_deduplicated(monkeypatch):
     from app.backend.services import filing_watcher as fw, news_ingest
     monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: ["9988.HK", "09988.HK", "zts", "285A.T"])
+    monkeypatch.setattr(fw, "holdco_template_tickers", lambda: [])
     assert fw.covered_tickers() == ["09988.HK", "ZTS", "285A.T"]
+
+
+# ── holdco templates are always covered (owner, 2026-12-02) ────────────────
+
+def _repo_template_tickers():
+    from src.agents.analysis import holdco_sotp as hs
+    return sorted((hs._load().get("templates") or {}))
+
+
+def test_every_holdco_template_ticker_is_covered_even_without_a_report(monkeypatch):
+    from app.backend.services import filing_watcher as fw, news_ingest
+    from src.tools.ticker_canonical import canonical_ticker
+    monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: ["AAPL"])
+    tpl = _repo_template_tickers()
+    assert len(tpl) >= 20
+    cov = fw.covered_tickers()
+    assert cov[0] == "AAPL" and len(cov) == len(set(cov))
+    for t in tpl:
+        assert (canonical_ticker(t) or t).upper() in cov, t
+
+
+def test_template_tickers_dedupe_against_the_watchlist_spelling(monkeypatch):
+    from app.backend.services import filing_watcher as fw, news_ingest
+    monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: ["941.HK", "bidu"])
+    monkeypatch.setattr(fw, "holdco_template_tickers", lambda: ["00941.HK", "BIDU", "028260.KS"])
+    assert fw.covered_tickers() == ["00941.HK", "BIDU", "028260.KS"]
+
+
+def test_template_tickers_unreadable_leaves_the_watchlist(monkeypatch):
+    from app.backend.services import filing_watcher as fw, news_ingest
+    from src.monitoring import holdco_refresh as hr
+    monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: ["ZTS"])
+    monkeypatch.setattr(hr, "live_templates", lambda: (_ for _ in ()).throw(RuntimeError("bad file")))
+    assert fw.covered_tickers() == ["ZTS"]
+
+
+def test_template_tickers_route_to_their_exchange_poller(monkeypatch):
+    """Every repo template routes to a primary-source poller in the spelling that poller expects (HK 5-digit .HK,
+    KR 6-digit .KS, US bare symbol); SG has no poller and is skipped by design. JP / CN template keys (none yet)
+    route too."""
+    from app.backend.services import filing_watcher as fw, news_ingest
+    monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: [])
+    monkeypatch.setattr(fw, "holdco_template_tickers", lambda: _repo_template_tickers() + ["9984.T", "600519.SS"])
+    seen: dict[str, list] = {"US": [], "HK": [], "KR": [], "CN": [], "JP": []}
+
+    def rec(m):
+        return lambda t, since: seen[m].append(t) or []
+
+    fw.collect(fw.covered_tickers(), SINCE, sources={m: rec(m) for m in seen})
+    tpl = _repo_template_tickers()
+    assert seen["US"] == ["BIDU"]
+    assert sorted(seen["HK"]) == sorted(t for t in tpl if t.endswith(".HK"))
+    assert all(len(t.split(".")[0]) == 5 for t in seen["HK"])
+    assert sorted(seen["KR"]) == sorted(t for t in tpl if t.endswith(".KS"))
+    assert seen["CN"] == ["600519.SS"] and seen["JP"] == [["9984.T"]]
+    routed = {t for v in seen.values() for x in v for t in (x if isinstance(x, list) else [x])}
+    assert {t for t in tpl if not t.endswith(".SI")} <= routed
+    assert not any(t.endswith(".SI") for t in routed)
+
+
+def test_a_periodic_report_for_a_template_ticker_raises_the_review_issue(temp_db, monkeypatch):
+    """End to end: the watcher (template tickers in scope) stores a DART quarterly report for 028260.KS, and the holdco
+    refresh's review-due detector reads it from filing_events."""
+    from app.backend.services import filing_watcher as fw, news_ingest
+    from src.monitoring import holdco_refresh as hr
+    monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: [])
+    monkeypatch.setattr(fw, "holdco_template_tickers", lambda: ["028260.KS"])
+    dart = ev._event("028260.KS", "DART", "", "분기보고서 (2026.09)", None, "2026-11-30T09:00:00", doc_id="r1",
+                     signal="routine", category="periodic_report")
+    src = {"US": lambda t, s: [], "HK": lambda t, s: [], "CN": lambda t, s: [], "JP": lambda ts, s: [],
+           "KR": lambda t, s: [dart] if t == "028260.KS" else []}
+    r = fw.poll(since=SINCE, sources=src, judge_fn=_judge_material, prior_fn=lambda t: None, enrich=lambda e: e)
+    assert r["tickers"] == 1 and r["new"] == 1
+    filed = hr.periodic_filings_since("028260.KS", date(2026, 11, 20))
+    assert [f["title"] for f in filed] == ["분기보고서 (2026.09)"]
+    fs = hr.review_findings({"028260.KS": {"built_as_of": "2026-11-20"}}, date(2026, 12, 2))
+    assert fs and fs[0]["kind"] == hr.KIND_REVIEW and "분기보고서" in fs[0]["title"]

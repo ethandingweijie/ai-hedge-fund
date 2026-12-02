@@ -89,13 +89,27 @@ def _store(e: dict) -> None:
 
 # ── covered tickers and their last report ──────────────────────────────────
 
+def holdco_template_tickers() -> list[str]:
+    """Every ticker with a look-through template (the repo file plus accepted overlays): the holdco refresh
+    (src/monitoring/holdco_refresh.py) raises its review-due issue from a periodic report in filing_events, so these
+    are watched whether or not anyone has a report on them (owner, 2026-12-02). SG has no primary-source poller
+    (src/filings/events.py), so the .SI templates stay on the 180-day age clock."""
+    try:
+        from src.monitoring.holdco_refresh import live_templates
+        return sorted(live_templates())
+    except Exception as exc:                               # noqa: BLE001
+        logger.info("filing watch: holdco templates unreadable: %s", exc)
+        return []
+
+
 def covered_tickers() -> list[str]:
     from app.backend.services.news_ingest import watched_tickers
     from src.tools.ticker_canonical import canonical_ticker
     out: list[str] = []
     # One canonical spelling per company: a watchlist "9988.HK" and a report's "09988.HK" are the same issuer, and the
-    # report banner looks filings up by the report's (canonical) ticker.
-    for t in watched_tickers(recent_days=180, limit=MAX_TICKERS):
+    # report banner looks filings up by the report's (canonical) ticker. Holdco template tickers are unioned in after
+    # the watchlist and are not counted against MAX_TICKERS.
+    for t in list(watched_tickers(recent_days=180, limit=MAX_TICKERS)) + holdco_template_tickers():
         try:
             c = (canonical_ticker(t) or t).upper()
         except Exception:                                  # noqa: BLE001

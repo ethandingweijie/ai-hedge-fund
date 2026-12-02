@@ -10,9 +10,12 @@ discount are frozen when it was built. Three loops, every market:
    cninfo 定期报告 -- as recorded in the filing watcher's ``filing_events`` table.
 2. **Discount re-measurement** (monthly per template): 1 - market cap / live look-through NAV before any discount
    (listed stakes at market, the template's other parts, less parent net debt). When the measured discount sits outside
-   the template's range (or more than DRIFT_THRESHOLD from a single-value discount), a ``template_update`` proposal
-   carries a candidate template whose group discount is the median of the recorded monthly measurements, with the
-   derivation.
+   the template's range (or more than DRIFT_THRESHOLD from a single-value discount), it is first a steward ISSUE
+   (``holdco_discount_drift``: measured vs template, and the count of consecutive drifted monthly readings). Only when
+   the drift persists for DRIFT_STREAK_REQUIRED (3) consecutive monthly readings, all outside the range on the same side
+   (owner, 2026-12-02), does a ``template_update`` proposal carry a candidate whose group discount is the median of
+   those readings -- a review prompt that moves the discount toward the market (value toward price), never a verdict.
+   A reading back inside the range, or on the other side, resets the streak.
 3. **Korean rebuild** (src/markets/korea_holdco_builder.py): when DART shows a new periodic report for the holdco
    since ``built_as_of``, or the template is older than KR_REBUILD_DAYS (the quarterly clock), the template is rebuilt
    from DART. A material change (a stake moved more than 1pp or its share count changed, an affiliate added or
@@ -21,6 +24,11 @@ discount are frozen when it was built. Three loops, every market:
    US/ADR holdcos: SEC has no structured stake source (the 20-F's principal-subsidiaries list is prose, its
    associates note is in the financial statements without share counts), so BIDU stays on loops 1 + 2. HK / SG publish
    no structured stake filing at all: loops 1 + 2.
+
+HELD templates (owner, 2026-12-02) -- ``stage: "staging"``, an owner discount window
+(``discount_measurement.owner_window``) or a status recording an owner hold -- keep every finding and issue above but
+never receive a ``template_update`` proposal, from drift or from a rebuild; a Korean rebuild that falls due on a held
+template is an issue, not a DART fetch.
 
 Nothing applies without the owner: a proposal writes a PROPOSED row in holdco_template_versions
 (src/data/holdco_template_store.py); approving it accepts that version, and holdco_sotp.template_for() reads it from
@@ -55,6 +63,9 @@ PLAUSIBLE = (-0.5, 0.9)
 KIND_REVIEW = "holdco_template_review"
 KIND_DRIFT = "holdco_discount_drift"
 KIND_ERROR = "holdco_refresh_error"
+KIND_HELD_REBUILD = "holdco_rebuild_held"
+#: consecutive monthly readings outside the range, same side, before a drift becomes a proposal (owner, 2026-12-02)
+DRIFT_STREAK_REQUIRED = 3
 PROPOSAL_KIND = "template_update"
 CHECK_ACTION = "holdco_discount_check"
 
@@ -140,9 +151,18 @@ def periodic_filings_since(ticker: str, since: Optional[date]) -> list[dict]:
         from app.backend.services.filing_watcher import ensure_table
         from src.data import db
         ensure_table()
-        rows = db.query("SELECT event_id, source, form, title, url, filed_at FROM filing_events WHERE ticker = ? "
-                        "AND filed_at > ? ORDER BY filed_at DESC LIMIT 200",
-                        [ticker.upper(), since.isoformat()]) or []
+        # The watcher stores events under the canonical spelling (covered_tickers); a template key is matched in both.
+        names = [ticker.upper()]
+        try:
+            from src.tools.ticker_canonical import canonical_ticker
+            c = (canonical_ticker(ticker) or ticker).upper()
+            if c not in names:
+                names.append(c)
+        except Exception:                                  # noqa: BLE001
+            pass
+        rows = db.query("SELECT event_id, source, form, title, url, filed_at FROM filing_events WHERE ticker IN ("
+                        + ", ".join("?" for _ in names) + ") AND filed_at > ? ORDER BY filed_at DESC LIMIT 200",
+                        names + [since.isoformat()]) or []
     except Exception as exc:                               # noqa: BLE001
         logger.info("holdco refresh: filing_events read failed for %s: %s", ticker, exc)
         return []
@@ -299,6 +319,53 @@ def measure(ticker: str, tpl: dict, end: str, *, inputs: Optional[dict] = None,
 
 def drifted(meas: dict) -> bool:
     return meas.get("status") == "ok" and not (meas["band"][0] <= meas["measured"] <= meas["band"][1])
+
+
+def drift_direction(measured, band) -> Optional[str]:
+    """'wider' when the market's discount is above the template's range, 'narrower' when below, None when inside (or
+    the reading is not comparable)."""
+    try:
+        m, lo, hi = float(measured), float(band[0]), float(band[1])
+    except (TypeError, ValueError, IndexError, KeyError):
+        return None
+    return "wider" if m > hi else "narrower" if m < lo else None
+
+
+def template_version_of(tpl: dict):
+    return tpl.get("_overlay_version") or "repo"
+
+
+def drift_streak(history: list[dict], meas: dict, version=None) -> list[float]:
+    """The run of consecutive drifted monthly readings ending with today's `meas`, all on the same side of the range
+    each was measured against (newest last). Empty when today's reading is inside the range. The run stops at the
+    first earlier reading that is inside the range, on the other side, without a recorded band, or recorded against a
+    different template version (an accepted update starts a new run)."""
+    d = drift_direction(meas.get("measured"), meas.get("band"))
+    if d is None:
+        return []
+    run = [float(meas["measured"])]
+    for h in reversed(history or []):
+        hv = h.get("template_version")
+        if version is not None and hv is not None and hv != version:
+            break
+        if drift_direction(h.get("measured"), h.get("band")) != d:
+            break
+        run.insert(0, float(h["measured"]))
+    return run
+
+
+def held_reason(tpl: dict) -> Optional[str]:
+    """Why a template is held by the owner (no template_update proposal of any kind), or None. Three spellings exist
+    in holdco_sotp_templates.json: stage 'staging' (BIDU, 034730.KS, 402340.KS), an owner discount window under
+    discount_measurement (402340.KS), and a status recording the hold ('PROPOSED (owner held ...')."""
+    why = []
+    if str(tpl.get("stage") or "").strip().lower() == "staging":
+        why.append("stage: staging")
+    if (tpl.get("discount_measurement") or {}).get("owner_window"):
+        why.append("owner discount window")
+    if re.search(r"owner held", str(tpl.get("status") or ""), re.I):
+        why.append("status: owner held")
+    return ", ".join(why) or None
 
 
 def group_discount_for(meas: dict, target_effective: float) -> float:
@@ -499,9 +566,17 @@ def run(*, today: Optional[date] = None, write: bool = True, templates: Optional
         try:
             hist = history_fn(t) if write else []
             inputs = None
+            held = held_reason(tpl)
             # ── Korean rebuild (before the discount check: a rebuild re-measures the discount itself) ──
             reason = kr_rebuild_reason(t, tpl, today, filings_fn)
-            if reason:
+            if reason and held:
+                # Held by the owner: no rebuild, no proposal -- the due rebuild is an issue for the owner to lift.
+                out["rebuilds"][t] = {"status": "held", "why": f"{reason}; template held ({held})"}
+                out["findings"].append(sw.finding(
+                    KIND_HELD_REBUILD, f"{t} DART rebuild due ({reason}) but the template is held ({held}): no "
+                                       f"template_update proposal until the owner lifts the hold", ticker=t,
+                    key="rebuild_held", severity=sw.SEV_INFO, evidence={"why": reason, "held": held}))
+            elif reason:
                 if rebuilds_left <= 0:
                     out["rebuilds"][t] = {"status": "deferred", "why": f"{reason}; rebuild cap reached this pass"}
                 else:
@@ -548,25 +623,49 @@ def run(*, today: Optional[date] = None, write: bool = True, templates: Optional
                                                       f"{meas.get('why')}", ticker=t, key="implausible",
                                                       severity=sw.SEV_INFO, evidence={"measured": meas.get("measured")}))
                 continue
+            version = template_version_of(tpl)
             if write:
                 sw._log_action(CHECK_ACTION, t, "measured", {
                     "measured": round(meas["measured"], 4), "template_effective": round(meas["template_effective"], 4),
                     "band": [round(x, 4) for x in meas["band"]], "market_cap": meas["market_cap"],
-                    "nav_gross": meas["nav_gross"], "currency": meas["currency"]})
+                    "nav_gross": meas["nav_gross"], "currency": meas["currency"], "template_version": version})
             if not drifted(meas):
                 continue
-            series = [h["measured"] for h in hist] + [meas["measured"]]
-            med = statistics.median(series)
+            # Drift is a review prompt (owner, 2026-12-02): an ISSUE from the first reading, a proposal only after
+            # DRIFT_STREAK_REQUIRED consecutive monthly readings outside the range on the same side.
+            streak = drift_streak(hist, meas, version)
+            direction = drift_direction(meas["measured"], meas["band"])
+            med = statistics.median(streak)
             g = group_discount_for(meas, med)
-            derivation = (meas["derivation"] + f". Recorded monthly measurements: {len(series)} (median {med:.1%}); "
-                          f"proposed group discount {g:.1%} reproduces that median on today's NAV"
-                          + (" -- ONE observation so far: weigh it before accepting" if len(series) < 3 else ""))
+            persistent = len(streak) >= DRIFT_STREAK_REQUIRED
+            side = "wider than" if direction == "wider" else "narrower than"
+            derivation = (meas["derivation"] + f". Consecutive drifted monthly readings ({side} the range): "
+                          f"{len(streak)} of {DRIFT_STREAK_REQUIRED} required "
+                          f"({', '.join(f'{x:.1%}' for x in streak)}; median {med:.1%})")
+            if persistent:
+                derivation += (f"; a group discount of {g:.1%} reproduces that median on today's NAV, moving the "
+                               f"template's discount toward the market's (value toward price)")
+            evidence = {"derivation": derivation, "measured": meas["measured"],
+                        "template_effective": meas["template_effective"], "band": meas["band"],
+                        "direction": direction, "consecutive_drifted": len(streak),
+                        "streak_required": DRIFT_STREAK_REQUIRED, "streak_readings": streak,
+                        "template_version": version}
+            if held:
+                evidence["held"] = held
             out["findings"].append(sw.finding(
                 KIND_DRIFT, f"{t} holdco discount drift: measured {meas['measured']:.1%} vs template "
-                            f"{meas['band'][0]:.1%}-{meas['band'][1]:.1%}", ticker=t, key="drift", severity=sw.SEV_WARN,
-                evidence={"derivation": derivation, "measured": meas["measured"], "band": meas["band"]}))
+                            f"{meas['band'][0]:.1%}-{meas['band'][1]:.1%} ({len(streak)} consecutive monthly "
+                            f"reading{'s' if len(streak) != 1 else ''} {side} the range; a proposal needs "
+                            f"{DRIFT_STREAK_REQUIRED})" + (f"; template held ({held}), no proposal" if held else ""),
+                ticker=t, key="drift", severity=sw.SEV_WARN, evidence=evidence))
+            if not persistent or held:
+                continue
             if reason and out["rebuilds"].get(t, {}).get("status") == "changed":
                 continue                      # the rebuild proposal already re-measures the discount
+            derivation = ("REVIEW PROMPT, not a verdict: the market has priced this holdco's discount "
+                          f"{side} the template's range for {len(streak)} consecutive monthly readings. Accepting "
+                          f"moves the template's discount toward the market's, i.e. moves look-through value toward "
+                          f"the price; reject it if the gap is the opportunity. " + derivation)
             cand = {**tpl, "holdco_discount": [g, g],
                     "discount_source": f"steward re-measurement {end}: {derivation}",
                     "status": f"PROPOSED (steward discount re-measurement {end})"}
