@@ -21,7 +21,7 @@
  */
 import {
   Plus, BarChart2, Filter, BookMarked, Lightbulb, History, Wallet, MessageSquare, PieChart,
-  Newspaper, Gauge, type LucideIcon } from 'lucide-react';
+  Newspaper, Gauge, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export interface NavItem {
@@ -35,6 +35,8 @@ export interface NavItem {
   /** Rendered only for sign-ins the server marks as allowed. The server
    *  enforces access regardless. */
   modelAccuracyOnly?: boolean;
+  /** Owner console: rendered only for role=admin. The server enforces access regardless. */
+  adminOnly?: boolean;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -48,12 +50,14 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Robo Strategy',    icon: Wallet,     path: '/robo-strategy',  hint: 'Get a personalized portfolio recommendation' },
   { label: 'Research Ideas',   icon: Lightbulb,  path: '/research-ideas' },
   { label: 'History',          icon: History,    path: '/history'        },
+  { label: 'Owner Console',    icon: ShieldCheck, path: '/owner',         adminOnly: true, hint: 'Steward proposals to approve, open issues and review holds' },
   { label: 'Model Accuracy',   icon: Gauge,      path: '/model-accuracy', modelAccuracyOnly: true, hint: 'How valuations turned out, and proposed corrections awaiting your approval' },
 ];
 
 /** NAV_ITEMS minus restricted entries this sign-in may not open. */
-export function visibleNavItems(user?: { can_view_model_accuracy?: boolean } | null): NavItem[] {
-  return NAV_ITEMS.filter((item) => !item.modelAccuracyOnly || user?.can_view_model_accuracy === true);
+export function visibleNavItems(user?: { can_view_model_accuracy?: boolean; role?: string } | null): NavItem[] {
+  return NAV_ITEMS.filter((item) => (!item.modelAccuracyOnly || user?.can_view_model_accuracy === true)
+    && (!item.adminOnly || user?.role === 'admin'));
 }
 
 /**

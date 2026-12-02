@@ -3231,3 +3231,52 @@ export function putNotificationPrefs(p: Partial<NotificationPrefs>): Promise<Not
     method: 'PUT', headers: { 'Content-Type': 'application/json', ..._authHeaders() }, body: JSON.stringify(p),
   });
 }
+
+// ── Owner console (owner, 2026-12-02): the valuation steward's queue, issues and review holds ──
+
+export interface StewardProposal {
+  id: string; created_at: string; ticker: string; kind: string; status: string;
+  causes: { code: string; why: string }[] | null;
+  before: { iv?: number | null; target?: number | null; spot?: number | null; currency?: string | null; profile?: string | null; run_at?: string | null } | null;
+  after: { iv?: number | null; target?: number | null; target_move?: number | null; review?: boolean; currency?: string | null } | null;
+  decided_at: string | null; decided_by: string | null; note: string | null; run_id: string | null;
+}
+export interface StewardIssue {
+  fingerprint: string; kind: string; ticker: string | null; title: string; severity: string;
+  first_seen: string; last_seen: string; seen_count: number; regressions: number;
+}
+export interface ReviewHold { ticker: string; reason: string; created_at: string }
+export interface StewardOverview {
+  digest: Record<string, unknown> | null; digest_text: string | null;
+  pending: StewardProposal[]; running: StewardProposal[]; decided: StewardProposal[];
+  issues: StewardIssue[]; holds: ReviewHold[];
+}
+
+const _ownerJson = (method: string, body?: unknown): RequestInit => ({
+  method, headers: { 'Content-Type': 'application/json', ..._authHeaders() }, body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+export function getStewardOverview(): Promise<StewardOverview> {
+  return fetchJson(`${BASE}/owner/steward`, { headers: _authHeaders() });
+}
+export function runStewardPass(): Promise<{ digest_text: string }> {
+  return fetchJson(`${BASE}/owner/steward/run`, _ownerJson('POST'));
+}
+export function approveStewardProposal(id: string, note = ''): Promise<{ status: string; run_id?: string }> {
+  return fetchJson(`${BASE}/owner/steward/proposals/${encodeURIComponent(id)}/approve`, _ownerJson('POST', { note }));
+}
+export function rejectStewardProposal(id: string, note: string): Promise<{ status: string }> {
+  return fetchJson(`${BASE}/owner/steward/proposals/${encodeURIComponent(id)}/reject`, _ownerJson('POST', { note }));
+}
+export function settleStewardIssue(fp: string, note: string): Promise<{ status: string }> {
+  return fetchJson(`${BASE}/owner/steward/issues/${encodeURIComponent(fp)}/settle`, _ownerJson('POST', { note }));
+}
+export function reopenStewardIssue(fp: string): Promise<{ status: string }> {
+  return fetchJson(`${BASE}/owner/steward/issues/${encodeURIComponent(fp)}/reopen`, _ownerJson('POST'));
+}
+export function placeReviewHold(ticker: string, reason: string): Promise<ReviewHold> {
+  return fetchJson(`${BASE}/owner/holds`, _ownerJson('POST', { ticker, reason }));
+}
+export function liftReviewHold(ticker: string, note = ''): Promise<{ active: boolean }> {
+  return fetchJson(`${BASE}/owner/holds/${encodeURIComponent(ticker)}/lift`, _ownerJson('POST', { note }));
+}

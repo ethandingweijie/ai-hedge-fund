@@ -206,6 +206,9 @@ export function MenuPage() {
             <Row icon={Newspaper} label="News" onClick={() => handleNav(byPath('/news'))} />
             <Row icon={PieChart} label="Portfolio" onClick={() => handleNav(byPath('/portfolio'))} />
             <Row icon={MessageSquare} label="Discuss" onClick={() => handleNav(byPath('/discuss'))} />
+            {user?.role === 'admin' && (
+              <Row icon={byPath('/owner').icon} label="Owner Console" onClick={() => handleNav(byPath('/owner'))} />
+            )}
             {user?.can_view_model_accuracy && (
               <Row
                 icon={byPath('/model-accuracy').icon}
