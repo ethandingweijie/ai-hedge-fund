@@ -3247,11 +3247,22 @@ export interface TemplateDiff {
   derivation?: string;
   material?: boolean;
 }
+/** A captive-finance input change the steward proposes (kind "captive_input_update"): old vs new figures. */
+export interface CaptiveDiff {
+  ticker: string; arm?: string | null; currency?: string | null;
+  as_of_before?: string | null; as_of_after?: string | null;
+  rows: { label: string; before?: number | null; after?: number | null; change_pct?: number | null;
+    unit: 'money' | 'ratio' | 'rate' }[];
+  source?: string | null; source_url?: string | null; where?: string | null; fx_source?: string | null;
+  checks?: string[]; version_before?: number | string | null;
+}
 export interface StewardProposal {
   id: string; created_at: string; ticker: string; kind: string; status: string;
-  causes: { code: string; why: string; template_version?: number; diff?: TemplateDiff }[] | null;
+  causes: { code: string; why: string; template_version?: number; diff?: TemplateDiff;
+    captive_version?: number; captive?: CaptiveDiff }[] | null;
   before: { iv?: number | null; target?: number | null; spot?: number | null; currency?: string | null; profile?: string | null; run_at?: string | null;
-    template_version?: number | string | null; built_as_of?: string | null } | null;
+    template_version?: number | string | null; built_as_of?: string | null;
+    as_of?: string | null; tangible_equity?: number | null; net_debt?: number | null; input_version?: number | string | null } | null;
   after: { iv?: number | null; target?: number | null; target_move?: number | null; review?: boolean; currency?: string | null;
     accepted_version?: number | null; revalue_error?: string | null } | null;
   decided_at: string | null; decided_by: string | null; note: string | null; run_id: string | null;

@@ -1952,8 +1952,8 @@ async def steward_run(request: Request, secret: str = "", hygiene: bool = False)
 
 @router.post("/admin/steward/proposals/{pid}/approve")
 async def steward_approve(request: Request, pid: str, secret: str = "", note: str = "", revalue: bool = False):
-    """Approve a proposal. A template_update accepts its holdco template version (revalue=true also queues a
-    re-valuation); a revalue proposal queues the re-run."""
+    """Approve a proposal. A template_update accepts its holdco template version and a captive_input_update its
+    captive-finance input version (revalue=true also queues a re-valuation); a revalue proposal queues the re-run."""
     if not _secret_ok(request, secret):
         raise HTTPException(status_code=403, detail="Invalid secret")
     from app.backend.services import steward_actions as sa
@@ -1981,6 +1981,32 @@ async def holdco_template_rollback(request: Request, ticker: str, secret: str = 
         raise HTTPException(status_code=400, detail="a rollback needs a note (why, in a line)")
     import asyncio
     from src.data import holdco_template_store as store
+    if version <= 0:
+        n = await asyncio.to_thread(store.revert_to_baseline, ticker, "owner", note.strip())
+        return {"ticker": ticker.upper(), "live": "repo", "superseded": n}
+    if not await asyncio.to_thread(store.accept, ticker, version, "owner", f"rollback: {note.strip()}"):
+        raise HTTPException(status_code=404, detail=f"no acceptable version {version} for {ticker.upper()}")
+    return {"ticker": ticker.upper(), "live": version}
+
+
+@router.get("/admin/captive/{ticker}/versions")
+async def captive_input_versions(request: Request, ticker: str, secret: str = ""):
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from src.data import captive_input_store as store
+    return {"ticker": ticker.upper(), "versions": await asyncio.to_thread(store.list_versions, ticker)}
+
+
+@router.post("/admin/captive/{ticker}/rollback")
+async def captive_input_rollback(request: Request, ticker: str, secret: str = "", version: int = 0, note: str = ""):
+    """Rollback: version=N re-accepts that captive input version; version=0 reverts to the repo input file."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    if not note.strip():
+        raise HTTPException(status_code=400, detail="a rollback needs a note (why, in a line)")
+    import asyncio
+    from src.data import captive_input_store as store
     if version <= 0:
         n = await asyncio.to_thread(store.revert_to_baseline, ticker, "owner", note.strip())
         return {"ticker": ticker.upper(), "live": "repo", "superseded": n}

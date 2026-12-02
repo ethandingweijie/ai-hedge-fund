@@ -8,8 +8,10 @@ current market, and the parts are bridged to equity per share:
 * captive finance arms (Toyota Financial Services, Honda's financial services business): justified P/TBV,
   (RoTE - g) / (CoE - g), on the arm's tangible book (the owner's 2026-11-25 auto rule: industrial on EV/EBIT ex
   captive, captive at P/TBV vs RoTE / CoE). The filing does not tag the arm's equity or debt, so the arm needs an
-  owner-accepted input (src/data/captive_finance_inputs.json); without one the row is unpriced and no total is
-  published -- a SOTP missing its finance arm is not a valuation of the company;
+  owner-accepted input (src/data/captive_finance_inputs.json, or a newer year the owner accepted from the steward's
+  captive refresh, src/data/captive_input_store.py); without one -- or with one more than 300 days older than the
+  segment note's period end (stale) -- the row is unpriced and no total is published: a SOTP missing its finance
+  arm is not a valuation of the company;
 * trading houses: segment profit attributable to owners x P/E, the median of a named peer basket; no net-debt
   bridge (the earnings are after interest and minorities).
 
@@ -143,19 +145,55 @@ def covered(ticker: str) -> bool:
     return str(ticker or "").upper() in SEGMENT_BASKETS
 
 
+#: a captive input whose fiscal year end is more than this many days before the segment note's period end is a
+#: different year's balance sheet: the captive row is left unpriced (owner, 2026-12-02).
+CAPTIVE_STALE_DAYS = 300
+
+
+def _usable(e: dict) -> bool:
+    if str(e.get("status") or "").lower() != "accepted":
+        return False
+    return all(isinstance(e.get(k), (int, float)) for k in ("tangible_equity", "net_debt")) and e["tangible_equity"] > 0
+
+
 def captive_input(ticker: str, path: Optional[Path] = None) -> Optional[dict]:
     """The owner-ACCEPTED captive-finance figures for a listing ({tangible_equity, net_debt, source, as_of}), else
-    None. Pending / missing entries are never read."""
+    None. Pending / missing entries are never read.
+
+    Without an explicit `path`, the latest version the owner accepted in the Owner Console (the steward's captive
+    refresh, src/data/captive_input_store.py) is preferred over the repo file; CAPTIVE_INPUT_OVERLAY=off reads the
+    file only."""
+    t = str(ticker).upper()
+    if path is None:
+        try:
+            from src.data import captive_input_store as store
+            ov = store.accepted_overlays().get(t)
+        except Exception:                                  # noqa: BLE001
+            ov = None
+        if ov and _usable(ov):
+            return ov
     try:
         doc = json.loads((path or _CAPTIVE_INPUTS_PATH).read_text(encoding="utf-8"))
     except Exception:                                      # noqa: BLE001
         return None
-    e = (doc.get("entries") or {}).get(str(ticker).upper()) or {}
-    if str(e.get("status") or "").lower() != "accepted":
+    e = (doc.get("entries") or {}).get(t) or {}
+    return e if _usable(e) else None
+
+
+def captive_stale(as_of, period_end) -> Optional[str]:
+    """Why an accepted captive input cannot price the arm against a segment note ending `period_end`, or None: its
+    fiscal year end is more than CAPTIVE_STALE_DAYS before the note's (a different year's balance sheet)."""
+    from datetime import date
+    try:
+        a = date.fromisoformat(str(as_of or "")[:10])
+        p = date.fromisoformat(str(period_end or "")[:10])
+    except ValueError:
         return None
-    if not all(isinstance(e.get(k), (int, float)) for k in ("tangible_equity", "net_debt")) or e["tangible_equity"] <= 0:
-        return None
-    return e
+    gap = (p - a).days
+    if gap > CAPTIVE_STALE_DAYS:
+        return (f"captive input as of {a.isoformat()} is stale against the segment note's period end {p.isoformat()} "
+                f"({gap} days, over {CAPTIVE_STALE_DAYS})")
+    return None
 
 
 def _store_basket(name: str, field: str, exclude: Optional[str]) -> Optional[dict]:
@@ -282,10 +320,18 @@ def build(footnote: dict, ticker: str, *, shares: Optional[float], net_debt: Opt
             inp = captive(t)
         except Exception:                                  # noqa: BLE001
             inp = None
+        stale = captive_stale(inp.get("as_of"), footnote.get("period_end")) if inp else None
         if not inp:
             captive_row["rationale"] = ("captive tangible book and net debt are not tagged in the filing; justified "
                                         "P/TBV needs an owner-accepted input (src/data/captive_finance_inputs.json) "
                                         "-- unpriced, no total published")
+            unpriced.append(captive_row["name"])
+        elif stale:
+            # Owner, 2026-12-02: last year's captive balance sheet against this year's segment profit is not a RoTE;
+            # the row is unpriced (as with a missing input) until the refreshed input is accepted.
+            captive_row["rationale"] = (f"{stale}: the steward's captive refresh proposes the newer year for the "
+                                        f"owner to accept -- unpriced, no total published")
+            captive_row["stale"] = True
             unpriced.append(captive_row["name"])
         elif cost_of_equity is None or cost_of_equity <= growth:
             captive_row["rationale"] = "no cost of equity above g for the justified P/TBV -- unpriced"

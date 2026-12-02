@@ -29,7 +29,14 @@ Three tiers, decided by the owner on 2026-12-01:
    every look-through template's holdco discount, and Korean rebuilds from DART; changes are `template_update`
    proposals whose approval accepts a versioned overlay (src/data/holdco_template_store.py), never a file edit.
 
-Kill switches: STEWARD=off (everything), STEWARD_HYGIENE=off, STEWARD_PROPOSALS=off, STEWARD_HOLDCO_REFRESH=off. Never raises from run_steward():
+5. **Captive finance inputs** (src/monitoring/captive_refresh.py, nightly): a newer fiscal year of the Toyota / Honda
+   captive balance sheet behind the segment SOTP's captive row is read, validated and raised as a
+   `captive_input_update` proposal whose approval accepts a versioned overlay (src/data/captive_input_store.py); a
+   parse / validation failure is an issue, and an input more than 300 days older than the segment note is a
+   `captive_input_stale` issue (the engine leaves that row unpriced).
+
+Kill switches: STEWARD=off (everything), STEWARD_HYGIENE=off, STEWARD_PROPOSALS=off, STEWARD_HOLDCO_REFRESH=off,
+STEWARD_CAPTIVE_REFRESH=off. Never raises from run_steward():
 an action or detector that fails is recorded as a finding, so the steward cannot become a silent failure itself.
 """
 from __future__ import annotations
@@ -694,9 +701,12 @@ def reject(pid: str, note: str, by: str = "owner") -> bool:
     p = get_proposal(pid)
     ok = bool(db.execute("UPDATE steward_proposals SET status = 'rejected', decided_at = ?, decided_by = ?, note = ? "
                          "WHERE id = ? AND status = 'pending'", [_iso(), by, note, pid]))
-    if ok and p and p.get("kind") == "template_update":
+    if ok and p and p.get("kind") in ("template_update", "captive_input_update"):
         try:
-            from src.data import holdco_template_store as store
+            if p["kind"] == "template_update":
+                from src.data import holdco_template_store as store
+            else:
+                from src.data import captive_input_store as store
             v = store.version_for_proposal(pid)
             if v and v.get("status") == "proposed":
                 store.reject(p["ticker"], v["version"], by, note)
@@ -762,12 +772,14 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
                 hygiene_fn: Callable[[], dict] = run_hygiene, comps_age: Optional[Callable] = None,
                 ready: Optional[dict] = None, view_for: Callable[[str], Optional[dict]] = _view_for_run,
                 filings_fn: Callable[[str, Optional[str]], list] = material_filings_after,
-                holdco: Optional[bool] = None, holdco_fn: Optional[Callable[..., dict]] = None) -> dict:
+                holdco: Optional[bool] = None, holdco_fn: Optional[Callable[..., dict]] = None,
+                captive: Optional[bool] = None, captive_fn: Optional[Callable[..., dict]] = None) -> dict:
     """One pass: hygiene, then detectors, ledger, proposals, digest. Never raises.
 
     holdco (default: same as hygiene, i.e. the nightly pass) runs the holdco template refresh
     (src/monitoring/holdco_refresh.py): review-due issues, the monthly discount re-measurement and Korean DART
-    rebuilds, which raise template_update proposals."""
+    rebuilds, which raise template_update proposals. captive (same default) runs the captive-finance input refresh
+    (src/monitoring/captive_refresh.py): staleness issues and captive_input_update proposals."""
     started = _iso()
     if not enabled():
         return {"generated_at": started, "status": "disabled"}
@@ -821,6 +833,19 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
             errors.append(f"holdco refresh: {type(exc).__name__}: {exc}")
     hc_ran = bool(hc) and not hc.get("disabled")
     hc_checked = set(hc.get("checked") or [])
+    cr: dict = {}
+    if (hygiene if captive is None else captive):
+        try:
+            if captive_fn is None:
+                from src.monitoring.captive_refresh import run as captive_fn
+            cr = captive_fn(propose=proposals_enabled()) or {}
+            findings += cr.get("findings") or []
+            errors += [f"captive: {e}" for e in (cr.get("errors") or [])][:10]
+        except Exception as exc:                           # noqa: BLE001
+            errors.append(f"captive refresh: {type(exc).__name__}: {exc}")
+    cr_ran = bool(cr) and not cr.get("disabled")
+    cr_checked = set(cr.get("checked") or [])
+    cr_stale_checked = set(cr.get("stale_checked") or [])
     hr = health if health is not None else latest_health_report()
     findings += health_findings(hr)
     findings += hygiene_findings(hyg)
@@ -839,6 +864,10 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
             return (issue.get("ticker") or "") in hc_checked
         if k.startswith("holdco_"):
             return hc_ran
+        if k == "captive_input_stale":                      # only a read of the segment note's period end resolves it
+            return (issue.get("ticker") or "") in cr_stale_checked
+        if k.startswith("captive_"):
+            return cr_ran and (issue.get("ticker") or "") in cr_checked
         return True
 
     ledger = reconcile_ledger(findings, covered=covered)
@@ -865,6 +894,10 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
         "holdco": ({"checked": sorted(hc_checked), "proposals": hc.get("proposals") or [],
                     "rebuilds": {t: {k: r.get(k) for k in ("status", "why")} for t, r in (hc.get("rebuilds") or {}).items()},
                     "hygiene": (hc.get("hygiene") or [])[:40]} if hc_ran else None),
+        "captive": ({"checked": sorted(cr_checked), "proposals": cr.get("proposals") or [],
+                     "candidates": {t: {k: c.get(k) for k in ("status", "why")}
+                                    for t, c in (cr.get("candidates") or {}).items()},
+                     "hygiene": (cr.get("hygiene") or [])[:40]} if cr_ran else None),
         "errors": errors[:20],
     }
     try:

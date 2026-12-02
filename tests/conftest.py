@@ -118,8 +118,10 @@ def _tdnet_forecast_offline():
 @pytest.fixture(autouse=True, scope="session")
 def _holdco_overlay_offline():
     """holdco_sotp.template_for reads accepted template versions from the database (owner, 2026-12-02); a developer's
-    local acceptances must not change what the suite values. Tests of the overlay set HOLDCO_TEMPLATE_OVERLAY=on."""
-    keys = ("HOLDCO_TEMPLATE_OVERLAY", "STEWARD_HOLDCO_REFRESH")    # the refresh reaches FMP / DART: opt-in in tests
+    local acceptances must not change what the suite values. Tests of the overlay set HOLDCO_TEMPLATE_OVERLAY=on.
+    The captive-finance inputs have the same overlay (CAPTIVE_INPUT_OVERLAY) and refresh (STEWARD_CAPTIVE_REFRESH)."""
+    keys = ("HOLDCO_TEMPLATE_OVERLAY", "STEWARD_HOLDCO_REFRESH",    # the refresh reaches FMP / DART: opt-in in tests
+            "CAPTIVE_INPUT_OVERLAY", "STEWARD_CAPTIVE_REFRESH")     # SEC / Toyota IR / FMP / EDINET: opt-in in tests
     old = {k: os.environ.get(k) for k in keys}
     for k in keys:
         os.environ[k] = "off"

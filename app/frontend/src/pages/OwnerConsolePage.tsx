@@ -2,7 +2,8 @@
  * OwnerConsolePage (owner, 2026-12-02): the valuation steward, for the owner.
  *
  *   Awaiting your approval  -- re-valuation proposals: why, today's numbers, Approve / Reject (with a reason); holdco
- *                              template_update proposals: the diff table and Accept template (optionally re-value)
+ *                              template_update proposals: the diff table and Accept template (optionally re-value);
+ *                              captive_input_update proposals: old vs new captive finance figures, Accept figures
  *   In progress             -- approved re-runs not yet landed
  *   Recently decided        -- before -> after, a target move beyond 20% marked REVIEW
  *   Open issues             -- the steward's ledger; Settle (with the decision) so it is never raised again
@@ -15,7 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   getStewardOverview, runStewardPass, approveStewardProposal, rejectStewardProposal, settleStewardIssue,
   placeReviewHold, liftReviewHold,
-  type StewardOverview, type StewardProposal, type StewardIssue, type TemplateDiff,
+  type StewardOverview, type StewardProposal, type StewardIssue, type TemplateDiff, type CaptiveDiff,
 } from '@/lib/api';
 import { useAuth } from '@/contexts/auth-context';
 
@@ -81,6 +82,43 @@ function TemplateDiffTable({ d }: { d: TemplateDiff }) {
   );
 }
 
+/** The old -> new table of a captive_input_update proposal: equity, net debt (and coverage / FX for Honda). */
+function CaptiveDiffTable({ d }: { d: CaptiveDiff }) {
+  const cell = (v: number | null | undefined, unit: string) =>
+    unit === 'ratio' ? pct(v) : unit === 'rate' ? (v == null ? '—' : v.toFixed(3)) : `${big(v)}${v != null && d.currency ? ` ${d.currency}` : ''}`;
+  return (
+    <div className="flex flex-col gap-1.5" data-testid="captive-diff">
+      <table className="w-full text-[13px] tabular-nums">
+        <thead>
+          <tr className="text-muted-foreground text-left">
+            <th className="font-normal py-1 pr-2">Figure</th>
+            <th className="font-normal py-1 pr-2">Now{d.as_of_before ? ` (${d.as_of_before})` : ''}</th>
+            <th className="font-normal py-1 pr-2">Proposed{d.as_of_after ? ` (${d.as_of_after})` : ''}</th>
+            <th className="font-normal py-1">Change</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {d.rows.map((r, i) => (
+            <tr key={i}>
+              <td className="py-1 pr-2 text-foreground">{r.label}</td>
+              <td className="py-1 pr-2">{cell(r.before, r.unit)}</td>
+              <td className="py-1 pr-2 font-medium">{cell(r.after, r.unit)}</td>
+              <td className="py-1">{r.change_pct == null ? '—' : `${r.change_pct >= 0 ? '+' : ''}${(r.change_pct * 100).toFixed(1)}%`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {(d.source || d.source_url) && (
+        <p className="text-xs text-muted-foreground">
+          Source: {d.source_url ? <a href={d.source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{d.source ?? d.source_url}</a> : d.source}
+          {d.where ? ` — ${d.where}` : ''}{d.fx_source ? `; FX: ${d.fx_source}` : ''}
+        </p>
+      )}
+      {d.checks && d.checks.length > 0 && <p className="text-xs text-muted-foreground">Checks passed: {d.checks.join('; ')}</p>}
+    </div>
+  );
+}
+
 function ProposalCard({ p, onDone }: { p: StewardProposal; onDone: (msg: string) => void }) {
   const [mode, setMode] = useState<'idle' | 'reject'>('idle');
   const [note, setNote] = useState('');
@@ -88,15 +126,18 @@ function ProposalCard({ p, onDone }: { p: StewardProposal; onDone: (msg: string)
   const [revalue, setRevalue] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const b = p.before ?? {};
+  const isCaptive = p.kind === 'captive_input_update';
   const isTemplate = p.kind === 'template_update';
+  const isOverlay = isTemplate || isCaptive;
   const diff = (p.causes ?? []).find((c) => c.diff)?.diff;
+  const captive = (p.causes ?? []).find((c) => c.captive)?.captive;
   const act = async (kind: 'approve' | 'reject') => {
     setBusy(true); setErr(null);
     try {
       if (kind === 'approve') {
-        const r = await approveStewardProposal(p.id, note, isTemplate && revalue);
-        onDone(isTemplate
-          ? `${p.ticker}: template v${r.accepted_version ?? '?'} accepted${r.run_id ? ', re-valuation started' : ''}${r.revalue_error ? ` (re-valuation not started: ${r.revalue_error})` : ''}`
+        const r = await approveStewardProposal(p.id, note, isOverlay && revalue);
+        onDone(isOverlay
+          ? `${p.ticker}: ${isCaptive ? 'captive input' : 'template'} v${r.accepted_version ?? '?'} accepted${r.run_id ? ', re-valuation started' : ''}${r.revalue_error ? ` (re-valuation not started: ${r.revalue_error})` : ''}`
           : `${p.ticker}: re-valuation started`);
       } else {
         if (note.trim().length < 3) { setErr('Say why in a line'); setBusy(false); return; }
@@ -116,7 +157,19 @@ function ProposalCard({ p, onDone }: { p: StewardProposal; onDone: (msg: string)
       <ul className="text-[13px] text-foreground/90 list-disc pl-5 space-y-0.5">
         {(p.causes ?? []).map((c, i) => <li key={i}>{c.why}</li>)}
       </ul>
-      {isTemplate ? (
+      {isCaptive ? (
+        <>
+          {captive ? <CaptiveDiffTable d={captive} /> : <p className="text-[13px] text-muted-foreground">No figures recorded.</p>}
+          <p className="text-xs text-muted-foreground">
+            Accepting makes these the captive finance figures the segment SOTP cross-check reads for {p.ticker} (input now:{' '}
+            {String(b.input_version ?? 'repo')}{b.as_of ? `, as of ${b.as_of}` : ''}). Earlier versions stay on record and can be rolled back.
+          </p>
+          <label className="flex items-center gap-2 text-[13px]">
+            <input type="checkbox" checked={revalue} onChange={(e) => setRevalue(e.target.checked)} />
+            Re-value {p.ticker} on the accepted figures
+          </label>
+        </>
+      ) : isTemplate ? (
         <>
           {diff ? <TemplateDiffTable d={diff} /> : <p className="text-[13px] text-muted-foreground">No diff recorded.</p>}
           <p className="text-xs text-muted-foreground">
@@ -147,7 +200,7 @@ function ProposalCard({ p, onDone }: { p: StewardProposal; onDone: (msg: string)
         {mode === 'idle' ? (
           <>
             <button type="button" disabled={busy} onClick={() => act('approve')}
-                    className="h-8 px-4 rounded-full bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60">{isTemplate ? 'Accept template' : 'Approve re-run'}</button>
+                    className="h-8 px-4 rounded-full bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60">{isCaptive ? 'Accept figures' : isTemplate ? 'Accept template' : 'Approve re-run'}</button>
             <button type="button" disabled={busy} onClick={() => setMode('reject')}
                     className="h-8 px-4 rounded-full border border-border text-sm">Reject</button>
           </>
