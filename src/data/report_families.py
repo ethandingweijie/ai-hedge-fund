@@ -134,7 +134,8 @@ REPORT_FAMILIES: dict[str, dict] = {
                      # Wave 9 (2026-09-27)
                      "Long-Cycle E&C", "Industrial Distribution", "Equipment Rental", "Waste & Environmental Services",
                      "Toll Road / Infrastructure (HK)", "Industrial Route & Uniform Services", "Information Services",
-                     "Marketplace / Salvage Platform", "Blended Industrial OpCo", "Battery & Energy Storage",
+                     "Marketplace / Salvage Platform", "Blended Industrial OpCo", "Trading House (Sogo Shosha)",
+                     "Battery & Energy Storage",
                      "Trucking & Parcel Logistics", "Container & Bulk Shipping", "Commodity Chemicals & Ag Inputs",
                      "Aggregates & Cement", "Packaging & Paper"],
         "rows": ["revenue", "ebit_m", "fcf", "net_debt", "nd_ebitda"],

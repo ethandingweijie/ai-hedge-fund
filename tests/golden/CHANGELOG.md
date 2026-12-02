@@ -2065,3 +2065,11 @@ This entry supersedes nothing: the 2026-09-18T14:40:47 entry above records the f
 - tolerance: ±5% on numeric leaves
 - reason: D-new-5 memory through-cycle P/E: MU replay adds the flag that its fixture records no through-cycle basket (unrecorded store call -> {}), so P/E (norm) stays on the trailing basis; no value moves
 
+## 2026-12-02T03:57:58+00:00
+
+- regenerated at HEAD: `9f346c07`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: 2026-12-02 Japan recs 1-4: new Trading House (Sogo Shosha) profile moves the profile-weights digest (param_version only; no valuation figure changes)
+

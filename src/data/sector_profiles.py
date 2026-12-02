@@ -3295,6 +3295,23 @@ INDUSTRY_VALUATION_PROFILES: dict[str, dict[str, dict]] = {
             "excluded": ["DCF"],
             "rationale": "US operating conglomerates on one entity: forward EV/EBITA (EV/EBIT) and EV/FCF; weights PROPOSED at 50 / 50; litigation and pension liabilities are not separated in the feed and are recorded as not adjusted.",
         },
+        "Trading House (Sogo Shosha)": {
+            # Owner, 2026-12-02 (Japan recommendation 4): Mitsubishi Corp., ITOCHU, Mitsui, Sumitomo and Marubeni
+            # leave Blended Industrial OpCo. Weights ACCEPTED at 50 / 50 (owner, 2026-12-02).
+            "methods": [
+                {"name": "P/E", "weight": 0.5, "anchor": True, "implementable": True,
+                 "note": "trailing profit attributable to owners x the trading-house basket's median P/E"},
+                {"name": "P/B (ROE vs CoE)", "weight": 0.5, "anchor": False, "implementable": True,
+                 "note": "justified P/B = (ROE - g) / (CoE - g) on book equity; ROE = 10-year median reported ROE "
+                         "(full commodity cycle; at least 5 years, window stated on the row); CoE = firm CAPM"},
+            ],
+            "excluded": ["DCF"],
+            "rationale": ("Sogo shosha: equity-method resource, infrastructure and consumer stakes plus trading, "
+                          "reported as segment net income. Desks price them on P/E and on P/B against ROE; EV "
+                          "multiples mix trading working capital and project debt into the numerator. Weights "
+                          "50 / 50, accepted by the owner 2026-12-02; the profit-based segment SOTP is published "
+                          "beside them as a cross-check, not weighted."),
+        },
         "Battery & Energy Storage": {
             # Wave 9 (owner, 2026-09-27): CATL, carved out of the Electrical Equipment & Parts median (COHORT_RULES).
             "methods": [
@@ -3970,6 +3987,10 @@ SECTOR_PEER_MULTIPLES: dict[str, dict[str, float]] = {
     "Information Services": {"ev_ebitda": 13.2, "pe": 25.3, "ev_revenue": 2.8, "pb": 2.63, "fcf_yield": 0.054, "growth_avg": 0.097, "pe_ntm": 17.7, "ev_ebitda_ntm": 11.3},
     "Marketplace / Salvage Platform": {"ev_ebitda": 13.2, "pe": 25.3, "ev_revenue": 2.8, "pb": 2.63, "fcf_yield": 0.054, "growth_avg": 0.097, "pe_ntm": 17.7, "ev_ebitda_ntm": 11.3},
     "Blended Industrial OpCo": {"ev_ebitda": 11.9, "pe": 18.5, "ev_revenue": 2.4, "pb": 1.55, "fcf_yield": 0.055, "growth_avg": 0.001, "pe_ntm": 18.8, "ev_ebitda_ntm": 11.4},
+    # ACCEPTED (owner, 2026-12-02): the seven-house JPX basket's live medians on the 2026-12-02 refresh (P/E 13.8x,
+    # P/B 1.78x, NTM P/E 12.7x; 8058/8001/8031/8053/8002/8015/2768). A fallback only when the store's basket is below
+    # its floor.
+    "Trading House (Sogo Shosha)": {"pe": 13.8, "pb": 1.78, "pe_ntm": 12.7},
     "Battery & Energy Storage": {"ev_ebitda": 11.5, "pe": 15.2, "ev_revenue": 1.6, "pb": 1.74, "fcf_yield": 0.041, "growth_avg": 0.167, "pe_ntm": 8.1, "ev_ebitda_ntm": 4.6},
     "Asian Holding Company (Look-Through)": {"ev_ebitda": 8.8, "pe": 5.7, "ev_revenue": 2.2, "pb": 0.41, "fcf_yield": 0.187, "growth_avg": 0.022, "pe_ntm": 10.0, "ev_ebitda_ntm": 7.0},
     "Trucking & Parcel Logistics": {"ev_ebitda": 11.7, "pe": 50.4, "ev_revenue": 1.1, "pb": 2.08, "fcf_yield": 0.052, "growth_avg": -0.033, "pe_ntm": 22.4, "ev_ebitda_ntm": 7.6},
@@ -4223,6 +4244,7 @@ SECTOR_PEER_BASKETS: dict[str, list[str]] = {
     "Information Services": ["RELX", "TRI", "SPGI", "MCO", "VRSK", "FDS"],
     "Marketplace / Salvage Platform": ["CPRT", "RBA"],
     "Blended Industrial OpCo": ["MMM", "HON", "EMR", "ITW", "DOV"],
+    "Trading House (Sogo Shosha)": ["8058.T", "8001.T", "8031.T", "8053.T", "8002.T", "8015.T", "2768.T"],
     "Battery & Energy Storage": ["03750.HK"],
     "Asian Holding Company (Look-Through)": ["00001.HK", "00267.HK", "J36.SI", "BN4.SI"],
     "Trucking & Parcel Logistics": ["ODFL", "XPO", "SAIA", "UPS", "FDX"],

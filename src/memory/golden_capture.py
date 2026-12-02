@@ -700,6 +700,9 @@ PINNED_ENV = {
     # 2026-12-02 (Japan recommendation 1): the profit-based segment SOTP cross-check reads the segment note and the
     # cross-market comps store; no golden name is in its table, and a replay must not depend on either.
     "SEGMENT_EARNINGS_SOTP": "off",
+    # 2026-12-02 (trading houses): the ten-year ROE history behind the justified P/B is a statement fetch the
+    # fixtures hold no record of; no golden name is on the profile, and a replay must not reach the network.
+    "PB_ROE_LONG_HISTORY": "off",
     "PYTHONUTF8": "1",
 }
 

@@ -534,6 +534,12 @@ for _seg_basket, _seg_syms in SEGMENT_BASKETS.items():
     CROSS_MARKET_BASKETS[_seg_basket] = {"markets": (), "symbols": _seg_syms}
     BASKET_FLOORS[_seg_basket] = 4          # accepted (owner, 2026-12-02): four must survive the screen (3x-capped)
 
+#: Owner, 2026-12-02 (Japan recommendation 4; members PROPOSED): the five sogo shosha plus Toyota Tsusho and Sojitz
+#: price each other's P/E and P/B -- FMP's JPX "Conglomerates" label also holds Hitachi, Toshiba-era industrials
+#: and holdcos. The valued house is excluded from its own median.
+PROFILE_PEER_BASKETS["Trading House (Sogo Shosha)"] = {"JPX": ("8058.T", "8001.T", "8031.T", "8053.T", "8002.T",
+                                                               "8015.T", "2768.T")}
+
 #: Owner, 2026-11-27: the peer table's global columns for a profile whose label is a different business
 #: abroad. Display only; the valuation keeps its own basket.
 GLOBAL_PEER_TABLE_BASKETS: dict[str, str] = {"Payment Networks": "Payment Networks: Global"}
