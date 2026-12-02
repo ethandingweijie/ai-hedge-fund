@@ -889,6 +889,10 @@ def _assemble(parsed: dict, ticker: str, filer: str, cik: str,
         "periods": [c["period_end"] for c in monetary
                     if c["currency"] == ccy],
         "reporting_currency": ccy or "USD",
+        # False when the column carried no currency and USD above is the
+        # parser's default: Toyota's 20-F reached the bridge labelled USD while
+        # it reports yen. A consumer that must not trust a default checks this.
+        "currency_from_units": bool(ccy),
         "units_multiplier": parsed["units_multiplier"],
         "usd_convenience_rate": usd_rate,
         "profit_metric": profit_metric or "unknown",

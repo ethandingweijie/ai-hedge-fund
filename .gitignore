@@ -78,3 +78,5 @@ scratchpad/
 app/backend/alembic/versions/__pycache__/
 # Research PDF evidence manifest — local licensed documents, absolute paths
 research/
+# Downloaded filings (HKEX annual-report PDFs, EDINET zips) -- large, re-fetchable
+.cache/

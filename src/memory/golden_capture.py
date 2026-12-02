@@ -109,7 +109,7 @@ SECRET_KWARGS: frozenset[str] = frozenset({"api_key", "apikey", "key", "token"})
 SECRET_ENV_VARS: tuple[str, ...] = (
     "FMP_API_KEY", "FRED_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY",
     "DEEP_RESEARCH_API_KEY", "DEEPSEEK_API_KEY", "TAVILY_API_KEY",
-    "DATABASE_URL", "SMTP_PASS",
+    "DATABASE_URL", "SMTP_PASS", "EDINET_API_KEY",
 )
 
 #: Stand-in written in place of a redacted secret.
@@ -687,6 +687,10 @@ PINNED_ENV = {
     # Owner, 2026-12-02 (HSBC, option B): a bank's filed total income / loan book / tax rate are SEC companyfacts
     # reads the fixtures hold no record of; a replay must not reach the network or move with the next 20-F.
     "BANK_FILED_TOTAL_INCOME": "off",
+    # 2026-12-02 (Japan segment feed): the EDINET 有価証券報告書 segment note is a download the fixtures hold no record
+    # of. get_segment_footnote is frozen above, so a replay never calls through; the pin is the second lock, and it
+    # also routes .T names back to the plain SEC route they had when every fixture was recorded.
+    "EDINET_SEGMENTS": "off",
     "PYTHONUTF8": "1",
 }
 

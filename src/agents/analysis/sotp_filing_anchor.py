@@ -259,19 +259,24 @@ def filing_segment_anchor(ticker: str, end_date: str, api_key: Any = None, *,
               f"{filing['reporting_currency']} -- anchor dropped")
         return None
 
+    # The Japanese trading houses report segment profit ATTRIBUTABLE TO OWNERS:
+    # after interest, tax and minorities. This bridge writes the filing's
+    # profit into `ebit`, which the engine then taxes and multiplies again, so
+    # an equity-level measure contributes the revenue mix only.
+    _equity_level = filing.get("profit_basis") == "net_income_attributable"
     segs_usd = []
     for s in filing["segments"]:
         rev = (s.get("revenue") or 0.0) * fx
         if rev <= 0:
             continue
-        profit = s.get("profit")
+        profit = None if _equity_level else s.get("profit")
         segs_usd.append({
             "name": s["name"],
             "revenue_ttm": rev,
             "profit_ttm": (profit * fx) if profit is not None else None,
             # Margin is a ratio and therefore FX-invariant -- it is the part of
             # the filing that survives every conversion decision intact.
-            "margin": s.get("margin"),
+            "margin": None if _equity_level else s.get("margin"),
             # Prior years, carried through so the bridge can allocate
             # growth per segment instead of holding the mix constant.
             # Growth is a ratio, so no FX conversion is needed here.

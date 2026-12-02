@@ -7,6 +7,8 @@ here; this routes to the market's parser and applies the shared rules in
     US / ADR      -> src.tools.sec_segments      (SEC rendered XBRL)
     HKEX          -> src.tools.hkex_segments     (HKEXnews annual-report PDF)
     SGX           -> src.tools.sgx_segments      (not yet implemented)
+    TSE (.T)      -> src.tools.edinet_segments   (EDINET 有価証券報告書 XBRL CSV;
+                     the ADR 20-F only as a checked fallback)
 
 Adding a market means writing ONE parser that returns the provider contract in
 `segment_normalize`, and registering it below. The judgement about what makes a
@@ -48,9 +50,45 @@ def _sgx_provider(ticker: str, end_date: str) -> Optional[dict]:
     return get_segment_footnote(ticker, end_date)
 
 
+def _edinet_provider(ticker: str, end_date: str) -> Optional[dict]:
+    from src.tools.edinet_segments import get_segment_footnote
+    return get_segment_footnote(ticker, end_date)
+
+
+def _sec_adr_provider(ticker: str, end_date: str) -> Optional[dict]:
+    from src.tools.edinet_segments import sec_adr_fallback
+    return sec_adr_fallback(ticker, end_date)
+
+
+def _jp_routes(t: str) -> Optional[list[tuple[str, Callable]]]:
+    """A Tokyo listing: EDINET first, then the ADR's 20-F only when it passes the
+    checks in `edinet_segments.validate_sec_map`. None for any other ticker.
+
+    EDINET_SEGMENTS=off restores the route a .T ticker had before EDINET was
+    wired (plain SEC, which finds no filer for a Tokyo code) -- the golden
+    replays pin it off.
+    """
+    try:
+        from src.markets import japan
+        from src.tools import edinet_segments
+    except Exception:                                  # noqa: BLE001
+        return None
+    if not japan.is_jp_ticker(t):
+        return None
+    if not edinet_segments.enabled():
+        return [("sec", _sec_provider)]
+    routes = [("edinet", _edinet_provider)]
+    if edinet_segments.adr_route(t):
+        routes.append(("sec_adr", _sec_adr_provider))
+    return routes
+
+
 def _routes(ticker: str) -> list[tuple[str, Callable]]:
     """Providers to try, best first."""
     t = (ticker or "").strip().upper()
+    jp = _jp_routes(t)
+    if jp is not None:
+        return jp
     try:
         from src.tools.hk.ticker import is_hk_ticker
         from src.tools.sg.ticker import is_sg_ticker
@@ -155,6 +193,11 @@ def _group_operating_profit(ticker: str, end_date: str) -> Optional[float]:
     return float(val) if isinstance(val, (int, float)) else None
 
 
+#: Segment measures that are not on an operating basis and cannot be put on one
+#: by subtracting central costs.
+_EQUITY_LEVEL_PROFIT = frozenset({"net_income_attributable"})
+
+
 def _normalize_profit(out: dict, ticker: str, end_date: str) -> dict:
     """Put every market's segment profit on an operating-profit basis.
 
@@ -164,6 +207,16 @@ def _normalize_profit(out: dict, ticker: str, end_date: str) -> dict:
     the HK conversion exists to prevent.
     """
     if out.get("profit_is_operating_income"):
+        return out
+    if out.get("profit_basis") in _EQUITY_LEVEL_PROFIT:
+        # Profit attributable to owners (the Japanese trading houses' segment
+        # measure) is after interest, tax and minorities and includes equity-
+        # method income. "Sum less group operating profit" would spread a
+        # below-the-line gap over EBIT -- there is no operating profit inside
+        # it to recover, so it stays as reported and says so.
+        out.setdefault("warnings", []).append(
+            f"segment measure is {out.get('profit_label')} -- an equity-level "
+            f"measure, left as reported and NOT operating income")
         return out
     segs = out.get("segments") or []
     if not any(s.get("profit") is not None for s in segs):
@@ -211,11 +264,15 @@ def get_segment_footnote(ticker: str, end_date: str) -> Optional[dict]:
         try:
             mod = provider.__globals__.get("__name__")
             import importlib
-            m = importlib.import_module(
-                {"hkex": "src.tools.hkex_segments",
-                 "sec": "src.tools.sec_segments",
-                 "sgx": "src.tools.sgx_segments"}[name])
-            fn = getattr(m, "last_reason", None)
+            mod_name, fn_name = {
+                "hkex": ("src.tools.hkex_segments", "last_reason"),
+                "sec": ("src.tools.sec_segments", "last_reason"),
+                "sgx": ("src.tools.sgx_segments", "last_reason"),
+                "edinet": ("src.tools.edinet_segments", "last_reason"),
+                "sec_adr": ("src.tools.edinet_segments", "last_adr_reason"),
+            }[name]
+            m = importlib.import_module(mod_name)
+            fn = getattr(m, fn_name, None)
             detail = fn(ticker) if fn else ""
         except Exception:                          # noqa: BLE001
             detail = ""
@@ -230,9 +287,10 @@ def last_reason(ticker: str) -> str:
 
 def available_markets() -> dict[str, bool]:
     """Which markets actually have a working parser right now."""
-    out = {"sec": True, "hkex": False, "sgx": False}
+    out = {"sec": True, "hkex": False, "sgx": False, "edinet": False}
     for key, mod in (("hkex", "src.tools.hkex_segments"),
-                     ("sgx", "src.tools.sgx_segments")):
+                     ("sgx", "src.tools.sgx_segments"),
+                     ("edinet", "src.tools.edinet_segments")):
         try:
             __import__(mod)
             out[key] = True

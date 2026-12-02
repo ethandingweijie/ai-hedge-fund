@@ -31,6 +31,7 @@ _SENSITIVE_ENV_KEYS = (
     "SMTP_PASS",
     "DATABASE_URL",  # tests must use tmp sqlite, never the production Postgres
     "DART_API_KEY",  # Korea DART OpenAPI (src/markets/korea_dart.py)
+    "EDINET_API_KEY",  # Japan EDINET API v2 (src/tools/edinet_segments.py, src/markets/japan_filings.py)
 )
 
 
@@ -79,6 +80,8 @@ def _strip_live_api_keys():
     # Filing value plan P0: the filed-facts phase (SEC companyfacts, TDnet XBRL) is off unless a test turns it on;
     # its own tests mock HTTP and set FILING_FACTS=on through monkeypatch.
     os.environ.setdefault("FILING_FACTS", "off")
+    # The EDINET segment note is a download; its tests stub the fetch and set EDINET_SEGMENTS=on themselves.
+    os.environ.setdefault("EDINET_SEGMENTS", "off")
     if removed:
         print(
             "\n[conftest] stripped live keys leaked by import-time load_dotenv: "

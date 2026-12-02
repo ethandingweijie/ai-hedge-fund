@@ -15092,13 +15092,31 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                               "over FMP product lines (%d segments)", ticker, len(_rows_e))
             except Exception:                              # noqa: BLE001
                 pass
-        if not product_segments and ticker in _SEGMENT_SOTP_TICKERS:
+        # Tokyo listings read the EDINET segment note the same way (FMP's
+        # product segmentation is empty for every .T name, verified 2026-12-02
+        # on 6758/7203/8001/6501). This feeds the SHADOW SOTP rows only: no
+        # Japanese profile declares "SOTP (segments)", so the blend is untouched
+        # until the owner says otherwise. EDINET_SEGMENTS=off restores the old
+        # route (which found nothing for a .T code).
+        try:
+            from src.markets.japan import is_jp_ticker as _is_jp_seg
+            _jp_seg_note = _is_jp_seg(ticker)
+        except Exception:                                  # noqa: BLE001
+            _jp_seg_note = False
+        if not product_segments and (ticker in _SEGMENT_SOTP_TICKERS or _jp_seg_note):
             try:
                 from src.tools.segment_providers import get_segment_footnote
                 _fn = get_segment_footnote(ticker, end_date)
                 _rows = [r for r in ((_fn or {}).get("segments") or [])
                          if isinstance(r.get("revenue"), (int, float))
                          and r["revenue"] > 0]
+                # The note's revenue is converted by the statements' FX rate
+                # below, so it must be in the statements' currency.
+                if _jp_seg_note and (_fn or {}).get("reported_currency") not in (None, reported_currency):
+                    ticker_forward_flags.append(
+                        f"Segment note in {_fn.get('reported_currency')} but statements in "
+                        f"{reported_currency}: segment map not used")
+                    _rows = []
                 if len(_rows) >= 2:
                     product_segments = [{
                         "period_end": (_fn.get("period_end") or end_date),

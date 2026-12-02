@@ -189,10 +189,12 @@ def latest_tanshin(ticker: str, earnings_dates: Optional[list[str]] = None,
 # ── EDINET (needs EDINET_API_KEY) ──────────────────────────────────────────
 
 def edinet_latest_annual(ticker: str, fy_end: Optional[str], api_key: Optional[str] = None,
-                         fetch_json: Optional[Callable[[str, dict], Optional[dict]]] = None) -> Optional[dict]:
+                         fetch_json: Optional[Callable[[str, dict], Optional[dict]]] = None,
+                         as_of: Optional[date] = None) -> Optional[dict]:
     """The 有価証券報告書 (docTypeCode 120) filed for the fiscal year ending `fy_end` (YYYY-MM-DD), or None.
     Scans 50-100 days after the year end (the legal deadline is 3 months). Large filers come early: Toyota filed
-    its FY2026/3 report on 2026-06-10, day 71 -- the old 75-day start missed it."""
+    its FY2026/3 report on 2026-06-10, day 71 -- the old 75-day start missed it. `as_of` bounds the scan (a
+    point-in-time run must not see a report filed after its end date); today is always a bound."""
     key = api_key or os.environ.get("EDINET_API_KEY")
     code5 = japan.local_code5(ticker)
     if not key or not code5 or not fy_end:
@@ -211,9 +213,10 @@ def edinet_latest_annual(ticker: str, fy_end: Optional[str], api_key: Optional[s
             return None
 
     getter = fetch_json or _default
+    bound = min(as_of, date.today()) if as_of else date.today()
     for off in range(50, 101):
         d = end + timedelta(days=off)
-        if d > date.today():
+        if d > bound:
             break
         if d.weekday() >= 5:
             continue
@@ -222,7 +225,9 @@ def edinet_latest_annual(ticker: str, fy_end: Optional[str], api_key: Optional[s
             if str(r.get("secCode") or "") == code5 and str(r.get("docTypeCode") or "") == "120":
                 return {"doc_id": r.get("docID"), "filing_date": d.isoformat(),
                         "period_end": r.get("periodEnd"), "description": r.get("docDescription"),
-                        "filer": r.get("filerName"), "viewer_url": EDINET_VIEWER.format(doc_id=r.get("docID"))}
+                        "filer": r.get("filerName"), "viewer_url": EDINET_VIEWER.format(doc_id=r.get("docID")),
+                        "period_start": r.get("periodStart"), "edinet_code": r.get("edinetCode"),
+                        "csv_flag": str(r.get("csvFlag") or "") == "1"}
     return None
 
 
