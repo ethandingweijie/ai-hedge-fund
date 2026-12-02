@@ -946,6 +946,21 @@ def _money(x, ccy) -> str:
     return "n/a" if x is None else f"{x:,.2f} {ccy or ''}".strip()
 
 
+def _short_money(x) -> str:
+    if not isinstance(x, (int, float)):
+        return "n/a"
+    for div, suf in ((1e12, "tn"), (1e9, "bn"), (1e6, "m")):
+        if abs(x) >= div:
+            return f"{x / div:,.2f}{suf}"
+    return f"{x:,.0f}"
+
+
+def _after_as_of(cause: dict) -> str:
+    import re as _re
+    m = _re.search(r"FY ended (\d{4}-\d{2}-\d{2})", str(cause.get("why") or ""))
+    return m.group(1) if m else "?"
+
+
 def format_text(d: dict) -> str:
     if d.get("status") == "disabled":
         return "Steward disabled (STEWARD=off)"
@@ -964,7 +979,25 @@ def format_text(d: dict) -> str:
         lines += [f"  - [{f['severity']}] {f['title']}" for f in d["new"][:20]]
     if d.get("resolved"):
         lines.append(f"Resolved: {len(d['resolved'])}")
-    pend = d.get("proposals_pending") or []
+    all_pend = d.get("proposals_pending") or []
+    pend = [p for p in all_pend if (p.get("kind") or "revalue") == "revalue"]
+    fresh = {str(x.get("id")) for sec in ("captive", "holdco") for x in ((d.get(sec) or {}).get("proposals") or [])
+             if x.get("id")}
+    inputs = [p for p in all_pend if p.get("kind") in ("captive_input_update", "template_update")]
+    if inputs:
+        lines.append(f"Input updates awaiting your approval ({len(inputs)}) -- Owner Console (Menu > Owner Console):")
+        for p in inputs[:20]:
+            tag = "NEW " if str(p.get("id")) in fresh else ""
+            c = (p.get("causes") or [{}])[0]
+            if p.get("kind") == "captive_input_update":
+                rows = ((c.get("captive") or {}).get("rows") or [])
+                moves = "; ".join(f"{r['label']} {_short_money(r.get('before'))} -> {_short_money(r.get('after'))}"
+                                  + (f" ({r['change_pct']:+.1%})" if r.get("change_pct") is not None else "")
+                                  for r in [r for r in rows if r.get("unit") == "money"][:2])
+                lines.append(f"  - {tag}{p['ticker']} captive finance figures, FY ended "
+                              f"{(c.get('captive') or {}).get('as_of_after') or _after_as_of(c)}: {moves or c.get('why', '')[:200]}")
+            else:
+                lines.append(f"  - {tag}{p['ticker']} holdco template update: {str(c.get('why') or '')[:220]}")
     if pend:
         lines.append(f"Re-valuations awaiting your approval ({len(pend)}):")
         for p in pend[:20]:

@@ -345,3 +345,31 @@ def test_kill_switches_and_suite_pins(monkeypatch):
     from src.memory.golden_capture import PINNED_ENV
     assert PINNED_ENV.get("CAPTIVE_INPUT_OVERLAY") == "off"
     assert store.accepted_overlays() == {}
+
+
+def test_slack_digest_names_a_new_captive_proposal_with_its_figures(monkeypatch):
+    """Owner, 2026-12-02: the nightly Slack post says when a captive input update comes in, and where to accept it."""
+    from src.monitoring import steward as sw
+    diff = {"as_of_after": "2027-03-31", "rows": [
+        {"label": "Tangible equity", "before": 6.644162e12, "after": 7.1e12, "change_pct": 0.0686, "unit": "money"},
+        {"label": "Net debt", "before": 3.8173182e13, "after": 4.0e13, "change_pct": 0.0479, "unit": "money"},
+        {"label": "Total assets", "before": 5.37e13, "after": 5.6e13, "change_pct": 0.04, "unit": "money"}]}
+    d = {"status": "warn", "generated_at": "2027-05-20T23:45:00", "reports_read": 3,
+         "captive": {"proposals": [{"id": "abc123", "ticker": "7203.T"}]},
+         "proposals_pending": [{"id": "abc123", "ticker": "7203.T", "kind": "captive_input_update",
+                                "causes": [{"code": "captive_refresh", "captive": diff, "why": "x"}], "before": {}},
+                               {"id": "old1", "ticker": "7267.T", "kind": "captive_input_update",
+                                "causes": [{"captive": {**diff, "as_of_after": "2027-03-31"}}], "before": {}}]}
+    txt = sw.format_text(d)
+    assert "Input updates awaiting your approval (2)" in txt and "Owner Console" in txt
+    assert "NEW 7203.T captive finance figures, FY ended 2027-03-31" in txt
+    assert "Tangible equity 6.64tn -> 7.10tn (+6.9%)" in txt and "Net debt 38.17tn -> 40.00tn" in txt
+    assert "Total assets" not in txt and "NEW 7267.T" not in txt and "now IV" not in txt
+    sent = {}
+
+    class _R:
+        status_code = 200
+
+    monkeypatch.setenv("SLACK_WEBHOOK_URL", "https://hooks.slack.test/x")
+    monkeypatch.setattr("requests.post", lambda url, json, timeout: sent.update(json) or _R())
+    assert sw.post_to_slack(d) is True and "NEW 7203.T" in sent["text"]
