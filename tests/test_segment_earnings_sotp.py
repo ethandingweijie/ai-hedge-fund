@@ -144,7 +144,7 @@ class TestCaptiveFinance:
         assert ses.captive_input("7203.T", p) is None
         assert ses.captive_input("7267.T", p)["tangible_equity"] == 2.0
 
-    def test_the_shipped_input_file_toyota_accepted_honda_proposed(self):
+    def test_the_shipped_input_file_both_accepted_and_sourced(self):
         doc = json.loads(ses._CAPTIVE_INPUTS_PATH.read_text(encoding="utf-8"))
         assert set(doc["entries"]) == {"7203.T", "7267.T"}
         # Toyota (owner accepted 2026-12-02): the FY2026 Financial Summary's financial-services balance sheet
@@ -155,15 +155,15 @@ class TestCaptiveFinance:
         assert ty["net_debt"] == (c["short_term_and_current_portion_of_long_term_debt"] + c["long_term_debt"]
                                   - c["cash_and_cash_equivalents"]) * 10**6
         assert ses.captive_input("7203.T")["tangible_equity"] == ty["tangible_equity"]
-        # Honda: AHFC 10-K grossed up to the segment by asset share -- PROPOSED, never read until accepted
+        # Honda (owner accepted 2026-12-02): AHFC 10-K grossed up to the segment by asset share
         hm = doc["entries"]["7267.T"]
-        assert hm["status"] == "PROPOSED" and hm["ahfc_source_url"].startswith("https://www.sec.gov/")
+        assert hm["status"] == "accepted" and hm["ahfc_source_url"].startswith("https://www.sec.gov/")
         a, fx = hm["ahfc_components_usd_millions"], hm["fx_usdjpy_2026_03_31"]
         cov = a["total_assets"] * 10**6 * fx / (hm["segment_assets_millions"] * 10**6)
         assert hm["tangible_equity"] == pytest.approx(a["stockholders_equity_attributable"] * 10**6 * fx / cov, rel=1e-3)
         assert hm["net_debt"] == pytest.approx((a["total_debt"] - a["cash_and_cash_equivalents"]) * 10**6 * fx / cov,
                                                rel=1e-3)
-        assert ses.captive_input("7267.T") is None
+        assert ses.captive_input("7267.T")["net_debt"] == hm["net_debt"]
 
     def test_the_arm_is_discounted_at_the_parents_cost_of_equity(self):
         inp = {"tangible_equity": 5000 * BN, "net_debt": 25000 * BN, "source": "test", "as_of": "2026-03-31"}
