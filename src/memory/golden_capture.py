@@ -694,6 +694,9 @@ PINNED_ENV = {
     # Owner, 2026-12-02 (Korean holdcos): a look-through stake recorded as a filed share count is priced on the
     # line's last close, a price read the fixtures hold no record of.
     "HOLDCO_SHARES_HELD_PRICING": "off",
+    # Owner, 2026-12-02: accepted holdco template versions live in the database (holdco_template_versions); a replay
+    # values the repo templates only, so it cannot move with an approval.
+    "HOLDCO_TEMPLATE_OVERLAY": "off",
     "PYTHONUTF8": "1",
 }
 

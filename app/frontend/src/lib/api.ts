@@ -3234,11 +3234,26 @@ export function putNotificationPrefs(p: Partial<NotificationPrefs>): Promise<Not
 
 // ── Owner console (owner, 2026-12-02): the valuation steward's queue, issues and review holds ──
 
+/** A holdco template change the steward proposes (kind "template_update"): what moved, before -> after. */
+export interface TemplateDiff {
+  stakes_changed: { stake: string; listed: string; stake_pct_before?: number | null; stake_pct_after?: number | null;
+    shares_before?: number | null; shares_after?: number | null }[];
+  added: { stake: string; listed: string; stake_pct?: number | null; shares?: number | null }[];
+  removed: { stake: string; listed: string; stake_pct?: number | null; shares?: number | null }[];
+  net_debt: { before?: number | null; after?: number | null; as_of_before?: string | null; as_of_after?: string | null;
+    change_pct?: number | null; material?: boolean } | null;
+  discount: { before?: number[] | null; after?: number[] | null; shift?: number | null; material?: boolean } | null;
+  value: { before?: number | null; after?: number | null; currency?: string | null; change_pct?: number | null } | null;
+  derivation?: string;
+  material?: boolean;
+}
 export interface StewardProposal {
   id: string; created_at: string; ticker: string; kind: string; status: string;
-  causes: { code: string; why: string }[] | null;
-  before: { iv?: number | null; target?: number | null; spot?: number | null; currency?: string | null; profile?: string | null; run_at?: string | null } | null;
-  after: { iv?: number | null; target?: number | null; target_move?: number | null; review?: boolean; currency?: string | null } | null;
+  causes: { code: string; why: string; template_version?: number; diff?: TemplateDiff }[] | null;
+  before: { iv?: number | null; target?: number | null; spot?: number | null; currency?: string | null; profile?: string | null; run_at?: string | null;
+    template_version?: number | string | null; built_as_of?: string | null } | null;
+  after: { iv?: number | null; target?: number | null; target_move?: number | null; review?: boolean; currency?: string | null;
+    accepted_version?: number | null; revalue_error?: string | null } | null;
   decided_at: string | null; decided_by: string | null; note: string | null; run_id: string | null;
 }
 export interface StewardIssue {
@@ -3262,8 +3277,9 @@ export function getStewardOverview(): Promise<StewardOverview> {
 export function runStewardPass(): Promise<{ digest_text: string }> {
   return fetchJson(`${BASE}/owner/steward/run`, _ownerJson('POST'));
 }
-export function approveStewardProposal(id: string, note = ''): Promise<{ status: string; run_id?: string }> {
-  return fetchJson(`${BASE}/owner/steward/proposals/${encodeURIComponent(id)}/approve`, _ownerJson('POST', { note }));
+export function approveStewardProposal(id: string, note = '', revalue = false):
+    Promise<{ status: string; run_id?: string | null; accepted_version?: number; revalue_error?: string }> {
+  return fetchJson(`${BASE}/owner/steward/proposals/${encodeURIComponent(id)}/approve`, _ownerJson('POST', { note, revalue }));
 }
 export function rejectStewardProposal(id: string, note: string): Promise<{ status: string }> {
   return fetchJson(`${BASE}/owner/steward/proposals/${encodeURIComponent(id)}/reject`, _ownerJson('POST', { note }));

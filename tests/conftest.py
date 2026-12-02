@@ -98,6 +98,7 @@ _PROCESS_CACHES = (
     ("src.memory.calibration", "_cache"),
     ("src.tools.earnings_calendar", "_CALENDAR_CACHE"),
     ("src.filings.tdnet_forecast", "_MEM"),
+    ("src.data.holdco_template_store", "_MEM"),
 )
 
 
@@ -112,6 +113,22 @@ def _tdnet_forecast_offline():
         os.environ.pop("TDNET_FORECAST", None)
     else:
         os.environ["TDNET_FORECAST"] = old
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _holdco_overlay_offline():
+    """holdco_sotp.template_for reads accepted template versions from the database (owner, 2026-12-02); a developer's
+    local acceptances must not change what the suite values. Tests of the overlay set HOLDCO_TEMPLATE_OVERLAY=on."""
+    keys = ("HOLDCO_TEMPLATE_OVERLAY", "STEWARD_HOLDCO_REFRESH")    # the refresh reaches FMP / DART: opt-in in tests
+    old = {k: os.environ.get(k) for k in keys}
+    for k in keys:
+        os.environ[k] = "off"
+    yield
+    for k, v in old.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
 
 
 @pytest.fixture(autouse=True)

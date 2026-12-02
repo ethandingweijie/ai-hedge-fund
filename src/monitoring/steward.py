@@ -25,7 +25,11 @@ Three tiers, decided by the owner on 2026-12-01:
    proposal enqueues the standard pipeline (no new method, every gate still applies), and the next pass records the
    new run as "after" and flags a target move beyond 20% for review.
 
-Kill switches: STEWARD=off (everything), STEWARD_HYGIENE=off, STEWARD_PROPOSALS=off. Never raises from run_steward():
+4. **Holdco templates** (src/monitoring/holdco_refresh.py, nightly): review-due issues, a monthly re-measurement of
+   every look-through template's holdco discount, and Korean rebuilds from DART; changes are `template_update`
+   proposals whose approval accepts a versioned overlay (src/data/holdco_template_store.py), never a file edit.
+
+Kill switches: STEWARD=off (everything), STEWARD_HYGIENE=off, STEWARD_PROPOSALS=off, STEWARD_HOLDCO_REFRESH=off. Never raises from run_steward():
 an action or detector that fails is recorded as a finding, so the steward cannot become a silent failure itself.
 """
 from __future__ import annotations
@@ -598,8 +602,8 @@ def upsert_proposals(views: list[dict], causes_by_ticker: dict[str, list[dict]])
         if not causes:
             continue
         v = by_t[t]
-        row = db.query_one("SELECT id FROM steward_proposals WHERE ticker = ? AND status IN ('pending', 'running') "
-                           "ORDER BY created_at DESC LIMIT 1", [t])
+        row = db.query_one("SELECT id FROM steward_proposals WHERE ticker = ? AND kind = 'revalue' "
+                           "AND status IN ('pending', 'running') ORDER BY created_at DESC LIMIT 1", [t])
         if row:
             db.execute("UPDATE steward_proposals SET causes_json = ?, before_json = ? WHERE id = ? AND status = 'pending'",
                        [json.dumps(causes), json.dumps(_before(v), default=str), _row_get(row, "id", 0)])
@@ -674,11 +678,31 @@ def mark_approved(pid: str, run_id: str, by: str, note: Optional[str]) -> bool:
                            "run_id = ? WHERE id = ? AND status = 'pending'", [_iso(), by, note, run_id, pid]))
 
 
+def mark_template_accepted(pid: str, by: str, note: Optional[str], after: dict, run_id: Optional[str] = None) -> bool:
+    """A template_update proposal whose overlay version was accepted: 'done', or 'running' when a re-valuation was
+    queued with it (the next pass records that run as 'after', as for a revalue proposal)."""
+    from src.data import db
+    status = "running" if run_id else "done"
+    return bool(db.execute("UPDATE steward_proposals SET status = ?, decided_at = ?, decided_by = ?, note = ?, run_id = ?, "
+                           "after_json = ? WHERE id = ? AND status = 'pending'",
+                           [status, _iso(), by, note, run_id, json.dumps(after, default=str), pid]))
+
+
 def reject(pid: str, note: str, by: str = "owner") -> bool:
     from src.data import db
     ensure_tables()
-    return bool(db.execute("UPDATE steward_proposals SET status = 'rejected', decided_at = ?, decided_by = ?, note = ? "
-                           "WHERE id = ? AND status = 'pending'", [_iso(), by, note, pid]))
+    p = get_proposal(pid)
+    ok = bool(db.execute("UPDATE steward_proposals SET status = 'rejected', decided_at = ?, decided_by = ?, note = ? "
+                         "WHERE id = ? AND status = 'pending'", [_iso(), by, note, pid]))
+    if ok and p and p.get("kind") == "template_update":
+        try:
+            from src.data import holdco_template_store as store
+            v = store.version_for_proposal(pid)
+            if v and v.get("status") == "proposed":
+                store.reject(p["ticker"], v["version"], by, note)
+        except Exception as exc:                           # noqa: BLE001
+            logger.warning("steward: overlay reject failed for %s: %s", pid, exc)
+    return ok
 
 
 def mark_failed(pid: str, why: str) -> None:
@@ -700,7 +724,7 @@ def complete_running(view_for: Callable[[str], Optional[dict]]) -> list[dict]:
                            [((p.get("note") or "") + " | the approved run did not land within 6h")[:1000], p["id"]])
                 out.append({**p, "status": "failed"})
             continue
-        after = _before(v)
+        after = {**(p.get("after") or {}), **_before(v)}     # a template_update keeps its accepted version
         b = p.get("before") or {}
         move = (after["target"] / b["target"] - 1.0) if (after.get("target") and b.get("target")) else None
         after["target_move"] = move
@@ -737,8 +761,13 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
                 runs: Optional[list[dict]] = None, payload_fn: Callable[[str], dict] = load_payload,
                 hygiene_fn: Callable[[], dict] = run_hygiene, comps_age: Optional[Callable] = None,
                 ready: Optional[dict] = None, view_for: Callable[[str], Optional[dict]] = _view_for_run,
-                filings_fn: Callable[[str, Optional[str]], list] = material_filings_after) -> dict:
-    """One pass: hygiene, then detectors, ledger, proposals, digest. Never raises."""
+                filings_fn: Callable[[str, Optional[str]], list] = material_filings_after,
+                holdco: Optional[bool] = None, holdco_fn: Optional[Callable[..., dict]] = None) -> dict:
+    """One pass: hygiene, then detectors, ledger, proposals, digest. Never raises.
+
+    holdco (default: same as hygiene, i.e. the nightly pass) runs the holdco template refresh
+    (src/monitoring/holdco_refresh.py): review-due issues, the monthly discount re-measurement and Korean DART
+    rebuilds, which raise template_update proposals."""
     started = _iso()
     if not enabled():
         return {"generated_at": started, "status": "disabled"}
@@ -780,6 +809,18 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
                                                    filings=filings_fn(v["ticker"], v.get("run_at")))
             except Exception as exc:                       # noqa: BLE001
                 errors.append(f"{v['ticker']} causes: {exc}")
+    hc: dict = {}
+    if (hygiene if holdco is None else holdco):
+        try:
+            if holdco_fn is None:
+                from src.monitoring.holdco_refresh import run as holdco_fn
+            hc = holdco_fn(propose=proposals_enabled()) or {}
+            findings += hc.get("findings") or []
+            errors += [f"holdco: {e}" for e in (hc.get("errors") or [])][:10]
+        except Exception as exc:                           # noqa: BLE001
+            errors.append(f"holdco refresh: {type(exc).__name__}: {exc}")
+    hc_ran = bool(hc) and not hc.get("disabled")
+    hc_checked = set(hc.get("checked") or [])
     hr = health if health is not None else latest_health_report()
     findings += health_findings(hr)
     findings += hygiene_findings(hyg)
@@ -794,6 +835,10 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
             return (issue.get("ticker") or "") in viewed
         if k.startswith("health:") or k == "unexplained_drift" or k == "health_missing":
             return hr is not None or k == "health_missing"
+        if k == "holdco_discount_drift":                    # measured monthly: only a re-measurement resolves it
+            return (issue.get("ticker") or "") in hc_checked
+        if k.startswith("holdco_"):
+            return hc_ran
         return True
 
     ledger = reconcile_ledger(findings, covered=covered)
@@ -817,6 +862,9 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
         "settled_seen": len(ledger["settled"]),
         "open_by_kind": open_rows,
         "proposals_created": created, "proposals_pending": pending, "proposals_completed": completed,
+        "holdco": ({"checked": sorted(hc_checked), "proposals": hc.get("proposals") or [],
+                    "rebuilds": {t: {k: r.get(k) for k in ("status", "why")} for t, r in (hc.get("rebuilds") or {}).items()},
+                    "hygiene": (hc.get("hygiene") or [])[:40]} if hc_ran else None),
         "errors": errors[:20],
     }
     try:

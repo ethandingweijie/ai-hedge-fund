@@ -94,6 +94,15 @@ def template_for(ticker: str) -> Optional[dict]:
     falls out of the share counts)."""
     from src.tools.ticker_canonical import canonical_ticker
     templates = _load().get("templates") or {}
+    # Owner, 2026-12-02: the latest ACCEPTED database version (src/data/holdco_template_store.py) supersedes the repo
+    # file's entry. HOLDCO_TEMPLATE_OVERLAY=off reads the file only (golden replay, the test suite).
+    try:
+        from src.data import holdco_template_store as _store
+        _ov = _store.accepted_overlays()
+        if _ov:
+            templates = {**templates, **_ov}
+    except Exception:                                      # noqa: BLE001
+        pass
     hit = templates.get(canonical_ticker(ticker))
     if hit is None:
         try:
@@ -273,8 +282,10 @@ def listed_minority_at_market(ticker: str, end_date: str, to_ccy: str) -> Option
 
 
 def parent_net_debt(ticker: str, end_date: str, consolidated_net_debt: Optional[float],
-                    to_ccy: str) -> Optional[float]:
+                    to_ccy: str, *, template: Optional[dict] = None) -> Optional[float]:
     """Consolidated net debt less the net debt of majority-owned LISTED stakes.
+
+    `template` values a candidate template (the steward's holdco refresh, before -> after) instead of the live one.
 
     Consolidated accounts carry 100% of a majority-owned subsidiary's
     borrowings, but the look-through marks that stake at MARKET, where its own
@@ -290,7 +301,7 @@ def parent_net_debt(ticker: str, end_date: str, consolidated_net_debt: Optional[
     refused, and the caller declines the look-through rather than guess.
     `consolidated_net_debt` is already in `to_ccy` (the engine's FX block).
     """
-    tpl = template_for(ticker)
+    tpl = template if template is not None else template_for(ticker)
     if not tpl:
         return None
     # A template may state its own dated parent-level net debt when the feed's
@@ -525,8 +536,10 @@ def look_through_value(ticker: str, end_date: str, *,
                        ebitda_by_division: Optional[dict] = None,
                        discount: Optional[float] = None,
                        net_debt: Optional[float] = None,
-                       scenario_toggles: Optional[dict] = None) -> Optional[dict]:
-    """Sum the parts and apply the holding-company discount.
+                       scenario_toggles: Optional[dict] = None,
+                       template: Optional[dict] = None) -> Optional[dict]:
+    """Sum the parts and apply the holding-company discount. `template` values a candidate template instead of the
+    live one (the steward's holdco refresh compares before and after on the same prices).
 
     Discounts compose in one direction only: a division's own `discount_pct`
     is applied to that part, and the template's `holdco_discount` is applied
@@ -539,7 +552,7 @@ def look_through_value(ticker: str, end_date: str, *,
     a missing division silently valued at nil is the failure mode that makes a
     SOTP look conservative while being wrong.
     """
-    tpl = template_for(ticker)
+    tpl = template if template is not None else template_for(ticker)
     if not tpl:
         return None
     _FX_FALLBACK_SEEN.clear()
@@ -689,7 +702,8 @@ def value_per_share(ticker: str, end_date: str, shares: float, *,
                     ebitda_by_division: Optional[dict] = None,
                     net_debt: Optional[float] = None,
                     scenario_toggles: Optional[dict] = None,
-                    detail: Optional[dict] = None) -> Optional[float]:
+                    detail: Optional[dict] = None,
+                    template: Optional[dict] = None) -> Optional[float]:
     """Look-through NAV per share, or None when the SOTP does not complete.
 
     A partial look-through is NOT returned. Skipping a division does not make
@@ -705,7 +719,7 @@ def value_per_share(ticker: str, end_date: str, shares: float, *,
     # the TEMPLATE currency. They only differ for a dual-listed company on one
     # template -- 09888.HK trades in HKD against Baidu's USD template -- where
     # subtracting HKD from USD overstated the HK line's NAV 3.6x.
-    tpl = template_for(ticker) or {}
+    tpl = (template if template is not None else template_for(ticker)) or {}
     rep_ccy = (tpl.get("currency") or currency_of(ticker)).upper()
     if isinstance(net_debt, (int, float)) and to_currency and to_currency.upper() != rep_ccy:
         _nd_rate = _fx(to_currency.upper(), rep_ccy)
@@ -715,7 +729,8 @@ def value_per_share(ticker: str, end_date: str, shares: float, *,
     res = look_through_value(ticker, end_date,
                              ebitda_by_division=ebitda_by_division,
                              net_debt=net_debt,
-                             scenario_toggles=scenario_toggles)
+                             scenario_toggles=scenario_toggles,
+                             template=template)
     if not res or not res.get("complete"):
         return None
     nav = res.get("net_asset_value")
