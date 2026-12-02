@@ -2033,3 +2033,37 @@ async def filing_watch_poll(request: Request, secret: str = ""):
     from app.backend.services import filing_watcher as fw
     res = await fw.run_poll()
     return {k: v for k, v in res.items() if k != "_new_events"}
+
+
+# ── Owner review holds (owner, 2026-12-02) ──────────────────────────────────
+
+@router.get("/admin/review-holds")
+async def review_holds_list(request: Request, secret: str = ""):
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from app.backend.services import review_holds as rh
+    return {"active": await asyncio.to_thread(rh.list_active)}
+
+
+@router.post("/admin/review-holds/{ticker}")
+async def review_holds_place(request: Request, ticker: str, secret: str = "", reason: str = ""):
+    """Put a ticker Under Review: its reports withhold the rating and target on read until the hold is lifted."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    if len(reason.strip()) < 20:
+        raise HTTPException(status_code=400, detail="a hold needs a customer-readable reason (20+ characters)")
+    import asyncio
+    from app.backend.services import review_holds as rh
+    return await asyncio.to_thread(rh.place, ticker, reason)
+
+
+@router.post("/admin/review-holds/{ticker}/lift")
+async def review_holds_lift(request: Request, ticker: str, secret: str = "", note: str = ""):
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from app.backend.services import review_holds as rh
+    if not await asyncio.to_thread(rh.lift, ticker, note or "lifted"):
+        raise HTTPException(status_code=404, detail=f"no active hold on {ticker}")
+    return {"ticker": ticker.upper(), "active": False}

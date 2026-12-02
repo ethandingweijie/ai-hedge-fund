@@ -1196,6 +1196,12 @@ def get_run_result(run_id: str, user_id: int = None, apply_overrides: bool = Tru
             _fw.attach_to_payload(_payload, row["run_at"])
         except Exception as _fw_exc:  # noqa: BLE001
             logger.info("filing watch attach failed for %s: %s", run_id, _fw_exc)
+        # Owner, 2026-12-02: an owner review hold withdraws the rating and target on read (protective; never a number).
+        try:
+            from app.backend.services import review_holds as _rh
+            _rh.attach(_payload)
+        except Exception as _rh_exc:  # noqa: BLE001
+            logger.warning("review hold attach failed for %s: %s", run_id, _rh_exc)
         return _sanitize_floats(_payload)
 
     # ── 2. Try reconstructing from CLI archive tables ─────────────────────
