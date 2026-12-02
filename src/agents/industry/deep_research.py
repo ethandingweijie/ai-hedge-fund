@@ -752,13 +752,27 @@ def _run_qwen_responses_search(client, model_name: str, system: str, user: str,
         extra_body=extra or None,
         stream=True,
     )
-    final, n_live, chars, last = None, 0, 0, time.time()
+    final, chars, last = None, 0, time.time()
+    seen_calls: set = set()          # one search = one item_id; "searching" can fire more than once per call
     for ev in stream:
         et = getattr(ev, "type", "")
         if et == "response.web_search_call.searching":
-            n_live += 1
-            progress.update_status(agent_id, ticker, f"Web search {n_live}/{MAX_SEARCHES}...")
+            key = getattr(ev, "item_id", None) or f"idx:{getattr(ev, 'output_index', len(seen_calls))}"
+            if key not in seen_calls:
+                seen_calls.add(key)
+                progress.update_status(agent_id, ticker, f"Web search {len(seen_calls)}...")
             last = time.time()
+        elif et == "response.output_item.done":
+            # The trail shows what was searched (owner, 2026-12-02): thinking is off on the flash search tier,
+            # so the queries are the visible reasoning.
+            item = getattr(ev, "item", None)
+            if getattr(item, "type", "") == "web_search_call":
+                action = getattr(item, "action", None)
+                a = action.model_dump() if hasattr(action, "model_dump") else (action or {})
+                qs = [q for q in (a.get("queries") or [a.get("query")]) if q] if isinstance(a, dict) else []
+                if qs:
+                    progress.update_status(agent_id, ticker, f"Searched: {'; '.join(str(q) for q in qs)[:140]}")
+                    last = time.time()
         elif et == "response.output_text.delta":
             chars += len(getattr(ev, "delta", "") or "")
             if time.time() - last > 15:
