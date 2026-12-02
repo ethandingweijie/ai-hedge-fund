@@ -212,6 +212,33 @@ def _non_operating_ratio(rows: list[dict]) -> float:
     return max(-0.5, min(0.5, median(vals))) if vals else 0.0
 
 
+def bridge_consolidated_basis_enabled() -> bool:
+    """Owner, 2026-12-02 (Singtel): BRIDGE_CONSOLIDATED_BASIS=off restores reading EPS net of only the CARRIED
+    non-operating income (the pre-fix double count when the stakes are in the equity bridge)."""
+    import os
+    return os.environ.get("BRIDGE_CONSOLIDATED_BASIS", "on").strip().lower() not in ("0", "off", "false", "no")
+
+
+def nonop_ratio_in_eps(hist: dict) -> float:
+    """The recurring income below EBIT that reported / guided EPS CONTAINS (associates' share of profit, investment
+    income) -- stripped whenever EPS is turned back into an operating margin. Owner, 2026-12-02 (Singtel): this is
+    not the same as what the forecast CARRIES (`non_operating_ratio_used`, 0 when the stakes are in the equity
+    bridge): reading EPS net of only the carried income put the associates' profits inside the EBIT margin (7.9% ->
+    25.1%) while the bridge added the stakes again at market."""
+    if not bridge_consolidated_basis_enabled():
+        return float(hist.get("non_operating_ratio_used") or 0.0)
+    nor = float(hist.get("non_operating_ratio") or 0.0)
+    return nor if nor > 0 else float(hist.get("non_operating_ratio_used") or 0.0)
+
+
+def income_valued_elsewhere_ratio(hist: dict) -> float:
+    """Non-operating income per unit of revenue that EPS contains but the forecast does NOT carry because the holdings
+    that earn it are valued elsewhere (equity bridge / net debt). 0 when nothing is valued elsewhere."""
+    if not bridge_consolidated_basis_enabled():
+        return 0.0
+    return max(nonop_ratio_in_eps(hist) - float(hist.get("non_operating_ratio_used") or 0.0), 0.0)
+
+
 def with_non_operating_decision(hist: dict, holdings_netted: bool) -> dict:
     """hist plus `non_operating_ratio_used`: the recurring income below EBIT the forecast carries (0 when the
     holdings that earn it are already cash in net debt, or when it is a loss)."""
@@ -466,6 +493,13 @@ def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_grow
                              "street_supports": bool(_supported), "eps_supports": bool(_eps_supports)}
     _off_basis = _gap is not None and not (_supported or _eps_supports) and (
         abs(_gap) > 0.05 or (abs(_gap) > 0.03 and isinstance(_st, (int, float))))
+    # Owner, 2026-12-02 (Singtel): when the holdings that earn the income below EBIT are valued elsewhere (equity
+    # bridge), a research margin far ABOVE the consolidated history is on a proportionate basis; the street's and the
+    # EPS's "support" is on that same basis (both include the associates), so it is rebased all the same.
+    if (_gap is not None and _gap > 0.05 and income_valued_elsewhere_ratio(hist) > 0
+            and (_supported or _eps_supports)):
+        _off_basis = True
+        out["margin_support"]["proportionate_basis"] = True
     if _gap is not None and not (_MARGIN_BOUNDS[0] <= float(_m1) <= _MARGIN_BOUNDS[1]):
         _off_basis = True                                  # sanity bound: no support carries an impossible margin
     if (mT is not None and _ebitda_basis and _off_basis
@@ -490,7 +524,7 @@ def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_grow
     out["net_income_T_from_margin"] = ni_T_from_ebit
     # Owner, 2026-11-25: guided EPS carries the recurring income below EBIT (associates, investment income), which
     # the forecast now carries as its own line, so the EBIT that EPS implies excludes it: NI = (EBIT - i)(1-t) + NOI.
-    _nonop_T = float(hist.get("non_operating_ratio_used") or 0.0) * float(revT or 0.0)
+    _nonop_T = nonop_ratio_in_eps(hist) * float(revT or 0.0)
     if ni_T_from_eps is not None and ebit_T is not None and ebit_T - interest > 0:
         implied_tax = 1.0 - (ni_T_from_eps - _nonop_T) / (ebit_T - interest)
         out["implied_tax_rate"] = implied_tax
@@ -508,6 +542,14 @@ def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_grow
             out["flags"].append(f"Guided EPS implies an EBIT margin of {out['eps_margin_implausible']:.1%} against "
                                 f"{float(hist.get('ebit_margin') or 0.0):.1%} trailing: not on the model's share basis (ADS, units or "
                                 f"currency), so it does not set the margin ({mT:.1%} stands)")
+        elif not (0.0 <= implied_tax <= 0.45) and income_valued_elsewhere_ratio(hist) > 0:
+            # Owner, 2026-12-02 (Singtel): a holding company's EPS is mostly the income of stakes the bridge values at
+            # market (associates); it cannot set the CONSOLIDATED operating margin -- taking it put 20.2% against 7.9%
+            # and valued the associates twice. The margin stands.
+            out["eps_margin_holdings"] = True
+            out["flags"].append(f"Guided EPS includes the income of holdings valued in the equity bridge (implied "
+                                f"tax-and-non-operating take {implied_tax:.0%}): it does not set the consolidated "
+                                f"margin ({mT:.1%} stands)")
         elif not (0.0 <= implied_tax <= 0.45):
             # Owner, 2026-10-04 (plan EN3): flagged AND resolved. Guided EPS is the endpoint management and
             # the street both state, and it carries the share count; the margin that delivers it at the
@@ -520,8 +562,9 @@ def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_grow
             out["flags"].append(f"Guided EPS and guided margin are not compatible: they imply a {implied_tax:.0%} tax-and-non-operating take "
                                 f"(history {tax:.0%}); the forecast takes the EBIT margin guided EPS implies "
                                 f"({out['margin_T_guided']:.1%}, not {mT:.1%})")
-    if ni_T_from_eps is not None and ebit_T is None:
-        # back-solve the EBIT the EPS needs at the history's tax and interest
+    if ni_T_from_eps is not None and ebit_T is None and income_valued_elsewhere_ratio(hist) <= 0:
+        # back-solve the EBIT the EPS needs at the history's tax and interest (not for a holdco whose EPS is mostly
+        # the income of stakes valued in the bridge -- owner, 2026-12-02, Singtel)
         _ebit_eps = (ni_T_from_eps - _nonop_T) / (1.0 - tax) + interest
         if _eps_margin_plausible(_ebit_eps, revT, hist):
             out["ebit_T_implied"] = _ebit_eps
@@ -547,7 +590,7 @@ def _eps_implied_ebit_margin(eps: Optional[float], rev: Optional[float], hist: d
     tax = hist.get("tax_rate")
     if eps is None or eps <= 0 or not rev or rev <= 0 or not shares or not isinstance(tax, (int, float)) or tax >= 1.0:
         return None
-    nonop = float(hist.get("non_operating_ratio_used") or 0.0) * float(rev)
+    nonop = nonop_ratio_in_eps(hist) * float(rev)
     ebit = (float(eps) * float(shares) - nonop) / (1.0 - float(tax)) + float(hist.get("interest") or 0.0)
     return ebit / float(rev)
 
@@ -914,7 +957,10 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
     # share-count integrity: the EPS endpoint implies a share count; the buyback that gets there
     inv: list[dict] = []
     if epsT is not None and rows[T - 1]["net_income"] and epsT > 0:
-        implied_shares = rows[T - 1]["net_income"] / epsT
+        # Owner, 2026-12-02 (Singtel): guided EPS contains the income of holdings the model values elsewhere (equity
+        # bridge); compare like with like, or the gap reads as a buyback the company never planned.
+        _ni_eps_basis = rows[T - 1]["net_income"] + income_valued_elsewhere_ratio(hist) * rows[T - 1]["revenue"]
+        implied_shares = _ni_eps_basis / epsT
         d_sh = float(shares) - implied_shares
         price = spot if (spot and spot > 0) else None
         need = d_sh * price if (price and d_sh > 0) else None

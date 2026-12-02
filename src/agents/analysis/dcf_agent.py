@@ -5072,6 +5072,29 @@ def _street_basis_guard(fwd_sc: Optional[dict], scenario: str, decided: Optional
     leg = _STREET_BASIS_LEGS.get(metric, metric)
     lab = {"eps": "EPS", "ebitda": "EBITDA", "revenue": "revenue", "ebit": "EBIT"}.get(metric, metric)
     flag = None
+    # Owner, 2026-12-02 (Singtel): with the equity-accounted stakes in the equity bridge, a street EBITDA / EBIT far
+    # ABOVE the consolidated figure (last year's, grown at the base growth) includes the associates' share
+    # (proportionate basis). Pricing it AND adding the stakes at market counts them twice: the leg prices the
+    # consolidated figure, in every scenario.
+    _ref = _consolidated_reference(metric) if metric in ("ebitda", "ebit") else None
+    if (decided is None and scenario == "base" and _ref and isinstance(cons, (int, float))
+            and float(cons) > _ref * _PROPORTIONATE_BASIS_RATIO and _bridge_stakes_active()):
+        from src.agents.analysis.guidance_forecast import bridge_consolidated_basis_enabled as _bcb
+        if _bcb():
+            decided = "consolidated"
+            flag = (f"{leg} on the consolidated {lab} {_ref / 1e9:,.2f}bn (last year's, grown at the base growth), not "
+                    f"consensus {float(cons) / 1e9:,.2f}bn ({float(cons) / _ref:.1f}x): the equity-accounted stakes are in "
+                    f"the equity bridge, and a street {lab} that far above the consolidated figure includes the "
+                    "associates' share (proportionate basis); pricing it would count the stakes twice")
+    if decided == "consolidated":
+        if not _ref or not isinstance(fwd_sc.get(metric), dict):
+            return fwd_sc, decided, flag
+        out = {k: dict(v) if isinstance(v, dict) else v for k, v in fwd_sc.items()}
+        out[metric][scenario] = float(_ref)
+        out.setdefault("_source", {})
+        out["_source"][metric] = dict(out["_source"].get(metric) or {})
+        out["_source"][metric][scenario] = f"consolidated {lab} (last year's, grown at the base growth; street figure is proportionate)"
+        return out, decided, flag
     if decided is None and scenario == "base":
         _enough = (analyst_count or 0) >= _EPS_BASIS_MIN_ANALYSTS
         _num = isinstance(cons, (int, float)) and isinstance(cur, (int, float))
@@ -5096,6 +5119,27 @@ def _street_basis_guard(fwd_sc: Optional[dict], scenario: str, decided: Optional
         out["_source"][metric][scenario] = f"consensus {lab}, street basis (guidance-derived {lab} on another basis)"
         return out, decided, flag
     return fwd_sc, decided, flag
+
+
+#: Street EBITDA / EBIT above the consolidated figure by more than this, with the stakes bridged, is proportionate.
+_PROPORTIONATE_BASIS_RATIO = 1.5
+
+
+#: Per ticker (set beside the bridge): consolidated forward EBITDA / EBIT = last audited year x (1 + base growth).
+import contextvars as _contextvars  # noqa: E402 -- also imported further down for the leg trace
+_CONSOLIDATED_FWD: "_contextvars.ContextVar[Optional[dict]]" = _contextvars.ContextVar("_CONSOLIDATED_FWD", default=None)
+
+
+def _consolidated_reference(metric: str) -> Optional[float]:
+    v = (_CONSOLIDATED_FWD.get() or {}).get(metric)
+    return float(v) if isinstance(v, (int, float)) and v > 0 else None
+
+
+def _bridge_stakes_active() -> bool:
+    try:
+        return float(_BRIDGE_NON_OPERATING_ASSETS.get()) > 0
+    except Exception:                                      # noqa: BLE001
+        return False
 
 
 def _eps_street_basis_guard(fwd_sc: Optional[dict], scenario: str, decided: Optional[bool],
@@ -14023,6 +14067,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
     for ticker in tickers:
         # D2 (owner, 2026-11-27): no stake carries over from the previous ticker's bridge.
         _BRIDGE_NON_OPERATING_ASSETS.set(0.0)
+        _CONSOLIDATED_FWD.set(None)
         _PEER_EV_BASIS.set(None)
         _bridge_stakes: Optional[dict] = None
         # Resolve per-ticker sector so WACC, TGR, and FCF floor reflect the correct industry
@@ -17623,6 +17668,13 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                               "declined": "long-term investments already counted as cash in net debt"}
         if _bridge_stakes and float(_bridge_stakes.get("value") or 0.0) > 0:
             _BRIDGE_NON_OPERATING_ASSETS.set(float(_bridge_stakes["value"]))
+            try:                                           # owner, 2026-12-02 (Singtel): the consolidated forward basis
+                _g_cf = float(growth_base or 0.0)
+                _CONSOLIDATED_FWD.set({k: float(v) * (1.0 + _g_cf) for k, v in
+                                       (("ebitda", most_recent.get("ebitda")), ("ebit", most_recent.get("ebit") or most_recent.get("operating_income")))
+                                       if isinstance(v, (int, float)) and v > 0})
+            except Exception:                              # noqa: BLE001
+                _CONSOLIDATED_FWD.set(None)
             ticker_forward_flags.append(
                 f"Equity-accounted stakes in the equity bridge (owner, 2026-11-27): "
                 f"{float(_bridge_stakes['gross_value']) / 1e9:,.2f}bn at market less a "
