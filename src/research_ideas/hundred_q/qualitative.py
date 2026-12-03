@@ -48,6 +48,7 @@ from src.research_ideas.complacency.evidence_sources import (
 )
 from src.research_ideas.hundred_q import storage
 from src.research_ideas.hundred_q.schemas import QualEvidence, QuestionAnswer
+from src.research_ideas.hundred_q.scoring import gate_qual_answer
 
 logger = logging.getLogger(__name__)
 
@@ -78,7 +79,7 @@ You are a fundamental research analyst answering ONE yes/no due-diligence questi
 
 STRICT RULES:
 1. Use ONLY the evidence provided. Do NOT invent facts not present in the evidence.
-2. If the evidence is insufficient to answer confidently, set answer=false and confidence < 0.4 — do not guess.
+2. If the evidence is insufficient to answer confidently, set confidence < 0.4 — do not guess. A low-confidence answer is shown as "not enough evidence" and is not scored.
 3. Every evidence quote must be VERBATIM (copied from the provided text), <= 300 chars.
 4. Be conservative: if the evidence is mixed or weak, prefer answer=false with a summary explaining the ambiguity.
 5. A single high-quality source (10-K, DEF 14A, official press release) is sufficient if it directly addresses the question.
@@ -493,14 +494,28 @@ _QUAL_INDICATORS: dict[str, dict] = {
 }
 
 
+def rubric_for(question_id: str) -> Optional[str]:
+    """The scale a qualitative question is judged on (its rubric, or the
+    question it reuses)."""
+    qdef = _QUAL_INDICATORS.get(question_id) or {}
+    if "alias_of" in qdef:
+        return rubric_for(qdef["alias_of"])
+    return qdef.get("rubric")
+
+
 def _answer_to_question_answer(question_id: str, cache_row: dict) -> QuestionAnswer:
     evidence_raw = json.loads(cache_row.get("evidence_json") or "[]")
+    model_answer = None if cache_row.get("answer") is None else bool(cache_row["answer"])
+    answer, state = gate_qual_answer(model_answer, cache_row.get("confidence"))
     return QuestionAnswer(
         question_id=question_id,
         pillar=cache_row["pillar"],
         label=_QUAL_INDICATORS.get(question_id, {}).get("label", question_id),
         q_type="qual",
-        answer=None if cache_row.get("answer") is None else bool(cache_row["answer"]),
+        answer=answer,
+        answer_state=state,
+        model_answer=model_answer,
+        rubric=rubric_for(question_id),
         source=f"llm_{cache_row.get('model_used', 'unknown')}",
         evaluated_at=cache_row.get("last_evaluated_at"),
         confidence=cache_row.get("confidence"),
@@ -581,9 +596,11 @@ def assess_qualitative_pillar(
             model_used=QUAL_MODEL_NAME, cost_usd=cost, triggered_by=triggered_by,
         )
 
+        scored, state = gate_qual_answer(answer, confidence)
         results[qid] = QuestionAnswer(
             question_id=qid, pillar=qdef["pillar"], label=qdef["label"], q_type="qual",
-            answer=answer, source=f"llm_{QUAL_MODEL_NAME}", evaluated_at=now_iso,
+            answer=scored, answer_state=state, model_answer=answer, rubric=rubric_for(qid),
+            source=f"llm_{QUAL_MODEL_NAME}", evaluated_at=now_iso,
             confidence=confidence, evidence=[QualEvidence(**e) for e in evidence],
             threshold_desc=summary,
         )
@@ -605,14 +622,15 @@ def assess_qualitative_pillar(
 
         evidence_dicts = [e.model_dump() for e in target_qa.evidence]
         storage.set_qual_answer(
-            ticker=ticker, question_id=qid, pillar=qdef["pillar"], answer=target_qa.answer,
+            ticker=ticker, question_id=qid, pillar=qdef["pillar"], answer=target_qa.model_answer,
             confidence=target_qa.confidence, summary=f"[alias of {target}] {target_qa.threshold_desc}",
             evidence_json=json.dumps(evidence_dicts), model_used=QUAL_MODEL_NAME, cost_usd=0.0,
             triggered_by=f"alias_of:{target}",
         )
         results[qid] = QuestionAnswer(
             question_id=qid, pillar=qdef["pillar"], label=qdef["label"], q_type="qual",
-            answer=target_qa.answer, source=target_qa.source, evaluated_at=target_qa.evaluated_at,
+            answer=target_qa.answer, answer_state=target_qa.answer_state, model_answer=target_qa.model_answer,
+            rubric=rubric_for(qid), source=target_qa.source, evaluated_at=target_qa.evaluated_at,
             confidence=target_qa.confidence, evidence=target_qa.evidence,
             threshold_desc=f"[alias of {target}] {target_qa.threshold_desc}",
         )

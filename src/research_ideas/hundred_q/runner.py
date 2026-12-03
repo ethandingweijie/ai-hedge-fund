@@ -33,7 +33,7 @@ from src.research_ideas.hundred_q import qualitative, storage
 from src.research_ideas.hundred_q.data_fetch import HundredQBundle, fetch_ticker_bundle
 from src.research_ideas.hundred_q.questions_registry import REGISTRY, TRIGGER_TO_QUESTIONS
 from src.research_ideas.hundred_q.schemas import HundredQCohortResult, HundredQTickerResult, QuestionAnswer
-from src.research_ideas.hundred_q.scoring import aggregate_answers, score_bundle, tier_for
+from src.research_ideas.hundred_q.scoring import aggregate_answers, quant_state, score_bundle, tier_for
 from src.research_ideas.hundred_q.universe import get_ticker_metadata, list_tickers
 
 logger = logging.getLogger(__name__)
@@ -92,9 +92,32 @@ def _fetch_all(tickers: list[str], max_workers: int) -> dict[str, HundredQBundle
     return bundles
 
 
+def _with_cached_qual(result: HundredQTickerResult) -> HundredQTickerResult:
+    """Fold the ticker's cached qualitative answers into a fresh quant
+    result, so the weekly batch writes the same quant+qual composite the
+    ticker view shows. Before P2-8 the batch wrote a quant-only composite
+    and tier, and the list and the drawer disagreed."""
+    try:
+        qual_rows = storage.get_qual_cache(result.ticker)
+    except Exception as exc:
+        logger.warning("hundred_q: qual cache read failed for %s — %s", result.ticker, exc)
+        return result
+    if not qual_rows:
+        return result
+    qual = [qualitative._answer_to_question_answer(qid, row) for qid, row in qual_rows.items()]
+    ledger = [qa for qa in result.question_ledger if qa.q_type == "quant"] + qual
+    agg = aggregate_answers(ledger)
+    result.question_ledger = ledger
+    result.pillar_scores = agg["pillar_scores"]
+    result.qual_composite_pct = aggregate_answers(qual)["composite_pct"]
+    result.composite_pct = agg["composite_pct"]
+    result.tier = tier_for(agg["composite_pct"])
+    return result
+
+
 def score_ticker_quant_only(bundle: HundredQBundle, ctx: dict) -> HundredQTickerResult:
     scored = score_bundle(bundle, ctx)
-    composite = scored["quant_composite_pct"]   # Phase 0: no qual layer yet, composite == quant
+    composite = scored["quant_composite_pct"]   # quant only; run_full_quant_batch folds cached qual in
     return HundredQTickerResult(
         ticker=bundle.ticker,
         name=bundle.name,
@@ -131,7 +154,7 @@ def run_full_quant_batch(
         if bundle is None:
             failed.append({"ticker": ticker, "reason": "fetch_failed"})
             continue
-        results.append(score_ticker_quant_only(bundle, ctx))
+        results.append(_with_cached_qual(score_ticker_quant_only(bundle, ctx)))
 
     results.sort(key=lambda r: (-(r.composite_pct or -1.0), r.ticker))
     for i, r in enumerate(results, 1):
@@ -182,10 +205,12 @@ def assemble_full_ticker_result(ticker: str) -> HundredQTickerResult | None:
 
     for qid, row in quant_rows.items():
         qdef = REGISTRY.get(qid)
+        answer = None if row["answer"] is None else bool(row["answer"])
         ledger.append(QuestionAnswer(
             question_id=qid, pillar=row["pillar"], label=qdef.label if qdef else qid,
-            q_type="quant", answer=None if row["answer"] is None else bool(row["answer"]),
+            q_type="quant", answer=answer, answer_state=quant_state(answer),
             raw_value=row["raw_value"], source=row["source"], evaluated_at=row["evaluated_at"],
+            threshold_desc=(qdef.threshold_desc or qdef.deferred_reason) if qdef else None,
         ))
     for qid, row in qual_rows.items():
         ledger.append(qualitative._answer_to_question_answer(qid, row))

@@ -16,7 +16,7 @@ from typing import Optional
 
 from src.research_ideas.hundred_q.data_fetch import HundredQBundle
 from src.research_ideas.hundred_q.questions_registry import REGISTRY
-from src.research_ideas.hundred_q.schemas import PILLAR_LABELS, PillarScore, QuestionAnswer
+from src.research_ideas.hundred_q.schemas import PILLAR_LABELS, QUAL_MIN_CONFIDENCE, PillarScore, QuestionAnswer
 
 
 def aggregate_answers(ledger: list[QuestionAnswer]) -> dict:
@@ -30,10 +30,15 @@ def aggregate_answers(ledger: list[QuestionAnswer]) -> dict:
     """
     per_pillar_answered: dict[str, int] = {}
     per_pillar_yes: dict[str, int] = {}
+    per_pillar_insufficient: dict[str, int] = {}
+    per_pillar_total: dict[str, int] = {}
     total_answered = 0
     total_yes = 0
 
     for qa in ledger:
+        per_pillar_total[qa.pillar] = per_pillar_total.get(qa.pillar, 0) + 1
+        if qa.answer_state == "insufficient":
+            per_pillar_insufficient[qa.pillar] = per_pillar_insufficient.get(qa.pillar, 0) + 1
         if qa.answer is None:
             continue
         per_pillar_answered[qa.pillar] = per_pillar_answered.get(qa.pillar, 0) + 1
@@ -51,11 +56,29 @@ def aggregate_answers(ledger: list[QuestionAnswer]) -> dict:
             label=label,
             questions_answered=answered,
             questions_yes=yes,
+            questions_insufficient=per_pillar_insufficient.get(pillar_id, 0),
+            questions_total=per_pillar_total.get(pillar_id, 0),
             pillar_pct=(yes / answered) if answered else None,
         ))
 
     composite_pct: Optional[float] = (total_yes / total_answered) if total_answered else None
     return {"pillar_scores": pillar_scores, "composite_pct": composite_pct}
+
+
+def quant_state(answer: Optional[bool]) -> str:
+    if answer is None:
+        return "unavailable"
+    return "yes" if answer else "no"
+
+
+def gate_qual_answer(answer: Optional[bool], confidence: Optional[float]) -> tuple[Optional[bool], str]:
+    """The qualitative scoring scale: (scored answer, state). A model answer
+    below QUAL_MIN_CONFIDENCE is "insufficient" and scores as None."""
+    if answer is None:
+        return None, "unavailable"
+    if confidence is None or confidence < QUAL_MIN_CONFIDENCE:
+        return None, "insufficient"
+    return answer, ("yes" if answer else "no")
 
 
 def score_bundle(bundle: HundredQBundle, ctx: dict) -> dict:
@@ -80,6 +103,7 @@ def score_bundle(bundle: HundredQBundle, ctx: dict) -> dict:
                 label=qdef.label,
                 q_type="quant",
                 answer=None,
+                answer_state="unavailable",
                 source="data_unavailable",
                 threshold_desc=qdef.deferred_reason,
                 evaluated_at=now_iso,
@@ -97,6 +121,7 @@ def score_bundle(bundle: HundredQBundle, ctx: dict) -> dict:
             label=qdef.label,
             q_type="quant",
             answer=answer,
+            answer_state=quant_state(answer),
             raw_value=raw_value,
             threshold_desc=qdef.threshold_desc or None,
             source="fmp_edgar_derived",

@@ -10,6 +10,13 @@ by the reference material). `answered_questions` excludes any question
 whose answer is None (data_unavailable).
 
 Tiers: Active Pass >= 0.65, On-Deck 0.55-0.649, Cool-off < 0.55.
+
+Scoring scale (P2-8, owner 2026-12-04): a qualitative answer only counts
+when the model's confidence is at least QUAL_MIN_CONFIDENCE. Below that it
+is "not enough evidence" — kept for display (model_answer) but left out of
+every score, the same as a quant question with no data. Before this, the
+prompt told the model to answer "no" when evidence was thin, so most
+qualitative "no"s meant "couldn't tell".
 """
 from __future__ import annotations
 
@@ -23,6 +30,10 @@ from src.research_ideas.complacency.schemas import QualEvidence, QualIndicatorSc
 
 Tier = Literal["active_pass", "on_deck", "cooloff", "not_evaluated"]
 QuestionType = Literal["quant", "qual"]
+AnswerState = Literal["yes", "no", "insufficient", "unavailable"]
+
+# Qualitative answers below this confidence are "not enough evidence".
+QUAL_MIN_CONFIDENCE = 0.4
 
 PILLAR_IDS = ("P1", "P2", "P3", "P4", "P5", "P6")
 PILLAR_LABELS: dict[str, str] = {
@@ -49,6 +60,12 @@ class QuestionAnswer(BaseModel):
     # Qualitative-only enrichment (unused in Phase 0)
     confidence: Optional[float] = None
     evidence: list[QualEvidence] = Field(default_factory=list)
+    # Scoring scale (P2-8): yes / no / insufficient (qual, low confidence) /
+    # unavailable (no data or the call failed). model_answer keeps the
+    # model's lean when the answer was set aside as insufficient.
+    answer_state: Optional[AnswerState] = None
+    model_answer: Optional[bool] = None
+    rubric: Optional[str] = None
 
 
 class PillarScore(BaseModel):
@@ -56,6 +73,8 @@ class PillarScore(BaseModel):
     label: str
     questions_answered: int = 0
     questions_yes: int = 0
+    questions_insufficient: int = 0      # qual answers set aside as not enough evidence
+    questions_total: int = 0             # every question in the ledger for this pillar
     pillar_pct: Optional[float] = None   # None if nothing answered in this pillar
 
 
@@ -94,6 +113,8 @@ class HundredQCohortResult(BaseModel):
 __all__ = [
     "Tier",
     "QuestionType",
+    "AnswerState",
+    "QUAL_MIN_CONFIDENCE",
     "PILLAR_IDS",
     "PILLAR_LABELS",
     "QuestionAnswer",

@@ -202,7 +202,8 @@ def _save_ticker_result(run_id: str, result: HundredQTickerResult) -> None:
             tier                = excluded.tier,
             composite_pct       = excluded.composite_pct,
             quant_composite_pct = excluded.quant_composite_pct,
-            qual_composite_pct  = COALESCE(excluded.qual_composite_pct, hq_watchlist.qual_composite_pct),
+            qual_composite_pct  = CASE WHEN ? THEN excluded.qual_composite_pct
+                                       ELSE COALESCE(excluded.qual_composite_pct, hq_watchlist.qual_composite_pct) END,
             entered_tier_at     = CASE WHEN hq_watchlist.tier != excluded.tier THEN excluded.entered_tier_at ELSE hq_watchlist.entered_tier_at END,
             last_quant_run_at   = excluded.last_quant_run_at,
             last_full_eval_at   = excluded.last_full_eval_at,
@@ -212,6 +213,10 @@ def _save_ticker_result(run_id: str, result: HundredQTickerResult) -> None:
             result.ticker, result.name, result.sector, result.industry, result.tier,
             _sanitize_float(result.composite_pct), _sanitize_float(result.quant_composite_pct),
             _sanitize_float(result.qual_composite_pct), now_iso, now_iso, now_iso, run_id,
+            # A ledger that carries qualitative answers states the qual score,
+            # even when it is None (every answer set aside as not enough
+            # evidence); a quant-only ledger keeps the last known one.
+            any(qa.q_type == "qual" for qa in result.question_ledger),
         ],
     )
 
@@ -386,6 +391,11 @@ def set_qual_answer(
         )
 
 
+# Ledger rows written by the qualitative layer (source "llm_<model>"). Passed
+# as a parameter: a literal % in the SQL breaks psycopg's placeholder parsing.
+_LLM_SOURCE = "llm_%"
+
+
 def get_latest_quant_answers(ticker: str) -> dict[str, dict]:
     """Latest known answer per question_id for this ticker, across ALL
     past runs (not just one run_id) — the "current state" of the
@@ -405,14 +415,65 @@ def get_latest_quant_answers(ticker: str) -> dict[str, dict]:
             INNER JOIN (
                 SELECT question_id, MAX(evaluated_at) AS latest
                 FROM hq_question_ledger
-                WHERE ticker = ?
+                WHERE ticker = ? AND q_type = 'quant' AND COALESCE(source, '') NOT LIKE ?
                 GROUP BY question_id
             ) m ON l.question_id = m.question_id AND l.evaluated_at = m.latest
-            WHERE l.ticker = ?
+            WHERE l.ticker = ? AND l.q_type = 'quant' AND COALESCE(l.source, '') NOT LIKE ?
             """,
-            [ticker.upper(), ticker.upper()],
+            [ticker.upper(), _LLM_SOURCE, ticker.upper(), _LLM_SOURCE],
         )
+    # q_type filter (P2-8, 2026-12-04): save_run also writes the qualitative
+    # answers into the ledger as an audit copy. Without the filter they came
+    # back here as "quant" rows, ungated, so every qualitative answer was
+    # counted twice when a ticker was reassembled. Older rows carry the
+    # qualitative answer with q_type='quant' itself, so the model source is
+    # excluded as well.
     return {r["question_id"]: dict(r) for r in rows}
+
+
+def get_latest_quant_answers_bulk(tickers: list[str]) -> dict[str, dict[str, dict]]:
+    """get_latest_quant_answers for many tickers in one query:
+    {ticker: {question_id: row}}."""
+    _ensure_tables()
+    tickers = [t.upper() for t in tickers]
+    if not tickers:
+        return {}
+    ph = ",".join("?" * len(tickers))
+    rows = db.query(
+        f"""
+        SELECT l.ticker, l.question_id, l.pillar, l.answer
+        FROM hq_question_ledger l
+        INNER JOIN (
+            SELECT ticker, question_id, MAX(evaluated_at) AS latest
+            FROM hq_question_ledger
+            WHERE ticker IN ({ph}) AND q_type = 'quant' AND COALESCE(source, '') NOT LIKE ?
+            GROUP BY ticker, question_id
+        ) m ON l.ticker = m.ticker AND l.question_id = m.question_id AND l.evaluated_at = m.latest
+        WHERE l.q_type = 'quant' AND COALESCE(l.source, '') NOT LIKE ?
+        """,
+        [*tickers, _LLM_SOURCE, _LLM_SOURCE],
+    )
+    out: dict[str, dict[str, dict]] = {}
+    for r in rows:
+        out.setdefault(r["ticker"], {})[r["question_id"]] = dict(r)
+    return out
+
+
+def get_qual_cache_bulk(tickers: list[str]) -> dict[str, dict[str, dict]]:
+    """Qualitative cache rows for many tickers: {ticker: {question_id: row}}."""
+    _ensure_tables()
+    tickers = [t.upper() for t in tickers]
+    if not tickers:
+        return {}
+    ph = ",".join("?" * len(tickers))
+    rows = db.query(
+        f"SELECT ticker, question_id, pillar, answer, confidence FROM hq_qualitative_cache WHERE ticker IN ({ph})",
+        tickers,
+    )
+    out: dict[str, dict[str, dict]] = {}
+    for r in rows:
+        out.setdefault(r["ticker"], {})[r["question_id"]] = dict(r)
+    return out
 
 
 def get_stale_qual_question_ids(ticker: str, all_question_ids: list[str], max_age_days: int = 365) -> list[str]:

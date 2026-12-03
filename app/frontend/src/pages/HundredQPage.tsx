@@ -12,17 +12,22 @@
  * - Row click -> detail drawer: per-pillar rollup bars + the full
  *   question ledger (quant/qual badge, answer, evidence citation on hover).
  * - Refresh kicks off a background full quant-batch job and polls it.
+ * - P2-8 (owner 2026-12-04): the scoring scale is published ("How it's
+ *   scored"), qualitative answers below the confidence gate show as "Not
+ *   enough evidence" and are not scored, and Moat / Management are
+ *   sortable, filterable columns.
  */
 
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  getHundredQCohort, getHundredQTier, getHundredQTicker, getHundredQTickerHistory,
+  getHundredQCohort, getHundredQTier, getHundredQScale, getHundredQTicker, getHundredQTickerHistory,
   refreshHundredQ, pollHundredQJob, rescoreHundredQTicker,
   type HundredQCohortSummary, type HundredQWatchlistRow, type HundredQTickerResult,
   type HundredQTier, type HundredQTierHistoryRow, type HundredQQuestionAnswer,
+  type HundredQScale, type HundredQPillarRollup,
 } from '@/lib/api';
-import { ArrowLeft, RefreshCw, Loader2, X, Sparkles } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Loader2, X, Sparkles, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { rankTone } from '@/lib/semanticColors';
@@ -45,6 +50,39 @@ const TIER_TAB_CLS: Record<HundredQTier, string> = {
 
 function fmtPct(v: number | null | undefined): string {
   return v == null || Number.isNaN(v) ? '—' : `${(v * 100).toFixed(0)}%`;
+}
+
+type SortKey = 'composite' | 'quant' | 'qual' | 'moat' | 'mgmt';
+
+const SORT_LABEL: Record<SortKey, string> = {
+  composite: 'Composite', quant: 'Quant', qual: 'Qual', moat: 'Moat', mgmt: 'Management',
+};
+
+/** The judgement-heavy pillars the page shows as columns. */
+const PILLAR_COLUMNS: { key: 'moat' | 'mgmt'; pillar: string; label: string; title: string }[] = [
+  { key: 'moat', pillar: 'P3', label: 'Moat', title: 'Moat & Competitive Position: yes answers ÷ answered questions' },
+  { key: 'mgmt', pillar: 'P4', label: 'Management', title: 'Management & Governance: yes answers ÷ answered questions' },
+];
+
+const MIN_OPTIONS: { value: number | null; label: string }[] = [
+  { value: null, label: 'Any' },
+  { value: 0.5, label: '50%+' },
+  { value: 0.75, label: '75%+' },
+  { value: 1, label: '100%' },
+];
+
+function rollupOf(r: HundredQWatchlistRow, pillar: string): HundredQPillarRollup | undefined {
+  return r.pillars?.[pillar];
+}
+
+function sortValue(r: HundredQWatchlistRow, key: SortKey): number | null {
+  switch (key) {
+    case 'composite': return r.composite_pct;
+    case 'quant': return r.quant_composite_pct;
+    case 'qual': return r.qual_composite_pct;
+    case 'moat': return rollupOf(r, 'P3')?.pct ?? null;
+    case 'mgmt': return rollupOf(r, 'P4')?.pct ?? null;
+  }
 }
 
 function formatRunTime(iso: string | null | undefined): string {
@@ -75,6 +113,10 @@ export function HundredQPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedTicker, setSelectedTicker] = useState<string | null>(null);
+  const [sortKey, setSortKey] = useState<SortKey>('composite');
+  const [minMoat, setMinMoat] = useState<number | null>(null);
+  const [minMgmt, setMinMgmt] = useState<number | null>(null);
+  const [scaleOpen, setScaleOpen] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -117,10 +159,19 @@ export function HundredQPage() {
     }
   };
 
-  const rows = useMemo(
-    () => [...(rowsByTier[activeTier] ?? [])].sort((a, b) => (b.composite_pct ?? -1) - (a.composite_pct ?? -1)),
-    [rowsByTier, activeTier],
-  );
+  const tierRows = rowsByTier[activeTier] ?? [];
+  const rows = useMemo(() => {
+    const passes = (r: HundredQWatchlistRow, pillar: string, min: number | null) => {
+      if (min == null) return true;
+      const pct = rollupOf(r, pillar)?.pct;
+      return pct != null && pct >= min - 1e-9;
+    };
+    return tierRows
+      .filter((r) => passes(r, 'P3', minMoat) && passes(r, 'P4', minMgmt))
+      .sort((a, b) => (sortValue(b, sortKey) ?? -1) - (sortValue(a, sortKey) ?? -1)
+        || (b.composite_pct ?? -1) - (a.composite_pct ?? -1));
+  }, [tierRows, sortKey, minMoat, minMgmt]);
+  const filtering = minMoat != null || minMgmt != null;
 
   const tierCount = (t: HundredQTier) => cohort?.tier_counts?.[t] ?? 0;
 
@@ -185,15 +236,29 @@ export function HundredQPage() {
             ))}
           </div>
 
+          {/* Pillar filters */}
+          <div className="flex items-center gap-x-5 gap-y-2 mb-3 flex-wrap text-[13px]">
+            <MinFilter label="Moat" value={minMoat} onChange={setMinMoat} />
+            <MinFilter label="Management" value={minMgmt} onChange={setMinMgmt} />
+            {filtering && (
+              <span className="text-muted-foreground">
+                {rows.length} of {tierRows.length} shown · names with no answered questions in a filtered pillar are hidden
+              </span>
+            )}
+          </div>
+
           {/* Ranked table */}
           <div className="overflow-x-auto rounded-lg border border-border bg-card shadow-sm">
             <table className="w-full text-[14px]">
               <thead>
                 <tr className="border-b border-border bg-muted/50 text-xs uppercase tracking-wider text-foreground/70">
                   <th className="text-left px-4 py-3 font-bold">Ticker</th>
-                  <th className="text-right px-4 py-3 font-bold" title="Flat composite: yes / answered, quant+qual combined">Composite</th>
-                  <th className="text-right px-4 py-3 font-bold" title="Quant-only composite">Quant</th>
-                  <th className="text-right px-4 py-3 font-bold" title="Qualitative-only composite">Qual</th>
+                  <SortTh k="composite" sortKey={sortKey} onSort={setSortKey} title="Flat composite: yes ÷ answered, quant and qualitative together" />
+                  <SortTh k="quant" sortKey={sortKey} onSort={setSortKey} title="Quant-only composite" />
+                  <SortTh k="qual" sortKey={sortKey} onSort={setSortKey} title="Qualitative-only composite; answers with not enough evidence are left out" />
+                  {PILLAR_COLUMNS.map((c) => (
+                    <SortTh key={c.key} k={c.key} sortKey={sortKey} onSort={setSortKey} title={c.title} />
+                  ))}
                   <th className="text-left px-4 py-3 font-bold">Sector</th>
                   <th className="text-left px-4 py-3 font-bold">Entered tier</th>
                 </tr>
@@ -216,21 +281,26 @@ export function HundredQPage() {
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono text-[13px] text-foreground/80">{fmtPct(r.quant_composite_pct)}</td>
                     <td className="px-4 py-3.5 text-right font-mono text-[13px] text-foreground/80">{fmtPct(r.qual_composite_pct)}</td>
+                    {PILLAR_COLUMNS.map((c) => <PillarCell key={c.key} rollup={rollupOf(r, c.pillar)} />)}
                     <td className="px-4 py-3.5 text-[13px] text-muted-foreground">{r.sector ?? '—'}</td>
                     <td className="px-4 py-3.5 text-[12px] text-muted-foreground">{formatRunTime(r.entered_tier_at)}</td>
                   </tr>
                 ))}
                 {rows.length === 0 && (
-                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No names in {TIER_LABEL[activeTier]} this run.</td></tr>
+                  <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
+                    {filtering ? 'No names in this tier pass the filters.' : `No names in ${TIER_LABEL[activeTier]} this run.`}
+                  </td></tr>
                 )}
               </tbody>
             </table>
           </div>
 
           <p className="text-[12px] text-muted-foreground mt-3 leading-relaxed">
-            Composite = flat aggregation (yes answers / answered questions) across all ~90 auto-scored questions,
-            quant (deterministic FMP/EDGAR checks) and qual (DeepSeek-scored, event-triggered) combined — no pillar weighting.
+            Composite = yes answers ÷ answered questions, quant (FMP/EDGAR checks) and qualitative (model-judged from
+            filings and news) together, no pillar weighting. Qualitative answers with not enough evidence are left out.
           </p>
+
+          <ScalePanel open={scaleOpen} onToggle={() => setScaleOpen((v) => !v)} />
         </>
       )}
 
@@ -238,6 +308,152 @@ export function HundredQPage() {
         <TickerDrawer ticker={selectedTicker} onClose={() => setSelectedTicker(null)} onRescored={load} />
       )}
     </PageContainer>
+  );
+}
+
+
+// ─── Table pieces ───────────────────────────────────────────────────────────
+
+function SortTh({ k, sortKey, onSort, title }: { k: SortKey; sortKey: SortKey; onSort: (k: SortKey) => void; title: string }) {
+  const active = sortKey === k;
+  return (
+    <th className="text-right px-4 py-3 font-bold" title={title} aria-sort={active ? 'descending' : 'none'}>
+      <button
+        onClick={() => onSort(k)}
+        className={`inline-flex items-center gap-1 uppercase tracking-wider ${active ? 'text-foreground' : 'hover:text-foreground'}`}
+      >
+        {SORT_LABEL[k]}
+        <ChevronDown size={12} className={active ? 'opacity-100' : 'opacity-0'} />
+      </button>
+    </th>
+  );
+}
+
+function PillarCell({ rollup }: { rollup: HundredQPillarRollup | undefined }) {
+  if (!rollup || rollup.answered === 0) {
+    const set = rollup?.insufficient ?? 0;
+    return (
+      <td className="px-4 py-3.5 text-right font-mono text-[13px] text-muted-foreground"
+          title={set ? `${set} answer${set === 1 ? '' : 's'} with not enough evidence` : 'No answered questions'}>
+        —
+      </td>
+    );
+  }
+  const notes = [`${rollup.yes} yes of ${rollup.answered} answered`];
+  if (rollup.insufficient) notes.push(`${rollup.insufficient} not enough evidence`);
+  return (
+    <td className="px-4 py-3.5 text-right font-mono text-[13px] text-foreground/80" title={notes.join(' · ')}>
+      {fmtPct(rollup.pct)}
+      <span className="ml-1.5 text-[11px] text-muted-foreground">{rollup.yes}/{rollup.answered}</span>
+    </td>
+  );
+}
+
+function MinFilter({ label, value, onChange }: { label: string; value: number | null; onChange: (v: number | null) => void }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="font-semibold text-foreground">{label}</span>
+      <div className="flex items-center rounded-full border border-border overflow-hidden" role="group" aria-label={`${label} at least`}>
+        {MIN_OPTIONS.map((o) => (
+          <button
+            key={o.label}
+            onClick={() => onChange(o.value)}
+            aria-pressed={value === o.value}
+            className={`px-2.5 py-1 text-xs font-semibold ${value === o.value ? 'bg-foreground text-background' : 'text-foreground/80 hover:bg-muted'}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Scoring scale ──────────────────────────────────────────────────────────
+
+function ScalePanel({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const [scale, setScale] = useState<HundredQScale | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!open || scale) return;
+    getHundredQScale().then(setScale).catch(() => setFailed(true));
+  }, [open, scale]);
+
+  return (
+    <div className="mt-5 rounded-lg border border-border bg-card">
+      <button onClick={onToggle} aria-expanded={open} className="w-full flex items-center justify-between px-4 py-3 text-left">
+        <span className="text-[14px] font-semibold text-foreground">How it's scored</span>
+        <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="border-t border-border px-4 py-4 text-[13px]">
+          {!scale && !failed && <div className="text-muted-foreground"><Loader2 size={14} className="inline animate-spin mr-1.5" />Loading…</div>}
+          {failed && <div className="text-muted-foreground">Couldn't load the scale.</div>}
+          {scale && (
+            <>
+              <div className="grid gap-x-8 gap-y-1.5 sm:grid-cols-2 mb-4 text-foreground/90 leading-relaxed">
+                <div>
+                  <div className="font-semibold text-foreground mb-1">Each question</div>
+                  <ul className="space-y-0.5">
+                    {scale.method.answers.map((a) => (
+                      <li key={a.state}>
+                        <span className="font-semibold">{a.label}</span>
+                        {' — '}
+                        {a.scores == null ? 'left out of the score' : `counts ${a.scores}`}
+                        {a.state === 'insufficient' && ` (a qualitative answer with confidence below ${scale.method.qual_min_confidence.toFixed(1)})`}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <div className="font-semibold text-foreground mb-1">Scores and tiers</div>
+                  <ul className="space-y-0.5">
+                    <li>Composite and each pillar: {scale.method.composite}.</li>
+                    <li>Active Pass at {fmtPct(scale.method.tiers.active_pass)} or more, On-Deck from {fmtPct(scale.method.tiers.on_deck)}, Cool-off below.</li>
+                    <li>Qualitative questions are judged from filings, proxy statements and news, quoting the evidence.</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="space-y-3">
+                {scale.pillars.map((p) => (
+                  <details key={p.pillar} className="group rounded-md border border-border">
+                    <summary className="cursor-pointer list-none flex items-center justify-between px-3 py-2">
+                      <span className="font-semibold text-foreground">
+                        {p.label}
+                        {p.qualitative && <span className="ml-2 text-xs font-normal text-muted-foreground">mostly judgement</span>}
+                      </span>
+                      <span className="text-xs text-muted-foreground">{p.questions.length} questions</span>
+                    </summary>
+                    <ul className="border-t border-border divide-y divide-border/60">
+                      {p.questions.map((q) => (
+                        <li key={q.question_id} className="px-3 py-2">
+                          <div className="flex items-start justify-between gap-3">
+                            <span className="text-foreground">{q.label}</span>
+                            <span className="flex-shrink-0 text-[11px] uppercase tracking-wider text-muted-foreground">
+                              {q.q_type === 'qual' ? 'judged' : 'computed'}
+                            </span>
+                          </div>
+                          {q.scored ? (
+                            q.scale && q.scale !== q.label && (
+                              <div className="text-xs text-muted-foreground mt-0.5">
+                                {q.q_type === 'qual' ? 'Yes when: ' : 'Test: '}{q.scale.replace(/^Answer true only if /, '')}
+                              </div>
+                            )
+                          ) : (
+                            <div className="text-xs text-muted-foreground mt-0.5 italic">Not scored yet{q.not_scored_reason ? `: ${q.not_scored_reason}` : ''}</div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -362,7 +578,10 @@ function TickerDrawer({ ticker, onClose, onRescored }: { ticker: string; onClose
                     >
                       <span className="text-[13px] font-semibold text-foreground">{ps.label}</span>
                       <span className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground font-mono">{ps.questions_yes}/{ps.questions_answered}</span>
+                        <span className="text-xs text-muted-foreground font-mono" title={ps.questions_insufficient ? `${ps.questions_insufficient} not enough evidence` : undefined}>
+                          {ps.questions_yes}/{ps.questions_answered}
+                          {ps.questions_insufficient ? <span className="ml-1">· {ps.questions_insufficient} unclear</span> : null}
+                        </span>
                         <span className={`px-2 py-0.5 rounded-full text-xs font-bold font-mono ${compositeColor(pct)}`}>{fmtPct(pct)}</span>
                       </span>
                     </button>
@@ -405,8 +624,9 @@ function TickerDrawer({ ticker, onClose, onRescored }: { ticker: string; onClose
 
 function QuestionRow({ qa }: { qa: HundredQQuestionAnswer }) {
   const badgeCls = qa.q_type === 'qual' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground';
-  const answerGlyph = qa.answer == null ? '—' : qa.answer ? '✓' : '✗';
-  const answerCls = qa.answer == null ? 'text-muted-foreground' : qa.answer ? 'text-content-high' : 'text-content-high';
+  const insufficient = qa.answer_state === 'insufficient';
+  const answerGlyph = insufficient ? '?' : qa.answer == null ? '—' : qa.answer ? '✓' : '✗';
+  const answerCls = qa.answer == null ? 'text-muted-foreground' : 'text-content-high';
   return (
     <div className="px-3 py-2.5 group relative">
       <div className="flex items-start justify-between gap-2">
@@ -415,8 +635,24 @@ function QuestionRow({ qa }: { qa: HundredQQuestionAnswer }) {
           <div className="min-w-0">
             <div className="text-[12.5px] text-foreground leading-snug">{qa.label}</div>
             {qa.raw_value && <div className="text-xs text-muted-foreground font-mono mt-0.5">{qa.raw_value}</div>}
-            {qa.threshold_desc && qa.answer == null && (
+            {insufficient && (
+              <div className="text-xs text-muted-foreground mt-0.5">
+                Not enough evidence, not scored
+                {qa.model_answer != null && ` · leaned ${qa.model_answer ? 'yes' : 'no'}`}
+                {qa.confidence != null && ` · confidence ${qa.confidence.toFixed(2)}`}
+              </div>
+            )}
+            {!insufficient && qa.q_type === 'qual' && qa.confidence != null && (
+              <div className="text-xs text-muted-foreground mt-0.5">Confidence {qa.confidence.toFixed(2)}</div>
+            )}
+            {qa.q_type === 'qual' && qa.threshold_desc && (
+              <div className="text-xs text-foreground/75 mt-0.5">{qa.threshold_desc}</div>
+            )}
+            {qa.q_type === 'quant' && qa.threshold_desc && qa.answer == null && (
               <div className="text-xs text-muted-foreground/80 italic mt-0.5">{qa.threshold_desc}</div>
+            )}
+            {qa.rubric && (
+              <div className="text-xs text-muted-foreground mt-0.5">Yes when: {qa.rubric.replace(/^Answer true only if /, '')}</div>
             )}
           </div>
         </div>

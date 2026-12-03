@@ -3111,14 +3111,53 @@ export interface HundredQQuestionAnswer {
   evaluated_at: string | null;
   confidence: number | null;
   evidence: HundredQEvidence[];
+  /** Scoring scale (P2-8): insufficient = qualitative answer below the confidence gate, not scored. */
+  answer_state?: HundredQAnswerState | null;
+  /** The model's lean when the answer was set aside as not enough evidence. */
+  model_answer?: boolean | null;
+  /** The yes/no test a qualitative question is judged on. */
+  rubric?: string | null;
 }
+
+export type HundredQAnswerState = 'yes' | 'no' | 'insufficient' | 'unavailable';
 
 export interface HundredQPillarScore {
   pillar: string;
   label: string;
   questions_answered: number;
   questions_yes: number;
+  questions_insufficient?: number;
+  questions_total?: number;
   pillar_pct: number | null;
+}
+
+export interface HundredQPillarRollup {
+  yes: number;
+  answered: number;
+  insufficient: number;
+  total: number;
+  pct: number | null;
+}
+
+export interface HundredQScaleQuestion {
+  question_id: string;
+  pillar: string;
+  label: string;
+  q_type: 'quant' | 'qual';
+  scale: string | null;
+  alias_of: string | null;
+  scored: boolean;
+  not_scored_reason?: string | null;
+}
+
+export interface HundredQScale {
+  method: {
+    answers: { state: HundredQAnswerState; label: string; scores: number | null }[];
+    qual_min_confidence: number;
+    composite: string;
+    tiers: { active_pass: number; on_deck: number };
+  };
+  pillars: { pillar: string; label: string; qualitative: boolean; questions: HundredQScaleQuestion[] }[];
 }
 
 export interface HundredQTickerResult {
@@ -3154,6 +3193,8 @@ export interface HundredQWatchlistRow {
   last_qual_run_at: string | null;
   last_full_eval_at: string | null;
   run_id: string | null;
+  /** Per-pillar rollups from stored answers, same confidence gate as the ticker view (P2-8). */
+  pillars?: Partial<Record<string, HundredQPillarRollup>>;
 }
 
 export interface HundredQCohortSummary {
@@ -3199,6 +3240,10 @@ export function getHundredQCohort(): Promise<HundredQCohortSummary> {
 
 export function getHundredQTier(tier: HundredQTier): Promise<{ tier: HundredQTier; tickers: HundredQWatchlistRow[] }> {
   return fetchJson(`${BASE}/research/ideas/hundred-q/tiers/${tier}`);
+}
+
+export function getHundredQScale(): Promise<HundredQScale> {
+  return fetchJson(`${BASE}/research/ideas/hundred-q/scale`);
 }
 
 export function getHundredQTicker(ticker: string): Promise<HundredQTickerResult> {

@@ -2832,11 +2832,28 @@ async def get_hundred_q_tier(tier: str):
         raise HTTPException(status_code=400, detail=f"tier must be one of {sorted(valid)}")
     try:
         rows = await asyncio.to_thread(_hundred_q_storage().get_watchlist, tier)
+        # Per-pillar rollups for the filterable Moat / Management columns (P2-8).
+        try:
+            from src.research_ideas.hundred_q.scale import pillar_rollups
+            rollups = await asyncio.to_thread(pillar_rollups, [r["ticker"] for r in rows])
+        except Exception as exc:
+            logger.warning("hundred_q pillar rollups failed: %s", exc)
+            rollups = {}
+        for r in rows:
+            r["pillars"] = rollups.get(str(r["ticker"]).upper(), {})
         return {"tier": tier, "tickers": rows}
     except Exception as exc:
         tb = traceback.format_exc()
         logger.exception("get_hundred_q_tier(%s) failed: %s", tier, exc)
         raise HTTPException(status_code=500, detail=f"{exc}\n\n{tb}")
+
+
+@router.get("/ideas/hundred-q/scale")
+async def get_hundred_q_scale():
+    """The scoring scale: answer states, the confidence gate, tier cut-offs,
+    and every question's yes/no test (P2-8). Static, no I/O."""
+    from src.research_ideas.hundred_q.scale import scoring_scale
+    return scoring_scale()
 
 
 @router.get("/ideas/hundred-q/{ticker}")
