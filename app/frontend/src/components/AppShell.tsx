@@ -17,7 +17,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { mode } = useLayoutMode();
   const location = useLocation();
 
-  if (location.pathname === '/login') {
+  // The landing page (P0-3) is full-screen too: it has its own top bar and footer.
+  if (location.pathname === '/login' || location.pathname === '/') {
     return <>{children}</>;
   }
 

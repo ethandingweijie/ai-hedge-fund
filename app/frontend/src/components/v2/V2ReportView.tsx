@@ -16,6 +16,7 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CompanyLogo } from '@/components/CompanyLogo';
 import { MessageSquare } from 'lucide-react';
 import type {
   RunResult,
@@ -214,6 +215,8 @@ export function V2ReportView({
         style={{ top: 0, paddingTop: 'calc(env(safe-area-inset-top, 0px) + 56px)' }}
       >
         <div className="px-5 pb-2 flex items-end justify-between gap-3">
+          <div className="min-w-0 flex items-center gap-3">
+          {ticker && <CompanyLogo ticker={ticker} name={companyName || null} size={36} />}
           <div className="min-w-0">
             <div className="flex items-baseline gap-2 min-w-0">
               <span className="text-[22px] font-bold tracking-tight text-foreground leading-none" style={{ letterSpacing: '-0.02em' }}>
@@ -233,6 +236,7 @@ export function V2ReportView({
             <p className="mt-1.5 text-[13px] text-muted-foreground truncate">
               {[companyName, sector ? tr(sector) : null].filter(Boolean).join(' · ')}
             </p>
+          </div>
           </div>
           {/* Owner, 2026-11-27: "Ask AI" leads (the agent answers); the forum is
               a secondary, plainly-labelled community button. */}

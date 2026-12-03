@@ -807,10 +807,27 @@ async def get_runs(
 
 # ── GET /analysis/runs/{run_id} ───────────────────────────────────────────────
 
+def _anonymous_read_allowed(run_id: str, request: Request, user_id: Optional[int]) -> bool:
+    """P0-3 (owner, 2026-12-03): a signed-out visitor may open a system report (web_runs.user_id NULL, e.g. the
+    covered universe), never a user's own run. Signed-in and service callers keep get_run_result's own rule.
+    With the auth gate off (local dev) nothing changes."""
+    if user_id is not None or getattr(request.state, "is_service_call", False) or not auth_enforced():
+        return True
+    from app.backend.services import billing as _billing
+    return _billing.anonymous_may_read(analysis_service.get_run_meta(run_id))
+
+
 @router.get("/runs/{run_id}")
 async def get_run(run_id: str, request: Request, db: Session = Depends(get_db)):
     await asyncio.to_thread(_run_in_plan_history, run_id, request, db)
     user_id = _get_user_id(request, db)
+    try:
+        _allowed = await asyncio.to_thread(_anonymous_read_allowed, run_id, request, user_id)
+    except Exception:                                                   # noqa: BLE001
+        _allowed = False                                                # fail closed for signed-out reads
+    if not _allowed:
+        # 404, not 401: whether a private run exists is not the visitor's business.
+        raise HTTPException(status_code=404, detail="Run not found")
     try:
         result = await asyncio.to_thread(analysis_service.get_run_result, run_id, user_id=user_id)
         if result is None:

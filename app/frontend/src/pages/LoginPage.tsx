@@ -45,6 +45,13 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string })?.from ?? '/report';
+  // P0-3 (2026-12-03): why a signed-out visitor was sent here -- a run or an export needs a (free) account.
+  const why = location.state as { reason?: 'run' | 'export'; ticker?: string } | null;
+  const reasonLine = why?.reason === 'run'
+    ? `Create a free account to analyse ${why.ticker ? why.ticker : 'any listed stock'}. No card needed.`
+    : why?.reason === 'export'
+      ? 'Sign in to export reports. Covered reports stay free to read without an account.'
+      : null;
 
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
@@ -285,7 +292,11 @@ export function LoginPage() {
             {t("Sign in")}
           </h1>
           <p className="text-[14px] text-muted-foreground mt-2">
-            {t("Investment research, on every market that matters.")}
+            {reasonLine ?? t("Investment research, on every market that matters.")}
+          </p>
+          <p className="text-[13px] text-muted-foreground mt-1">
+            New here? Continuing creates a free account.{' '}
+            <a href="#/" className="underline underline-offset-2 hover:text-foreground">See what you get</a>
           </p>
 
           {/* Error */}

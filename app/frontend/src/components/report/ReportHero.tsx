@@ -26,6 +26,7 @@ import { actionTone, gradeTone } from '@/lib/semanticColors';
 import { useCompanyProfile } from '@/hooks/use-company-name';
 import type { FreshnessDelta, MacroRegime, PortfolioDecision, VgpmResult } from '@/lib/reportTypes';
 import { AskAiEntry } from '@/components/report/AskAiPanel';
+import { CompanyLogo } from '@/components/CompanyLogo';
 import { TermLabel } from '@/components/report/shared/InfoTip';
 import { alignTargetInText, ratingOneLiner, wordsFromAction } from '@/lib/ratingVocab';
 import { RationaleBlock } from '@/components/report/shared/RationaleBlock';
@@ -168,8 +169,9 @@ export function ReportHero({
             {[ticker, displaySector ? t(displaySector) : null, displaySub && displaySub !== displaySector ? displaySub : null]
               .filter(Boolean).join(' · ')}
           </p>
-          <h1 className="text-[32px] font-semibold tracking-tight leading-tight text-foreground">
-            {companyName ?? ticker}
+          <h1 className="text-[32px] font-semibold tracking-tight leading-tight text-foreground flex items-center gap-3">
+            <CompanyLogo ticker={ticker} name={companyName} size={36} />
+            <span className="min-w-0">{companyName ?? ticker}</span>
           </h1>
           <p className="mt-2 text-[52px] font-bold tracking-tight leading-none tabular-nums text-foreground">
             {shownPrice != null ? `${sym}${shownPrice.toFixed(2)}` : '—'}

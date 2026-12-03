@@ -12,6 +12,8 @@ import { Download, FileSpreadsheet, FileText, Loader2, Lock, X } from 'lucide-re
 import { downloadRunExport, type RunExportKind } from '@/lib/api';
 import { useLayoutMode } from '@/contexts/layout-mode-context';
 import { PLAN_NAMES, lockedBy, useBillingMe } from '@/lib/tier';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { getStoredToken } from '@/contexts/auth-context';
 
 const ITEMS: { kind: RunExportKind; label: string; icon: typeof FileText; feature: 'pdf_export' | 'excel_export' }[] = [
   { kind: 'pdf',  label: 'Report (PDF)',  icon: FileText,        feature: 'pdf_export' },
@@ -48,8 +50,16 @@ export function ExportFab({ runId, ticker }: { runId: string; ticker?: string })
     };
   }, [open]);
 
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const run = async (kind: RunExportKind) => {
     if (busy) return;
+    // P0-3 (2026-12-03): a signed-out reader of a covered report signs in to export, then comes back here.
+    if (!getStoredToken()) {
+      navigate('/login', { state: { from: location.pathname, reason: 'export' } });
+      return;
+    }
     setBusy(kind);
     setError(null);
     setPlanError(false);

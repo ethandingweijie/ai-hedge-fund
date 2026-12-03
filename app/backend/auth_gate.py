@@ -35,6 +35,7 @@ from __future__ import annotations
 import hmac
 import logging
 import os
+import re
 
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
@@ -78,6 +79,27 @@ def _is_public(path: str) -> bool:
     return any(path.startswith(prefix) for prefix in PUBLIC_PREFIXES)
 
 
+# Signed-out READS (P0-3 free tier, owner 2026-12-03): GET only, exact shapes. A visitor may open a covered
+# (system) report, the covered list and company logos before signing up. A token, when sent and valid, is still
+# resolved so the route sees the user; a missing or invalid one passes as signed out. The route narrows what a
+# signed-out caller gets: GET /analysis/runs/{id} serves system runs only (web_runs.user_id NULL, see
+# analysis._anonymous_read_allowed). Exports, overrides and runs stay behind sign-in.
+PUBLIC_READ_PATTERNS: tuple[re.Pattern, ...] = (
+    re.compile(r"^/analysis/runs/[A-Za-z0-9_\-]{1,64}$"),   # one stored run (system runs only when signed out)
+    re.compile(r"^/analysis/covered$"),                       # the covered universe list
+    # The report header's price chart and company name (market data only, no user data). Without these a
+    # signed-out reader sees a report with no price and a bare ticker.
+    re.compile(r"^/analysis/stock/[^/]{1,24}$"),
+    re.compile(r"^/analysis/company/[^/]{1,24}$"),
+    re.compile(r"^/market/logo/[^/]{1,24}$"),                 # a company logo URL
+    re.compile(r"^/market/logos$"),
+)
+
+
+def _is_public_read(method: str, path: str) -> bool:
+    return method in ("GET", "HEAD") and any(p.match(path) for p in PUBLIC_READ_PATTERNS)
+
+
 def query_secret_allowed() -> bool:
     """ADMIN_QUERY_SECRET=on accepts ?secret= (default off; header only)."""
     return os.environ.get("ADMIN_QUERY_SECRET", "off").strip().lower() in ("1", "on", "true", "yes")
@@ -119,7 +141,10 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         authorization = request.headers.get("Authorization", "")
+        public_read = _is_public_read(request.method, request.url.path)
         if not authorization.startswith("Bearer "):
+            if public_read:
+                return await self._as_signed_out(request, call_next)
             return JSONResponse(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 content={"detail": "Missing or invalid Authorization header"},
@@ -135,6 +160,8 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
         db = SessionLocal()
         try:
             user = get_user_from_token(token, db)
+            if user is None and public_read:
+                return await self._as_signed_out(request, call_next)
             if user is None:
                 return JSONResponse(
                     status_code=status.HTTP_401_UNAUTHORIZED,
@@ -148,6 +175,14 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
         finally:
             db.close()
 
+        return await call_next(request)
+
+    @staticmethod
+    async def _as_signed_out(request: Request, call_next):
+        request.state.user = None
+        request.state.user_id = None
+        request.state.is_service_call = False
+        request.state.signed_out = True
         return await call_next(request)
 
 

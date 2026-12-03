@@ -26,6 +26,7 @@ import type { ProgressEvent } from '@/lib/reportTypes';
 
 // ── Report section components ────────────────────────────────────────────────
 import { ReportHero }          from '@/components/report/ReportHero';
+import { CompanyLogo }         from '@/components/CompanyLogo';
 import { SectionAnchor }       from '@/components/report/SectionAnchor';
 import { CardAuditBanner }     from '@/components/report/CardAuditBanner';
 import { DataLimitationsBanner } from '@/components/report/DataLimitationsBanner';
@@ -1143,6 +1144,7 @@ export function ReportPage() {
                         className={`w-full text-left px-3 py-2 text-[13px] border-b border-border/60 last:border-b-0 flex items-center justify-between gap-3
                           ${disabled ? 'opacity-45 cursor-not-allowed' : i === suggActive ? 'bg-muted/60' : 'hover:bg-muted/60'}`}
                       >
+                        <CompanyLogo ticker={s.ticker} name={s.name} size={26} className={disabled ? 'opacity-60' : ''} />
                         <div className="min-w-0 flex-1">
                           <div className={`font-semibold tabular-nums flex items-center gap-1.5 ${disabled ? 'text-muted-foreground' : 'text-foreground'}`}>
                             {s.ticker}
@@ -1213,8 +1215,9 @@ export function ReportPage() {
                         key={`${t.ticker}-${i}`}
                         type="button"
                         onClick={() => { setTicker(t.ticker); setTimeout(() => { const f = document.querySelector('form'); if (f) (f as HTMLFormElement).requestSubmit(); }, 0); }}
-                        className="shrink-0 px-3 py-2 rounded-lg bg-card border border-border flex items-center gap-2 active:bg-muted/60 transition-colors"
+                        className="shrink-0 pl-1.5 pr-3 py-1.5 rounded-lg bg-card border border-border flex items-center gap-2 active:bg-muted/60 transition-colors"
                       >
+                        <CompanyLogo ticker={t.ticker} size={22} />
                         <span className="text-[12px] font-semibold text-foreground tabular-nums tracking-tight">{t.ticker}</span>
                         {t.price != null && (
                           <span className="text-xs text-muted-foreground tabular-nums">{currencySymbol(t.ticker)}{t.price.toFixed(2)}</span>
