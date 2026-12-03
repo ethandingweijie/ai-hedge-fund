@@ -14,7 +14,10 @@ Guided figures (each row says which):
 
 Reported figures, per metric, in this order: the company's filing (filing_facts: SEC companyfacts / TDnet
 summary, and the report's own data.filing_facts), the report's own statements (data.raw_financials, FMP), then a
-live FMP annual fetch only for a guided year the report predates (GUIDANCE_TRACK_LIVE=off disables it).
+stored FMP annual rows in `guidance_actuals` (a small lazily-created table) for a guided year the report
+predates. A report read NEVER makes a network call: `guidance_actuals` is filled off the read path by
+fill_pending_actuals(), run by the nightly learning sweep (src/memory/learning_sweep.run_daily) over tickers whose
+archived guides have an ended period with no stored figure, capped per pass.
 
 Matching rules (never fabricate):
   * a guided fiscal year maps to a period END date (the filed forecast's fy_end, else the statements' period end
@@ -29,7 +32,7 @@ Matching rules (never fabricate):
   * banks and insurers: only EPS and net income (their "revenue" in the statements is not what they guide)
   * a year without both a guide and a reported figure is omitted; `omitted` counts why
 
-Cache: the history (archive guides, filed forecasts, filed facts, live rows) per ticker per day, in process.
+Cache: the history (archive guides, filed forecasts, filed facts, stored actuals) per ticker per day, in process.
 Kill switch: GUIDANCE_TRACK=off. Never raises from attach_to_payload.
 """
 from __future__ import annotations
@@ -40,7 +43,6 @@ import math
 import os
 import re
 import threading
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FutTimeout
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Iterable, Optional
 
@@ -75,7 +77,7 @@ MET_TOL_REL = 0.005
 MET_TOL_PTS = 0.001
 SHOW_LATEST = 4
 ARCHIVE_ROW_LIMIT = 150
-LIVE_TIMEOUT_S = 8.0
+FILL_MAX_TICKERS = 25           # FMP fetches per nightly pass
 
 _SCALES = {"tn": 1e12, "trillion": 1e12, "t": 1e12, "bn": 1e9, "b": 1e9, "billion": 1e9, "billions": 1e9,
            "m": 1e6, "mn": 1e6, "mm": 1e6, "million": 1e6, "millions": 1e6, "k": 1e3, "thousand": 1e3,
@@ -90,8 +92,6 @@ def enabled() -> bool:
     return os.environ.get("GUIDANCE_TRACK", "on").strip().lower() not in ("0", "off", "false", "no")
 
 
-def live_enabled() -> bool:
-    return os.environ.get("GUIDANCE_TRACK_LIVE", "on").strip().lower() not in ("0", "off", "false", "no")
 
 
 # ── small parsers ────────────────────────────────────────────────────────────
@@ -325,7 +325,8 @@ def _li_rows(items) -> list[dict]:
     return out
 
 
-def _default_live_annuals(ticker: str, end_date: str) -> list[dict]:
+def _default_annuals(ticker: str, end_date: str) -> list[dict]:
+    """FMP annual rows. Network: called only by the nightly pass, never on a report read."""
     from src.tools.api import search_line_items
     items = search_line_items(ticker, ["revenue", "operating_income", "ebitda", "net_income", "earnings_per_share"],
                               end_date, period="annual", limit=5)
@@ -503,9 +504,20 @@ def _db_key() -> str:
         return "?"
 
 
-def _history(ticker: str, today: date, archive_rows_fn, tdnet_rows_fn, filed_records_fn) -> dict:
+def _end_hint(dr: dict, fy: int) -> Optional[str]:
+    """The guided year's period end from the run's own annual rows: the latest row's date moved by whole years
+    (its label year taken as the calendar year it ended)."""
+    dates = [r["period_end"] for r in _actual_rows_from_used(dr, "") if r.get("period_end")]
+    if not dates:
+        return None
+    last = max(dates)
+    return _plus_years(last, fy - last.year).isoformat()
+
+
+def _history(ticker: str, today: date, archive_rows_fn, tdnet_rows_fn, filed_records_fn,
+             stored_actuals_fn=None) -> dict:
     key = (ticker, today.isoformat(), _db_key())
-    injected = any(f is not None for f in (archive_rows_fn, tdnet_rows_fn, filed_records_fn))
+    injected = any(f is not None for f in (archive_rows_fn, tdnet_rows_fn, filed_records_fn, stored_actuals_fn))
     if not injected:
         with _CACHE_LOCK:
             hit = _CACHE.get(key)
@@ -515,34 +527,23 @@ def _history(ticker: str, today: date, archive_rows_fn, tdnet_rows_fn, filed_rec
     for r in _safe(archive_rows_fn or _default_archive_rows, ticker, "archive"):
         dr = r.get("dcf_range") if isinstance(r, dict) else None
         if isinstance(dr, dict):
-            guides += guides_from_block(dr.get("guidance_estimates"), run_date=str(r.get("run_at") or "")[:10],
-                                        run_id=r.get("run_id"))
+            for g in guides_from_block(dr.get("guidance_estimates"), run_date=str(r.get("run_at") or "")[:10],
+                                       run_id=r.get("run_id")):
+                g["fy_end_hint"] = _end_hint(dr, g["fy"])
+                guides.append(g)
     for row in _safe(tdnet_rows_fn or _default_tdnet_rows, ticker, "tdnet forecasts"):
         guides += guides_from_tdnet(row)
     filed_rows: list[dict] = []
     for rec in _safe(filed_records_fn or _default_filed_records, ticker, "filed facts"):
         filed_rows += _actual_rows_from_filed(rec)
-    hist = {"guides": guides, "filed_rows": filed_rows, "live_rows": None}
+    stored_rows = _safe(stored_actuals_fn or stored_actual_rows, ticker, "stored actuals")
+    hist = {"guides": guides, "filed_rows": filed_rows, "stored_rows": stored_rows}
     if not injected:
         with _CACHE_LOCK:
             if len(_CACHE) >= 512:                         # a day's worth of tickers; older days fall out
                 _CACHE.clear()
             _CACHE[key] = hist
     return hist
-
-
-def _live_rows(ticker: str, today: date, fn: Optional[Callable]) -> list[dict]:
-    fn = fn or _default_live_annuals
-    ex = ThreadPoolExecutor(max_workers=1)
-    try:
-        return list(ex.submit(fn, ticker, today.isoformat()).result(timeout=LIVE_TIMEOUT_S) or [])
-    except _FutTimeout:
-        logger.info("guidance_track: live annuals for %s timed out", ticker)
-    except Exception as exc:                               # noqa: BLE001
-        logger.info("guidance_track: live annuals for %s failed: %s", ticker, exc)
-    finally:
-        ex.shutdown(wait=False)
-    return []
 
 
 # ── the comparison ───────────────────────────────────────────────────────────
@@ -616,9 +617,9 @@ def _fmt_pct(v: float) -> str:
 def build_guidance_track(ticker: str, *, data: Optional[dict] = None, run_at: Optional[str] = None,
                          today: Optional[date] = None, archive_rows_fn: Optional[Callable] = None,
                          tdnet_rows_fn: Optional[Callable] = None, filed_records_fn: Optional[Callable] = None,
-                         live_annuals_fn: Optional[Callable] = None, live: Optional[bool] = None) -> dict:
+                         stored_actuals_fn: Optional[Callable] = None) -> dict:
     """The guidance-against-results block for one ticker. `data` is the report's payload.data (its own guidance,
-    statements and filed facts); the injectable callables replace the database / network reads in tests."""
+    statements and filed facts); the injectable callables replace the database reads in tests. No network."""
     ticker = str(ticker or "").strip().upper()
     today = today or datetime.now(timezone.utc).date()
     data = data if isinstance(data, dict) else {}
@@ -627,7 +628,7 @@ def build_guidance_track(ticker: str, *, data: Optional[dict] = None, run_at: Op
     family = _family(data, dr)
     allowed = BALANCE_SHEET_METRICS if family in ("bank", "insurer") else tuple(METRICS)
 
-    hist = _history(ticker, today, archive_rows_fn, tdnet_rows_fn, filed_records_fn)
+    hist = _history(ticker, today, archive_rows_fn, tdnet_rows_fn, filed_records_fn, stored_actuals_fn)
     guides = list(hist["guides"])
     guides += guides_from_block(dr.get("guidance_estimates"), run_date=str(run_at or "")[:10], origin="report")
     guides = _dedupe(g for g in guides if g["metric"] in allowed)
@@ -648,32 +649,19 @@ def build_guidance_track(ticker: str, *, data: Optional[dict] = None, run_at: Op
             r["label_year"] = r["period_end"].year
 
     def _end_for(g: dict) -> Optional[date]:
-        return _d(g.get("fy_end")) or periods.label_end(g["fy"])
+        return _d(g.get("fy_end")) or periods.label_end(g["fy"]) or _d(g.get("fy_end_hint"))
 
     def _results_date(end: date, prow: Optional[dict]) -> tuple[date, bool]:
         if prow and prow.get("filed_at"):
             return prow["filed_at"], False
         return end + timedelta(days=RESULTS_LAG_DAYS), True
 
-    # a guided year whose results should be out but which the report's own data predates: one live fetch
-    use_live = live_enabled() if live is None else live
-    if use_live or live_annuals_fn is not None:
-        need = False
-        for g in guides:
-            end = _end_for(g)
-            if end and end + timedelta(days=RESULTS_LAG_DAYS) <= today:
-                p = periods.find(end)
-                if p is None or (METRICS[g["metric"]]["kind"] != "rate" and g["metric"] not in p["values"]):
-                    need = True
-                    break
-        if need:
-            if hist["live_rows"] is None:
-                hist["live_rows"] = _live_rows(ticker, today, live_annuals_fn)
-            for row in hist["live_rows"]:
-                periods.add(row)
-            for r in periods.rows:
-                if r.get("label_year") is None and r["period_end"]:
-                    r["label_year"] = r["period_end"].year
+    # a guided year the report predates: FMP rows the nightly pass stored (lowest priority; never fetched here)
+    for row in hist["stored_rows"]:
+        periods.add(row)
+    for r in periods.rows:
+        if r.get("label_year") is None and r["period_end"]:
+            r["label_year"] = r["period_end"].year
 
     omitted: dict[str, int] = {}
 
@@ -796,3 +784,141 @@ def attach_to_payload(payload: dict, run_at: Optional[str] = None, **kw) -> dict
     except Exception as exc:                               # noqa: BLE001
         logger.info("guidance_track attach skipped: %s", exc)
     return payload
+
+
+# ── stored actuals: filled off the read path ─────────────────────────────────
+
+_ACT_DDL = """CREATE TABLE IF NOT EXISTS guidance_actuals (
+    ticker TEXT NOT NULL,
+    fiscal_year INTEGER NOT NULL,
+    metric TEXT NOT NULL,
+    value REAL NOT NULL,
+    currency TEXT,
+    source TEXT,
+    period_end TEXT,
+    fetched_at TEXT NOT NULL,
+    PRIMARY KEY (ticker, fiscal_year, metric)
+)"""
+_ACT_METRICS = ("revenue", "operating_income", "ebitda", "net_income", "eps")
+_act_ready_key: Optional[str] = None
+
+
+def _ensure_actuals_table() -> None:
+    """New table, CREATE TABLE IF NOT EXISTS (no ALTER on an existing table, so no schema_guard entry)."""
+    global _act_ready_key
+    k = _db_key()
+    if k != _act_ready_key:
+        from src.data import db
+        db.ensure_table(_ACT_DDL)
+        _act_ready_key = k
+
+
+def stored_actual_rows(ticker: str) -> list[dict]:
+    """The FMP annual rows the nightly pass stored for this ticker, as reported rows. A database read only."""
+    from src.data import db
+    _ensure_actuals_table()
+    forms = _forms(ticker)
+    ph = ",".join("?" for _ in forms)
+    by_end: dict[date, dict] = {}
+    for r in db.query(f"SELECT fiscal_year, metric, value, currency, source, period_end FROM guidance_actuals "
+                      f"WHERE ticker IN ({ph})", forms):
+        pe = _d(r["period_end"])
+        if pe is None or r["metric"] not in _ACT_METRICS:
+            continue
+        row = by_end.setdefault(pe, {"label_year": None, "period_end": pe, "values": {},
+                                     "source": r["source"] or "FMP statements", "currency": _ccy(r["currency"]),
+                                     "filed_at": None})
+        row["values"][r["metric"]] = _num(r["value"])
+    return list(by_end.values())
+
+
+def _store_actual_rows(ticker: str, rows: list[dict]) -> int:
+    from src.data import db
+    _ensure_actuals_table()
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    n = 0
+    for row in rows:
+        pe = row.get("period_end")
+        pe = pe if isinstance(pe, date) else _d(pe)
+        if pe is None:
+            continue
+        for m in _ACT_METRICS:
+            v = _num((row.get("values") or {}).get(m))
+            if v is None:
+                continue
+            db.execute("DELETE FROM guidance_actuals WHERE ticker = ? AND fiscal_year = ? AND metric = ?",
+                       [ticker, pe.year, m])
+            db.execute("INSERT INTO guidance_actuals (ticker, fiscal_year, metric, value, currency, source, "
+                       "period_end, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                       [ticker, pe.year, m, v, row.get("currency"), row.get("source") or "FMP statements",
+                        pe.isoformat(), now])
+            n += 1
+    return n
+
+
+def _default_guided_tickers() -> list[str]:
+    """Tickers with a guidance block in any archived run."""
+    from src.memory import run_archive as ra
+    rows = ra._fetch("SELECT DISTINCT ticker FROM ticker_signals WHERE dcf_range_json IS NOT NULL "
+                     "AND dcf_range_json LIKE ?", ["%guidance_estimates%"])
+    return sorted({str(r["ticker"]).upper() for r in rows if r["ticker"]})
+
+
+def fill_pending_actuals(*, today: Optional[date] = None, write: bool = True, max_tickers: int = FILL_MAX_TICKERS,
+                         tickers_fn: Optional[Callable] = None, archive_rows_fn: Optional[Callable] = None,
+                         tdnet_rows_fn: Optional[Callable] = None, filed_records_fn: Optional[Callable] = None,
+                         stored_actuals_fn: Optional[Callable] = None,
+                         annuals_fn: Optional[Callable] = None) -> dict:
+    """Nightly, off the read path: for each ticker whose recorded guides include a year that has ended (results due)
+    with no filed or stored figure, fetch FMP annual rows once and store them in guidance_actuals. At most
+    `max_tickers` fetches per pass; idempotent (a filled year is no longer pending)."""
+    report = {"tickers": 0, "pending": 0, "fetched": 0, "rows_written": 0, "capped": 0, "errors": 0}
+    if not enabled():
+        report["disabled"] = True
+        return report
+    today = today or datetime.now(timezone.utc).date()
+    annuals_fn = annuals_fn or _default_annuals
+    try:
+        tickers = list((tickers_fn or _default_guided_tickers)())
+    except Exception as exc:                               # noqa: BLE001
+        logger.info("guidance_track: guided tickers unavailable: %s", exc)
+        return {**report, "errors": 1}
+    report["tickers"] = len(tickers)
+    for t in tickers:
+        hist = _history(t, today, archive_rows_fn, tdnet_rows_fn, filed_records_fn, stored_actuals_fn)
+        periods = _Periods()
+        for row in list(hist["filed_rows"]) + list(hist["stored_rows"]):
+            periods.add(row)
+        pending = False
+        for g in hist["guides"]:
+            end = _d(g.get("fy_end")) or _d(g.get("fy_end_hint"))
+            if end is None or end + timedelta(days=RESULTS_LAG_DAYS) > today:
+                continue
+            rec = _d(g.get("recorded")) or _d(g.get("given"))
+            if rec is None or rec >= end + timedelta(days=RESULTS_LAG_DAYS):
+                continue                                   # a look-back guide never counts: nothing to fetch for
+            if periods.find(end) is None:
+                pending = True
+                break
+        if not pending:
+            continue
+        report["pending"] += 1
+        if report["fetched"] >= max_tickers:
+            report["capped"] += 1
+            continue
+        report["fetched"] += 1
+        try:
+            rows = list(annuals_fn(t, today.isoformat()) or [])
+        except Exception as exc:                           # noqa: BLE001
+            report["errors"] += 1
+            logger.info("guidance_track: annuals for %s failed: %s", t, exc)
+            continue
+        if write and rows:
+            try:
+                report["rows_written"] += _store_actual_rows(t, rows)
+            except Exception as exc:                       # noqa: BLE001
+                report["errors"] += 1
+                logger.info("guidance_track: storing actuals for %s failed: %s", t, exc)
+    with _CACHE_LOCK:
+        _CACHE.clear()                                     # reads pick up what was stored
+    return report

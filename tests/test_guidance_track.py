@@ -35,11 +35,20 @@ RAW = _raw({"FY2023": ("2023-12-31", 80e9, 16e9, 2.0), "FY2024": ("2024-12-31", 
             "FY2025": ("2025-12-31", 112e9, 23e9, 3.1)})
 
 
-def _build(archive=(), tdnet=(), filed=(), data=None, live=None, **kw):
+def _no_network(*a, **k):
+    raise AssertionError("a report read made an FMP call")
+
+
+@pytest.fixture(autouse=True)
+def _reads_never_fetch(monkeypatch):
+    monkeypatch.setattr(gt, "_default_annuals", _no_network)
+    monkeypatch.setattr("src.tools.api.search_line_items", _no_network)
+
+
+def _build(archive=(), tdnet=(), filed=(), data=None, stored=(), **kw):
     return gt.build_guidance_track("ZZCO", data=data if data is not None else _data(raw=RAW), today=TODAY,
                                    archive_rows_fn=lambda t: list(archive), tdnet_rows_fn=lambda t: list(tdnet),
-                                   filed_records_fn=lambda t: list(filed), live=False if live is None else True,
-                                   live_annuals_fn=live, **kw)
+                                   filed_records_fn=lambda t: list(filed), stored_actuals_fn=lambda t: list(stored), **kw)
 
 
 def test_range_midpoint_currency_scale_and_track_line():
@@ -170,24 +179,71 @@ def test_the_reports_own_guide_counts_and_dated_raw_keys_are_read():
            "FY2024 (ending 2025-01-26)": {"revenue": 100e9}}
     block = _block("FY2025", "2025-03-01", {"revenue": {"mid": 110, "currency": "USD", "scale": "bn"}})
     data = _data(raw=raw, block=block)
-    out = gt.build_guidance_track("ZZCO", data=data, run_at="2025-03-05T09:00:00", today=TODAY, live=False,
-                                  archive_rows_fn=lambda t: [], tdnet_rows_fn=lambda t: [], filed_records_fn=lambda t: [])
+    out = gt.build_guidance_track("ZZCO", data=data, run_at="2025-03-05T09:00:00", today=TODAY,
+                                  archive_rows_fn=lambda t: [], tdnet_rows_fn=lambda t: [], filed_records_fn=lambda t: [],
+                                  stored_actuals_fn=lambda t: [])
     assert out["periods"][0]["period_end"] == "2026-01-25" and out["periods"][0]["rows"][0]["vs_guide"] == pytest.approx(112 / 110 - 1)
 
 
-def test_live_fallback_fills_a_year_the_report_predates():
+def test_stored_actuals_fill_a_year_the_report_predates_without_a_fetch():
     arch = [_arch("r", "2025-03-01", _block("FY2025", "2025-02-10", {"revenue": {"mid": 110, "currency": "USD", "scale": "bn"}}))]
     old_raw = _raw({"FY2024": ("2024-12-31", 100e9, 20e9, 2.5)})
+    stored = [{"label_year": None, "period_end": date(2025, 12, 31), "values": {"revenue": 108e9}, "source": "FMP statements",
+               "currency": "USD", "filed_at": None}]
+    row = _build(arch, data=_data(raw=old_raw), stored=stored)["periods"][0]["rows"][0]
+    assert row["actual"] == 108e9 and row["actual_source"] == "FMP statements"
+    # nothing stored yet: omitted, and still no fetch on the read path (the autouse fixture raises on any call)
+    assert _build(arch, data=_data(raw=old_raw))["omitted"] == {"no reported figure": 1}
+
+
+def _sqlite(monkeypatch, tmp_path):
+    from src.data import db
+    monkeypatch.setenv("RUN_ARCHIVE_PATH", str(tmp_path / "gt.db"))
+    monkeypatch.setattr(db, "is_postgres", lambda: False)
+    monkeypatch.setattr(gt, "_act_ready_key", None)
+
+
+def test_nightly_pass_fills_the_table_honours_the_cap_and_reads_use_it(monkeypatch, tmp_path):
+    _sqlite(monkeypatch, tmp_path)
+    monkeypatch.setenv("GUIDANCE_TRACK", "on")
+    used = {"financials_used": {"rows": [{"period": "2024-12-31", "revenue": 100e9}]}}
+    arch = {t: [{"run_id": "r", "run_at": "2025-03-01", "dcf_range": {**used, "guidance_estimates": _block(
+        "FY2025", "2025-02-10", {"revenue": {"mid": 110, "currency": "USD", "scale": "bn"}})}}] for t in ("AAA", "BBB", "CCC")}
+    arch["DDD"] = [{"run_id": "d", "run_at": "2026-11-01", "dcf_range": {**used, "guidance_estimates": _block(
+        "FY2026", "2026-02-10", {"revenue": {"mid": 130, "currency": "USD", "scale": "bn"}})}}]   # year not ended
     calls = []
 
-    def live(ticker, end_date):
-        calls.append((ticker, end_date))
-        return [{"label_year": None, "period_end": date(2025, 12, 31), "values": {"revenue": 108e9}, "source": "FMP statements",
-                 "currency": "USD", "filed_at": None}]
-    out = _build(arch, data=_data(raw=old_raw), live=live)
+    def annuals(t, end):
+        calls.append(t)
+        return [{"period_end": date(2025, 12, 31), "values": {"revenue": 111e9, "eps": 3.0}, "currency": "USD",
+                 "source": "FMP statements"},
+                {"period_end": date(2024, 12, 31), "values": {"revenue": 100e9}, "currency": "USD", "source": "FMP statements"}]
+    kw = dict(today=TODAY, tickers_fn=lambda: ["AAA", "BBB", "CCC", "DDD"], archive_rows_fn=lambda t: arch[t],
+              tdnet_rows_fn=lambda t: [], filed_records_fn=lambda t: [], annuals_fn=annuals)
+    rep1 = gt.fill_pending_actuals(max_tickers=2, **kw)
+    assert calls == ["AAA", "BBB"] and rep1["pending"] == 3 and rep1["fetched"] == 2 and rep1["capped"] == 1
+    assert rep1["rows_written"] == 6
+    got = gt.stored_actual_rows("AAA")
+    assert {r["period_end"]: r["values"] for r in got}[date(2025, 12, 31)] == {"revenue": 111e9, "eps": 3.0}
+    # the next pass: AAA and BBB are filled (no longer pending), CCC is fetched; DDD's year has not ended
+    rep2 = gt.fill_pending_actuals(max_tickers=2, **kw)
+    assert calls == ["AAA", "BBB", "CCC"] and rep2["pending"] == 1 and rep2["capped"] == 0
+    # a report on AAA that predates FY2025 now reads the stored figure, no fetch
+    out = gt.build_guidance_track("AAA", data=_data("AAA", raw=_raw({"FY2024": ("2024-12-31", 100e9, 20e9, 2.5)})),
+                                  today=TODAY, archive_rows_fn=lambda t: arch[t], tdnet_rows_fn=lambda t: [],
+                                  filed_records_fn=lambda t: [])
     row = out["periods"][0]["rows"][0]
-    assert calls == [("ZZCO", "2026-12-03")] and row["actual"] == 108e9 and row["actual_source"] == "FMP statements"
-    assert _build(arch, data=_data(raw=old_raw))["omitted"] == {"no reported figure": 1}       # no live: omitted
+    assert row["actual"] == 111e9 and row["guided"]["mid"] == 110e9
+    # dry run writes nothing; off does nothing
+    assert gt.fill_pending_actuals(write=False, max_tickers=5, **{**kw, "tickers_fn": lambda: ["DDD"]})["rows_written"] == 0
+    monkeypatch.setenv("GUIDANCE_TRACK", "off")
+    assert gt.fill_pending_actuals(**kw)["disabled"] is True
+
+
+def test_the_learning_sweep_runs_the_pass():
+    import inspect
+    from src.memory import learning_sweep
+    assert "gt.fill_pending_actuals" in inspect.getsource(learning_sweep.run_daily)
 
 
 def test_attach_on_read(monkeypatch):
@@ -196,13 +252,14 @@ def test_attach_on_read(monkeypatch):
         "revenue": {"mid": 110, "currency": "USD", "scale": "bn"}}))])
     monkeypatch.setattr(gt, "_default_tdnet_rows", lambda t: [])
     monkeypatch.setattr(gt, "_default_filed_records", lambda t: [])
+    monkeypatch.setattr(gt, "stored_actual_rows", lambda t: [])
     payload = {"ticker": "ZZCO", "run_at": "2026-12-01T00:00:00", "data": _data(raw=RAW)}
-    gt.attach_to_payload(payload, "2026-12-01T00:00:00", today=TODAY, live=False)
+    gt.attach_to_payload(payload, "2026-12-01T00:00:00", today=TODAY)
     tr = payload["data"]["guidance_track"]["ZZCO"]
     assert tr["tracked_periods"] == 1 and tr["periods"][0]["period"] == "FY2025"
     # cached per ticker per day: a second read does not query again
     monkeypatch.setattr(gt, "_default_archive_rows", lambda t: (_ for _ in ()).throw(AssertionError("re-queried")))
-    gt.attach_to_payload(payload, "2026-12-01T00:00:00", today=TODAY, live=False)
+    gt.attach_to_payload(payload, "2026-12-01T00:00:00", today=TODAY)
     assert payload["data"]["guidance_track"]["ZZCO"]["tracked_periods"] == 1
     # off: left as stored; a broken payload never raises
     monkeypatch.setenv("GUIDANCE_TRACK", "off")
@@ -219,7 +276,7 @@ def test_get_run_result_attaches_the_track(monkeypatch):
         "revenue": {"mid": 110, "currency": "USD", "scale": "bn"}}))])
     monkeypatch.setattr(gt, "_default_tdnet_rows", lambda t: [])
     monkeypatch.setattr(gt, "_default_filed_records", lambda t: [])
-    monkeypatch.setenv("GUIDANCE_TRACK_LIVE", "off")
+    monkeypatch.setattr(gt, "stored_actual_rows", lambda t: [])
     stored = {"ticker": "ZZCO", "data": _data(raw=RAW)}
     monkeypatch.setattr(svc, "_ensure_web_runs_table", lambda: None)
     monkeypatch.setattr(svc, "_fetch_one", lambda sql, params=None: {"full_result_json": json.dumps(stored), "user_id": None,
