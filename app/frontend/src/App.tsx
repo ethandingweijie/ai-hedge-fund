@@ -80,7 +80,9 @@ export default function App() {
 
           {/* All routes require authentication */}
           <Route path="/report" element={<RequireAuth><ReportPage /></RequireAuth>} />
-          <Route path="/report/:runId" element={<RequireAuth><ReportViewPage /></RequireAuth>} />
+          {/* Public (P0-3, 2026-12-03): a signed-out visitor may read a covered (system) report; the server
+              serves signed-out callers system runs only (auth_gate.PUBLIC_READ_PATTERNS, billing.FREE_TIER). */}
+          <Route path="/report/:runId" element={<ReportViewPage />} />
           <Route path="/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
           <Route path="/screener" element={<RequireAuth><ScreenerPage /></RequireAuth>} />
           <Route path="/watchlist" element={<RequireAuth><WatchlistPage /></RequireAuth>} />

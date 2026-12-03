@@ -68,6 +68,9 @@ def _parse_sse(chunk: str):
 @pytest.fixture
 def analysis_client(monkeypatch):
     monkeypatch.setattr(A, "_get_user", lambda request, db: None)
+    # P0-3: these tests exercise error masking, not access; the signed-out read rule (system runs only) is
+    # covered in tests/test_free_tier_and_logos.py.
+    monkeypatch.setattr(A, "_anonymous_read_allowed", lambda *a, **k: True)
     app = FastAPI()
     app.include_router(A.router)
     app.dependency_overrides[get_db] = lambda: None

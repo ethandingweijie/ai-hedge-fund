@@ -47,11 +47,14 @@ PLANS: dict[str, dict[str, Any]] = {
     # 50 is 50 covered runs, 25 new tickers or 12 Anthropic runs: the worst case still clears ~50% gross margin,
     # the Qwen default ~95%. Add-ons price a credit at $1.20 / $1.00, above the worst-case ~$0.75 a credit of an
     # Anthropic full-research run.
+    # Free tier (P0-3, owner 2026-12-03): no card; every covered report readable (signed in or not, see
+    # FREE_TIER); 3 credits a month of the user's own runs (3 covered-ticker runs, or 1 first analysis + 1 covered).
     "free": {
         "name": "Free", "price_monthly": 0,
         "credits": 3, "credit_period": "month",
         "watchlist_limit": 5, "history_months": 1,
         "pdf_export": False, "excel_export": False, "addon": None,
+        "card_required": False,
     },
     "starter": {
         "name": "Starter", "price_monthly": 29,
@@ -67,6 +70,20 @@ PLANS: dict[str, dict[str, Any]] = {
     },
 }
 PLAN_ORDER = ("free", "starter", "professional")
+
+#: Free tier rules beyond the Free plan's row (P0-3, owner 2026-12-03). The owner changes amounts in PLANS["free"]
+#: and these switches -- nothing else hard-codes them; the landing and pricing pages read both via /billing/plans.
+#:   covered_reports_free   reading any covered (system) report never spends a credit, on any plan (true of every
+#:                          read today: only a run start is metered, reserve_run)
+#:   signed_out_reads       a signed-out visitor may open covered reports (GET /analysis/runs/{id} for a run with
+#:                          web_runs.user_id NULL; auth_gate.PUBLIC_READ_PATTERNS) and is asked to sign up only to
+#:                          start a run, export PDF / Excel, or past a limit
+#:   signup_for             the actions that ask a signed-out visitor to sign up (frontend copy + prompts)
+FREE_TIER: dict[str, Any] = {
+    "covered_reports_free": True,
+    "signed_out_reads": True,
+    "signup_for": ("run", "pdf_export", "excel_export", "watchlist"),
+}
 
 #: Included in every plan, every run (the page lists them once, not as a tier differentiator).
 EVERY_RUN = (
@@ -540,6 +557,29 @@ def check_operator(user, service: bool = False) -> None:
     raise LimitReached({"code": "operator_only", "message": OPERATOR_ONLY_MESSAGE})
 
 
+def anonymous_may_read(run_meta: Optional[dict]) -> bool:
+    """Whether a SIGNED-OUT visitor may open a stored run, from its web_runs meta ({user_id, ...} or None).
+
+    Only a system run (user_id NULL: the covered universe, scheduler runs) and only while FREE_TIER allows signed-out
+    reads. A user's own run never; an unknown run (no web_runs row: a legacy CLI archive reconstruction) never --
+    signed-in users still see those under get_run_result's legacy rule."""
+    if not FREE_TIER.get("signed_out_reads") or not run_meta:
+        return False
+    return run_meta.get("user_id") is None
+
+
+def free_tier_summary() -> dict:
+    """What the Free plan gives, for the landing / pricing copy (amounts come from PLANS and CREDIT_COSTS)."""
+    p = PLANS["free"]
+    return {"price_monthly": p["price_monthly"], "card_required": bool(p.get("card_required", False)),
+            "credits": p["credits"], "credit_period": p["credit_period"],
+            "covered_runs": p["credits"] // CREDIT_COSTS["covered"],
+            "new_ticker_runs": p["credits"] // CREDIT_COSTS["new"],
+            "covered_reports_free": bool(FREE_TIER["covered_reports_free"]),
+            "signed_out_reads": bool(FREE_TIER["signed_out_reads"]),
+            "signup_for": list(FREE_TIER["signup_for"])}
+
+
 def public_plans() -> dict:
     """GET /billing/plans: everything the pricing page renders."""
     out = []
@@ -547,9 +587,11 @@ def public_plans() -> dict:
         p = dict(PLANS[pid])
         p["id"] = pid
         p["purchasable"] = bool(pid != "free" and price_id(pid, "monthly"))
+        p.setdefault("card_required", pid != "free")
+        p["covered_reports_free"] = bool(FREE_TIER["covered_reports_free"])
         out.append(p)
     return {"plans": out, "every_run": list(EVERY_RUN), "unlimited": UNLIMITED, "credit_costs": dict(CREDIT_COSTS),
-            "payments_enabled": payments_enabled(), "enforced": enforced()}
+            "payments_enabled": payments_enabled(), "enforced": enforced(), "free_tier": free_tier_summary()}
 
 
 # ── Stripe config ──────────────────────────────────────────────────────────

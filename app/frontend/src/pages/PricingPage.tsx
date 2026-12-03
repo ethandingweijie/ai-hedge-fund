@@ -30,6 +30,8 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const months = (n: number) => (isUnlimited(n) ? 'Unlimited' : n === 1 ? '1 month' : `${n} months`);
 
 const ROWS: Row[] = [
+  // P0-3 (2026-12-03): reading a covered report is free on every plan, signed in or not.
+  { category: 'Analysis', label: 'Read every covered report', cell: p => p.covered_reports_free ?? true },
   { category: 'Analysis', label: 'Credits included', cell: credits },
   { category: 'Analysis', label: 'Extra credits (never expire)', cell: p => (p.addon ? `${p.addon.credits} for $${p.addon.price}` : false) },
   { category: 'Analysis', label: 'Interactive estimate overrides', cell: () => true },
@@ -48,9 +50,12 @@ function Val({ v }: { v: Cell }) {
 }
 
 function highlights(p: PlanInfo): string[] {
-  const out = [p.credit_period === 'lifetime'
+  const out: string[] = [];
+  if (p.card_required === false) out.push('No card needed');
+  if (p.id === 'free' && (p.covered_reports_free ?? true)) out.push('Read every covered report');
+  out.push(p.credit_period === 'lifetime'
     ? `${plural(p.credits, 'credit')} to try it`
-    : `${plural(p.credits, 'credit')} a month`];
+    : `${plural(p.credits, 'credit')} a month`);
   if (p.pdf_export) out.push('PDF investment report');
   if (p.excel_export) out.push('Excel valuation workbook with three-statement model');
   out.push(isUnlimited(p.watchlist_limit) ? 'Unlimited watchlist' : `Watchlist up to ${p.watchlist_limit} tickers`);
@@ -73,7 +78,9 @@ function TierCard({ plan, current, signedIn, paymentsEnabled, hasBillingAccount,
       ? <Button variant="outline" className="w-full" onClick={onManage} disabled={busy}>Manage billing</Button>
       : <Button variant="outline" disabled className="w-full">Current plan</Button>;
   } else if (free) {
-    cta = <Button variant="outline" disabled className="w-full">{signedIn ? 'Included' : 'Sign in to start'}</Button>;
+    cta = signedIn
+      ? <Button variant="outline" disabled className="w-full">Included</Button>
+      : <Button variant="outline" className="w-full" onClick={() => window.location.assign('#/login')}>Create a free account</Button>;
   } else if (!signedIn) {
     cta = <Button variant="outline" disabled className="w-full">Sign in to choose</Button>;
   } else if (!paymentsEnabled || !plan.purchasable) {

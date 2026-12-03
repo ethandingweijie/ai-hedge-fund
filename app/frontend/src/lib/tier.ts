@@ -26,6 +26,21 @@ export interface PlanInfo {
   excel_export: boolean;
   addon: { credits: number; price: number } | null;
   purchasable: boolean;
+  card_required?: boolean;          // P0-3: false on Free
+  covered_reports_free?: boolean;   // P0-3: reading a covered report never spends a credit
+}
+
+/** P0-3 free tier (billing.FREE_TIER + PLANS.free), for landing / pricing copy. */
+export interface FreeTier {
+  price_monthly: number;
+  card_required: boolean;
+  credits: number;
+  credit_period: 'lifetime' | 'month';
+  covered_runs: number;
+  new_ticker_runs: number;
+  covered_reports_free: boolean;
+  signed_out_reads: boolean;
+  signup_for: string[];
 }
 
 /** Credits a run spends: covered ticker (stored research), first-ever ticker, any Anthropic-model run. */
@@ -37,6 +52,7 @@ export interface PlansResponse {
   credit_costs: CreditCosts;
   payments_enabled: boolean;
   enforced: boolean;
+  free_tier?: FreeTier;
 }
 
 export interface Usage {
