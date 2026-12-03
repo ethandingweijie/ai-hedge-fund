@@ -296,7 +296,6 @@ export function ReportPage() {
   const [matched, setMatched]             = useState<CompanySearchResult | null>(null);  // company the input resolved to
   // Covered universe (owner, 2026-12-03): names with a finished system report open instantly instead of running.
   const coverage                          = useCoverage();
-  const readyCount                        = coverage.filter(c => c.status === 'ready').length;
   const pickSuggestion = (s: CompanySearchResult) => {
     setTicker(s.ticker);
     setMatched(s);
@@ -1200,16 +1199,6 @@ export function ReportPage() {
                      onClose={() => setAsk(null)} />
           ) : (
             <PulseCard ticker={isQuestion ? '' : ticker.trim().toUpperCase()} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
-          )}
-
-          {/* Covered universe (owner, 2026-12-03): the ready reports, one tap away. */}
-          {readyCount > 0 && !ticker.trim() && (
-            <div className="px-4 mt-4">
-              <button type="button" onClick={() => navigate('/coverage')}
-                      className="text-[13px] text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors">
-                {tr('{n} companies with a published report', { n: readyCount })} · {tr('See coverage')} →
-              </button>
-            </div>
           )}
 
           {/* Popular marquee tape */}
