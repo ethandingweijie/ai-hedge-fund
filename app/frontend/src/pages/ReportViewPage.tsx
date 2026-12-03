@@ -25,6 +25,7 @@ import { FinancialStatements } from '@/components/report/FinancialStatements';
 import type { FinancialStatementsPayload } from '@/components/report/FinancialStatements';
 import { ValuationLadder } from '@/components/report/ValuationLadder';
 import { DcfMethodologyPanel } from '@/components/report/DcfMethodologyPanel';
+import { QualityPricePanel, type QualityPriceBlock } from '@/components/report/QualityPricePanel';
 import { ExportFab } from '@/components/report/ExportFab';
 import { REITValuationPanel } from '@/components/report/reit/REITValuationPanel';
 import { BankValuationPanel } from '@/components/report/bank/BankValuationPanel';
@@ -356,6 +357,10 @@ export function ReportViewPage() {
             squeezed into a 403px column, wrapping its headers onto three
             lines. */}
         <DcfMethodologyPanel dcfRange={dcfRange} ticker={ticker} skipReason={dcfSkipReason} />
+
+        {/* Owner, 2026-12-03 (P1-6): quality against price; also mounted in ReportPage and V2ReportView. */}
+        <QualityPricePanel block={(data.quality_price as Record<string, QualityPriceBlock> | undefined)?.[ticker]}
+          ticker={ticker} />
 
         {/* Sector Valuation Card. Mounted here as well as in V2ReportView:
             the mobile view bypasses this JSX entirely, so a card added only

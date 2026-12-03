@@ -1086,6 +1086,18 @@ def _attach_risk_metrics(payload: dict) -> None:
         logger.warning("risk metrics on read skipped: %s", exc)
 
 
+def _attach_quality_price(payload: dict) -> None:
+    """Owner, 2026-12-03 (P1-6): the Valuation tab's quality-vs-price scatter, built on read from the peers the
+    valuation froze into the run (dcf_range.multiples_used members) -- no network, the stored run is never
+    rewritten. Runs older than the member freeze read the basket's latest members, and say so. Never raises."""
+    try:
+        from src.data import quality_price as _qp
+        from src.data.regional_comps import load_members as _lm
+        _qp.attach_to_payload(payload, load_members=_lm)
+    except Exception as exc:                               # noqa: BLE001
+        logger.warning("quality vs price on read skipped: %s", exc)
+
+
 def _attach_statement_forecast(payload: dict) -> None:
     """Owner, 2026-10-04: the Financials tab prints FY+1E..FY+5E beside the reported years on
     web and mobile. The forecast is the run's own three-statement model (dcf_range[ticker]
@@ -1189,6 +1201,7 @@ def get_run_result(run_id: str, user_id: int = None, apply_overrides: bool = Tru
             _eo.apply_saved(run_id, _payload)
         _attach_statement_forecast(_payload)
         _attach_risk_metrics(_payload)
+        _attach_quality_price(_payload)
         # Owner, 2026-12-02 (filing watcher): material filings made after this report, attached on read so web, mobile
         # and PDF all say what the numbers do not reflect yet. The stored run is never rewritten.
         try:

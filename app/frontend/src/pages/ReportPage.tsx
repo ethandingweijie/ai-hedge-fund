@@ -34,6 +34,7 @@ import { ValueTrapChecklist }  from '@/components/report/ValueTrapChecklist';
 import { BalanceSheetRiskCard, RisksToRatingCard } from '@/components/report/BalanceSheetRiskCard';
 import { DecisionInputsCard }  from '@/components/report/DecisionInputsCard';
 import { DcfMethodologyPanel } from '@/components/report/DcfMethodologyPanel';
+import { QualityPricePanel, type QualityPriceBlock } from '@/components/report/QualityPricePanel';
 import { ExportFab } from '@/components/report/ExportFab';
 import { SectorValuationCard } from '@/components/report/SectorValuationCard';
 import type { SectorCardPayload } from '@/lib/reportTypes';
@@ -1535,6 +1536,9 @@ export function ReportPage() {
                 height instead of leaving the ladder's sparse-data cards
                 (no bear/bull IV stored) looking like dead space above a gap. */}
             <DcfMethodologyPanel dcfRange={dcfRange} ticker={liveTicker} skipReason={dcfSkipReason} />
+            {/* Owner, 2026-12-03 (P1-6): quality against price; also mounted in ReportViewPage and V2ReportView. */}
+            <QualityPricePanel block={(data.quality_price as Record<string, QualityPriceBlock> | undefined)?.[liveTicker]}
+              ticker={liveTicker} />
             {/* ── Sector Valuation Card ────────────────────────────────
                 Mounted here as well as in V2ReportView: the mobile view
                 bypasses this JSX entirely, so a card added only there is

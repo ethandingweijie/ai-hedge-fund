@@ -2166,6 +2166,23 @@ async def get_revenue_geo_segmentation(ticker: str, period: str = "annual"):
     return _fmp_segmentation("revenue-geographic-segmentation", ticker, period)
 
 
+# ── GET /analysis/multiple-history/{ticker} ──────────────────────────────────
+
+@router.get("/multiple-history/{ticker}")
+async def get_multiple_history(ticker: str, field: str = "pe", current: Optional[float] = None):
+    """Owner, 2026-12-03 (P1-6): the company's own fiscal year-end multiple over five years (FMP annual), with
+    the average, sd and range, and where `current` (the report's own reading, passed by the client so the
+    chart and the scatter show one figure) sits against them. Cached per ticker/field/day."""
+    from src.data import quality_price as _qp
+    if field not in _qp.MULTIPLE_DEFS:
+        raise HTTPException(status_code=400, detail=f"field must be one of {sorted(_qp.MULTIPLE_DEFS)}")
+    t = canonical_ticker(ticker) or ticker
+    try:
+        return await asyncio.to_thread(_qp.fetch_multiple_history, t, field, current=current)
+    except Exception:
+        raise internal_error(logger, f"multiple_history({t})")
+
+
 # ── GET /analysis/intelligence/{ticker} ──────────────────────────────────────
 
 @router.get("/intelligence/{ticker}")
