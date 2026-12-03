@@ -86,6 +86,9 @@ import { AskAiButton } from '@/components/report/AskAiPanel';
 import { CoveredReportBar } from '@/components/report/CoveredReportBar';
 import { TermLabel } from '@/components/report/shared/InfoTip';
 import { alignTargetInText, ratingOneLiner, wordsFromAction } from '@/lib/ratingVocab';
+import { SourcesProvider, registryFor, useSources } from '@/components/report/sources/SourcesContext';
+import { SourcesPanel } from '@/components/report/sources/SourcesPanel';
+import { CitedMarkdown } from '@/components/report/sources/BriefCite';
 
 type TabId = 'summary' | 'valuation' | 'decision' | 'risk' | 'research' | 'financials' | 'news';
 
@@ -206,6 +209,7 @@ export function V2ReportView({
 
   // ── Render ──────────────────────────────────────────────────────────────
   return (
+    <SourcesProvider registry={registryFor(data as Record<string, unknown>, ticker)}>
     <div className="min-h-full flex flex-col bg-background report-flat">
       {/* Ticker header + tab strip, one sticky block so the tabs can never
           drift from the header's real height. Offset from the top so it
@@ -381,6 +385,7 @@ export function V2ReportView({
       {/* Export (saved run only): Report (PDF) / Model (XLSX), above the nav pill. */}
       {!isRunning && runId && <ExportFab runId={runId} ticker={ticker} />}
     </div>
+    </SourcesProvider>
   );
 }
 
@@ -1108,10 +1113,13 @@ function ResearchBody({
   isResearchPhase: boolean;
   isComplete: boolean;
 }) {
-  type SubTab = 'summary' | 'brief';   // owner, 2026-10-03: the research text is context, not printed
+  type SubTab = 'summary' | 'brief' | 'sources';   // owner, 2026-10-03: the research text is context, not printed
   const [sub, setSub] = useState<SubTab>('summary');
   const hasData = !!(industryBrief || deepResearch);
-  const sourceCount = citations?.length ?? 0;
+  // P0-2 (owner, 2026-12-03): the numbered source list sits beside the research it backs.
+  const { registry } = useSources();
+  const hasSources = !!registry?.items.length;
+  const sourceCount = registry?.items.length ?? citations?.length ?? 0;
 
   if (!hasData && !isResearchPhase) {
     return (
@@ -1147,6 +1155,7 @@ function ResearchBody({
           {([
             { id: 'summary' as const, label: 'Research summary' },
             { id: 'brief'   as const, label: 'Industry brief' },
+            ...(hasSources ? [{ id: 'sources' as const, label: 'Sources' }] : []),
           ]).map(t => (
             <button
               key={t.id}
@@ -1184,8 +1193,13 @@ function ResearchBody({
           <div className="text-xs font-semibold text-muted-foreground mb-3">
             Industry brief
           </div>
-          <Markdown>{industryBrief}</Markdown>
+          <CitedMarkdown>{industryBrief}</CitedMarkdown>
           <BriefReferences footnotes={briefFootnotes} />
+        </div>
+      )}
+      {hasData && sub === 'sources' && hasSources && (
+        <div className="rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04),0_2px_10px_rgb(0_0_0/0.04)] p-5">
+          <SourcesPanel bare />
         </div>
       )}
 

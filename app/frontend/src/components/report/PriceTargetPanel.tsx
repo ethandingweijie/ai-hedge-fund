@@ -14,6 +14,7 @@
 
 import { Card } from '@/components/ui/card';
 import { currencySymbol } from '@/lib/utils';
+import { Cite } from '@/components/report/sources/Cite';
 import type {
   DcfRange,
   ScenarioAnalysis,
@@ -148,6 +149,7 @@ export function PriceTargetPanel({ dcfRange, scenario, decision, ticker }: Price
               <span className="font-semibold text-foreground/80 tabular-nums">
                 {sym}{consensusPt.toFixed(2)}
               </span>
+              <Cite field="consensus_pt" heading="Consensus price target source" />
               {consensusDelta != null && (
                 <span className={`ml-1 tabular-nums ${
                   Math.abs(consensusDelta) < 5

@@ -1202,6 +1202,10 @@ def get_run_result(run_id: str, user_id: int = None, apply_overrides: bool = Tru
             _rh.attach(_payload)
         except Exception as _rh_exc:  # noqa: BLE001
             logger.warning("review hold attach failed for %s: %s", run_id, _rh_exc)
+        # Owner, 2026-12-03 (P0-2): every key number and research claim traced to its source, built on read from what
+        # the stored run already carries (after the filing watch, whose filings are sources too). Never a network call.
+        from src.utils.source_registry import attach_sources as _attach_sources
+        _attach_sources(_payload)
         return _sanitize_floats(_payload)
 
     # ── 2. Try reconstructing from CLI archive tables ─────────────────────
@@ -1396,6 +1400,8 @@ def get_run_result(run_id: str, user_id: int = None, apply_overrides: bool = Tru
         "decisions": decisions,
         "vgpm":      vgpm,
     }
+    from src.utils.source_registry import attach_sources as _attach_sources
+    _attach_sources(result)                                # P0-2: the sources this reconstruction still carries
     return result
 
 
