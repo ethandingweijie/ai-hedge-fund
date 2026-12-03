@@ -76,7 +76,8 @@ def _gate_app():
 
     for path in ("/analysis/runs/{rid}", "/analysis/runs/{rid}/workbook", "/analysis/runs/{rid}/report.pdf",
                  "/analysis/covered", "/market/logo/{t}", "/market/logos", "/billing/me", "/analysis/run",
-                 "/analysis/stock/{t}", "/analysis/company/{t}", "/analysis/news/{t}"):
+                 "/analysis/stock/{t}", "/analysis/company/{t}", "/analysis/news/{t}",
+                 "/analysis/popular-tickers"):
         app.add_api_route(path, _who, methods=["GET", "POST"])
     return app
 
@@ -95,7 +96,7 @@ def gate(monkeypatch):
 
 def test_gate_lets_signed_out_visitors_read_but_not_act(gate):
     for path in ("/analysis/runs/abc-123", "/analysis/covered", "/market/logo/AAPL", "/market/logos?tickers=AAPL",
-                 "/analysis/stock/BABA?period=1y", "/analysis/company/00700.HK"):
+                 "/analysis/stock/BABA?period=1y", "/analysis/company/00700.HK", "/analysis/popular-tickers?limit=15"):
         r = gate.get(path)
         assert r.status_code == 200, path
         assert r.json() == {"user": None, "signed_out": True}
@@ -112,6 +113,17 @@ def test_gate_still_resolves_a_token_on_public_reads(gate):
     r = gate.get("/analysis/runs/abc-123", headers={"Authorization": "Bearer expired"})
     assert r.status_code == 200 and r.json()["signed_out"] is True   # stale token: read as signed out
     assert gate.get("/billing/me", headers={"Authorization": "Bearer expired"}).status_code == 401
+
+
+def test_popular_tape_is_served_from_a_short_cache(monkeypatch):
+    """The public landing's tape must not refetch prices per visitor (P0-3)."""
+    import asyncio
+    import time
+    from app.backend.routes import analysis as a
+    rows = [{"ticker": "NVDA", "price": 1.0, "change": 0.1, "change_pct": 10.0}]
+    monkeypatch.setitem(a._POPULAR_CACHE, 15, (time.monotonic() + 60, rows))
+    assert asyncio.run(a.get_popular_tickers(limit=15)) is rows
+    assert a._POPULAR_TTL_S <= 600
 
 
 def test_market_routes_are_mounted():

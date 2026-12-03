@@ -87,6 +87,7 @@ def _is_public(path: str) -> bool:
 PUBLIC_READ_PATTERNS: tuple[re.Pattern, ...] = (
     re.compile(r"^/analysis/runs/[A-Za-z0-9_\-]{1,64}$"),   # one stored run (system runs only when signed out)
     re.compile(r"^/analysis/covered$"),                       # the covered universe list
+    re.compile(r"^/analysis/popular-tickers$"),               # the landing's Popular tape (tickers + day change)
     # The report header's price chart and company name (market data only, no user data). Without these a
     # signed-out reader sees a report with no price and a bare ticker.
     re.compile(r"^/analysis/stock/[^/]{1,24}$"),

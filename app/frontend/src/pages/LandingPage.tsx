@@ -1,13 +1,11 @@
 /**
- * LandingPage -- the signed-out front door (P0-3, owner 2026-12-03).
+ * LandingPage -- the signed-out front door (P0-3, owner final spec 2026-12-03).
  *
- * Deliberately minimal (owner, 2026-12-03): no tagline, no marketing sections, no list. The page is
- *   - Equitable mark + name, the app's existing strapline (the login page's), sign in / get started
- *   - a ticker search with company logos: a covered name (looked up in /analysis/covered, static names on a 404)
- *     opens its report; anything else goes to sign-up (a first analysis is a run, which needs a free account)
- *   - one short pricing row from /billing/plans
- *   - footer: what is free, not investment advice, legal links
- * Signed-in visitors are sent to the app by the route (App.tsx). Free-tier rules: billing.FREE_TIER.
+ * Only: the Equitable name, the new-analysis screen's ticker search (company logos; a covered name -- looked up in
+ * /analysis/covered, static names on a 404 -- opens its report, anything else goes to sign-up), the same "Popular"
+ * rolling tape as ReportPage (PopularMarquee, logos inside the bar; same covered/sign-up rule on tap), and a footer
+ * with the disclaimer and legal links. Nothing else. Signed-in visitors go to the app (App.tsx).
+ * Free-tier rules: billing.FREE_TIER.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -15,7 +13,8 @@ import { Search } from 'lucide-react';
 import { EquitableMark } from '@/components/brand/EquitableMark';
 import { CompanyLogo } from '@/components/CompanyLogo';
 import { loadCovered, STATIC_COVERED, tickerKey, type CoveredName } from '@/lib/landingCoverage';
-import { fetchPlans, type PlansResponse } from '@/lib/tier';
+import { getPopularTickers, type PopularTicker } from '@/lib/api';
+import { PopularMarquee } from '@/components/PopularMarquee';
 import { useI18n } from '@/i18n';
 
 const displayTicker = (t: string) => t.replace(/\.HK$/i, '').replace(/^0+(?=\d{4}$)/, '');
@@ -110,24 +109,6 @@ function TickerSearch({ names }: { names: CoveredName[] }) {
   );
 }
 
-function PricingRow() {
-  const [plans, setPlans] = useState<PlansResponse | null>(null);
-  useEffect(() => { fetchPlans().then(setPlans).catch(() => setPlans(null)); }, []);
-  if (!plans) return null;
-  return (
-    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-[13px]">
-      {plans.plans.map(p => (
-        <span key={p.id} className="text-muted-foreground">
-          <span className="font-semibold text-foreground">{p.name}</span>{' '}
-          <span className="tabular-nums text-foreground">${p.price_monthly}</span>
-          {p.id === 'free' ? '' : '/mo'} · {p.credits} credits/mo
-        </span>
-      ))}
-      <Link to="/pricing" className="underline underline-offset-2 text-muted-foreground hover:text-foreground">Plans</Link>
-    </div>
-  );
-}
-
 function staticNames(): CoveredName[] {
   return STATIC_COVERED.map(s => ({
     ticker: s.ticker, name: s.name, market: s.market, run_id: null, run_at: null,
@@ -137,42 +118,38 @@ function staticNames(): CoveredName[] {
 
 export function LandingPage() {
   const { t } = useI18n();
+  const open = useOpenName();
   const [names, setNames] = useState<CoveredName[]>(staticNames);
+  const [popular, setPopular] = useState<PopularTicker[]>([]);
   useEffect(() => {
     let alive = true;
     loadCovered().then(r => { if (alive) setNames(r.names); });
+    getPopularTickers(15).then(p => { if (alive) setPopular(p); }).catch(() => { if (alive) setPopular([]); });
     return () => { alive = false; };
   }, []);
+  // A tape ticker that is covered opens its report; any other goes to sign-up, like the search.
+  const pickPopular = (sym: string) =>
+    open(names.find(n => tickerKey(n.ticker) === tickerKey(sym)) ?? { ticker: sym });
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-background text-foreground" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-      <header className="border-b border-border">
-        <div className="max-w-3xl mx-auto px-5 h-14 flex items-center justify-between">
-          <span className="flex items-center gap-2.5">
-            <EquitableMark size={26} />
-            <span className="text-[17px] font-semibold tracking-tight">{t('Equitable')}</span>
-          </span>
-          <nav className="flex items-center gap-2">
-            <Link to="/login" className="px-2 text-[14px] text-muted-foreground hover:text-foreground inline-flex items-center">{t('Sign in')}</Link>
-            <Link to="/login" className="h-9 min-h-9 px-4 rounded-full bg-foreground text-background text-[13px] font-semibold inline-flex items-center">{t('Get started')}</Link>
-          </nav>
+      <main className="flex-1 flex flex-col justify-center w-full max-w-xl mx-auto py-12">
+        <div className="px-4 flex items-center gap-2.5">
+          <EquitableMark size={28} />
+          <span className="text-[20px] font-semibold tracking-tight">{t('Equitable')}</span>
         </div>
-      </header>
-
-      <main className="flex-1 max-w-3xl w-full mx-auto px-5 pt-8 pb-12">
-        <p className="text-[15px] text-muted-foreground">{t('Investment research, on every market that matters.')}</p>
-        <div className="mt-4"><TickerSearch names={names} /></div>
-        <div className="mt-8"><PricingRow /></div>
+        <div className="px-4 mt-6"><TickerSearch names={names} /></div>
+        <PopularMarquee items={popular} onPick={pickPopular} />
       </main>
 
       <footer className="border-t border-border">
-        <div className="max-w-3xl mx-auto px-5 py-6 space-y-3 text-xs text-muted-foreground leading-relaxed">
-          <p>Covered reports are free to read without an account. A free account (no card) adds monthly credits to analyse any listed stock.</p>
+        <div className="max-w-xl mx-auto px-4 py-5 space-y-2 text-xs text-muted-foreground leading-relaxed">
           <p>Research and valuations are for information only and are not investment advice or a recommendation to buy or sell any security.</p>
           <div className="flex gap-4">
             <Link to="/legal/terms" className="hover:text-foreground">Terms</Link>
             <Link to="/legal/privacy" className="hover:text-foreground">Privacy</Link>
-            <Link to="/pricing" className="hover:text-foreground">Plans</Link>
+            <Link to="/legal/refunds" className="hover:text-foreground">Refunds</Link>
+            <Link to="/login" className="hover:text-foreground">Sign in</Link>
           </div>
         </div>
       </footer>

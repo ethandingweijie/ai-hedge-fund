@@ -296,7 +296,7 @@ export function LoginPage() {
           </p>
           <p className="text-[13px] text-muted-foreground mt-1">
             New here? Continuing creates a free account.{' '}
-            <a href="#/" className="underline underline-offset-2 hover:text-foreground">See what you get</a>
+            <a href="#/" className="underline underline-offset-2 hover:text-foreground">Back</a>
           </p>
 
           {/* Error */}
