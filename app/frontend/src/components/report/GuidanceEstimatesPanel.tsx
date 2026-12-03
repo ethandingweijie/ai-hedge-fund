@@ -15,6 +15,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { EstimateWorkbench } from '@/components/report/EstimateWorkbench';
 import { ClampText } from '@/components/report/shared/ClampText';
+import { CardDetails } from '@/components/report/shared/CardDetails';
 import type { DcfRange, GuidanceEstimates, GuidanceForecast, GuidanceScenarioRow, RunResult } from '@/lib/reportTypes';
 
 const LABEL_CLS = 'text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground/70';
@@ -310,6 +311,14 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
         </div>
       </div>
 
+      {/* Owner, 2026-12-03: the summary a reader needs; the working folds under "Show details". */}
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        <Fig label={`${filed ? 'Filed' : 'Guided'} rev. growth ${fy1}`} value={range(g.revenue_growth ? { low: g.revenue_growth.low, high: g.revenue_growth.high, mid: g.revenue_growth.low != null && g.revenue_growth.high != null ? null : g.revenue_growth.mid } : null, (v) => pct(v))} />
+        <Fig label={`Consensus ${fy1}`} value={pct(c.revenue_growth_fy1)} />
+        <Fig label={`${streetRan ? 'Street' : 'Model'} EPS ${fy1} (base)`} value={num(rows.base?.eps_fy1)} />
+      </div>
+
+      <CardDetails label="estimates and forecast">
       {/* 1. Guidance as stated vs consensus */}
       <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-[13px] sm:grid-cols-2">
         <div>
@@ -422,6 +431,7 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
       {block.citations?.length ? (
         <ClampText text={`Sources: ${block.citations.join(' · ')}${block.model ? ` · model ${block.model}` : ''}`} lines={1} className="mt-2 text-xs text-muted-foreground/80" />
       ) : null}
+      </CardDetails>
     </Card>
   );
 }

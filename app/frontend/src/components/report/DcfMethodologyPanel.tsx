@@ -12,6 +12,7 @@ import type { DcfRange } from '@/lib/reportTypes';
 import { DCF_FAMILY_LEGS, inBlend, legValue } from '@/lib/blendLegs';
 import { currencySymbol } from '@/lib/utils';
 import { dcfAssumptionsUsed } from '@/lib/dcfAssumptions';
+import { CardDetails } from '@/components/report/shared/CardDetails';
 
 interface DcfMethodologyPanelProps {
   dcfRange?: DcfRange | null;
@@ -154,6 +155,41 @@ export function DcfMethodologyPanel({ dcfRange, ticker, skipReason }: DcfMethodo
             </>
           )}
         </p>
+      </div>
+
+      {/* Owner, 2026-12-03: the summary — the value and the methods behind it at their shares;
+          the rationale, assumptions and per-scenario tables fold under "Show details". */}
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="min-w-0">
+          <div className="text-xs text-muted-foreground">Intrinsic value (base)</div>
+          <div className="text-[15px] font-semibold tabular-nums text-foreground">{fmtIv(dcfRange.base?.intrinsic_value)}</div>
+          {(dcfRange.bear?.intrinsic_value != null || dcfRange.bull?.intrinsic_value != null) && (
+            <div className="text-xs tabular-nums text-muted-foreground">
+              Bear {fmtIv(dcfRange.bear?.intrinsic_value)} · Bull {fmtIv(dcfRange.bull?.intrinsic_value)}
+            </div>
+          )}
+        </div>
+        {dcfRange.wacc != null && (
+          <div className="min-w-0">
+            <div className="text-xs text-muted-foreground">WACC</div>
+            <div className="text-[15px] font-semibold tabular-nums text-foreground">{pct(dcfRange.wacc)}</div>
+          </div>
+        )}
+      </div>
+      {methodBadges.length > 0 && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          {methodBadges.map((m, i) => (
+            <span key={m.name}>
+              {i > 0 && ' · '}
+              <span className="text-foreground">{m.name}</span>
+              {m.weight != null ? ` ${(m.weight * 100).toFixed(0)}%` : ''}
+            </span>
+          ))}
+        </p>
+      )}
+
+      <CardDetails label="methodology">
+      <div className="mt-3 space-y-1">
         {dcfRange.profile_rationale && (
           <p className="text-xs text-muted-foreground italic">{dcfRange.profile_rationale}</p>
         )}
@@ -173,12 +209,6 @@ export function DcfMethodologyPanel({ dcfRange, ticker, skipReason }: DcfMethodo
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-        {dcfRange.wacc != null && (
-          <span>
-            <span className="text-muted-foreground">WACC:</span>{' '}
-            <span className="font-medium">{pct(dcfRange.wacc)}</span>
-          </span>
-        )}
         {/* The macro confidence modifier cancels out of every weighted blend (it scales each
             bucket uniformly); it moves the value only on the no-profile DCF fallback, where it
             multiplies the DCF. Shown only there, as the multiplier it is (owner, 2026-09-27:
@@ -312,6 +342,7 @@ export function DcfMethodologyPanel({ dcfRange, ticker, skipReason }: DcfMethodo
       <p className="mt-3 text-xs text-muted-foreground">
         Model estimate, not investment advice. Assumptions reflect data available at run time.
       </p>
+      </CardDetails>
     </Card>
   );
 }

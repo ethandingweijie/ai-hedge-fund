@@ -19,6 +19,7 @@
 import { Card } from '@/components/ui/card';
 import type { DcfRange, SectorCardPayload, SectorKpi } from '@/lib/reportTypes';
 import { legsInBlend } from '@/lib/blendLegs';
+import { CardDetails } from '@/components/report/shared/CardDetails';
 
 function fmt(k: SectorKpi): string {
   if (k.value == null || k.value === '') return '—';
@@ -73,6 +74,13 @@ export function SectorValuationCard({ payload, dcfRange }: Props) {
     .map(g => ({ ...g, kpis: g.kpis.filter(k => !isMissing(k) || k.mandatory) }))
     .filter(g => g.kpis.some(k => !isMissing(k)));
   if (groups.length === 0) return null;
+  // Owner, 2026-12-03: the summary shows one reported KPI from each of the first three
+  // groups; every KPI folds under "Show details".
+  const headline = groups
+    .map(g => g.kpis.find(k => !isMissing(k)))
+    .filter((k): k is SectorKpi => !!k)
+    .slice(0, 3);
+  const total = groups.reduce((n, g) => n + g.kpis.length, 0);
 
   return (
     <Card className="p-5">
@@ -95,7 +103,22 @@ export function SectorValuationCard({ payload, dcfRange }: Props) {
         </p>
       )}
 
-      <div className="mt-4 divide-y divide-border">
+      <div className="mt-4 grid grid-cols-3 gap-x-4 gap-y-3">
+        {headline.map((k) => (
+          <div key={k.key} className="min-w-0">
+            <p className="text-[12px] text-muted-foreground truncate" title={k.label}>{k.label}</p>
+            <p className="mt-0.5 text-[15px] font-semibold tabular-nums text-foreground">
+              {fmt(k)}
+              {k.unit && !fmt(k).endsWith(k.unit.trim()) && (
+                <span className="ml-1 text-[12px] font-normal text-muted-foreground">{k.unit}</span>
+              )}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <CardDetails label={`all ${total} sector KPIs`}>
+      <div className="mt-2 divide-y divide-border">
         {groups.map((g) => (
           <section key={g.title} className="py-4 first:pt-2 last:pb-0">
             <h4 className="text-[13px] font-semibold text-foreground mb-3">{g.title}</h4>
@@ -123,6 +146,7 @@ export function SectorValuationCard({ payload, dcfRange }: Props) {
           </section>
         ))}
       </div>
+      </CardDetails>
     </Card>
   );
 }
