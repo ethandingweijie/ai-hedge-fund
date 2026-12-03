@@ -9,6 +9,13 @@ import zipfile
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def _d3_flag_only(monkeypatch):
+    """These tests pin the D3 flag-only behaviour (2026-12-01), which RECONCILE_OVERRIDE=off still gives exactly.
+    The filing-is-default rule (owner, 2026-12-04) is pinned in tests/test_filing_default.py."""
+    monkeypatch.setenv("RECONCILE_OVERRIDE", "off")
+
 # ── synthetic TDnet summary iXBRL ───────────────────────────────────────────
 
 
@@ -455,7 +462,11 @@ def test_reconcile_override_switch(monkeypatch):
                   shares_source="quote_current_basic")
     assert r["fields"]["revenue"]["status"] == "override" and r["overrides"]["revenue"] == 478_834e6
     assert r["overrides"]["equity"] == 112_093e6
-    # the share withhold is never turned into an override
+    # owner, 2026-12-04: with overrides on, an unexplained share gap up to 15% takes the filed count
+    r = reconcile(ROW, _filed_us(), ticker="X", reported_currency="USD", shares=14_532_182_000 * 1.1,
+                  shares_source="line_items")
+    assert r["withhold"] is None and r["overrides"]["shares"] == 14_532_182_000
+    # ...past 15% with no explanation and no split ratio, neither count is safe to divide by
     r = reconcile(ROW, _filed_us(), ticker="X", reported_currency="USD", shares=14_532_182_000 * 1.3,
                   shares_source="line_items")
     assert r["withhold"] is not None and "shares" not in r["overrides"]

@@ -184,7 +184,7 @@ def check_filed_figures(filing_reconciliation: Optional[dict]) -> list[dict]:
 
     Only the fields that were actually compared become checks: a figure with no filed counterpart for the same
     period and basis is not a check that ran. flag / unit_defect / withhold -> fail (a stated data limitation);
-    override -> warn (corrected, disclosed); ok -> pass."""
+    override -> warn (corrected, disclosed); ok / explained -> pass; concept_suspect -> not_run."""
     out: list[dict] = []
     fr = filing_reconciliation or {}
     doc = fr.get("form") or fr.get("source") or "filing"
@@ -192,7 +192,9 @@ def check_filed_figures(filing_reconciliation: Optional[dict]) -> list[dict]:
         st = (r or {}).get("status")
         if st in (None, "not_run", "not_comparable"):
             continue
-        status = {"ok": "pass", "override": "warn"}.get(st, "fail")
+        # Owner, 2026-12-04: a known-explained share gap passes; a gap too wide to be the same measure is the
+        # check's own mapping problem (filed_status keeps it for the steward), not a reader-facing failure.
+        status = {"ok": "pass", "override": "warn", "explained": "pass", "concept_suspect": "not_run"}.get(st, "fail")
         when = r.get("period_end") or r.get("as_of") or ""
         detail = (f"FMP {r.get('fmp')!s} vs filed {r.get('filed')!s} ({doc}{' ' + str(when) if when else ''}"
                   f"{', ' + format(r['diff_pct'], '.2f') + '% apart' if isinstance(r.get('diff_pct'), (int, float)) else ''})")

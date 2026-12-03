@@ -14589,9 +14589,16 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     elif _fld == "net_income":
                         most_recent["net_income"] = float(_fv)
                     elif _fld == "equity":
+                        _old_eq = next((most_recent.get(_ek) for _ek in ("shareholders_equity", "total_equity")
+                                        if isinstance(most_recent.get(_ek), (int, float)) and most_recent.get(_ek)),
+                                       None)
                         for _ek in ("shareholders_equity", "total_equity"):
                             if most_recent.get(_ek) is not None:
                                 most_recent[_ek] = float(_fv)
+                        # Book value per share moves with the equity it is struck from (owner, 2026-12-04).
+                        if _old_eq and isinstance(most_recent.get("book_value_per_share"), (int, float)):
+                            most_recent["book_value_per_share"] = (
+                                most_recent["book_value_per_share"] * float(_fv) / float(_old_eq))
                     elif _fld == "shares":
                         shares = float(_fv)
                         _shares_source = f"filed:{_filing_recon.get('doc_id')}"

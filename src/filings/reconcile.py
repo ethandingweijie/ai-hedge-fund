@@ -20,6 +20,20 @@ Statuses: ok | flag | unit_defect | withhold | override | not_comparable | not_r
 D3: flag-only for revenue, net income and equity. RECONCILE_OVERRIDE=on (default off; the owner turns it on after
 two weeks of flags) lets an aligned figure past its override threshold, or a unit defect, be replaced by the
 filed figure (`overrides`). The share withhold is on from the start.
+
+Owner, 2026-12-04: the filing is the default. With RECONCILE_OVERRIDE on (now the default; =off restores the D3
+behaviour exactly):
+  * revenue / net income / equity: a gap above tolerance and up to OVERRIDE_MAX (25%), or a unit defect, takes the
+    filed figure. A larger gap means the filed line is most likely a different measure (FUTU: brokerage income
+    against total revenue), so the provider's figure stays and the check is `concept_suspect` -- an internal
+    item for the steward, not a reader-facing limitation.
+  * shares: an unexplained gap up to the 15% withhold takes the filed cover-page count. A gap with a known
+    explanation (ADR ratio, A+H, Korean preferred, multi-class, owner as-converted) or a whole-number split ratio
+    (SNDK 8.00x: a split after the cover date -- the quote and the street are on the provider's basis, and the
+    filed count would put IV at 5x consensus) passes as `explained`. An unexplained gap past 15% still withholds:
+    neither count can be trusted to divide by.
+  * when equity takes the filed figure, book value per share moves with it, so the BVPS x shares check agrees.
+A corrected figure is disclosed in the sources, never as a data limitation.
 """
 from __future__ import annotations
 
@@ -30,6 +44,8 @@ from typing import Any, Optional
 TOL = {"revenue": 0.005, "net_income": 0.01, "equity": 0.01, "shares": 0.01}
 OVERRIDE_AT = {"revenue": 0.02, "net_income": 0.03, "equity": 0.03, "shares": 0.03}
 SHARES_WITHHOLD = 0.15
+#: Above this gap a money field's filed line is treated as a different measure, not a better number.
+OVERRIDE_MAX = 0.25
 UNIT_RATIOS = (1e3, 1e6, 1e8, 1e12)
 UNIT_TOL = 0.02
 PERIOD_TOL_DAYS = 10
@@ -40,13 +56,14 @@ _EXPLAINED_SOURCES = {
     "owner_as_converted": "owner-accepted as-converted count",
 }
 
-_SEVERITY = ("not_run", "not_comparable", "ok", "override", "flag", "unit_defect", "withhold")
+_SEVERITY = ("not_run", "not_comparable", "ok", "explained", "concept_suspect", "override", "flag", "unit_defect",
+             "withhold")
 _LABELS = {"revenue": "Revenue", "net_income": "Net income", "equity": "Shareholders' equity",
            "shares": "Shares outstanding"}
 
 
 def override_enabled() -> bool:
-    return os.environ.get("RECONCILE_OVERRIDE", "off").strip().lower() in ("1", "on", "true", "yes")
+    return os.environ.get("RECONCILE_OVERRIDE", "on").strip().lower() in ("1", "on", "true", "yes")
 
 
 def _f(x: Any) -> Optional[float]:
@@ -73,6 +90,23 @@ def unit_defect(a: float, b: float) -> Optional[str]:
         for v, tag in ((r / k, f"x{k:,.0f}"), (r * k, f"/{k:,.0f}")):
             if abs(v - 1.0) <= UNIT_TOL:
                 return tag
+    return None
+
+
+SPLIT_TOL = 0.005
+_SPLIT_RATIOS = (2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 100, 1.5, 2.5)
+
+
+def split_ratio(provider: float, filed: float) -> Optional[str]:
+    """'8:1' when provider/filed sits within 0.5% of a common split ratio (or its reverse), else None."""
+    if not provider or not filed:
+        return None
+    r = abs(provider / filed)
+    for k in _SPLIT_RATIOS:
+        if abs(r / k - 1.0) <= SPLIT_TOL:
+            return f"{k:g}:1"
+        if abs(r * k - 1.0) <= SPLIT_TOL:
+            return f"1:{k:g}"
     return None
 
 
@@ -104,6 +138,16 @@ def _status_money(field: str, fmp: float, filed: float, aligned_note: str) -> di
         out.update(status="flag", note="the sign differs from the filing")
         return out
     if diff > TOL[field]:
+        if override_enabled():
+            if diff > OVERRIDE_MAX:
+                out["status"] = "concept_suspect"
+                out["note"] = (f"{diff:.2%} from the filing: too far apart to be the same measure (the filed line is "
+                               f"most likely a different item); the provider's figure is kept")
+            else:
+                out["status"] = "flag"
+                out["override_candidate"] = True
+                out["note"] = f"{diff:.2%} from the filing"
+            return out
         out["status"] = "flag"
         out["override_candidate"] = diff > OVERRIDE_AT[field]
         out["note"] = (f"{diff:.2%} from the filing"
@@ -160,12 +204,17 @@ def _shares(filed: dict, shares: Optional[float], source: Optional[str], dilutio
     if u and diff > TOL["shares"]:
         out.update(status="unit_defect", unit=u)
         notes.append(f"the divisor is the filed count {u}: a unit error")
-        if not explained:
+        if not explained and not override_enabled():
             out["withhold"] = True
     elif diff > SHARES_WITHHOLD:
-        if explained:
-            out["status"] = "flag"
-            notes.append(f"{diff:.1%} from the filed count, explained: {explained}")
+        split = split_ratio(cmp, filed_n)
+        if explained or (split and override_enabled()):
+            # A whole-number ratio is a split (or reverse split) between the cover date and the quote: the price
+            # this valuation is compared against, and the street's targets, are on the provider's basis, so the
+            # filed count would mis-state every per-share figure by the ratio (SNDK: 8.00x, owner 2026-12-04).
+            why = explained or f"a {split} ratio: a share split between the filing's cover date and the quote"
+            out["status"] = "explained" if override_enabled() else "flag"
+            notes.append(f"{diff:.1%} from the filed count, explained: {why}")
         else:
             out["status"] = "withhold"
             out["withhold"] = True
@@ -174,8 +223,14 @@ def _shares(filed: dict, shares: Optional[float], source: Optional[str], dilutio
         out["status"] = "flag"
         notes.append(f"{diff:.1%} from the filed outstanding count" + (f" ({explained})" if explained else ""))
         as_of = _d(fs.get("as_of"))
-        out["override_candidate"] = bool(diff > OVERRIDE_AT["shares"] and source == "line_items" and as_of
-                                         and fmp_period and as_of > fmp_period)
+        if override_enabled():
+            if explained:
+                out["status"] = "explained"
+            else:
+                out["override_candidate"] = True
+        else:
+            out["override_candidate"] = bool(diff > OVERRIDE_AT["shares"] and source == "line_items" and as_of
+                                             and fmp_period and as_of > fmp_period)
     out["note"] = "; ".join(notes)
     return out
 
@@ -228,7 +283,7 @@ def reconcile(fmp_row: dict, filed: Optional[dict], *, ticker: str, reported_cur
             r["status"] = "override"
             rec["overrides"][field] = r["filed"]
             r["note"] = (r.get("note") or "") + "; the filed figure replaces FMP's (RECONCILE_OVERRIDE on)"
-        if r.get("status") in ("flag", "unit_defect", "withhold", "override"):
+        if r.get("status") in ("flag", "unit_defect", "withhold", "override", "concept_suspect"):
             rec["flags"].append(f"Filed-figure check ({_LABELS[field]}): FMP {_fmt(r.get('fmp'), field)} vs "
                                 f"filed {_fmt(r.get('filed'), field)} "
                                 f"[{filed.get('form') or filed.get('source')}"
