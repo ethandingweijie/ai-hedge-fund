@@ -24,6 +24,7 @@ import type { SotpBreakdown, SotpElasticity, SotpRevision } from '@/lib/reportTy
 import { ClampText } from '@/components/report/shared/ClampText';
 import { plainKey } from '@/lib/glossary';
 
+import { Cite } from '@/components/report/sources/Cite';
 const CCY_SYM: Record<string, string> = {
   USD: '$', HKD: 'HK$', CNY: 'RMB', RMB: 'RMB', SGD: 'S$',
   EUR: '€', GBP: '£', JPY: 'JP¥',
@@ -416,6 +417,7 @@ export function SotpAnalystPanel({ breakdown, weight, crossCheck }: { breakdown:
         Sum-of-the-Parts ({methodLabel(breakdown.method)}){crossCheck || breakdown.cross_check
           ? ' · cross-check, not in the valuation'
           : (w != null && w > 0 ? ` · ${(w * 100).toFixed(0)}% of the valuation` : '')}
+        <Cite field={crossCheck || breakdown.cross_check ? ['sotp_crosscheck', 'captive'] : ['sotp', 'sotp.discount']} heading="Sum-of-the-parts sources" />
       </div>
       {breakdown.sentence && (
         <ClampText text={breakdown.sentence} lines={3} className="mt-2 text-[12.5px] font-medium leading-relaxed text-foreground/90" />

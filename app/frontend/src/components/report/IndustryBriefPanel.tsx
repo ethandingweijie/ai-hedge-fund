@@ -5,6 +5,8 @@ import type { Components } from 'react-markdown';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import type { CitationRegistryEntry } from '@/lib/reportTypes';
+import { useSources } from '@/components/report/sources/SourcesContext';
+import { linkBriefCitations, withCiteAnchors } from '@/components/report/sources/BriefCite';
 
 interface IndustryBriefPanelProps {
   industryBrief?: string;
@@ -16,7 +18,11 @@ interface IndustryBriefPanelProps {
 
 /** The references the brief cites, [n] by [n]. Shared by the desktop and mobile paths. */
 export function BriefReferences({ footnotes }: { footnotes?: CitationRegistryEntry[] | null }) {
+  const { registry } = useSources();
   const rows = (footnotes ?? []).filter((f) => f && f.ref_id != null);
+  // P0-2 (owner, 2026-12-03): with a source registry the brief's markers carry the registry's numbers and the full
+  // list lives under Sources, so this per-brief list would print a second, conflicting numbering.
+  if (registry?.brief_refs && Object.keys(registry.brief_refs).length) return null;
   if (!rows.length) return null;
   return (
     <div className="border-t border-border/60 px-6 py-4">
@@ -385,10 +391,14 @@ function LegacyView({ blocks }: { blocks: LegacyBlock[] }) {
   );
 }
 
+// P0-2 (owner, 2026-12-03): the brief's [n] citations render as the registry's source markers.
+const CITED_MD_COMPONENTS = withCiteAnchors(mdComponents);
+
 // ── Main component ────────────────────────────────────────────────────────────
 
 export function IndustryBriefPanel({ industryBrief, sector: _sector, footnotes }: IndustryBriefPanelProps) {
   const [tocOpen, setTocOpen] = useState(false);
+  const { registry } = useSources();
 
   if (!industryBrief) {
     return (
@@ -449,9 +459,9 @@ export function IndustryBriefPanel({ industryBrief, sector: _sector, footnotes }
           <div className="px-6 py-5">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
-              components={mdComponents}
+              components={CITED_MD_COMPONENTS}
             >
-              {industryBrief}
+              {linkBriefCitations(industryBrief, registry?.brief_refs)}
             </ReactMarkdown>
           </div>
         ) : (

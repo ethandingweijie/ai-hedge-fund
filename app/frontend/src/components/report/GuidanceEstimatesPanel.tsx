@@ -10,6 +10,7 @@
  *
  * Monochrome by design-system rule (lib/semanticColors): no green/red outside price change.
  */
+import { Cite } from '@/components/report/sources/Cite';
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -313,7 +314,7 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
       {/* 1. Guidance as stated vs consensus */}
       <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-[13px] sm:grid-cols-2">
         <div>
-          <div className={LABEL_CLS}>{filed ? `Company forecast, filed (${fy1})` : `Guidance (${fy1})`}</div>
+          <div className={LABEL_CLS}>{filed ? `Company forecast, filed (${fy1})` : `Guidance (${fy1})`}<Cite field={['guidance', 'filed_forecast']} heading="Guidance source" /></div>
           <dl className="mt-1 space-y-1 tabular-nums">
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Revenue growth</dt><dd>{range(g.revenue_growth, pct)}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Revenue</dt><dd>{filed ? amountBnRange(g.revenue) : amountRange(g.revenue)}</dd></div>
@@ -327,7 +328,7 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
           </dl>
         </div>
         <div>
-          <div className={LABEL_CLS}>Consensus ({fy1})</div>
+          <div className={LABEL_CLS}>Consensus ({fy1})<Cite field="guidance.consensus" heading="Consensus source" /></div>
           <dl className="mt-1 space-y-1 tabular-nums">
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Revenue growth</dt><dd>{pct(c.revenue_growth_fy1)}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">EPS</dt><dd>{num(c.eps_fy1)}</dd></div>
@@ -357,6 +358,7 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
             <tr className="whitespace-nowrap text-xs uppercase tracking-[0.08em] text-muted-foreground/70">
               <th className="pb-1.5 text-left font-medium">
                 {streetRan ? `Street consensus (${sf?.source ?? 'FMP'}, ${sf?.analysts ?? '?'} analysts) — applied` : 'Model estimate'}
+                {streetRan ? <Cite field="street_consensus" /> : null}
               </th>
               {SCENARIOS.map((s) => <th key={s} className="pb-1.5 text-right font-medium">{s}</th>)}
             </tr>
@@ -420,7 +422,10 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
       {block.rationale ? <ClampText text={block.rationale} lines={3} className="mt-4 text-[13px] leading-snug text-foreground/85" /> : null}
       {block.track_record ? <ClampText text={`Track record: ${block.track_record}`} lines={2} className="mt-2 text-xs text-muted-foreground" /> : null}
       {block.citations?.length ? (
-        <ClampText text={`Sources: ${block.citations.join(' · ')}${block.model ? ` · model ${block.model}` : ''}`} lines={1} className="mt-2 text-xs text-muted-foreground/80" />
+        <div className="mt-2 flex items-baseline gap-1">
+          <ClampText text={`Sources: ${block.citations.join(' · ')}${block.model ? ` · model ${block.model}` : ''}`} lines={1} className="min-w-0 flex-1 text-xs text-muted-foreground/80" />
+          <Cite field={['guidance.citations', 'guidance.medium_term_target']} heading="Guidance sources" />
+        </div>
       ) : null}
     </Card>
   );

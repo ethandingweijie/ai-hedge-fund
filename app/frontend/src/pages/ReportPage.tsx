@@ -58,6 +58,8 @@ import { SectionSkeleton }     from '@/components/report/SectionSkeleton';
 import { PulseCard }           from '@/components/report/PulseCard';
 import { AskCard }             from '@/components/report/AskCard';
 import { LandingGreeting }     from '@/components/report/LandingGreeting';
+import { SourcesProvider, registryFor } from '@/components/report/sources/SourcesContext';
+import { SourcesPanel }        from '@/components/report/sources/SourcesPanel';
 import { useI18n } from '@/i18n';
 
 // ── Investor profiles retired (M2 Track E) ──────────────────────────────────
@@ -1248,7 +1250,10 @@ export function ReportPage() {
   // ── Live report view ─────────────────────────────────────────────────────────
   // Toaster is now mounted once at App.tsx root so toasts from every page
   // (Screener, History, Report, etc.) render consistently.
+  // P0-2 (owner, 2026-12-03): the source registry arrives with the stored result (attached on read), not mid-stream.
+  const sourcesReg = registryFor(data, liveTicker);
   return (
+    <SourcesProvider registry={sourcesReg}>
     <div className="min-h-screen bg-background report-flat">
       {/* ── Top running bar ─────────────────────────────────────────────────── */}
       <div className="sticky top-0 z-30 bg-background/98 backdrop-blur border-b">
@@ -1622,6 +1627,12 @@ export function ReportPage() {
         {liveTicker ? <NewsPanel ticker={liveTicker}
           reportEvents={(data.freshness_delta as Record<string, import('@/lib/reportTypes').FreshnessDelta> | undefined)?.[liveTicker]?.events} /> : null}
 
+        {/* ── Sources (P0-2, owner 2026-12-03): numbered as the markers beside figures and claims ── */}
+        {sourcesReg?.items.length ? (<>
+          <SectionAnchor id="sources" label="Sources" />
+          <SourcesPanel />
+        </>) : null}
+
         {/* Bottom padding */}
         <div className="h-16" />
 
@@ -1635,6 +1646,7 @@ export function ReportPage() {
       {state === 'complete' && runId && <ExportFab runId={runId} ticker={liveTicker} />}
 
     </div>
+    </SourcesProvider>
   );
 }
 

@@ -144,6 +144,24 @@ def _strip(text) -> str:
     return html.escape(cleaned, quote=False)
 
 
+# ── Source citations (P0-2, owner 2026-12-03) ──────────────────────────────────
+# The ticker's source registry (src/utils/source_registry.py) while its blocks render: a block appends the numbered
+# marker of the sources behind a figure, and the SOURCES list at the end prints the same numbers. A figure with no
+# source gets no marker. A ContextVar so concurrent exports (asyncio.to_thread) never see each other's registry.
+import contextvars as _ctxv
+_SRC_REG: "_ctxv.ContextVar[dict | None]" = _ctxv.ContextVar("pdf_source_registry", default=None)
+
+
+def _src_mark(*fields: str) -> str:
+    """' [3,7]' for the current ticker's sources behind `fields`, '' when there are none."""
+    try:
+        from src.utils.source_registry import marker
+        m = marker(_SRC_REG.get(), *fields)
+        return f' <font size="5.5" color="#555555">{m}</font>' if m else ""
+    except Exception:                                      # noqa: BLE001
+        return ""
+
+
 # ── Colour palette ─────────────────────────────────────────────────────────────
 C_NAVY  = colors.HexColor("#0d1b2a")
 C_BLUE  = colors.HexColor("#1565c0")
@@ -2350,11 +2368,18 @@ def _guidance_estimates_block_pdf(dcf_t: dict, styles, width: float) -> list:
                f", EPS {_n(_ff.get('eps'))}, DPS {_n(_ff.get('dps'))}" if _ff else "")
             + (" (revised this quarter)" if g.get("revised") else "")
             + (f"; replaces web-derived guidance ({_strip(str(_ff.get('replaced_guidance_source')))})" if _ff.get("replaced_guidance_source") else "")
-            + (f". {_strip(str(g.get('url')))}" if g.get("url") else ""), st_l))
+            + (f". {_strip(str(g.get('url')))}" if g.get("url") else "") + _src_mark("guidance", "filed_forecast"), st_l))
         if _ff.get("revenue_growth_note"):
             out.append(Paragraph(_strip(str(_ff["revenue_growth_note"])), st_l))
     elif g.get("quote"):
-        out.append(Paragraph(f"<i>“{_strip(str(g.get('quote')))}”</i>" + (f" — {_strip(str(g.get('source')))}" if g.get("source") else ""), st_l))
+        out.append(Paragraph(f"<i>“{_strip(str(g.get('quote')))}”</i>" + (f" — {_strip(str(g.get('source')))}" if g.get("source") else "")
+                             + _src_mark("guidance"), st_l))
+    # P0-2 (owner, 2026-12-03): the consensus the guidance was compared with, and the research's citations, by number.
+    _cons_m, _cit_m = _src_mark("guidance.consensus"), _src_mark("guidance.citations")
+    if c.get("source") and _cons_m:
+        out.append(Paragraph(f"Consensus: {_strip(str(c.get('source')))}{_cons_m}", st_l))
+    if _cit_m:
+        out.append(Paragraph(f"Guidance sources:{_cit_m}", st_l))
     _mc = ge.get("margin_carry") or {}
     if _mc:
         _yrs = "; ".join(f"Y{y.get('year')} {y.get('fy')} {y.get('basis')} "
@@ -2700,7 +2725,8 @@ def _analyst_sotp_block_pdf(dcf_t: dict, styles, width: float, cross_check: bool
     _w = b.get("weight")
     _tail = (" · cross-check, not in the valuation" if cross_check
              else (f" · {float(_w):.0%} of the valuation" if isinstance(_w, (int, float)) and _w > 0 else ""))
-    out = [Paragraph(f"Sum of the parts — {_strip(_method)}" + _tail, styles["RptLabel"])]
+    out = [Paragraph(f"Sum of the parts — {_strip(_method)}" + _tail
+                     + _src_mark(*(("sotp_crosscheck", "captive") if cross_check else ("sotp",))), styles["RptLabel"])]
     if b.get("sentence"):
         out.append(Paragraph(_strip(str(b["sentence"])), styles["RptBody"]))
     out += [t, Spacer(1, 4)]
@@ -3143,6 +3169,56 @@ def _financial_statements_page(fs: dict, styles, page_w: float, dcf_t: "dict | N
 
 
 # ── Full-width section header bar ──────────────────────────────────────────────
+def _sources_section(regs: dict, styles, page_w: float) -> list:
+    """The numbered SOURCES list (P0-2, owner 2026-12-03): every source the report rests on, grouped by type, with
+    its link. Numbers match the markers in the text and on the web. [] when no ticker has a source."""
+    out: list = []
+    multi = len([r for r in regs.values() if r and r.get("items")]) > 1
+    st_n = ParagraphStyle("_srcn", fontName="Helvetica-Bold", fontSize=6.5, leading=8)
+    st_t = ParagraphStyle("_srct", fontName="Helvetica", fontSize=6.5, leading=8)
+    st_g = ParagraphStyle("_srcg", fontName="Helvetica-Bold", fontSize=7, leading=9, spaceBefore=4)
+    for t, reg in regs.items():
+        items = (reg or {}).get("items") or []
+        if not items:
+            continue
+        if not out:
+            out.append(Paragraph("Numbered as marked in this report. A figure without a number is a model estimate "
+                                 "or has no recorded source; a link is printed only where the source carries one.",
+                                 styles["RptSource"]))
+            out.append(Spacer(1, 3))
+        if multi:
+            out.append(Paragraph(_strip(t), styles["RptSubsection"]))
+        group = None
+        rows: list = []
+
+        def _flush():
+            if rows:
+                tbl = Table(list(rows), colWidths=[page_w * 0.06, page_w * 0.94], hAlign="LEFT")
+                tbl.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                         ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+                                         ("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 2),
+                                         ("LINEBELOW", (0, 0), (-1, -1), 0.2, C_LGREY)]))
+                out.append(tbl)
+                rows.clear()
+        for it in items:
+            if it.get("type_label") != group:
+                _flush()
+                group = it.get("type_label")
+                out.append(Paragraph(_strip(group or ""), st_g))
+            meta = " · ".join(_strip(x) for x in (it.get("publisher"), it.get("date"), it.get("where")) if x)
+            body = f"<b>{_strip(it.get('title'))}</b>" + (f" — {meta}" if meta else "")
+            if it.get("verified") is False:
+                body += " · <i>not verified</i>"
+            if it.get("snippet"):
+                body += f"<br/><i>“{_strip(str(it['snippet'])[:220])}”</i>"
+            if it.get("url"):
+                u = _strip(str(it["url"]).replace('"', "%22"))
+                body += f'<br/><link href="{u}" color="#1a4f8b">{u[:150]}</link>'
+            rows.append([Paragraph(f"[{it.get('n')}]", st_n), Paragraph(body, st_t)])
+        _flush()
+    return out
+
+
 def _section_header(text: str, page_w: float) -> list:
     """GS-style section header: bold navy text + 0.75pt navy rule. Returns a list."""
     _sty = ParagraphStyle(
@@ -3319,6 +3395,11 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
     news_sentiment   = result.get("news_sentiment") or {}
     analyst_revisions = result.get("analyst_revisions") or {}
     tickers          = list(decisions.keys())
+    # P0-2 (owner, 2026-12-03): one numbered source registry per ticker, the web's numbering (attached on read, else
+    # built now from this payload). The brief's markers and the SOURCES list at the end print these numbers.
+    from src.utils.source_registry import sources_for as _sources_for, replace_brief_markers as _renumber_brief
+    _src_regs = {t: _sources_for(result, t) for t in tickers}
+    _src_primary = _src_regs.get(tickers[0]) if tickers else None
     run_date        = datetime.now().strftime("%d %B %Y  %H:%M")
     _single = len(tickers) == 1
     doc.addPageTemplates([_cover, _body] if _single else [_body])
@@ -3406,6 +3487,8 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
         "Sector KPI framework (internal)"
     )
 
+    if industry_brief and _src_primary and industry_brief == (result.get("industry_brief") or ""):
+        industry_brief = _renumber_brief(industry_brief, _src_primary)
     if industry_brief:
         _render_md_block(industry_brief, story, styles, page_w, collector=_collect)
     else:
@@ -3495,6 +3578,7 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
     story.extend(_section_header("SECTION 3 — VALUATION AND RISK", page_w))
 
     for i, (ticker, decision) in enumerate(decisions.items()):
+        _SRC_REG.set(_src_regs.get(ticker))
         if i > 0:
             story.append(PageBreak())
         if len(decisions) > 1:
@@ -3712,7 +3796,14 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
             self.restoreState()
 
     # ── References: their own last page (owner, 2026-10-03) ──────────────────
-    if _refs:
+    _SRC_REG.set(None)
+    _src_story = _sources_section(_src_regs, styles, page_w)
+    if _src_story:
+        # The brief was renumbered to the registry, so its old [n] references table would disagree: SOURCES replaces it.
+        story.append(PageBreak())
+        story.extend(_section_header("SOURCES", page_w))
+        story.extend(_src_story)
+    elif _refs:
         story.append(PageBreak())
         story.extend(_section_header("REFERENCES", page_w))
         story.extend(_refs)

@@ -21,6 +21,7 @@ import { Card } from '@/components/ui/card';
 import { emphasisTone } from '@/lib/semanticColors';
 import { currencySymbol } from '@/lib/utils';
 
+import { Cite } from '@/components/report/sources/Cite';
 // ── Types (mirror build_financial_statements) ────────────────────────────────
 
 export interface StatementRow {
@@ -184,6 +185,7 @@ export function FinancialStatements({
             <tr className="border-b border-border">
               <th className={`sticky left-0 z-10 bg-background after:pointer-events-none after:absolute after:inset-y-0 after:-right-4 after:w-4 after:bg-gradient-to-r after:from-background after:to-transparent text-left font-medium px-3 py-2 ${emphasisTone('muted')}`}>
                 {stmt.title}
+                <Cite field={['financials', 'filed_facts']} heading="Statement sources" />
               </th>
               {columns.map((p, i) => (
                 <th

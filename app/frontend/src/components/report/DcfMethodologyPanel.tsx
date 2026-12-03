@@ -13,6 +13,7 @@ import { DCF_FAMILY_LEGS, inBlend, legValue } from '@/lib/blendLegs';
 import { currencySymbol } from '@/lib/utils';
 import { dcfAssumptionsUsed } from '@/lib/dcfAssumptions';
 
+import { Cite } from '@/components/report/sources/Cite';
 interface DcfMethodologyPanelProps {
   dcfRange?: DcfRange | null;
   ticker: string;
@@ -131,7 +132,7 @@ export function DcfMethodologyPanel({ dcfRange, ticker, skipReason }: DcfMethodo
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between mb-1 gap-2">
-        <h3 className="text-[15px] font-semibold">Valuation methodology</h3>
+        <h3 className="text-[15px] font-semibold">Valuation methodology<Cite field="input." prefix heading="Accepted model inputs" /></h3>
         {dcfRange.calibration_error && (
           <Badge variant="warning" className="h-5 px-2 text-xs shrink-0">
             BACKTEST WARNING

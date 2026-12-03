@@ -41,6 +41,8 @@ import { PriceTargetPanel } from '@/components/report/PriceTargetPanel';
 import { NewsPanel } from '@/components/report/NewsPanel';
 import { PriorReportCard } from '@/components/report/PriorReportCard';
 import { ChainOfThought } from '@/components/report/ChainOfThought';
+import { SourcesProvider, registryFor } from '@/components/report/sources/SourcesContext';
+import { SourcesPanel } from '@/components/report/sources/SourcesPanel';
 import { useI18n } from '@/i18n';
 
 // Mirrors the mobile tab order in V2ReportView so the two render paths present
@@ -53,6 +55,7 @@ const SECTIONS = [
   { id: 'research',   label: 'Research'   },
   { id: 'financials', label: 'Financials' },
   { id: 'news',       label: 'News'       },   // owner, 2026-10-04: news has its own tab
+  { id: 'sources',    label: 'Sources'    },   // P0-2 (owner, 2026-12-03): every source, numbered as marked
 ] as const;
 
 function scrollTo(id: string) {
@@ -240,8 +243,10 @@ export function ReportViewPage() {
                 }
               />
   ) : null;
+  const sourcesReg = registryFor(data as Record<string, unknown>, ticker);
 
   return (
+    <SourcesProvider registry={sourcesReg}>
     <div className="min-h-screen bg-background report-flat">
       {/* ── Sticky section nav: text tabs, underline on the active one ─────── */}
       <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border">
@@ -424,9 +429,16 @@ export function ReportViewPage() {
         <SectionAnchor id="news" label="News" />
         <NewsPanel ticker={ticker} reportEvents={data.freshness_delta?.[ticker]?.events} />
 
+        {/* ── Sources (P0-2, owner 2026-12-03): numbered as the markers beside figures and claims ── */}
+        {sourcesReg?.items.length ? (<>
+          <SectionAnchor id="sources" label="Sources" />
+          <SourcesPanel />
+        </>) : null}
+
       </div>
       {/* Export: Report (PDF) / Model (XLSX) */}
       {runId && <ExportFab runId={runId} ticker={ticker} />}
     </div>
+    </SourcesProvider>
   );
 }

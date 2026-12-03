@@ -838,6 +838,8 @@ export interface PipelineData {
   /** The brief's [n] citations resolved from the research notes (deep_research.resolve_brief_references). */
   industry_footnotes?: CitationRegistryEntry[];
   citation_registry?: CitationRegistryEntry[];
+  /** P0-2 (owner, 2026-12-03): per-ticker source registry attached on read (src/utils/source_registry.py). */
+  sources?: Record<string, SourceRegistry>;
   // Sector-specific valuation card (Option B). One entry per ticker; absent
   // for legacy sub-profiles (frontend gates on `sector_card?.[ticker]`).
   sector_card?: Record<string, SectorCardPayload>;
@@ -1226,6 +1228,48 @@ export interface CitationRegistryEntry {
   url?: string;
   section?: string;
   verified?: boolean;
+}
+
+// ── Source registry (P0-2, owner 2026-12-03) ─────────────────────────────────
+// Built on read by src/utils/source_registry.py: one deduplicated list per ticker and a map from the report's key
+// numbers to the sources behind them. A field with no entry has no source: the UI shows no marker for it.
+
+export type SourceType =
+  | 'filing' | 'release' | 'transcript' | 'company_ir' | 'input'
+  | 'data_api' | 'research' | 'search_result' | 'news';
+
+export interface SourceItem {
+  id: string;
+  /** Display number, shared by the web markers, the Sources list and the PDF. */
+  n: number;
+  title: string;
+  publisher?: string | null;
+  type: SourceType | string;
+  type_label?: string;
+  date?: string | null;
+  url?: string | null;
+  alt_url?: string | null;
+  /** Page / section / document reference. */
+  where?: string | null;
+  /** Verbatim quote, when the source carried one. */
+  snippet?: string | null;
+  /** What the report cites it for (research claims), up to five. */
+  cited_for?: string[];
+  verified?: boolean | null;
+  tier?: string | null;
+  origin?: string | null;
+}
+
+export interface SourceRegistry {
+  version: number;
+  items: SourceItem[];
+  /** field key (e.g. "guidance", "street_consensus", "filed.revenue", "input.ppa") -> source ids */
+  fields: Record<string, string[]>;
+  /** citation_registry ref_id -> source id */
+  research_refs?: Record<string, string>;
+  /** industry brief [n] -> source id (null = the brief cited it but it was never resolved) */
+  brief_refs?: Record<string, string | null>;
+  counts?: Record<string, number>;
 }
 
 // ── SSE progress event ──────────────────────────────────────────────────────
