@@ -14,7 +14,7 @@
  * renders the PM's decision-inputs card instead.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquare } from 'lucide-react';
 import type {
@@ -81,6 +81,8 @@ import { ResearchRatingBlock, TargetPill } from '@/components/report/shared/Rese
 import { Markdown } from '@/components/report/shared/Markdown';
 import { currencyCodeSymbol, currencySymbol } from '@/lib/utils';
 import { useI18n } from '@/i18n';
+import { RecentMoves, MoveMarkers } from '@/components/report/PriceMoves';
+import { placeMoveEvents, usePriceMoves } from '@/lib/priceMoves';
 import { AskAiButton } from '@/components/report/AskAiPanel';
 import { TermLabel } from '@/components/report/shared/InfoTip';
 import { alignTargetInText, ratingOneLiner, wordsFromAction } from '@/lib/ratingVocab';
@@ -1523,6 +1525,10 @@ function V2StockChart({ ticker }: { ticker: string }) {
     ? new Date(history[hoverIdx].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     : tr(V2_PERIOD_LABEL[tf.label] ?? tf.label);
 
+  // Why it moved (P1-5): markers at the significant moves of the visible range.
+  const moves = usePriceMoves(ticker, tf.label);
+  const movesPlaced = useMemo(() => placeMoveEvents(moves.events, history), [moves.events, history]);
+
   const handleMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -1543,7 +1549,7 @@ function V2StockChart({ ticker }: { ticker: string }) {
         )}
       </div>
 
-      <div className="mt-4 h-[200px]">
+      <div className="relative mt-4 h-[200px]">
         {loading ? (
           <div className="h-full flex items-center justify-center gap-2 text-muted-foreground">
             <LoadingSpinner size={14} /><span className="text-[13px]">{tr('Loading chart…')}</span>
@@ -1578,6 +1584,10 @@ function V2StockChart({ ticker }: { ticker: string }) {
             )}
           </svg>
         )}
+        {!loading && points.length > 1 && (
+          <MoveMarkers events={movesPlaced} n={points.length} yFrac={(c) => yFor(c) / h} variant="sheet"
+                        indexName={moves.index} ticker={ticker} />
+        )}
       </div>
 
       <div className="mt-1 px-3 flex justify-between border-b border-border">
@@ -1596,6 +1606,7 @@ function V2StockChart({ ticker }: { ticker: string }) {
           </button>
         ))}
       </div>
+      <RecentMoves events={moves.events} className="px-5" />
     </section>
   );
 }

@@ -33,6 +33,8 @@ import { ResearchRatingBlock, TargetPill } from '@/components/report/shared/Rese
 import { HeroSectionTitle } from '@/components/report/SectionAnchor';
 import { METRICS, TIMEFRAMES, makeFmtLarge, makeFmtPrice, type StockData } from '@/lib/stockMetrics';
 import { useI18n } from '@/i18n';
+import { RecentMoves, MoveMarkers } from '@/components/report/PriceMoves';
+import { placeMoveEvents, usePriceMoves } from '@/lib/priceMoves';
 
 const PERIOD_LABEL: Record<string, string> = {
   '1D': 'Today', '1W': 'Past week', '1M': 'Past month', '3M': 'Past 3 months',
@@ -135,6 +137,15 @@ export function ReportHero({
     return [lo - pad, hi + pad];
   }, [history]);
 
+  // Why it moved (P1-5): markers at the significant moves of the visible range.
+  const moves = usePriceMoves(ticker, tf.label);
+  const movesPlaced = useMemo(() => placeMoveEvents(moves.events, history), [moves.events, history]);
+  // Matches the AreaChart below: 280px tall, 8px top/bottom margin, y domain `domain`.
+  const movesYFrac = useCallback((c: number) => {
+    const [lo, hi] = domain;
+    return (8 + (280 - 16) * (1 - (c - lo) / Math.max(1e-9, hi - lo))) / 280;
+  }, [domain]);
+
   // ── Verdict figures ──────────────────────────────────────────────────────
   const target = decision?.price_target != null && decision.price_target > 0 ? decision.price_target : null;
   const upside = target != null && currentPrice ? (target / currentPrice - 1) * 100 : null;
@@ -181,7 +192,7 @@ export function ReportHero({
             </p>
           )}
 
-          <div className="mt-6 h-[280px]">
+          <div className="relative mt-6 h-[280px]">
             {loading ? (
               <div className="h-full flex items-center justify-center text-sm text-muted-foreground">{t('Loading chart…')}</div>
             ) : history.length === 0 ? (
@@ -221,6 +232,10 @@ export function ReportHero({
                 </AreaChart>
               </ResponsiveContainer>
             )}
+            {!loading && history.length > 1 && (
+              <MoveMarkers events={movesPlaced} n={history.length} yFrac={movesYFrac} variant="popover"
+                            indexName={moves.index} ticker={ticker} />
+            )}
           </div>
 
           <div className="mt-2 flex gap-1 border-b border-border" role="tablist" aria-label={t('Chart range')}>
@@ -240,6 +255,7 @@ export function ReportHero({
               </button>
             ))}
           </div>
+          <RecentMoves events={moves.events} />
         </section>
 
         {/* ── Our verdict ───────────────────────────────────────────────── */}
