@@ -218,19 +218,63 @@ def is_corrected_divergence(reason: object) -> bool:
 
 
 _CORRECTED_DIVERGENCE_LINE = "Some figures in the research narrative differ from reported financials"
+_FCF_FLOOR_LINE = "The cash-flow forecast's free-cash-flow margin sits below the sector's terminal floor"
+#: Owner, 2026-12-04: when no valuation is published, "No rating is published: <reason>" says it once. These
+#: restate the same state or are its internal consequence (the buy-zone fallback with no valuation behind it).
+_UNRATED_ECHOES = ("Valuation withheld", "Unrated", "Entry_range", "entry_range")
 
 
-def strip_corrected_divergences(payload: dict) -> None:
-    """On read, for runs published before 2026-12-04: drop corrected research-vs-books lines from the stored
-    data_limitations (the stored run is never rewritten). Never raises."""
+def _is_unrated(dcf_t: dict) -> bool:
+    return (dcf_t.get("rating_state") or {}).get("state") == "unrated"
+
+
+def _redundant(line: str, unrated: bool) -> bool:
+    """A data-limitation line that is not a limitation: a method note, or an echo of the unrated state."""
+    t = str(line)
+    if t.startswith(_CORRECTED_DIVERGENCE_LINE) or t.startswith(_FCF_FLOOR_LINE):
+        return True
+    return unrated and t.startswith(_UNRATED_ECHOES)
+
+
+def method_notes(dcf_t: dict) -> list[str]:
+    """How the model treated an input, stated beside the method (not a data limitation)."""
+    out: list[str] = []
+    # Owner, 2026-11-27 (D3): the sector FCF-margin floor binds the terminal year only; earlier years below it are
+    # projected as modelled. Owner, 2026-12-04: a method note, not a data limitation.
+    _dcf_leg = (((dcf_t.get("base") or {}).get("leg_inputs") or {}).get("DCF") or {})
+    _fb = [y for y in (_dcf_leg.get("fcf_floor_breach_years") or []) if isinstance(y, int)]
+    if _fb:
+        _fl = _dcf_leg.get("fcf_floor")
+        out.append("The cash-flow forecast's free-cash-flow margin sits below the sector's terminal floor"
+                   + (f" ({float(_fl):.0%})" if isinstance(_fl, (int, float)) else "")
+                   + f" in forecast year(s) {', '.join(str(y) for y in _fb)}; those years are valued as forecast, "
+                     "and the floor applies to the terminal year only.")
+    return out
+
+
+def tidy_on_read(payload: dict) -> None:
+    """On read, for runs published before 2026-12-04 (the stored run is never rewritten): corrected
+    research-vs-books lines, method notes and unrated echoes leave data_limitations (the FCF-floor note moves to
+    method_notes), and the LLY-class audit false alarm is cleared. Never raises."""
     try:
         data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
         drop = {r.get("text") for r in (data.get("research_degraded_reasons") or []) if is_corrected_divergence(r)}
-        for disc in (data.get("report_disclosures") or {}).values():
-            lim = (disc or {}).get("data_limitations") if isinstance(disc, dict) else None
+        for t, disc in (data.get("report_disclosures") or {}).items():
+            if not isinstance(disc, dict):
+                continue
+            dcf_t = ((data.get("dcf_range") or {}).get(t) or {})
+            lim = disc.get("data_limitations")
             if isinstance(lim, list):
-                disc["data_limitations"] = [x for x in lim if x not in drop
-                                            and not str(x).startswith(_CORRECTED_DIVERGENCE_LINE)]
+                unrated = _is_unrated(dcf_t)
+                disc["data_limitations"] = [x for x in lim if x not in drop and not _redundant(x, unrated)]
+            if "method_notes" not in disc:
+                disc["method_notes"] = method_notes(dcf_t)
+        try:
+            from src.agents.audit.meta_check import clear_routed_drug_flag
+            for t, audit in (data.get("card_qa_audit") or {}).items():
+                clear_routed_drug_flag(audit, t, ((data.get("dcf_range") or {}).get(t) or {}).get("profile"))
+        except Exception:                                  # noqa: BLE001
+            pass
     except Exception:                                      # noqa: BLE001 -- a disclosure never sinks a read
         pass
 
@@ -276,16 +320,6 @@ def data_limitations(data: dict, ticker: str) -> list[str]:
     for c in ((dcf_t.get("input_checks") or {}).get("checks") or []):
         if isinstance(c, dict) and c.get("status") == "fail":
             out.append(f"Input check failed ({c.get('check')}): {c.get('detail')}.")
-    # Owner, 2026-11-27 (D3): the sector FCF-margin floor binds the terminal year only; earlier years below it are
-    # projected as modelled, and the report says which.
-    _dcf_leg = (((dcf_t.get("base") or {}).get("leg_inputs") or {}).get("DCF") or {})
-    _fb = [y for y in (_dcf_leg.get("fcf_floor_breach_years") or []) if isinstance(y, int)]
-    if _fb:
-        _fl = _dcf_leg.get("fcf_floor")
-        out.append("The cash-flow forecast's free-cash-flow margin sits below the sector's terminal floor"
-                   + (f" ({float(_fl):.0%})" if isinstance(_fl, (int, float)) else "")
-                   + f" in forecast year(s) {', '.join(str(y) for y in _fb)}; those years are valued as forecast, "
-                     "and the floor applies to the terminal year only.")
     rs = dcf_t.get("rating_state") or {}
     if rs.get("state") == "unrated" and rs.get("reason"):
         out.append(f"No rating is published: {rs['reason']}.")
@@ -322,8 +356,9 @@ def data_limitations(data: dict, ticker: str) -> list[str]:
         for bit in cf.split(" | "):
             if bit.strip() and not _SIZING_NOTE.search(bit):
                 out.append(_plain(bit))
-    # de-duplicate, keep order
-    return list(dict.fromkeys(x for x in out if x))
+    # de-duplicate, keep order; drop method notes and unrated echoes (owner, 2026-12-04)
+    unrated = _is_unrated(dcf_t)
+    return list(dict.fromkeys(x for x in out if x and not _redundant(x, unrated)))
 
 
 # ── public entry ─────────────────────────────────────────────────────────────
@@ -382,6 +417,7 @@ def build_report_disclosures(data: dict, ticker: str, model: Optional[str] = Non
          "street_mean": None, "driver": None, "facts": []},
         "priced_in": priced_in(dcf_t, sym),
         "data_limitations": data_limitations(data, ticker),
+        "method_notes": method_notes(dcf_t),
     }
 
 

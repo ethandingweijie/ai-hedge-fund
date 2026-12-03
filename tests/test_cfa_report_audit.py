@@ -357,25 +357,60 @@ def test_corrected_divergences_are_not_data_limitations():
     assert data_limitations(only_div, "NVDA") == []
 
 
-def test_stored_runs_lose_corrected_divergence_lines_on_read():
-    from src.utils.report_disclosures import strip_corrected_divergences
+def test_stored_runs_are_tidied_on_read():
+    """Owner, 2026-12-04: corrected divergences, the FCF-floor method note and unrated echoes leave a stored
+    run's data_limitations on read; the FCF note moves to method_notes; the LLY routing flag is cleared."""
+    from src.utils.report_disclosures import tidy_on_read
+    floor = ("The cash-flow forecast's free-cash-flow margin sits below the sector's terminal floor (2%) in "
+             "forecast year(s) 1, 2; those years are valued as forecast, and the floor applies to the terminal "
+             "year only.")
     payload = {"data": {
         "research_degraded_reasons": [{"source": "books_divergence", "text": "The research quotes revenue growth 200 "
                                                                          "percentage points away."}],
-        "report_disclosures": {"MU": {"data_limitations": [
-            "The research quotes revenue growth 200 percentage points away.",
-            "Some figures in the research narrative differ from reported financials; reported financials were used "
-            "for every number in the valuation.",
-            "Valuation methods that could not be computed and carry no weight: DDM."]}}}}
-    strip_corrected_divergences(payload)
-    assert payload["data"]["report_disclosures"]["MU"]["data_limitations"] == [
+        "dcf_range": {
+            "MU": {"base": {"leg_inputs": {"DCF": {"fcf_floor": 0.02, "fcf_floor_breach_years": [1, 2]}}}},
+            "JKS": {"rating_state": {"state": "unrated", "reason": "x"}},
+            "LLY": {"profile": "Big Pharma (Consolidated DCF)"}},
+        "card_qa_audit": {"LLY": {
+            "meta_check": {"passed": False, "suggested_profile": "Large Cap Pharma", "issues": [
+                "TICKER_SECTOR_LOOKUP override says LLY should be sector='Biopharma', profile='Large Cap Pharma'"]},
+            "human_review_flags": [{"reason": "classification_likely_wrong"}]}},
+        "report_disclosures": {
+            "MU": {"data_limitations": [
+                "The research quotes revenue growth 200 percentage points away.",
+                "Some figures in the research narrative differ from reported financials; reported financials were "
+                "used for every number in the valuation.", floor,
+                "Valuation methods that could not be computed and carry no weight: DDM."]},
+            "JKS": {"data_limitations": [
+                "No rating is published: x.", "Valuation withheld: no valuation published; HOLD at zero weight",
+                "Unrated — too little of the method set could be computed: no valuation published",
+                "Entry_range None implausible vs spot 7.75 — replaced with a band around spot"]}}}}
+    tidy_on_read(payload)
+    d = payload["data"]
+    assert d["report_disclosures"]["MU"]["data_limitations"] == [
         "Valuation methods that could not be computed and carry no weight: DDM."]
-    strip_corrected_divergences({"data": None})                      # never raises
+    assert d["report_disclosures"]["MU"]["method_notes"] == [floor]
+    assert d["report_disclosures"]["JKS"]["data_limitations"] == ["No rating is published: x."]
+    lly = d["card_qa_audit"]["LLY"]
+    assert lly["meta_check"]["passed"] is True and lly["human_review_flags"] == []
+    tidy_on_read({"data": None})                                     # never raises
 
 
-def test_the_read_path_strips_corrected_divergences():
+def test_a_rated_report_keeps_its_entry_range_note():
+    from src.utils.report_disclosures import _redundant
+    assert not _redundant("Entry_range [1, 2] implausible vs spot", unrated=False)
+    assert _redundant("Entry_range None implausible vs spot 7.75", unrated=True)
+
+
+def test_meta_check_accepts_the_biopharma_routed_profile():
+    from src.agents.audit.meta_check import routed_drug_profile
+    assert routed_drug_profile("Large Cap Pharma", "Big Pharma (Consolidated DCF)")
+    assert not routed_drug_profile("Large Cap Pharma", "Hyperscaler")
+
+
+def test_the_read_path_tidies_disclosures():
     from app.backend.services import analysis_service
-    assert "_strip_div(_payload)" in inspect.getsource(analysis_service)
+    assert "_tidy_disclosures(_payload)" in inspect.getsource(analysis_service)
 
 
 def test_a_divergence_degrade_is_disclosed_but_does_not_move_the_decision():

@@ -41,7 +41,7 @@ Returns a dict matching the persistence schema's `meta_check` slot:
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, Optional
 
 from src.data.sector_profiles import TICKER_SECTOR_LOOKUP
 
@@ -100,6 +100,37 @@ def _state_classification(state: dict, ticker: str) -> tuple[str | None, str | N
     return sectors.get(ticker), profile_names.get(ticker)
 
 
+def routed_drug_profile(expected_profile: Optional[str], state_profile: Optional[str]) -> bool:
+    """Owner, 2026-12-04 (LLY): the biopharma router (src/data/biopharma_methods.py) deliberately moves an
+    innovator drug company between the drug profiles, so the static lookup's pin is not a misclassification
+    when both profiles are drug profiles."""
+    try:
+        from src.data.biopharma_methods import DRUG_PROFILES
+    except Exception:                                      # noqa: BLE001
+        return False
+    return bool(expected_profile in DRUG_PROFILES and state_profile in DRUG_PROFILES)
+
+
+def clear_routed_drug_flag(audit: Optional[dict], ticker: str, run_profile: Optional[str]) -> None:
+    """On read, for runs audited before the rule: a lookup-consistency failure that is only the biopharma
+    router's deliberate profile is cleared (the stored run is never rewritten). Never raises."""
+    try:
+        mc = (audit or {}).get("meta_check") or {}
+        if mc.get("passed") is not False:
+            return
+        pin = TICKER_SECTOR_LOOKUP.get(ticker)
+        if not pin or not routed_drug_profile(pin[1], run_profile):
+            return
+        issues = [i for i in (mc.get("issues") or []) if "TICKER_SECTOR_LOOKUP override" not in str(i)]
+        if issues:
+            return
+        mc.update(passed=True, issues=[], suggested_profile=None)
+        audit["human_review_flags"] = [f for f in (audit.get("human_review_flags") or [])
+                                       if (f or {}).get("reason") != "classification_likely_wrong"]
+    except Exception:                                      # noqa: BLE001
+        pass
+
+
 def _empty_result(passed: bool = True) -> dict[str, Any]:
     return {
         "passed":            passed,
@@ -140,6 +171,7 @@ def run_meta_check(state: dict, ticker: str) -> dict[str, Any]:
             bool(state_profile)
             and bool(expected_profile)
             and state_profile != expected_profile
+            and not routed_drug_profile(expected_profile, state_profile)
         )
         if sector_disagrees or profile_disagrees:
             result["passed"] = False

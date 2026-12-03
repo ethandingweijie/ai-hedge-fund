@@ -270,6 +270,23 @@ function ForecastSection({ fc: base, scenarios }: { fc: GuidanceForecast; scenar
   );
 }
 
+/** Owner, 2026-12-04: the sector free-cash-flow floor binds the terminal year only. Years forecast below it are
+ *  a method note shown beside the forecast, not a data limitation. Reads dcf_range.base.leg_inputs.DCF. */
+function FcfFloorNote({ dcfRange }: { dcfRange?: DcfRange }) {
+  const leg = ((dcfRange as { base?: { leg_inputs?: { DCF?: { fcf_floor_breach_years?: unknown; fcf_floor?: unknown } } } } | undefined)
+    ?.base?.leg_inputs?.DCF) ?? {};
+  const years = Array.isArray(leg.fcf_floor_breach_years)
+    ? leg.fcf_floor_breach_years.filter((y): y is number => typeof y === 'number') : [];
+  if (years.length === 0) return null;
+  const floor = typeof leg.fcf_floor === 'number' ? ` (${margin(leg.fcf_floor)})` : '';
+  return (
+    <p className="mt-3 text-xs text-muted-foreground leading-snug" data-testid="fcf-floor-note">
+      Free-cash-flow margin is below the sector&apos;s terminal floor{floor} in forecast year{years.length > 1 ? 's' : ''}{' '}
+      {years.join(', ')}. Those years are valued as forecast; the floor applies to the terminal year only.
+    </p>
+  );
+}
+
 export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, runId, ticker, onRunUpdated }: {
   block: GuidanceEstimates | null | undefined; forecast?: GuidanceForecast | null;
   /** The ticker's dcf_range (forecast_context, estimate_override); with runId + ticker the workbench renders. */
@@ -426,6 +443,7 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
         </div>
       ) : null}
       {forecast ? <ForecastSection fc={forecast} scenarios={dcfRange?.guidance_forecast_scenarios} /> : null}
+      <FcfFloorNote dcfRange={dcfRange} />
       {canWork ? <EstimateWorkbench runId={runId!} ticker={ticker!} block={blockIn} forecast={forecast} dcfRange={dcfRange} onRunUpdated={onRunUpdated} /> : null}
 
       {block.rationale ? <ClampText text={block.rationale} lines={3} className="mt-4 text-[13px] leading-snug text-foreground/85" /> : null}

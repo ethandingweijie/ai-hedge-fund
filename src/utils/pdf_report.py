@@ -2872,6 +2872,9 @@ def _methodology_and_street_block(disc: dict, styles) -> list:
     if tm:
         out.append(Paragraph(f"<b>Target methodology.</b> {_strip(tm)}", styles["RptBody"]))
         out.append(Spacer(1, 3))
+    for note in disc.get("method_notes") or []:
+        out.append(Paragraph(f"<b>Method note.</b> {_strip(note)}", styles["RptBody"]))
+        out.append(Spacer(1, 3))
     pi = disc.get("priced_in") or {}
     if pi.get("applies") and pi.get("text"):
         out.append(Paragraph(f"<b>What the price requires.</b> {_strip(pi['text'])}", styles["RptBody"]))

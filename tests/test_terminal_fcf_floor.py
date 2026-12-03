@@ -56,11 +56,13 @@ def test_gate_b_terminal_estimate_uses_the_same_rule():
     assert "_floored_fcf_margin(fcf_margin_base + md_abs, fcf_floor, terminal=True)" in src
 
 
-def test_the_breach_is_a_data_limitation():
-    from src.utils.report_disclosures import data_limitations
-    data = {"dcf_range": {"Z": {"base": {"leg_inputs": {"DCF": {"fcf_floor": 0.05, "fcf_floor_breach_years": [1, 2]}}}}}}
-    lines = data_limitations(data, "Z")
-    assert any("year(s) 1, 2" in x and "terminal year only" in x for x in lines)
+def test_the_breach_is_a_method_note_not_a_data_limitation():
+    """Owner, 2026-12-04: a method note beside the forecast (and in the PDF), not a warning."""
+    from src.utils.report_disclosures import data_limitations, method_notes
+    dcf = {"base": {"leg_inputs": {"DCF": {"fcf_floor": 0.05, "fcf_floor_breach_years": [1, 2]}}}}
+    assert not any("terminal floor" in x for x in data_limitations({"dcf_range": {"Z": dcf}}, "Z"))
+    notes = method_notes(dcf)
+    assert len(notes) == 1 and "year(s) 1, 2" in notes[0] and "terminal year only" in notes[0]
 
 
 def test_floor_values_unchanged():
