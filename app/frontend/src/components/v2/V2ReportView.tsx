@@ -82,6 +82,7 @@ import { Markdown } from '@/components/report/shared/Markdown';
 import { currencyCodeSymbol, currencySymbol } from '@/lib/utils';
 import { useI18n } from '@/i18n';
 import { AskAiButton } from '@/components/report/AskAiPanel';
+import { CoveredReportBar } from '@/components/report/CoveredReportBar';
 import { TermLabel } from '@/components/report/shared/InfoTip';
 import { alignTargetInText, ratingOneLiner, wordsFromAction } from '@/lib/ratingVocab';
 
@@ -292,6 +293,9 @@ export function V2ReportView({
           <ChainOfThought events={events} phaseMap={phaseMap} liveData={liveData} isComplete={isComplete} />
         </div>
       )}
+
+      {/* Covered universe (owner, 2026-12-03): mobile twin of the desktop bar in ReportViewPage. */}
+      {!isRunning && <CoveredReportBar ticker={ticker} runId={runId} className="mx-4 mt-3" />}
 
       {/* Card QA banner (Phase 10.5 self-healing audit). Renders above
           tab content so users see data-quality warnings on every tab. */}

@@ -21,7 +21,7 @@
  */
 import {
   Plus, BarChart2, Filter, BookMarked, Lightbulb, History, Wallet, MessageSquare, PieChart,
-  Newspaper, Gauge, ShieldCheck, type LucideIcon } from 'lucide-react';
+  Newspaper, Gauge, ShieldCheck, LibraryBig, type LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export interface NavItem {
@@ -42,6 +42,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'New Analysis',     icon: Plus,       path: '/report',         action: 'new',    hint: 'Start a fresh ticker analysis from a blank form' },
   { label: 'Current Analysis', icon: BarChart2,  path: '/report',         action: 'resume', hint: 'Resume your in-progress or most recent analysis' },
+  { label: 'Coverage',         icon: LibraryBig, path: '/coverage',       hint: 'Companies Equitable keeps a current report on' },
   { label: 'Screener',         icon: Filter,     path: '/screener'       },
   { label: 'Watchlist',        icon: BookMarked, path: '/watchlist'      },
   { label: 'News',             icon: Newspaper,  path: '/news',           hint: 'Latest coverage across everything on your watchlist' },

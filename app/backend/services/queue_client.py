@@ -93,11 +93,18 @@ async def enqueue_analysis(
     api_keys: dict,
     user_id: Optional[int],
     run_id: str,
+    job_prefix: str = "analysis",
+    defer_s: float = 0.0,
 ) -> None:
-    """Enqueue the pipeline task. Raises on Redis/arq failure."""
+    """Enqueue the pipeline task. Raises on Redis/arq failure.
+
+    job_prefix: the arq job id is f"{job_prefix}:{run_id}". A "batch:" prefix (the covered-universe builder) makes
+    the worker run the job at BATCH priority on the shared LLM limiter (worker._on_job_start), so customers' runs
+    go first. defer_s staggers system runs; the unclaimed-job expiry is extended by the same amount."""
     from app.backend.worker import QUEUE_NAME
 
     pool = await get_arq_pool()
+    extra = {"_defer_by": defer_s} if defer_s and defer_s > 0 else {}
     await pool.enqueue_job(
         "run_analysis_pipeline_task",
         ticker=ticker,
@@ -105,9 +112,10 @@ async def enqueue_analysis(
         api_keys=api_keys,
         user_id=user_id,
         run_id=run_id,
-        _job_id=f"analysis:{run_id}",
+        _job_id=f"{job_prefix}:{run_id}",
         _queue_name=QUEUE_NAME,
-        _expires=ENQUEUE_EXPIRES,
+        _expires=ENQUEUE_EXPIRES + (int(defer_s) if defer_s and defer_s > 0 else 0),
+        **extra,
     )
 
 

@@ -1950,6 +1950,33 @@ async def steward_run(request: Request, secret: str = "", hygiene: bool = False)
     return {"digest": d, "text": steward.format_text(d)}
 
 
+@router.post("/admin/covered/build")
+async def covered_build(request: Request, secret: str = "", tickers: str = "", max: _Optional[int] = None):
+    """Covered universe (owner, 2026-12-03): run a builder pass now -- system runs for covered names with no report,
+    a material filing since it, or (COVERED_REFRESH_DAYS) an old one. tickers (comma-separated, any spelling) limits
+    the pass to those names and rebuilds them even when current; tickers=ALL rebuilds every covered name. max overrides
+    COVERED_MAX_RUNS_PER_PASS (the initial build: tickers=ALL&max=35)."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    from app.backend.services import covered_universe
+    wanted = [t.strip() for t in (tickers or "").split(",") if t.strip()] or None
+    if max is not None and not (0 <= max <= 100):
+        raise HTTPException(status_code=422, detail="max must be between 0 and 100")
+    return await covered_universe.build_pass(tickers=wanted, max_runs=max, trigger="admin")
+
+
+@router.get("/admin/covered")
+async def covered_status(request: Request, secret: str = ""):
+    """Coverage status: every name's report state, the last pass and recent builds."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from app.backend.services import covered_universe
+    return {"names": await asyncio.to_thread(covered_universe.coverage_list, False),
+            "last_pass": await asyncio.to_thread(covered_universe.last_pass),
+            "builds": await asyncio.to_thread(covered_universe.recent_builds, 60)}
+
+
 @router.post("/admin/steward/proposals/{pid}/approve")
 async def steward_approve(request: Request, pid: str, secret: str = "", note: str = "", revalue: bool = False):
     """Approve a proposal. A template_update accepts its holdco template version and a captive_input_update its

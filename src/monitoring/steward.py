@@ -792,7 +792,8 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
                 ready: Optional[dict] = None, view_for: Callable[[str], Optional[dict]] = _view_for_run,
                 filings_fn: Callable[[str, Optional[str]], list] = material_filings_after,
                 holdco: Optional[bool] = None, holdco_fn: Optional[Callable[..., dict]] = None,
-                captive: Optional[bool] = None, captive_fn: Optional[Callable[..., dict]] = None) -> dict:
+                captive: Optional[bool] = None, captive_fn: Optional[Callable[..., dict]] = None,
+                coverage_fn: Optional[Callable[[], Optional[dict]]] = None) -> dict:
     """One pass: hygiene, then detectors, ledger, proposals, digest. Never raises.
 
     holdco (default: same as hygiene, i.e. the nightly pass) runs the holdco template refresh
@@ -899,6 +900,15 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
             errors.append(f"proposals: {exc}")
     pending = list_proposals("pending")
     open_rows = _open_issue_counts()
+    # Covered universe (owner, 2026-12-03): one line on how many covered names have a ready report. Informational:
+    # never a finding, and a failure here never touches the digest status.
+    coverage = None
+    try:
+        if coverage_fn is None:
+            from app.backend.services.covered_universe import status_counts as coverage_fn
+        coverage = coverage_fn()
+    except Exception as exc:                               # noqa: BLE001
+        logger.warning("steward: coverage counts failed: %s", exc)
     status = (FAIL if any(f["severity"] in (SEV_FAIL, SEV_REGRESSION) for f in ledger["new"] + ledger["regressions"])
               else WARN if (ledger["new"] or ledger["regressions"] or pending) else OK)
     digest = {
@@ -917,6 +927,7 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
                      "candidates": {t: {k: c.get(k) for k in ("status", "why")}
                                     for t, c in (cr.get("candidates") or {}).items()},
                      "hygiene": (cr.get("hygiene") or [])[:40]} if cr_ran else None),
+        "coverage": coverage,
         "errors": errors[:20],
     }
     try:
@@ -984,6 +995,14 @@ def format_text(d: dict) -> str:
     if d.get("status") == "disabled":
         return "Steward disabled (STEWARD=off)"
     lines = [f"Valuation steward {str(d['status']).upper()} -- {d['generated_at']} -- {d.get('reports_read', 0)} report(s) read"]
+    if d.get("coverage"):
+        try:
+            from app.backend.services.covered_universe import format_line
+            cl = format_line(d["coverage"])
+            if cl:
+                lines.append(cl)
+        except Exception:                                  # noqa: BLE001
+            pass
     h = d.get("hygiene") or {}
     if h.get("enabled"):
         acts = [f"{a.get('action')} {a.get('target')}: {a.get('outcome')}" for a in h.get("comps") or []]
