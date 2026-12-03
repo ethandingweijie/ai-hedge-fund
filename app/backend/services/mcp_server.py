@@ -457,7 +457,9 @@ def get_report(user, ticker) -> dict:
     target = rv.get("target_12m") if "target_12m" in rv else dec.get("price_target")
     iv = rv.get("intrinsic_value") if "intrinsic_value" in rv else _d(entry.get("base")).get("intrinsic_value")
     upside = (float(target) / float(price) - 1) if (target and price and not under_review) else None
-    limitations = [_text(x, 240) for x in _l(disc.get("data_limitations")) + _l(data.get("research_degraded_reasons"))]
+    from src.utils.report_disclosures import is_corrected_divergence
+    limitations = [_text(x, 240) for x in _l(disc.get("data_limitations"))
+                   + [r for r in _l(data.get("research_degraded_reasons")) if not is_corrected_divergence(r)]]
     filings = [{k: v for k, v in {"filed_at": _date(e.get("filed_at")), "form": e.get("form"),
                                   "title": _text(e.get("title"), 160), "severity": e.get("severity"),
                                   "why": _text(e.get("why"), 240), "url": e.get("url")}.items() if v}

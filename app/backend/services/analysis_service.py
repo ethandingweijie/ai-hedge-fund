@@ -1202,6 +1202,10 @@ def get_run_result(run_id: str, user_id: int = None, apply_overrides: bool = Tru
         _attach_statement_forecast(_payload)
         _attach_risk_metrics(_payload)
         _attach_quality_price(_payload)
+        # Owner, 2026-12-04: a research figure corrected to the reported financials is not a data limitation;
+        # runs published before the rule carry the line, so it is dropped on read.
+        from src.utils.report_disclosures import strip_corrected_divergences as _strip_div
+        _strip_div(_payload)
         # Owner, 2026-12-02 (filing watcher): material filings made after this report, attached on read so web, mobile
         # and PDF all say what the numbers do not reflect yet. The stored run is never rewritten.
         try:

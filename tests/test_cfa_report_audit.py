@@ -281,7 +281,8 @@ def test_the_disclosures_payload_carries_every_item():
     assert vc["applies"] and vc["driver"] == "cycle_normalisation"
     assert "below the Street range of US$1,200–US$3,000" in vc["text"] and "13% below consensus" in vc["text"]
     lim = d["data_limitations"]
-    assert "The research quotes revenue 72% below the reported figure." in lim
+    # Owner, 2026-12-04: a research figure that disagrees with the books is corrected, not a limitation.
+    assert not any("research quotes revenue" in x for x in lim)
     assert any("EV/EBIT (normalised)" in x for x in lim)
     assert any("guidance estimates" in x for x in lim) and not any("insurance" in x for x in lim)
     assert any("value-trap checklist could not be run" in x for x in lim)
@@ -314,8 +315,9 @@ def test_the_pdf_prints_the_horizon_disclosures_methodology_street_and_risks(tmp
     assert "RISKS TO RATING" in text and "Downside risk: bear case." in text
     assert "SECTION 5 — DATA LIMITATIONS AND DISCLOSURES" in text
     for s in ("Rating definition", "AI-generated text", "claude-test", "Data as of", "2026-11-21",
-              "S&P 500: expected 12-month return 8.4%", "The research quotes revenue 72% below"):
+              "S&P 500: expected 12-month return 8.4%"):
         assert s in text, s
+    assert "The research quotes revenue 72% below" not in text     # corrected, not a limitation (2026-12-04)
 
 
 # ── 7. research degraded on a books divergence ───────────────────────────────
@@ -338,6 +340,42 @@ def test_a_prior_year_revenue_citation_and_a_three_digit_growth_rate_are_not_div
     raw = {"FY2025": {"revenue": 37.378e9, "net_income": 8e9}, "FY2026": {"revenue": 133.188e9, "net_income": 85e9}}
     sec = {"2a": "FY2026 revenue was $133.2B. FY2026 YoY revenue growth was 256.1% vs FY2025 $37.4B."}
     assert chk(sec, raw, "MU") == {}
+
+
+def test_corrected_divergences_are_not_data_limitations():
+    """Owner, 2026-12-04: when research numbers disagree with the reported financials the reported figure is
+    used, so the report carries no warning for it; a thin-search reason still shows."""
+    from src.utils.report_disclosures import data_limitations
+    data = {"research_degraded": True,
+            "research_degraded_reasons": [{"source": "books_divergence", "text": "The research quotes revenue growth "
+                                                                             "200 percentage points away."},
+                                          {"source": "search_floor", "text": "Live research completed 0 searches."}],
+            "research_financial_divergences": {"MU": {"revenue_growth": {"divergence_pp": 200.0}}}}
+    lim = data_limitations(data, "MU")
+    assert lim == ["Live research completed 0 searches."]
+    only_div = {"research_financial_divergences": {"NVDA": {"revenue_magnitude": {"books_raw": 1}}}}
+    assert data_limitations(only_div, "NVDA") == []
+
+
+def test_stored_runs_lose_corrected_divergence_lines_on_read():
+    from src.utils.report_disclosures import strip_corrected_divergences
+    payload = {"data": {
+        "research_degraded_reasons": [{"source": "books_divergence", "text": "The research quotes revenue growth 200 "
+                                                                         "percentage points away."}],
+        "report_disclosures": {"MU": {"data_limitations": [
+            "The research quotes revenue growth 200 percentage points away.",
+            "Some figures in the research narrative differ from reported financials; reported financials were used "
+            "for every number in the valuation.",
+            "Valuation methods that could not be computed and carry no weight: DDM."]}}}}
+    strip_corrected_divergences(payload)
+    assert payload["data"]["report_disclosures"]["MU"]["data_limitations"] == [
+        "Valuation methods that could not be computed and carry no weight: DDM."]
+    strip_corrected_divergences({"data": None})                      # never raises
+
+
+def test_the_read_path_strips_corrected_divergences():
+    from app.backend.services import analysis_service
+    assert "_strip_div(_payload)" in inspect.getsource(analysis_service)
 
 
 def test_a_divergence_degrade_is_disclosed_but_does_not_move_the_decision():

@@ -212,14 +212,39 @@ def _plain(s: str) -> str:
     return s[:1].upper() + s[1:] if s else s
 
 
+def is_corrected_divergence(reason: object) -> bool:
+    """A research-vs-books divergence: the reported figure replaced the research one, so nothing is degraded."""
+    return isinstance(reason, dict) and reason.get("source") == "books_divergence"
+
+
+_CORRECTED_DIVERGENCE_LINE = "Some figures in the research narrative differ from reported financials"
+
+
+def strip_corrected_divergences(payload: dict) -> None:
+    """On read, for runs published before 2026-12-04: drop corrected research-vs-books lines from the stored
+    data_limitations (the stored run is never rewritten). Never raises."""
+    try:
+        data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+        drop = {r.get("text") for r in (data.get("research_degraded_reasons") or []) if is_corrected_divergence(r)}
+        for disc in (data.get("report_disclosures") or {}).values():
+            lim = (disc or {}).get("data_limitations") if isinstance(disc, dict) else None
+            if isinstance(lim, list):
+                disc["data_limitations"] = [x for x in lim if x not in drop
+                                            and not str(x).startswith(_CORRECTED_DIVERGENCE_LINE)]
+    except Exception:                                      # noqa: BLE001 -- a disclosure never sinks a read
+        pass
+
+
 def data_limitations(data: dict, ticker: str) -> list[str]:
     out: list[str] = []
     dcf_t = _t(data, "dcf_range", ticker) or {}
     profile = str(dcf_t.get("profile") or "").lower()
     profile_name_raw = str(dcf_t.get("profile") or "")
     # research quality
+    # Owner, 2026-12-04: a research figure that disagrees with the reported financials is already corrected
+    # (the reported figure is used and the narrative is not a source of numbers), so it is not a limitation.
     for r in data.get("research_degraded_reasons") or []:
-        if isinstance(r, dict) and r.get("text"):
+        if isinstance(r, dict) and r.get("text") and not is_corrected_divergence(r):
             out.append(r["text"])
     try:                                   # Tokyo listings: most close their year in March, and names differ by issuer
         from src.markets.japan import FY_NAMING_NOTE, is_jp_ticker
@@ -238,10 +263,6 @@ def data_limitations(data: dict, ticker: str) -> list[str]:
         out.extend(statement_gap_text(_t(data, "fmp_data_gaps", ticker) or []))
     except Exception:                                      # noqa: BLE001 -- a disclosure never sinks a run
         pass
-    divs = _t(data, "research_financial_divergences", ticker) or {}
-    if divs and not data.get("research_degraded_reasons"):
-        out.append("Some figures in the research narrative differ from reported financials; reported financials "
-                   "were used for every number in the valuation.")
     # valuation
     _skip = str((data.get("dcf_skip_reasons") or {}).get(ticker) or "")
     if _skip.startswith("fx_unavailable"):
