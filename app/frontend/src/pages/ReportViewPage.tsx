@@ -33,6 +33,7 @@ import { TechValuationPanel } from '@/components/report/tech/TechValuationPanel'
 import { SotpAnalystPanel } from '@/components/report/SotpAnalystPanel';
 import { sotpFor } from '@/lib/sotpBreakdown';
 import { GuidanceEstimatesPanel } from '@/components/report/GuidanceEstimatesPanel';
+import { GuidanceTrackCard, type GuidanceTrack } from '@/components/report/GuidanceTrackCard';
 import { CitationPanel } from '@/components/report/CitationPanel';
 import { ResearchSummaryPanel } from '@/components/report/ResearchSummaryPanel';
 import { IndustryBriefPanel } from '@/components/report/IndustryBriefPanel';
@@ -417,6 +418,8 @@ export function ReportViewPage() {
           statements={data.financial_statements as FinancialStatementsPayload | undefined}
           ticker={ticker}
         />
+        {/* P1-4 (owner, 2026-12-03): guidance track record; also mounted in V2ReportView (mobile). */}
+        <GuidanceTrackCard track={(data.guidance_track as Record<string, GuidanceTrack> | undefined)?.[ticker]} />
         <FinancialsChart ticker={ticker} />
         <CitationPanel data={data as Record<string, unknown>} ticker={ticker} />
 

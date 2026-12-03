@@ -2550,6 +2550,60 @@ def _three_statement_block_pdf(dcf_t: dict, styles, width: float) -> list:
     return out
 
 
+def _guidance_track_block_pdf(track: "dict | None", styles, width: float) -> list:
+    """Guidance track record (P1-4, owner 2026-12-03): data.guidance_track[ticker], attached on read. The latest
+    four periods, one row per metric; [] when no period has both a guide and a reported figure."""
+    periods = (track or {}).get("periods") if isinstance(track, dict) else None
+    if not periods:
+        return []
+    st_l = ParagraphStyle("_gtl", fontName="Helvetica", fontSize=6.5, leading=8)
+    st_lb = ParagraphStyle("_gtlb", parent=st_l, fontName="Helvetica-Bold")
+    st_v = ParagraphStyle("_gtv", parent=st_l, alignment=2)
+
+    def _fig(v, row):
+        try:
+            f = float(v)
+        except (TypeError, ValueError):
+            return "—"
+        if row.get("kind") == "rate":
+            return f"{f:.1%}"
+        if row.get("kind") == "per_share":
+            return f"{f:,.2f}"
+        a = abs(f)
+        body = (f"{f / 1e12:,.2f}tn" if a >= 1e12 else f"{f / 1e9:,.1f}bn" if a >= 1e9
+                else f"{f / 1e6:,.0f}m" if a >= 1e6 else f"{f:,.0f}")
+        return f"{body} {row.get('currency') or ''}".strip()
+
+    def _guide(row):
+        g = row.get("guided") or {}
+        if g.get("low") is not None and g.get("high") is not None and g["low"] != g["high"]:
+            return f"{_fig(g['low'], row)} – {_fig(g['high'], row)}"
+        return _fig(g.get("mid"), row)
+
+    def _vs(row):
+        v = row.get("vs_guide")
+        if v is None:
+            return "—"
+        return f"{v * 100:+.1f} pts" if row.get("vs_unit") == "pts" else f"{v:+.1%}"
+
+    body = [[Paragraph(_wh(h), st_lb) for h in ("Year", "Measure", "Management guided", "Reported", "On the midpoint", "Guided by, on")]]
+    for p in periods[:4]:
+        for i, r in enumerate(p.get("rows") or []):
+            body.append([Paragraph(_strip(p.get("period") if i == 0 else ""), st_l), Paragraph(_strip(r.get("label")), st_l),
+                         Paragraph(_strip(_guide(r)), st_v), Paragraph(_strip(_fig(r.get("actual"), r)), st_v),
+                         Paragraph(_strip(_vs(r)), st_v),
+                         Paragraph(_strip(f"{r.get('guide_source_kind')}, {r.get('given')}"), st_l)])
+    w = [width * 0.10, width * 0.17, width * 0.22, width * 0.15, width * 0.12, width * 0.24]
+    t = Table(body, colWidths=w)
+    t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, 0), 0.4, colors.black), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                           ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]))
+    more = len(periods) - 4
+    note = (_strip(track.get("summary") or "") + (f" {more} earlier period{'s' if more != 1 else ''} on the web report." if more > 0 else "")
+            + " Delivered = at or above the low end of the guided range; gaps on the midpoint. Guided by: filed = the company's "
+              "filed forecast, research = management guidance recorded by the research on that date.")
+    return [Paragraph("Guidance track record", styles["RptSubsection"]), t, Spacer(1, 3), Paragraph(note, st_l)]
+
+
 def _guidance_forecast_block_pdf(dcf_t: dict, styles, width: float) -> list:
     """The guidance-to-forecast table the DCF ran on (owner's five principles, 2026-10-03):
     archetype, the path to the target, the per-year operating lines, the invariants."""
@@ -3545,6 +3599,7 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
         story.extend(_analyst_sotp_block_pdf(dcf_ticker, styles, page_w))
         story.extend(_analyst_sotp_block_pdf(dcf_ticker, styles, page_w, cross_check=True))   # owner, 2026-12-02
         story.extend(_guidance_estimates_block_pdf(dcf_ticker, styles, page_w))   # owner, 2026-10-03
+        story.extend(_guidance_track_block_pdf(((result.get("guidance_track") or {}).get(ticker)), styles, page_w))   # P1-4
         story.append(Spacer(1, 8))
 
         # ── Risk Assessment (value-trap checks + risk flags) ──

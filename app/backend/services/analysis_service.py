@@ -1196,6 +1196,13 @@ def get_run_result(run_id: str, user_id: int = None, apply_overrides: bool = Tru
             _fw.attach_to_payload(_payload, row["run_at"])
         except Exception as _fw_exc:  # noqa: BLE001
             logger.info("filing watch attach failed for %s: %s", run_id, _fw_exc)
+        # P1-4 (owner, 2026-12-03): guidance track record -- past guides for this ticker matched to what was then
+        # reported, attached on read (data.guidance_track, read by web, mobile and PDF); cached per ticker per day.
+        try:
+            from src.memory import guidance_track as _gt
+            _gt.attach_to_payload(_payload, row["run_at"])
+        except Exception as _gt_exc:  # noqa: BLE001
+            logger.info("guidance track attach failed for %s: %s", run_id, _gt_exc)
         # Owner, 2026-12-02: an owner review hold withdraws the rating and target on read (protective; never a number).
         try:
             from app.backend.services import review_holds as _rh
