@@ -48,10 +48,11 @@ PLANS: dict[str, dict[str, Any]] = {
     # the Qwen default ~95%. Add-ons price a credit at $1.20 / $1.00, above the worst-case ~$0.75 a credit of an
     # Anthropic full-research run.
     # Free tier (P0-3, owner 2026-12-03): no card; every covered report readable (signed in or not, see
-    # FREE_TIER); 3 credits a month of the user's own runs (3 covered-ticker runs, or 1 first analysis + 1 covered).
+    # FREE_TIER); 3 RUNS a month of the user's own (owner, 2026-12-04: "3 runs" -- any ticker, covered or first
+    # analysis, is one run; `unit` = "run" makes every run cost 1, see run_cost).
     "free": {
         "name": "Free", "price_monthly": 0,
-        "credits": 3, "credit_period": "month",
+        "credits": 3, "credit_period": "month", "unit": "run",
         "watchlist_limit": 5, "history_months": 1,
         "pdf_export": False, "excel_export": False, "addon": None,
         "card_required": False,
@@ -313,7 +314,8 @@ def usage(user, now: Optional[datetime] = None, completed=None) -> dict:
         used = _settled_runs(user.id, ps, now, "plan", completed)
         addon_left = max(_addon_granted(user.id) - _settled_runs(user.id, None, now, "addon", completed), 0)
     plan_left = max(p["credits"] - used, 0)
-    return {"plan": plan, "period": p["credit_period"], "period_start": ps.isoformat() if ps else None,
+    return {"plan": plan, "period": p["credit_period"], "unit": p.get("unit", "credit"),
+            "period_start": ps.isoformat() if ps else None,
             "included": p["credits"], "used": used, "plan_left": plan_left, "addon_left": addon_left,
             "left": UNLIMITED if exempt else plan_left + addon_left, "enforced": enforced(), "exempt": exempt}
 
@@ -347,6 +349,15 @@ def run_type(ticker: str, model_name: Optional[str] = None, covered=None) -> str
 
 def run_credits(ticker: str, model_name: Optional[str] = None, covered=None) -> int:
     return CREDIT_COSTS[run_type(ticker, model_name, covered)]
+
+
+def run_cost(plan: Optional[str], kind: str) -> int:
+    """What a run of `kind` spends on `plan`: 1 on a run-metered plan (Free: "3 runs", owner 2026-12-04), else the
+    weighted CREDIT_COSTS. A premium (Anthropic-model) run keeps its weight everywhere -- unreachable for users, and
+    never a 1-run bargain."""
+    if kind != "premium" and PLANS.get(plan or "", {}).get("unit") == "run":
+        return 1
+    return CREDIT_COSTS[kind]
 
 
 def not_sellable_reason(result: dict, ticker: str) -> Optional[str]:
@@ -406,8 +417,8 @@ def reserve_run(user, ticker: str, now: Optional[datetime] = None, model_name: O
         if recent:
             return usage(user, now)                       # the dedup path serves the same run: one charge
         kind = run_type(ticker, model_name, covered)
-        cost = CREDIT_COSTS[kind]
         u = usage(user, now)
+        cost = run_cost(u["plan"], kind)
         if enforced() and u["left"] != UNLIMITED and u["left"] < cost:
             raise LimitReached(_limit_detail(u, cost, kind))
         # The plan allowance is spent first, then add-on credits; one run can straddle the two. Shadow mode (not
@@ -440,12 +451,14 @@ _RUN_LABEL = {"covered": "This analysis", "new": "A first analysis of this ticke
 def _limit_detail(u: dict, cost: int = CREDITS_PER_RUN, kind: str = "covered") -> dict:
     p = PLANS[u["plan"]]
     left = u["left"]
-    if left > 0:
+    if left > 0 and p.get("unit") == "run" and kind != "premium":
+        msg = f"You have {left} free {'run' if left == 1 else 'runs'} left this month."
+    elif left > 0:
         msg = f"{_RUN_LABEL.get(kind, 'This analysis')} needs {cost} credits and you have {left} left."
         if kind == "premium":
             msg += " A Qwen run costs less."
     elif u["plan"] == "free":
-        msg = f"You've used your {u['included']} free credits this month."
+        msg = f"You've used your {u['included']} free runs this month."
     else:
         msg = f"You've used all {u['included']} credits this month."
     if p.get("addon"):
@@ -582,9 +595,9 @@ def free_tier_summary() -> dict:
     """What the Free plan gives, for the landing / pricing copy (amounts come from PLANS and CREDIT_COSTS)."""
     p = PLANS["free"]
     return {"price_monthly": p["price_monthly"], "card_required": bool(p.get("card_required", False)),
-            "credits": p["credits"], "credit_period": p["credit_period"],
-            "covered_runs": p["credits"] // CREDIT_COSTS["covered"],
-            "new_ticker_runs": p["credits"] // CREDIT_COSTS["new"],
+            "credits": p["credits"], "credit_period": p["credit_period"], "unit": p.get("unit", "credit"),
+            "covered_runs": p["credits"] // run_cost("free", "covered"),
+            "new_ticker_runs": p["credits"] // run_cost("free", "new"),
             "covered_reports_free": bool(FREE_TIER["covered_reports_free"]),
             "signed_out_reads": bool(FREE_TIER["signed_out_reads"]),
             "signup_for": list(FREE_TIER["signup_for"])}

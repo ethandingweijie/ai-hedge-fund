@@ -17,8 +17,8 @@ def test_free_tier_is_one_config_place_and_published_with_the_plans():
     free = next(p for p in pub["plans"] if p["id"] == "free")
     assert free["card_required"] is False and free["price_monthly"] == 0
     assert ft["credits"] == b.PLANS["free"]["credits"] == free["credits"]
-    assert ft["covered_runs"] == b.PLANS["free"]["credits"] // b.CREDIT_COSTS["covered"]
-    assert ft["new_ticker_runs"] == b.PLANS["free"]["credits"] // b.CREDIT_COSTS["new"]
+    assert ft["unit"] == "run" and free["unit"] == "run"            # owner 2026-12-04: Free = 3 runs, any ticker
+    assert ft["covered_runs"] == ft["new_ticker_runs"] == b.PLANS["free"]["credits"]
     assert ft["covered_reports_free"] and ft["signed_out_reads"] and ft["card_required"] is False
     assert {"run", "pdf_export", "excel_export"} <= set(ft["signup_for"])
     for p in pub["plans"]:                                     # every plan reads covered reports free
@@ -29,7 +29,7 @@ def test_free_tier_is_one_config_place_and_published_with_the_plans():
 def test_free_tier_amount_follows_the_plan_row(monkeypatch):
     monkeypatch.setitem(b.PLANS["free"], "credits", 6)
     ft = b.free_tier_summary()
-    assert (ft["credits"], ft["covered_runs"], ft["new_ticker_runs"]) == (6, 6, 3)
+    assert (ft["credits"], ft["covered_runs"], ft["new_ticker_runs"]) == (6, 6, 6)
 
 
 def test_free_plan_has_no_exports():
