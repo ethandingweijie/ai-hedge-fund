@@ -32,6 +32,8 @@ RAW_TABLES: tuple[tuple[str, str], ...] = (
     ("estimate_overrides", "delete"),
     ("complacency_jobs", "delete"),
     ("web_runs", "delete"),
+    ("mcp_tokens", "delete"),
+    ("mcp_usage", "delete"),
     ("what_if_scenario_library", "detach"),
     ("market_asks", "detach"),
     ("run_costs", "detach"),

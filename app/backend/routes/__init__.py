@@ -23,6 +23,7 @@ from app.backend.routes.model_accuracy import router as model_accuracy_router
 from app.backend.routes.billing import router as billing_router
 from app.backend.routes.market import router as market_router
 from app.backend.routes.price_moves import router as price_moves_router
+from app.backend.routes.mcp import router as mcp_router, account_router as mcp_account_router
 
 # Main API router
 api_router = APIRouter()
@@ -51,3 +52,5 @@ api_router.include_router(model_accuracy_router)
 api_router.include_router(billing_router)
 api_router.include_router(market_router)
 api_router.include_router(price_moves_router)
+api_router.include_router(mcp_router)
+api_router.include_router(mcp_account_router)

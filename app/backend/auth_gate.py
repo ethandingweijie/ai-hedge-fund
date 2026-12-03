@@ -64,6 +64,7 @@ PUBLIC_PATHS: frozenset[str] = frozenset({
     "/billing/plans",       # the pricing page renders before sign-in
     "/billing/webhook",     # Stripe; authenticated by its HMAC signature (stripe_billing.verify), not a JWT
     "/analysis/covered",    # covered universe list (owner, 2026-12-03): system-run summaries, read-only, no user data
+    "/mcp",                 # MCP connector; authenticated by a personal access token in routes/mcp.py, not a JWT
 })
 
 # Prefix matches. /admin/* is exempt because each of those routes performs its

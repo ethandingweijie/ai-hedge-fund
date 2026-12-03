@@ -54,6 +54,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# MCP connector (P3-11): open CORS on /mcp only (bearer-token auth, no cookies). Added LAST so it is the outermost
+# layer and answers /mcp preflights before the allowlist CORS above can reject a client's origin.
+from app.backend.routes.mcp import McpCorsMiddleware
+app.add_middleware(McpCorsMiddleware)
+
 # Include all routes
 app.include_router(api_router)
 
