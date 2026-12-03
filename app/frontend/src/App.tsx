@@ -23,7 +23,6 @@ import { PortfolioPage } from './pages/PortfolioPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { OwnerConsolePage } from './pages/OwnerConsolePage';
 import { LoginPage } from './pages/LoginPage';
-import { LandingPage } from './pages/LandingPage';
 import { RoboStrategyPage } from './pages/RoboStrategyPage';
 import { MenuPage } from './pages/MenuPage';
 import { ModelAccuracyPage } from './pages/ModelAccuracyPage';
@@ -40,14 +39,6 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   if (loading) return null; // wait for auth check
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
-}
-
-/** The front door (P0-3, 2026-12-03): signed-out visitors get the landing page, signed-in users the app. */
-function Home() {
-  const { user, loading } = useAuth();
-  if (loading) return null;
-  if (user) return <Navigate to="/report" replace />;
-  return <LandingPage />;
 }
 
 export default function App() {
@@ -81,7 +72,6 @@ export default function App() {
       />
       <AppShell>
         <Routes>
-          <Route path="/" element={<Home />} />
           <Route path="/login" element={<LoginPage />} />
 
           {/* All routes require authentication */}
@@ -114,8 +104,8 @@ export default function App() {
           <Route path="/legal/:doc" element={<LegalPage />} />
           <Route path="/menu" element={<RequireAuth><MenuPage /></RequireAuth>} />
 
-          {/* Default: the front door (landing when signed out, /report when signed in) */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Default: redirect to login (will redirect to /report after auth) */}
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </AppShell>
     </HashRouter>

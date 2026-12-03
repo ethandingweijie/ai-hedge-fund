@@ -1188,7 +1188,7 @@ export function ReportPage() {
             <PulseCard ticker={isQuestion ? '' : ticker.trim().toUpperCase()} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
           )}
 
-          {/* Popular marquee tape (shared with the signed-out landing, P0-3) */}
+          {/* Popular marquee tape: each chip carries the company logo (P0-3, 2026-12-03) */}
           <PopularMarquee
             items={v2Popular}
             onPick={(sym) => { setTicker(sym); setTimeout(() => { const f = document.querySelector('form'); if (f) (f as HTMLFormElement).requestSubmit(); }, 0); }}
@@ -1196,11 +1196,22 @@ export function ReportPage() {
 
           <div className="flex-1" />
 
-          {/* Footer hint */}
+          {/* Footer hint + legal line (owner, 2026-12-03). Landing state only: this whole frame renders when no run
+              is active. The frame's own pb-24 already clears the floating bottom nav and safe area on mobile. */}
           <div className="px-6 pb-6 text-center">
             <p className="text-xs text-muted-foreground/70 leading-relaxed">
               {tr('Results stream in over 4-6 minutes · US · CN · HK · SG · JP · KR')}
             </p>
+            <p className="mt-2 text-[11px] text-muted-foreground/60 leading-relaxed max-w-md mx-auto">
+              {tr('Research and valuations are for information only and are not investment advice.')}
+            </p>
+            <nav aria-label={tr('Legal')} className="mt-1 text-[11px] text-muted-foreground/60">
+              <a href="#/legal/terms" className="hover:text-foreground hover:underline underline-offset-2">{tr('Terms')}</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#/legal/privacy" className="hover:text-foreground hover:underline underline-offset-2">{tr('Privacy')}</a>
+              <span aria-hidden="true"> · </span>
+              <a href="#/legal/refunds" className="hover:text-foreground hover:underline underline-offset-2">{tr('Refunds')}</a>
+            </nav>
           </div>
         </div>
       </div>

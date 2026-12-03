@@ -1450,22 +1450,12 @@ async def pulse(request: Request, ticker: str = Query(...)):
 
 # ── GET /analysis/popular-tickers ────────────────────────────────────────────
 
-#: P0-3 (owner, 2026-12-03): the tape is on the public landing page, so its answer is cached briefly -- one archive
-#: query + price fetch per limit every few minutes, however many visitors.
-_POPULAR_TTL_S = 300.0
-_POPULAR_CACHE: dict[int, tuple[float, list]] = {}
-
-
 @router.get("/popular-tickers")
 async def get_popular_tickers(limit: int = Query(default=15, ge=1, le=50)):
     """
     Return the most frequently analysed tickers from the run archive,
     each enriched with today's price change vs the previous close (via yfinance).
     """
-    import time as _time
-    _hit = _POPULAR_CACHE.get(limit)
-    if _hit and _hit[0] > _time.monotonic():
-        return _hit[1]
     from app.backend.services.analysis_service import _ensure_web_runs_table
     from src.data import db as archive_db
     import yfinance as yf
@@ -1570,9 +1560,7 @@ async def get_popular_tickers(limit: int = Query(default=15, ge=1, le=50)):
         with ThreadPoolExecutor(max_workers=min(len(popular), 10)) as pool:
             return list(pool.map(_price_change, popular))
 
-    out = await asyncio.to_thread(_fetch_prices)
-    _POPULAR_CACHE[limit] = (_time.monotonic() + _POPULAR_TTL_S, out)
-    return out
+    return await asyncio.to_thread(_fetch_prices)
 
 
 # ── GET /analysis/search?q=... ───────────────────────────────────────────────

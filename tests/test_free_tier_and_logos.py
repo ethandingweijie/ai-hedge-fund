@@ -95,13 +95,13 @@ def gate(monkeypatch):
 
 
 def test_gate_lets_signed_out_visitors_read_but_not_act(gate):
-    for path in ("/analysis/runs/abc-123", "/analysis/covered", "/market/logo/AAPL", "/market/logos?tickers=AAPL",
-                 "/analysis/stock/BABA?period=1y", "/analysis/company/00700.HK", "/analysis/popular-tickers?limit=15"):
+    for path in ("/analysis/runs/abc-123", "/market/logo/AAPL", "/market/logos?tickers=AAPL",
+                 "/analysis/stock/BABA?period=1y", "/analysis/company/00700.HK"):
         r = gate.get(path)
         assert r.status_code == 200, path
         assert r.json() == {"user": None, "signed_out": True}
     for path in ("/analysis/runs/abc-123/workbook", "/analysis/runs/abc-123/report.pdf", "/billing/me",
-                 "/analysis/news/BABA"):
+                 "/analysis/news/BABA", "/analysis/popular-tickers?limit=15"):   # the tape is a signed-in screen
         assert gate.get(path).status_code == 401, path
     assert gate.post("/analysis/run").status_code == 401         # starting a run needs an account
     assert gate.post("/analysis/runs/abc-123").status_code == 401  # public reads are GET only
@@ -113,17 +113,6 @@ def test_gate_still_resolves_a_token_on_public_reads(gate):
     r = gate.get("/analysis/runs/abc-123", headers={"Authorization": "Bearer expired"})
     assert r.status_code == 200 and r.json()["signed_out"] is True   # stale token: read as signed out
     assert gate.get("/billing/me", headers={"Authorization": "Bearer expired"}).status_code == 401
-
-
-def test_popular_tape_is_served_from_a_short_cache(monkeypatch):
-    """The public landing's tape must not refetch prices per visitor (P0-3)."""
-    import asyncio
-    import time
-    from app.backend.routes import analysis as a
-    rows = [{"ticker": "NVDA", "price": 1.0, "change": 0.1, "change_pct": 10.0}]
-    monkeypatch.setitem(a._POPULAR_CACHE, 15, (time.monotonic() + 60, rows))
-    assert asyncio.run(a.get_popular_tickers(limit=15)) is rows
-    assert a._POPULAR_TTL_S <= 600
 
 
 def test_market_routes_are_mounted():

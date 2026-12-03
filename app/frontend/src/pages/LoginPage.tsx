@@ -295,8 +295,7 @@ export function LoginPage() {
             {reasonLine ?? t("Investment research, on every market that matters.")}
           </p>
           <p className="text-[13px] text-muted-foreground mt-1">
-            New here? Continuing creates a free account.{' '}
-            <a href="#/" className="underline underline-offset-2 hover:text-foreground">Back</a>
+            New here? Continuing creates a free account.
           </p>
 
           {/* Error */}

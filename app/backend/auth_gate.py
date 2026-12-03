@@ -80,14 +80,12 @@ def _is_public(path: str) -> bool:
 
 
 # Signed-out READS (P0-3 free tier, owner 2026-12-03): GET only, exact shapes. A visitor may open a covered
-# (system) report, the covered list and company logos before signing up. A token, when sent and valid, is still
+# (system) report and company logos before signing up. A token, when sent and valid, is still
 # resolved so the route sees the user; a missing or invalid one passes as signed out. The route narrows what a
 # signed-out caller gets: GET /analysis/runs/{id} serves system runs only (web_runs.user_id NULL, see
 # analysis._anonymous_read_allowed). Exports, overrides and runs stay behind sign-in.
 PUBLIC_READ_PATTERNS: tuple[re.Pattern, ...] = (
     re.compile(r"^/analysis/runs/[A-Za-z0-9_\-]{1,64}$"),   # one stored run (system runs only when signed out)
-    re.compile(r"^/analysis/covered$"),                       # the covered universe list
-    re.compile(r"^/analysis/popular-tickers$"),               # the landing's Popular tape (tickers + day change)
     # The report header's price chart and company name (market data only, no user data). Without these a
     # signed-out reader sees a report with no price and a bare ticker.
     re.compile(r"^/analysis/stock/[^/]{1,24}$"),
