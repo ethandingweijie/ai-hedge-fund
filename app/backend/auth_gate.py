@@ -62,13 +62,16 @@ PUBLIC_PATHS: frozenset[str] = frozenset({
     "/auth/apple",
     "/billing/plans",       # the pricing page renders before sign-in
     "/billing/webhook",     # Stripe; authenticated by its HMAC signature (stripe_billing.verify), not a JWT
+    "/analysis/covered",    # covered universe list (owner, 2026-12-03): system-run summaries, read-only, no user data
 })
 
 # Prefix matches. /admin/* is exempt because each of those routes performs its
 # own DB_UPLOAD_SECRET check and fails closed when the env var is unset — see
-# admin.py, power_law_migrate.py.
+# admin.py, power_law_migrate.py. /analysis/covered/ is the per-name lookup of the
+# list above (GET only in routes/analysis.py; same read-only system summaries).
 PUBLIC_PREFIXES: tuple[str, ...] = (
     "/admin/",
+    "/analysis/covered/",
 )
 
 

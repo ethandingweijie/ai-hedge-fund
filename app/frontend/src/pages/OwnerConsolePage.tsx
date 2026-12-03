@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  getStewardOverview, runStewardPass, approveStewardProposal, rejectStewardProposal, settleStewardIssue,
+  getStewardOverview, runStewardPass, runCoveredBuild, approveStewardProposal, rejectStewardProposal, settleStewardIssue,
   placeReviewHold, liftReviewHold,
   type StewardOverview, type StewardProposal, type StewardIssue, type TemplateDiff, type CaptiveDiff,
 } from '@/lib/api';
@@ -282,6 +282,21 @@ export function OwnerConsolePage() {
     setRunning(true); setMsg(null);
     try { await runStewardPass(); done('Check complete'); } catch { setMsg('The check did not run. Try again.'); } finally { setRunning(false); }
   };
+  // Covered universe (owner, 2026-12-03): build every covered name that has no report (or a material filing since
+  // it) now, instead of waiting for the 20:00 UTC pass; `all` rebuilds every covered name (the initial build, or after
+  // an engine change). max=35 lifts the per-pass cap to the whole universe.
+  const buildCoverage = async (all = false) => {
+    if (all && !window.confirm('Rebuild all 35 covered reports now? About $0.05-0.16 of model cost each; no credits.')) return;
+    setRunning(true); setMsg(null);
+    try {
+      const r = await runCoveredBuild(35, all ? ['ALL'] : undefined);
+      if (!r.enabled) setMsg('Covered builds are switched off (COVERED_UNIVERSE=off).');
+      else if (r.error) setMsg(`Coverage build did not start: ${r.error}`);
+      else setMsg(r.enqueued.length
+        ? `Coverage: ${r.enqueued.length} report(s) queued (${r.enqueued.map(e => e.ticker).join(', ')}); they run one a minute.`
+        : 'Coverage: every covered name already has a current report.');
+    } catch { setMsg('The coverage build did not start. Try again.'); } finally { setRunning(false); }
+  };
   const place = async () => {
     if (!holdTicker.trim() || holdReason.trim().length < 20) { setMsg('A hold needs a ticker and a customer-readable reason (20+ characters).'); return; }
     try { await placeReviewHold(holdTicker.trim(), holdReason.trim()); setHoldTicker(''); setHoldReason(''); done('Hold placed'); }
@@ -299,6 +314,12 @@ export function OwnerConsolePage() {
         <h1 className="text-xl font-semibold text-foreground">Owner Console</h1>
         <button type="button" onClick={runPass} disabled={running}
                 className="h-8 px-3 rounded-full border border-border text-sm disabled:opacity-60">{running ? 'Checking…' : 'Run a check now'}</button>
+        <button type="button" onClick={() => buildCoverage(false)} disabled={running}
+                title="Queue system reports for covered names with none yet, or a material filing since theirs (no credits)"
+                className="h-8 px-3 rounded-full border border-border text-sm disabled:opacity-60">Build coverage</button>
+        <button type="button" onClick={() => buildCoverage(true)} disabled={running}
+                title="Rebuild every covered report now, current or not (no credits)"
+                className="h-8 px-3 rounded-full border border-border text-sm text-muted-foreground disabled:opacity-60">Rebuild all</button>
       </div>
       <p className="text-[13px] text-muted-foreground -mt-4">
         The steward checks every published report nightly (23:45 UTC), keeps inputs fresh on its own, and brings anything that

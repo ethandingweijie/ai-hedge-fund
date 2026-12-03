@@ -102,14 +102,25 @@ def holdco_template_tickers() -> list[str]:
         return []
 
 
+def universe_tickers() -> list[str]:
+    """The covered universe (src/data/covered_universe.json, owner 2026-12-03): the names the system keeps a finished
+    report on. Always watched, so a material filing triggers the nightly covered build's refresh of that name."""
+    try:
+        from src.data.covered_universe import tickers
+        return tickers()
+    except Exception as exc:                               # noqa: BLE001
+        logger.info("filing watch: covered universe unreadable: %s", exc)
+        return []
+
+
 def covered_tickers() -> list[str]:
     from app.backend.services.news_ingest import watched_tickers
     from src.tools.ticker_canonical import canonical_ticker
     out: list[str] = []
     # One canonical spelling per company: a watchlist "9988.HK" and a report's "09988.HK" are the same issuer, and the
-    # report banner looks filings up by the report's (canonical) ticker. Holdco template tickers are unioned in after
-    # the watchlist and are not counted against MAX_TICKERS.
-    for t in list(watched_tickers(recent_days=180, limit=MAX_TICKERS)) + holdco_template_tickers():
+    # report banner looks filings up by the report's (canonical) ticker. Holdco template tickers and the covered
+    # universe are unioned in after the watchlist and are not counted against MAX_TICKERS.
+    for t in list(watched_tickers(recent_days=180, limit=MAX_TICKERS)) + holdco_template_tickers() + universe_tickers():
         try:
             c = (canonical_ticker(t) or t).upper()
         except Exception:                                  # noqa: BLE001

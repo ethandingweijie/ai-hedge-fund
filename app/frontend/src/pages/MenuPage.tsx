@@ -202,6 +202,7 @@ export function MenuPage() {
                 list, so neither appeared on mobile at all — Watchlist was
                 reachable only by typing the URL. Looked up byPath so they stay
                 tied to the same nav definitions the sidebar uses. */}
+            <Row icon={byPath('/coverage').icon} label="Coverage" onClick={() => handleNav(byPath('/coverage'))} />
             <Row icon={BookMarked} label="Watchlist" onClick={() => handleNav(byPath('/watchlist'))} />
             <Row icon={Newspaper} label="News" onClick={() => handleNav(byPath('/news'))} />
             <Row icon={PieChart} label="Portfolio" onClick={() => handleNav(byPath('/portfolio'))} />

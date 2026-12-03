@@ -35,6 +35,7 @@ Schedules (all fire times UTC — Railway containers run UTC)
   maintenance           run_maintenance_task           daily 03:10 (R2)
   canary                run_canary_task                daily 22:30 UTC = SGT 06:30 (roadmap #4 part 2)
   prod_health           run_prod_health_task           daily 23:30 UTC = SGT 07:30 (roadmap #4)
+  covered_build         run_covered_build_task         daily 20:00 UTC = SGT 04:00 (covered universe, 2026-12-03)
 
 Next-fire computation is delegated to the existing scheduler modules'
 `_seconds_until_next_*` functions, so their HOUR_UTC / WEEKDAY env
@@ -259,10 +260,23 @@ FILING_WATCH_MINUTES = 60
 STEWARD_FIRE_HOUR_UTC = 23
 STEWARD_FIRE_MINUTE_UTC = 45
 
+#: Covered universe builder (owner, 2026-12-03): off-peak, and early enough that the night's builds finish before the
+#: steward's 23:45 digest reports coverage.
+COVERED_BUILD_FIRE_HOUR_UTC = 20
+COVERED_BUILD_FIRE_MINUTE_UTC = 0
+
 
 def _seconds_until_steward_fire() -> float:
     now = datetime.now(timezone.utc)
     target = now.replace(hour=STEWARD_FIRE_HOUR_UTC, minute=STEWARD_FIRE_MINUTE_UTC, second=0, microsecond=0)
+    if target <= now:
+        target += timedelta(days=1)
+    return (target - now).total_seconds()
+
+
+def _seconds_until_covered_build_fire() -> float:
+    now = datetime.now(timezone.utc)
+    target = now.replace(hour=COVERED_BUILD_FIRE_HOUR_UTC, minute=COVERED_BUILD_FIRE_MINUTE_UTC, second=0, microsecond=0)
     if target <= now:
         target += timedelta(days=1)
     return (target - now).total_seconds()
@@ -579,6 +593,16 @@ def build_schedules() -> list[ScheduleSpec]:
             lock_ttl_s=_TTL_DAILY_S,
             is_disabled=lambda: _env_flag("STEWARD_DISABLED"),
             # No gate: hygiene actions self-gate on staleness, the ledger and proposals are idempotent per day.
+        ),
+        ScheduleSpec(
+            name="covered_build",
+            task="run_covered_build_task",
+            next_fire_fn=_seconds_until_covered_build_fire,
+            slot_fn=_daily_slot,
+            lock_ttl_s=_TTL_DAILY_S,
+            is_disabled=lambda: _env_flag("COVERED_BUILD_DISABLED"),
+            # No gate: a pass skips names with a build in flight or a current report, so a repeat enqueues nothing
+            # twice. COVERED_UNIVERSE=off (read in the task) stops builds from every trigger.
         ),
     ]
 

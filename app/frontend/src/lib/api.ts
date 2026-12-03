@@ -1261,6 +1261,28 @@ export function searchCompanies(q: string, limit = 8): Promise<CompanySearchResu
   return fetchJson(`${BASE}/analysis/search?q=${encodeURIComponent(q)}&limit=${limit}`);
 }
 
+// ── Covered universe (owner, 2026-12-03, P0-1) ──────────────────────────────
+// Names the system keeps a finished report on. Public: readable before sign-in.
+export interface CoveredName {
+  ticker:       string;
+  name:         string;
+  market:       string;            // 'US' | 'HK' | 'US-China'
+  currency:     string;            // listing currency of target / spot
+  run_id:       string | null;
+  run_at:       string | null;     // naive server timestamp (parseBackendIso)
+  rating:       string | null;     // 'Overweight' | 'Neutral' | 'Underweight' | 'Under review'
+  rating_code:  string | null;
+  target:       number | null;
+  spot:         number | null;     // price the report was run against
+  upside_pct:   number | null;
+  under_review: boolean;
+  status:       'ready' | 'queued' | 'missing';
+  refreshing:   boolean;
+}
+export function getCoverage(): Promise<CoveredName[]> {
+  return fetchJson(`${BASE}/analysis/covered`);
+}
+
 // ── Market questions (owner, 2026-11-28) ─────────────────────────────────────
 export interface AskTicker {
   ticker:     string;
@@ -3287,6 +3309,11 @@ export function getStewardOverview(): Promise<StewardOverview> {
 }
 export function runStewardPass(): Promise<{ digest_text: string }> {
   return fetchJson(`${BASE}/owner/steward/run`, _ownerJson('POST'));
+}
+/** Covered universe builder pass now (owner, 2026-12-03): system runs, no credit. max overrides the per-pass cap. */
+export function runCoveredBuild(max?: number, tickers?: string[]):
+    Promise<{ enabled: boolean; error?: string; enqueued: { ticker: string; reason: string }[]; skipped: { ticker: string; why: string }[] }> {
+  return fetchJson(`${BASE}/owner/covered/build`, _ownerJson('POST', { max: max ?? null, tickers: tickers ?? null }));
 }
 export function approveStewardProposal(id: string, note = '', revalue = false):
     Promise<{ status: string; run_id?: string | null; accepted_version?: number; revalue_error?: string }> {

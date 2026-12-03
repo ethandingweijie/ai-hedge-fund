@@ -1,4 +1,4 @@
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { ReportPage } from './pages/ReportPage';
 import { ReportViewPage } from './pages/ReportViewPage';
@@ -26,6 +26,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RoboStrategyPage } from './pages/RoboStrategyPage';
 import { MenuPage } from './pages/MenuPage';
 import { ModelAccuracyPage } from './pages/ModelAccuracyPage';
+import { CoveragePage } from './pages/CoveragePage';
 import { ActiveRunProvider } from './contexts/active-run-context';
 import { ThemeProvider } from './contexts/theme-context';
 import { LanguageProvider } from './i18n/LanguageProvider';
@@ -36,8 +37,11 @@ import { AppShell } from './components/AppShell';
 /** Redirect to /login if not authenticated */
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return null; // wait for auth check
-  if (!user) return <Navigate to="/login" replace />;
+  // `from` brings the user back to the page they asked for after sign-in (e.g. a covered report linked from the
+  // public Coverage page, owner 2026-12-03); LoginPage falls back to /report without it.
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return <>{children}</>;
 }
 
@@ -98,6 +102,8 @@ export default function App() {
           <Route path="/research-ideas/idea-of-the-day/:ideaId" element={<RequireAuth><IdeaOfTheDayPage /></RequireAuth>} />
           <Route path="/research-ideas/shortlist" element={<RequireAuth><ShortlistedIdeasPage /></RequireAuth>} />
           <Route path="/pricing" element={<PricingPage />} />
+          {/* Covered universe (owner, 2026-12-03): public list of ready reports; opening one asks for a sign-in. */}
+          <Route path="/coverage" element={<CoveragePage />} />
           {/* Terms / Privacy / Refunds: public, readable before sign-in (owner, 2026-11-28). */}
           <Route path="/legal/:doc" element={<LegalPage />} />
           <Route path="/menu" element={<RequireAuth><MenuPage /></RequireAuth>} />

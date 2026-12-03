@@ -230,6 +230,7 @@ def test_covered_tickers_are_canonical_and_deduplicated(monkeypatch):
     from app.backend.services import filing_watcher as fw, news_ingest
     monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: ["9988.HK", "09988.HK", "zts", "285A.T"])
     monkeypatch.setattr(fw, "holdco_template_tickers", lambda: [])
+    monkeypatch.setattr(fw, "universe_tickers", lambda: [])
     assert fw.covered_tickers() == ["09988.HK", "ZTS", "285A.T"]
 
 
@@ -256,6 +257,7 @@ def test_template_tickers_dedupe_against_the_watchlist_spelling(monkeypatch):
     from app.backend.services import filing_watcher as fw, news_ingest
     monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: ["941.HK", "bidu"])
     monkeypatch.setattr(fw, "holdco_template_tickers", lambda: ["00941.HK", "BIDU", "028260.KS"])
+    monkeypatch.setattr(fw, "universe_tickers", lambda: [])
     assert fw.covered_tickers() == ["00941.HK", "BIDU", "028260.KS"]
 
 
@@ -264,6 +266,7 @@ def test_template_tickers_unreadable_leaves_the_watchlist(monkeypatch):
     from src.monitoring import holdco_refresh as hr
     monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: ["ZTS"])
     monkeypatch.setattr(hr, "live_templates", lambda: (_ for _ in ()).throw(RuntimeError("bad file")))
+    monkeypatch.setattr(fw, "universe_tickers", lambda: [])
     assert fw.covered_tickers() == ["ZTS"]
 
 
@@ -274,6 +277,7 @@ def test_template_tickers_route_to_their_exchange_poller(monkeypatch):
     from app.backend.services import filing_watcher as fw, news_ingest
     monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: [])
     monkeypatch.setattr(fw, "holdco_template_tickers", lambda: _repo_template_tickers() + ["9984.T", "600519.SS"])
+    monkeypatch.setattr(fw, "universe_tickers", lambda: [])
     seen: dict[str, list] = {"US": [], "HK": [], "KR": [], "CN": [], "JP": []}
 
     def rec(m):
@@ -298,6 +302,7 @@ def test_a_periodic_report_for_a_template_ticker_raises_the_review_issue(temp_db
     from src.monitoring import holdco_refresh as hr
     monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: [])
     monkeypatch.setattr(fw, "holdco_template_tickers", lambda: ["028260.KS"])
+    monkeypatch.setattr(fw, "universe_tickers", lambda: [])
     dart = ev._event("028260.KS", "DART", "", "분기보고서 (2026.09)", None, "2026-11-30T09:00:00", doc_id="r1",
                      signal="routine", category="periodic_report")
     src = {"US": lambda t, s: [], "HK": lambda t, s: [], "CN": lambda t, s: [], "JP": lambda ts, s: [],

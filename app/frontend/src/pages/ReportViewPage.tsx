@@ -41,6 +41,7 @@ import { PriceTargetPanel } from '@/components/report/PriceTargetPanel';
 import { NewsPanel } from '@/components/report/NewsPanel';
 import { PriorReportCard } from '@/components/report/PriorReportCard';
 import { ChainOfThought } from '@/components/report/ChainOfThought';
+import { CoveredReportBar } from '@/components/report/CoveredReportBar';
 import { useI18n } from '@/i18n';
 
 // Mirrors the mobile tab order in V2ReportView so the two render paths present
@@ -276,6 +277,8 @@ export function ReportViewPage() {
         />
         {/* Data limitations — degraded inputs the run disclosed (also in the PDF). */}
         <DataLimitationsBanner data={data} ticker={ticker} />
+        {/* Covered universe (owner, 2026-12-03): a system-kept report says when it was updated + offers a fresh run. */}
+        <CoveredReportBar ticker={ticker} runId={runId} />
         <ReportHero
           ticker={ticker}
           runAt={result.run_at}

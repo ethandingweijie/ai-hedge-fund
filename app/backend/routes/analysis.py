@@ -805,6 +805,36 @@ async def get_runs(
         raise internal_error(logger, "get_history")
 
 
+# ── Covered universe (owner, 2026-12-03, P0-1) ────────────────────────────────
+# The names the system keeps a finished report on. Public (auth_gate allowlist): the Coverage page and the
+# search "Ready" tag render before sign-in. Summaries only -- the report itself is read via /analysis/runs/{id}.
+
+@router.get("/covered")
+async def list_covered():
+    """[{ticker, name, market, currency, run_id, run_at, rating, rating_code, target, spot, upside_pct,
+    under_review, status: ready|queued|missing, refreshing}] in universe order."""
+    from app.backend.services import covered_universe
+    try:
+        return await asyncio.to_thread(covered_universe.coverage_list)
+    except Exception:
+        raise internal_error(logger, "list_covered")
+
+
+@router.get("/covered/{ticker}")
+async def get_covered(ticker: str):
+    """The newest system report of a covered name (any spelling: 9988, 9988.HK, 09988.HK); 404 when the name is not
+    covered or has no system report yet."""
+    from app.backend.services import covered_universe
+    validate_ticker_input(ticker)
+    try:
+        row = await asyncio.to_thread(covered_universe.covered_report, ticker)
+    except Exception:
+        raise internal_error(logger, f"get_covered({ticker})")
+    if row is None:
+        raise HTTPException(status_code=404, detail="No covered report for this ticker")
+    return row
+
+
 # ── GET /analysis/runs/{run_id} ───────────────────────────────────────────────
 
 @router.get("/runs/{run_id}")

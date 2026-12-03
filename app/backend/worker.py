@@ -893,6 +893,17 @@ async def run_steward_task(ctx: dict) -> dict:
     return {"ran": True, "status": digest.get("status")}
 
 
+async def run_covered_build_task(ctx: dict, tickers: Optional[list[str]] = None, max_runs: Optional[int] = None,
+                                 trigger: str = "nightly") -> dict:
+    """Covered universe builder (owner, 2026-12-03), 20:00 UTC off-peak: enqueue system runs (user_id None, batch
+    priority) for covered names with no report, a material filing since their report, or a report older than
+    COVERED_REFRESH_DAYS. Kill switch COVERED_UNIVERSE=off."""
+    from app.backend.services import covered_universe
+    res = await covered_universe.build_pass(tickers=tickers, max_runs=max_runs, trigger=trigger)
+    return {"ran": True, "enabled": res.get("enabled"), "enqueued": len(res.get("enqueued") or []),
+            "skipped": len(res.get("skipped") or []), "error": res.get("error")}
+
+
 def _log_publish_outcome(task: asyncio.Task) -> None:
     if not task.cancelled() and task.exception():
         logger.warning("worker: progress publish failed: %s", task.exception())
@@ -962,7 +973,8 @@ async def _on_job_start(ctx: dict) -> None:
     the job coroutine, so the setting reaches that job (and the threads it spawns) and nothing else."""
     try:
         jid = str(ctx.get("job_id") or "")
-        if jid.startswith(("sched:", "cron:")):
+        # "batch:" = system analyses enqueued at batch priority (covered-universe builder, owner 2026-12-03).
+        if jid.startswith(("sched:", "cron:", "batch:")):
             from src.llm.global_limiter import PRIORITY
             PRIORITY.set("batch")
     except Exception:                                       # noqa: BLE001
@@ -1029,6 +1041,8 @@ class WorkerSettings:
         run_steward_task,
         # Filing and event watcher (owner, 2026-12-02; scheduler_service: filing_watch, hourly)
         run_filing_watch_task,
+        # Covered universe builder (owner, 2026-12-03; scheduler_service: covered_build, 20:00 UTC)
+        run_covered_build_task,
     ]
     # R1.e — arq-native daily cron. Railway workers run UTC, so set
     # DRIVE_SYNC_CRON_HOUR to the UTC hour matching local 8am (this knob

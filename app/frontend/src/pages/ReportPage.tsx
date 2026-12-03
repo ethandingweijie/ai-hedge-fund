@@ -9,6 +9,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/auth-context';
 import { Button } from '@/components/ui/button';
 import { cancelAnalysisRun, getPopularTickers, getRunResult, getStockData, searchCompanies, type CompanySearchResult, type PopularTicker } from '@/lib/api';
+import { useCoverage, readyCovered } from '@/lib/coverage';
 import { API_BASE_URL } from '@/config';
 import { currencySymbol, extractLatestFinancials, isBiopharmaSector, isTechSector, classifyTechSubtype } from '@/lib/utils';
 import { cnCanonical } from '@/lib/markets/china';
@@ -293,6 +294,9 @@ export function ReportPage() {
   const [suggActive, setSuggActive]       = useState(-1);   // keyboard-highlighted row, -1 = none
   const [ask, setAsk]                     = useState<{ q: string; nonce: number } | null>(null);
   const [matched, setMatched]             = useState<CompanySearchResult | null>(null);  // company the input resolved to
+  // Covered universe (owner, 2026-12-03): names with a finished system report open instantly instead of running.
+  const coverage                          = useCoverage();
+  const readyCount                        = coverage.filter(c => c.status === 'ready').length;
   const pickSuggestion = (s: CompanySearchResult) => {
     setTicker(s.ticker);
     setMatched(s);
@@ -567,6 +571,14 @@ export function ReportPage() {
     if (looksLikeQuestion(raw)) {           // a question is answered, never run as a ticker
       setShowSugg(false);
       setAsk(a => ({ q: raw, nonce: (a?.nonce ?? 0) + 1 }));
+      return;
+    }
+    // Covered universe (owner, 2026-12-03): a ready report opens instantly. The report's "Run a fresh analysis"
+    // button starts the normal run (ReportPage runTicker state), so a user can still pay for a new one.
+    const ready = readyCovered(coverage, raw);
+    if (ready?.run_id) {
+      setShowSugg(false);
+      navigate(`/report/${ready.run_id}`);
       return;
     }
     startRun(raw);
@@ -1151,6 +1163,11 @@ export function ReportPage() {
                                 WIP
                               </span>
                             )}
+                            {readyCovered(coverage, s.ticker) && (
+                              <span className="text-xs font-semibold px-1.5 py-px rounded-full border border-[var(--hairline)] bg-surface-2 text-content-high" title={tr('Equitable keeps a current report on this company; it opens without a new run')}>
+                                {tr('Covered')}
+                              </span>
+                            )}
                           </div>
                           <div className={`text-xs truncate ${disabled ? 'text-muted-foreground/70' : 'text-muted-foreground'}`}>{s.name}</div>
                         </div>
@@ -1183,6 +1200,16 @@ export function ReportPage() {
                      onClose={() => setAsk(null)} />
           ) : (
             <PulseCard ticker={isQuestion ? '' : ticker.trim().toUpperCase()} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
+          )}
+
+          {/* Covered universe (owner, 2026-12-03): the ready reports, one tap away. */}
+          {readyCount > 0 && !ticker.trim() && (
+            <div className="px-4 mt-4">
+              <button type="button" onClick={() => navigate('/coverage')}
+                      className="text-[13px] text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors">
+                {tr('{n} companies with a published report', { n: readyCount })} · {tr('See coverage')} →
+              </button>
+            </div>
           )}
 
           {/* Popular marquee tape */}

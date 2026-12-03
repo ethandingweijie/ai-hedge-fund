@@ -66,6 +66,33 @@ async def run_pass(user=Depends(require_admin)):
     return {"digest": d, "digest_text": steward.format_text(d)}
 
 
+class CoveredBuildBody(BaseModel):
+    #: limit the pass to these names (any spelling); they are rebuilt even when their report is current.
+    #: ["ALL"] rebuilds every covered name (the initial build).
+    tickers: Optional[list[str]] = Field(default=None, max_length=100)
+    #: overrides COVERED_MAX_RUNS_PER_PASS for this pass (the initial build of all 35 names: 35).
+    max: Optional[int] = Field(default=None, ge=0, le=100)
+
+
+@router.get("/covered")
+async def covered_overview(user=Depends(require_admin)):
+    """Covered universe (owner, 2026-12-03): every name's report state, the last builder pass, recent builds."""
+    from app.backend.services import covered_universe
+    return {"names": await asyncio.to_thread(covered_universe.coverage_list, False),
+            "last_pass": await asyncio.to_thread(covered_universe.last_pass),
+            "builds": await asyncio.to_thread(covered_universe.recent_builds, 60),
+            "enabled": covered_universe.enabled(), "refresh_days": covered_universe.refresh_days(),
+            "max_per_pass": covered_universe.max_per_pass()}
+
+
+@router.post("/covered/build")
+async def covered_build(body: CoveredBuildBody, user=Depends(require_admin)):
+    """A builder pass now (system runs, no credit): missing reports, material filings, and any names listed."""
+    from app.backend.services import covered_universe
+    return await covered_universe.build_pass(tickers=body.tickers or None, max_runs=body.max,
+                                             trigger=f"owner:{getattr(user, 'id', 'service')}")
+
+
 @router.post("/steward/proposals/{pid}/approve")
 async def approve(pid: str, body: ApproveBody, user=Depends(require_admin)):
     from app.backend.services import steward_actions as sa
