@@ -133,12 +133,31 @@ _METRIC_SOURCES: dict[str, tuple[str, float]] = {
     "fwd_rev_growth": ("fwd_rev_growth", 100.0), "fwd_eps_growth": ("fwd_eps_growth", 100.0),
     "net_margin": ("net_margin", 100.0), "gross_margin": ("gross_margin", 100.0), "roe": ("roe", 100.0),
     "roic": ("roic", 100.0), "net_cash_to_mcap": ("net_cash_pct_mcap", 100.0),
+    "div_yield": ("div_yield", 100.0), "fcf_yield": ("fcf_yield", 100.0),
     # FMP stock-price-change already returns percent numbers.
     "price_1y": ("price_1y", 1.0), "price_6m": ("price_6m", 1.0), "price_3m": ("price_3m", 1.0),
 }
-#: Yields: FMP sends fractions, but the P/FCF fallback in _fetch_ticker_metrics stores a percent. A
-#: yield above 1 (100%) is read as already-percent.
-_YIELD_KEYS = {"div_yield": "div_yield", "fcf_yield": "fcf_yield"}
+#: The multiplier above assumes the screener_service.METRIC_UNITS_VERSION 2 contract. Units are
+#: never guessed from a value's size (a 0.5% yield stored as 0.005 must not read as 50%):
+#:   * version 2 rows (stamped "metric_units": 2) -> every field as above.
+#:   * version 1 rows (_fetch_ticker_metrics before the stamp; recognised by last_earnings_date,
+#:     which that writer always set) -> the same, EXCEPT fcf_yield: v1 stored a ratio when FMP sent
+#:     freeCashFlowYieldTTM and a percent when it fell back to 1/P_FCF, and the row does not say
+#:     which, so it is missing until the next refresh rewrites the row.
+#:   * anything else (the legacy HK/SG fetchers, which mix units and guess by magnitude) -> only the
+#:     unit-free multiples are used.
+_V1_UNKNOWN = frozenset({"fcf_yield"})
+_MULTIPLES = frozenset({"pe", "fwd_pe", "pb", "ev_ebitda", "ev_sales", "peg"})
+
+
+def _units_version(raw: dict) -> int:
+    try:
+        v = int(raw.get("metric_units") or 0)
+    except (TypeError, ValueError):
+        v = 0
+    if v:
+        return v
+    return 1 if "last_earnings_date" in raw else 0
 
 
 def metric_field_keys() -> list[str]:
@@ -792,16 +811,18 @@ def _f(v) -> Optional[float]:
 
 
 def convert_metrics(raw: dict) -> dict:
-    """One kg_ticker_metrics blob -> {catalogue field: value in catalogue unit}; missing keys omitted."""
+    """One kg_ticker_metrics blob -> {catalogue field: value in catalogue unit}; missing keys and
+    fields whose stored unit is not known (see _METRIC_SOURCES notes) are omitted."""
+    version = _units_version(raw)
     out: dict[str, float] = {}
     for src, (field, mult) in _METRIC_SOURCES.items():
+        if version == 0 and src not in _MULTIPLES:
+            continue
+        if version == 1 and src in _V1_UNKNOWN:
+            continue
         v = _f(raw.get(src))
         if v is not None:
             out[field] = round(v * mult, 4)
-    for src, field in _YIELD_KEYS.items():
-        v = _f(raw.get(src))
-        if v is not None:
-            out[field] = round(v if abs(v) > 1 else v * 100, 4)
     return out
 
 

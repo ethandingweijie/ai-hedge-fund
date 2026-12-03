@@ -300,11 +300,52 @@ def test_route_parse_maps_rate_limit_to_429(monkeypatch):
 
 # ── metric values ──────────────────────────────────────────────────────────
 
-def test_convert_metrics_units():
-    got = A.convert_metrics({"pe": 14.2, "rev_growth": 0.31, "net_margin": -0.05, "net_cash_to_mcap": 0.2,
-                             "div_yield": 0.045, "fcf_yield": 6.5, "price_1y": 25.0, "roe": None})
+def test_convert_metrics_units_v2():
+    got = A.convert_metrics({"metric_units": 2, "pe": 14.2, "rev_growth": 0.31, "net_margin": -0.05,
+                             "net_cash_to_mcap": 0.2, "div_yield": 0.045, "fcf_yield": 0.065, "price_1y": 25.0,
+                             "roe": None})
     assert got == {"pe": 14.2, "rev_growth": 31.0, "net_margin": -5.0, "net_cash_pct_mcap": 20.0,
                    "div_yield": 4.5, "fcf_yield": 6.5, "price_1y": 25.0}
+
+
+@pytest.mark.parametrize("key", ["div_yield", "fcf_yield"])
+def test_half_percent_yield_never_reads_as_fifty(key):
+    got = A.convert_metrics({"metric_units": 2, key: 0.005})
+    assert got[key] == pytest.approx(0.5)
+    # and a large yield is not shrunk either: 1.2 (120%) stays 120, never "already percent"
+    assert A.convert_metrics({"metric_units": 2, key: 1.2})[key] == pytest.approx(120.0)
+
+
+def test_v1_rows_drop_only_the_ambiguous_fcf_yield():
+    """_fetch_ticker_metrics before the unit stamp: fcf_yield was a ratio or a percent depending on
+    the branch, so it is missing; every other field had one known unit and is kept."""
+    v1 = {"last_earnings_date": "2026-10-30", "fcf_yield": 5.0, "div_yield": 0.005, "pe": 20.0,
+          "rev_growth": 0.1, "price_1y": 12.0}
+    got = A.convert_metrics(v1)
+    assert "fcf_yield" not in got
+    assert got == {"div_yield": 0.5, "pe": 20.0, "rev_growth": 10.0, "price_1y": 12.0}
+
+
+def test_legacy_fetcher_rows_keep_only_multiples():
+    legacy = {"pe": 9.0, "pb": 0.8, "div_yield": 0.5, "roe": 12.0, "fcf_yield": 7.0, "price_1y": 0.2}
+    assert A.convert_metrics(legacy) == {"pe": 9.0, "pb": 0.8}
+
+
+def test_fetch_ticker_metrics_stamps_units_and_fcf_fallback_is_a_ratio(monkeypatch):
+    from app.backend.services import screener_service as S
+
+    def fake_get(url, params, timeout=10):
+        if url.endswith("/ratios-ttm"):
+            return [{"priceToFreeCashFlowRatioTTM": 200.0, "dividendYieldTTM": 0.005}]
+        if url.endswith("/key-metrics-ttm"):
+            return [{"peRatioTTM": 12.0}]
+        return []
+    monkeypatch.setattr(S, "_fmp_get", fake_get)
+    m = S._fetch_ticker_metrics("ZZZZ", "k")
+    assert m["metric_units"] == S.METRIC_UNITS_VERSION == 2
+    assert m["fcf_yield"] == pytest.approx(0.005)          # 1 / 200, a ratio -- was 0.5 (percent)
+    got = A.convert_metrics(m)
+    assert got["fcf_yield"] == pytest.approx(0.5) and got["div_yield"] == pytest.approx(0.5)
 
 
 def test_metrics_for_reads_kg_cache_including_expired(temp_db):
@@ -313,7 +354,7 @@ def test_metrics_for_reads_kg_cache_including_expired(temp_db):
                "ttm_metrics_json TEXT, ttm_fetched_at TEXT, ttm_expires_at TEXT, last_earnings_date TEXT, "
                "source TEXT)")
     db.execute("INSERT INTO kg_ticker_metrics (ticker, ttm_metrics_json, ttm_expires_at) VALUES (?, ?, ?)",
-               ["AAPL", json.dumps({"pe": 30.0, "roe": 1.5}), "2000-01-01T00:00:00"])
+               ["AAPL", json.dumps({"metric_units": 2, "pe": 30.0, "roe": 1.5}), "2000-01-01T00:00:00"])
     out = A.metrics_for(["AAPL", "MSFT", "AAPL"])
     assert out["metrics"] == {"AAPL": {"pe": 30.0, "roe": 150.0}}
     assert out["missing"] == ["MSFT"]

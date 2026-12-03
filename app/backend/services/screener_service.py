@@ -1410,6 +1410,19 @@ def _legacy_intl_metrics(ticker: str, market: str) -> Optional[dict]:
     return None
 
 
+#: Unit contract of the metrics dict _fetch_ticker_metrics returns (and the
+#: knowledge-graph cache stores). Version 2 (2026-12-03):
+#:   ratio   (0.05 = 5%): fcf_yield, div_yield, every growth / margin /
+#:           return-on-capital field, net_cash_to_mcap
+#:   percent (25.0 = 25%): price_1y, price_6m, price_3m (FMP stock-price-change)
+#:   multiple: pe, fwd_pe, pb, ev_ebitda, ev_sales, peg
+#: Rows without the key were written by version 1 of this function (it has
+#: stamped last_earnings_date since the cache began, 2026-07-26) or by the
+#: legacy HK/SG fetchers (no last_earnings_date; they mix units and guess by
+#: magnitude). Readers must not guess: see screener_ai.convert_metrics.
+METRIC_UNITS_VERSION = 2
+
+
 def _fetch_ticker_metrics(
     ticker: str,
     api_key: Optional[str],
@@ -1550,7 +1563,10 @@ def _fetch_ticker_metrics(
     div_yield = _safe_float(km.get("dividendYieldTTM")
                             or rt.get("dividendYieldTTM"))
 
-    # FCF yield: prefer direct field, fall back to 1/P_FCF
+    # FCF yield as a RATIO (0.05 = 5%): prefer the direct field (FMP sends a
+    # ratio), fall back to 1/P_FCF. The fallback used to store a percent
+    # (x100), so the same key held 0.05 or 5.0 depending on which branch ran;
+    # see METRIC_UNITS_VERSION.
     fcf_yield = _safe_float(km.get("freeCashFlowYieldTTM"))
     if fcf_yield is None:
         # Field is priceToFreeCashFlowRatioTTM — no "s" after Flow.
@@ -1560,7 +1576,7 @@ def _fetch_ticker_metrics(
             or km.get("priceToFreeCashFlowsRatioTTM")
         )
         if p_fcf and p_fcf > 0:
-            fcf_yield = (1.0 / p_fcf) * 100
+            fcf_yield = 1.0 / p_fcf
 
     # Net cash as a fraction of market cap, for the screener's "net cash"
     # filter (P1-7): FMP's EV = market cap + total debt - cash, so
@@ -1678,6 +1694,7 @@ def _fetch_ticker_metrics(
 
     return {
         "ticker": ticker,
+        "metric_units": METRIC_UNITS_VERSION,
         "last_earnings_date": last_earnings_date,
         # Valuation
         "pe": pe, "pb": pb, "ev_ebitda": ev_ebitda, "ev_sales": ev_sales,
