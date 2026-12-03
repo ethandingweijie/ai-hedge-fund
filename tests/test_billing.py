@@ -75,20 +75,25 @@ def test_run_type_prices_by_cost():
     assert b.run_type("AAPL", "qwen3.8-flash", covered=boom) == "covered"    # a lookup error: the cheaper rate
 
 
-def test_free_user_gets_three_credits_a_month_then_is_blocked_when_enforced(store, monkeypatch):
+def test_free_user_gets_three_runs_a_month_any_ticker_then_is_blocked_when_enforced(store, monkeypatch):
+    # Owner, 2026-12-04: Free is "3 runs" -- a first analysis of a new ticker counts as one run, like a covered one.
     monkeypatch.setenv("BILLING_ENFORCED", "true")
     u = _user()
-    b.reserve_run(u, "AAPL", now=NOW, covered=False)                    # new ticker: 2
-    _complete(store, u.id, "AAPL", NOW + timedelta(minutes=8))
+    for i, (t, cov) in enumerate((("AAPL", False), ("MSFT", False), ("NVDA", True))):
+        at = NOW + timedelta(hours=i)
+        assert b.reserve_run(u, t, now=at, covered=cov)["used"] == i + 1
+        _complete(store, u.id, t, at + timedelta(minutes=8))
+    assert b.usage(u, now=NOW + timedelta(hours=4))["unit"] == "run"
     with pytest.raises(b.LimitReached) as e:
-        b.reserve_run(u, "MSFT", now=NOW + timedelta(hours=2), covered=False)
-    assert e.value.detail["credits_needed"] == 2 and "needs 2 credits and you have 1 left" in e.value.detail["message"]
-    b.reserve_run(u, "MSFT", now=NOW + timedelta(hours=2))              # covered: 1
-    _complete(store, u.id, "MSFT", NOW + timedelta(hours=2, minutes=5))
-    with pytest.raises(b.LimitReached) as e:
-        b.reserve_run(u, "NVDA", now=NOW + timedelta(hours=3))
-    assert e.value.detail["code"] == "credits_exhausted" and "3 free credits" in e.value.detail["message"]
+        b.reserve_run(u, "TSLA", now=NOW + timedelta(hours=4), covered=False)
+    assert e.value.detail["code"] == "credits_exhausted" and "3 free runs" in e.value.detail["message"]
     assert b.usage(u, now=datetime(2026, 12, 1, 1, tzinfo=timezone.utc))["left"] == 3   # renews monthly
+
+
+def test_paid_plans_stay_credit_weighted():
+    assert b.run_cost("free", "new") == 1 and b.run_cost("free", "limited") == 1 and b.run_cost("free", "covered") == 1
+    assert b.run_cost("starter", "new") == 2 and b.run_cost("professional", "covered") == 1
+    assert b.run_cost("free", "premium") == 4                            # never a 1-run bargain
 
 
 def test_anthropic_runs_cost_four_and_free_cannot_afford_one(store, monkeypatch):
@@ -114,7 +119,7 @@ def test_a_failed_run_is_not_charged_after_the_hold(store, monkeypatch):
     monkeypatch.setenv("BILLING_ENFORCED", "true")
     u = _user()
     b.reserve_run(u, "AAPL", now=NOW, covered=False)                    # no completed run follows
-    assert b.usage(u, now=NOW + timedelta(minutes=10))["used"] == 2     # held while it could still finish
+    assert b.usage(u, now=NOW + timedelta(minutes=10))["used"] == 1     # held while it could still finish (Free: 1 run)
     assert b.usage(u, now=NOW + timedelta(minutes=90))["used"] == 0     # released
     b.reserve_run(u, "MSFT", now=NOW + timedelta(minutes=90), covered=False)
 
@@ -123,7 +128,7 @@ def test_the_same_ticker_inside_the_hold_is_one_charge(store):
     u = _user()
     b.reserve_run(u, "AAPL", now=NOW, covered=False)
     b.reserve_run(u, "AAPL", now=NOW + timedelta(minutes=3), covered=False)
-    assert b.usage(u, now=NOW + timedelta(minutes=4))["used"] == 2
+    assert b.usage(u, now=NOW + timedelta(minutes=4))["used"] == 1     # Free: one run, charged once
 
 
 def test_monthly_allowance_resets_and_a_run_straddles_plan_and_addon_credits(store, monkeypatch):

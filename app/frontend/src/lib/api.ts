@@ -1290,6 +1290,7 @@ export interface AskTicker {
   why:        string;
   run_type:   'covered' | 'new' | 'premium';
   credits:    number;
+  unit?:      'run' | 'credit';   // Free is metered in runs (owner, 2026-12-04)
   can_update: boolean;
   latest:     { run_id: string; run_at: string; final_action?: string | null; price_target?: number | null; own?: boolean } | null;
 }

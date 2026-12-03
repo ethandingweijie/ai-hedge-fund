@@ -273,7 +273,7 @@ def _supported_symbol(sym: str) -> Optional[str]:
 
 
 def _ticker_rows(parsed: dict, ticker_hint: Optional[str], verified: bool,
-                 recap_for: Callable, run_type_for: Callable) -> list[dict]:
+                 recap_for: Callable, run_type_for: Callable, plan: Optional[str] = None) -> list[dict]:
     from app.backend.services import billing
     seen, rows = set(), []
     # Only tickers the ANSWER names (review 2026-11-28: a caller-supplied ticker used to be kept as updatable even when
@@ -296,7 +296,8 @@ def _ticker_rows(parsed: dict, ticker_hint: Optional[str], verified: bool,
         except Exception:                                   # noqa: BLE001
             kind = "covered" if prior else "new"
         row = {"ticker": sym, "name": str(c.get("name") or "")[:120], "why": str(c.get("why") or "")[:240],
-               "run_type": kind, "credits": billing.CREDIT_COSTS.get(kind, 1), "can_update": verified and updates_enabled(),
+               "run_type": kind, "credits": billing.run_cost(plan, kind) if kind in billing.CREDIT_COSTS else 1,
+               "unit": billing.PLANS.get(plan or "", {}).get("unit", "credit"), "can_update": verified and updates_enabled(),
                "latest": None}
         if prior:
             rj = prior.get("recap_json") or {}
@@ -348,6 +349,13 @@ def _default_search(question: str, today: str, ticker_hint: Optional[str]) -> tu
     return text or None, cits
 
 
+def _plan_of(user) -> Optional[str]:
+    try:
+        return billing.plan_for(user) if user is not None else None
+    except Exception:                                       # noqa: BLE001
+        return None
+
+
 def ask(user, question, ticker_hint: Optional[str] = None, *, search: Callable = _default_search,
         recap_for: Callable = _default_recap, run_type_for: Callable = _default_run_type,
         now: Optional[datetime] = None) -> dict:
@@ -377,7 +385,7 @@ def ask(user, question, ticker_hint: Optional[str] = None, *, search: Callable =
         "verified": verified,
         "verification": reason,
         "sources": sources,
-        "tickers": _ticker_rows(parsed, hint, verified, recap_for, run_type_for),
+        "tickers": _ticker_rows(parsed, hint, verified, recap_for, run_type_for, _plan_of(user)),
         "asked_at": _iso(now),
     }
     _mark_own_runs(out["tickers"], getattr(user, "id", None))

@@ -20,6 +20,7 @@ export interface PlanInfo {
   price_monthly: number;      // monthly billing only (owner, 2026-11-28: no annual plan)
   credits: number;
   credit_period: 'lifetime' | 'month';
+  unit?: 'run' | 'credit';   // 'run' on Free: any analysis is one run (owner, 2026-12-04)
   watchlist_limit: number;   // UNLIMITED = -1
   history_months: number;    // UNLIMITED = -1
   pdf_export: boolean;
@@ -36,6 +37,7 @@ export interface FreeTier {
   card_required: boolean;
   credits: number;
   credit_period: 'lifetime' | 'month';
+  unit?: 'run' | 'credit';
   covered_runs: number;
   new_ticker_runs: number;
   covered_reports_free: boolean;
@@ -58,6 +60,7 @@ export interface PlansResponse {
 export interface Usage {
   plan: Tier;
   period: 'lifetime' | 'month';
+  unit?: 'run' | 'credit';
   period_start: string | null;
   included: number;
   used: number;

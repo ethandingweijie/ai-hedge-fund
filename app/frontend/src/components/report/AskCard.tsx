@@ -55,7 +55,7 @@ function TickerRow({ row, askId, onOpenReport, onUpdate }: {
         {row.can_update && (
           <button type="button" onClick={() => onUpdate(row.ticker, askId)}
                   className="ml-auto h-7 px-3 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
-            {row.latest ? 'Update analysis' : 'Run analysis'} with this · {plural(row.credits, 'credit')}
+            {row.latest ? 'Update analysis' : 'Run analysis'} with this · {plural(row.credits, row.unit ?? 'credit')}
           </button>
         )}
       </div>

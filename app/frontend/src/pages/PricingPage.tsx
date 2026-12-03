@@ -22,8 +22,11 @@ import {
 type Cell = string | boolean;
 interface Row { category: string; label: string; cell: (p: PlanInfo) => Cell }
 
+const unitOf = (p: { unit?: 'run' | 'credit' }) => p.unit ?? 'credit';
+
 const credits = (p: PlanInfo) =>
-  p.credit_period === 'lifetime' ? `${p.credits} (one-time)` : `${p.credits} / month`;
+  p.credit_period === 'lifetime' ? `${p.credits} (one-time)`
+    : unitOf(p) === 'run' ? `${p.credits} runs / month` : `${p.credits} / month`;
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
@@ -54,8 +57,10 @@ function highlights(p: PlanInfo): string[] {
   if (p.card_required === false) out.push('No card needed');
   if (p.id === 'free' && (p.covered_reports_free ?? true)) out.push('Read every covered report');
   out.push(p.credit_period === 'lifetime'
-    ? `${plural(p.credits, 'credit')} to try it`
-    : `${plural(p.credits, 'credit')} a month`);
+    ? `${plural(p.credits, unitOf(p))} to try it`
+    : unitOf(p) === 'run'
+      ? `${plural(p.credits, 'run')} a month, any ticker`
+      : `${plural(p.credits, 'credit')} a month`);
   if (p.pdf_export) out.push('PDF investment report');
   if (p.excel_export) out.push('Excel valuation workbook with three-statement model');
   out.push(isUnlimited(p.watchlist_limit) ? 'Unlimited watchlist' : `Watchlist up to ${p.watchlist_limit} tickers`);
@@ -192,7 +197,7 @@ export function PricingPage() {
                 + (plans.credit_costs.limited != null
                     ? ` (${plans.credit_costs.limited} for a company outside our tuned coverage, labelled on the report). `
                     : '. ')
-                + 'A failed run uses none, and re-opening a recent run is free.'}
+                + 'A failed run uses none, and re-opening a recent run is free. On Free, any analysis counts as one run.'}
             </div>
           )}
 
@@ -219,7 +224,7 @@ export function PricingPage() {
                 <div className="flex gap-6 text-sm">
                   <div className="text-center">
                     <p className="font-bold text-lg tabular-nums">{u.exempt ? '∞' : `${u.used} / ${u.included}`}</p>
-                    <p className="text-xs text-muted-foreground">{u.period === 'lifetime' ? 'credits used' : 'credits this month'}</p>
+                    <p className="text-xs text-muted-foreground">{`${unitOf(u)}s ${u.period === 'lifetime' ? 'used' : 'this month'}`}</p>
                   </div>
                   {u.addon_left > 0 && (
                     <div className="text-center">

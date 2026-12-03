@@ -67,7 +67,7 @@ def test_refund_returns_the_runs_credits(ledger):
     u = SimpleNamespace(id=9, role="member")
     start = datetime.now(timezone.utc)
     b.reserve_run(u, "MU", now=start)
-    assert b.usage(u)["used"] == 2
+    assert b.usage(u)["used"] == 1                                   # Free: any run is 1 (owner 2026-12-04)
     assert b.refund_run(9, "MU", start - timedelta(minutes=1), "range_only") == 1
     assert b.usage(u)["used"] == 0
     assert b.refund_run(9, "MU", start - timedelta(minutes=1), "range_only") == 0      # idempotent

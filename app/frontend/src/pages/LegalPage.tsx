@@ -60,7 +60,7 @@ function Terms() {
       <H>6. Plans, credits and billing</H>
       <L items={[
         'Paid plans are monthly subscriptions billed in advance through our payment processor, Stripe, and renew automatically until cancelled.',
-        'Each plan includes credits for the month; an analysis uses the credits shown before you run it. Unused plan credits do not roll over. Add-on credit packs do not expire.',
+        'Each plan includes credits for the month (on Free, a number of runs, any ticker counting as one); an analysis uses the credits shown before you run it. Unused plan credits do not roll over. Add-on credit packs do not expire.',
         'A run that fails, or whose valuation is withheld or published only as a range, does not use your credit.',
         'Prices are shown in US dollars and exclude any taxes that apply. We may change prices with at least 30 days\' notice before your next renewal.',
         'Refunds are governed by our Refund Policy.',
