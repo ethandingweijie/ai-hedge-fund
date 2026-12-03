@@ -61,6 +61,7 @@ import { BiopharmaValuationPanel } from '@/components/report/biopharma/Biopharma
 import { TechValuationPanel } from '@/components/report/tech/TechValuationPanel';
 import { SectorValuationCard } from '@/components/report/SectorValuationCard';
 import { DcfMethodologyPanel } from '@/components/report/DcfMethodologyPanel';
+import { QualityPricePanel, type QualityPriceBlock } from '@/components/report/QualityPricePanel';
 import { ExportFab } from '@/components/report/ExportFab';
 import { PriceTargetPanel } from '@/components/report/PriceTargetPanel';
 import { SotpAnalystPanel } from '@/components/report/SotpAnalystPanel';
@@ -356,6 +357,7 @@ export function V2ReportView({
           }
           saasMetrics={(data.saas_metrics as Record<string, SaasMetrics> | undefined)?.[ticker]}
           sectorCard={sectorCard}
+          qualityPrice={(data.quality_price as Record<string, QualityPriceBlock> | undefined)?.[ticker]}
           ptHistory={(data.price_target_history as Record<string, PtHistoryPoint[]> | undefined)?.[ticker]}
         />}
         {tab === 'decision'   && (isRunning && !decision?.decision_inputs
@@ -599,7 +601,7 @@ function MobileFigure({ label, value, sub, className = 'text-foreground' }: {
 /* ───────── Valuation Tab ───────── */
 function ValuationBody({
   dcfRange, runId, isComplete, onRunUpdated, dcfSkipReason, scenarioAnalysis, decision, ticker, currentPrice, isRunning,
-  sector, pipelineAssets, sections, rawFinancials, profile, saasMetrics, sectorCard, ptHistory,
+  sector, pipelineAssets, sections, rawFinancials, profile, saasMetrics, sectorCard, ptHistory, qualityPrice,
 }: {
   dcfRange: DcfRange | undefined;
   /** Owner, 2026-10-03: the estimate workbench needs the run and reports a saved override back. */
@@ -629,6 +631,8 @@ function ValuationBody({
   sectorCard?: SectorCardPayload;
   /** Tier 2.6 — past-run PT track record (built at save time; oldest-first). */
   ptHistory?: PtHistoryPoint[];
+  /** Owner, 2026-12-03 (P1-6): quality against price, attached on read. */
+  qualityPrice?: QualityPriceBlock;
 }) {
   // Extract the numbers still needed by sibling panels below (PriceTargetPanel
   // now owns its own derivation of target/upside/bear-base-bull/consensus).
@@ -735,6 +739,9 @@ function ValuationBody({
       ) : null}
 
       <DcfMethodologyPanel dcfRange={dcfRange} ticker={ticker} skipReason={dcfSkipReason} />
+
+      {/* Owner, 2026-12-03 (P1-6): quality against price; also mounted in ReportPage and ReportViewPage. */}
+      <QualityPricePanel block={qualityPrice} ticker={ticker} />
 
       {/* ── Sector Valuation Card (Option B render) ─────────────────── */}
       {sectorCard && <SectorValuationCard payload={sectorCard} dcfRange={dcfRange} />}

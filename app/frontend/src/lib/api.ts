@@ -1576,6 +1576,41 @@ export function getRevenueGeoSegmentation(ticker: string, period: 'annual' | 'qu
   return fetchJson(`${BASE}/analysis/revenue-geo-segmentation/${encodeURIComponent(ticker.toUpperCase())}?period=${period}`);
 }
 
+/** Owner, 2026-12-03 (P1-6): one fiscal year-end reading of the company's own multiple. */
+export interface MultipleHistoryPoint {
+  date: string;
+  fiscal_year: string | null;
+  value: number;
+}
+
+/** The company's own multiple over five fiscal year-ends against `current` (the report's own reading). */
+export interface MultipleHistory {
+  ticker: string;
+  field: string;
+  label: string;
+  n: number;
+  current: number | null;
+  avg_5y: number | null;
+  sd_5y: number | null;
+  min: number | null;
+  max: number | null;
+  z: number | null;
+  sentence: string | null;
+  series: MultipleHistoryPoint[];
+  excluded: { date: string; fiscal_year: string | null; value: number; reason: string }[];
+  basis: string;
+  current_basis: string;
+  as_of: string;
+  available: boolean;
+}
+
+export function getMultipleHistory(ticker: string, field: string, current: number | null): Promise<MultipleHistory> {
+  const q = new URLSearchParams({ field });
+  if (current != null && Number.isFinite(current)) q.set('current', String(current));
+  return fetchJson(`${BASE}/analysis/multiple-history/${encodeURIComponent(ticker.toUpperCase())}?${q.toString()}`,
+    { headers: _authHeaders() });
+}
+
 // ── Research Ideas ──────────────────────────────────────────────────────────
 //
 // Endpoints expose research artifacts that live outside the main pipeline.
