@@ -1,0 +1,404 @@
+"""P1-7 Describe a screen: field catalogue validation, unit conversion, the deterministic fast path,
+the parse cache, the rate limit, metric conversion and saved-screen CRUD with owner isolation.
+
+No network: the model is a stub passed as llm_caller (or monkeypatched _default_llm), FX is a
+lambda, and the db layer points at a throwaway SQLite file."""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from pathlib import Path
+
+import pytest
+from fastapi import HTTPException
+
+from app.backend.services import screener_ai as A
+
+FX = {"HKD": 0.128, "SGD": 0.74}.get
+
+
+@pytest.fixture(autouse=True)
+def _fresh():
+    A.clear_cache()
+    A.reset_rate_limits()
+    yield
+    A.clear_cache()
+    A.reset_rate_limits()
+
+
+@pytest.fixture()
+def temp_db(monkeypatch, tmp_path):
+    from src.data import db
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("RUN_ARCHIVE_PATH", str(tmp_path / "screener_ai_test.db"))
+    db.close_all_connections()
+    A._READY["v"] = False
+    yield db
+    db.close_all_connections()
+    A._READY["v"] = False
+
+
+def _by_field(filters):
+    return {(f["field"], f["op"]): f["value"] for f in filters}
+
+
+# ── validation ─────────────────────────────────────────────────────────────
+
+def test_unknown_field_is_dropped_and_reported():
+    valid, dropped, _ = A.validate_filters([
+        {"field": "pe", "op": "lte", "value": 15},
+        {"field": "moat_score", "op": "gte", "value": 80},
+    ], fx=FX)
+    assert [f["field"] for f in valid] == ["pe"]
+    assert len(dropped) == 1 and "moat_score" in dropped[0]
+
+
+def test_bad_op_and_bad_enum_value_dropped():
+    valid, dropped, _ = A.validate_filters([
+        {"field": "pe", "op": "contains", "value": 15},
+        {"field": "sector", "op": "eq", "value": "Crypto"},
+        {"field": "market", "op": "eq", "value": "hk"},
+    ], fx=FX)
+    assert valid == [{"field": "market", "op": "eq", "value": "HK"}]
+    assert len(dropped) == 2
+
+
+def test_unit_conversion_percent_multiple_and_money():
+    valid, dropped, _ = A.validate_filters([
+        {"field": "rev_growth", "op": "gte", "value": "30%"},
+        {"field": "pe", "op": "<", "value": "15x"},
+        {"field": "market_cap_usd", "op": "gte", "value": "$10bn"},
+        {"field": "div_yield", "op": "gt", "value": 4},
+    ], fx=FX)
+    got = _by_field(valid)
+    assert dropped == []
+    assert got[("rev_growth", "gte")] == 30.0
+    assert got[("pe", "lt")] == 15.0
+    assert got[("market_cap_usd", "gte")] == 10e9
+    assert got[("div_yield", "gt")] == 4.0
+
+
+def test_foreign_currency_cap_converted_or_dropped():
+    valid, _, _ = A.validate_filters([{"field": "market_cap_usd", "op": "gte", "value": "HK$80bn"}], fx=FX)
+    assert valid[0]["value"] == pytest.approx(80e9 * 0.128)
+    valid, dropped, _ = A.validate_filters([{"field": "market_cap_usd", "op": "gte", "value": "HK$80bn"}],
+                                           fx=lambda c: None)
+    assert valid == [] and "HKD" in dropped[0]
+
+
+def test_bare_small_cap_number_read_as_billions():
+    valid, _, _ = A.validate_filters([{"field": "market_cap_usd", "op": "lte", "value": 5}], fx=FX)
+    assert valid[0]["value"] == 5e9
+
+
+def test_ranges_are_clamped_and_noted():
+    valid, dropped, notes = A.validate_filters([
+        {"field": "composite", "op": "gte", "value": 140},
+        {"field": "pe", "op": "between", "value": [30, -5]},
+    ], fx=FX)
+    got = _by_field(valid)
+    assert dropped == []
+    assert got[("composite", "gte")] == 100
+    assert got[("pe", "between")] == [0.0, 30.0]
+    assert len(notes) == 2
+
+
+def test_magnitude_on_non_money_field_rejected():
+    valid, dropped, _ = A.validate_filters([{"field": "pe", "op": "lte", "value": "15bn"}], fx=FX)
+    assert valid == [] and dropped
+
+
+def test_sector_in_single_collapses_to_eq():
+    valid, _, _ = A.validate_filters([{"field": "sector", "op": "in", "value": ["technology"]}], fx=FX)
+    assert valid == [{"field": "sector", "op": "eq", "value": "Technology"}]
+
+
+# ── deterministic fast path ────────────────────────────────────────────────
+
+def _rules(q):
+    raw, left = A.parse_rules(q, fx=FX)
+    valid, dropped, _ = A.validate_filters(raw, fx=FX)
+    return _by_field(valid), left, dropped
+
+
+def test_rules_owner_example_hk_tech():
+    got, left, dropped = _rules("profitable HK tech under 15x earnings with net cash")
+    assert left == [] and dropped == []
+    assert got == {("market", "eq"): "HK", ("sector", "eq"): "Technology", ("pe", "lte"): 15.0,
+                   ("net_margin", "gt"): 0.0, ("net_cash_pct_mcap", "gt"): 0.0}
+
+
+def test_rules_us_semis_growth():
+    got, left, _ = _rules("US semis with revenue growth over 30%")
+    assert left == []
+    assert got == {("market", "eq"): "US", ("industry", "contains"): "Semiconductor",
+                   ("rev_growth", "gte"): 30.0}
+
+
+@pytest.mark.parametrize("q,key,val", [
+    ("P/E below 20", ("pe", "lte"), 20.0),
+    ("EV/EBITDA under 8x", ("ev_ebitda", "lte"), 8.0),
+    ("ROE above 15%", ("roe", "gte"), 15.0),
+    ("over 40% gross margins", ("gross_margin", "gte"), 40.0),
+    ("dividend yield over 4%", ("div_yield", "gte"), 4.0),
+    ("forward P/E under 12", ("fwd_pe", "lte"), 12.0),
+    ("market cap over $50bn", ("market_cap_usd", "gte"), 50e9),
+    ("under S$2bn", ("market_cap_usd", "lte"), 2e9 * 0.74),
+    ("large caps", ("market_cap_usd", "gte"), 10e9),
+    ("mid caps", ("market_cap_usd", "between"), [2e9, 10e9]),
+    ("loss-making biotechs", ("net_margin", "lt"), 0.0),
+    ("cheapest Singapore REITs", ("sort", "eq"), "valuation"),
+])
+def test_rules_patterns(q, key, val):
+    got, left, _ = _rules(q)
+    assert left == [], left
+    assert got[key] == pytest.approx(val) if not isinstance(val, str) else got[key] == val
+
+
+def test_rules_currency_prefix_is_not_a_market():
+    got, _, _ = _rules("HK stocks over HK$80bn market cap")
+    assert got[("market", "eq")] == "HK"
+    assert got[("market_cap_usd", "gte")] == pytest.approx(80e9 * 0.128)
+
+
+def test_rules_pronoun_us_is_not_a_market_and_turnover_not_over():
+    raw, left = A.parse_rules("show us turnover 5x earnings", fx=FX)
+    assert not any(f["field"] == "market" for f in raw)
+    assert "turnover" in left
+
+
+def test_frontend_examples_all_parse_on_the_rules_path():
+    ts = (Path(__file__).resolve().parents[1] / "app" / "frontend" / "src" / "lib" / "screenerAi.ts").read_text(
+        encoding="utf-8")
+    block = ts.split("export const EXAMPLE_PROMPTS", 1)[1].split("];", 1)[0]
+    examples = re.findall(r"'([^']+)'", block)
+    assert len(examples) >= 4
+    for q in examples:
+        got, left, dropped = _rules(q)
+        assert left == [] and dropped == [] and got, (q, left, dropped)
+
+
+def test_china_maps_to_hong_kong_listings_with_a_note():
+    stub = _Stub(None)
+    res = A.parse_query("Chinese internet names with net cash and P/E below 20", llm_caller=stub, fx=FX)
+    assert stub.calls == 0
+    assert _by_field(res["filters"])[("market", "eq")] == "HK"
+    assert any("Hong Kong listings" in n for n in res["notes"])
+
+
+def test_uncovered_markets_reported_not_applied():
+    stub = _Stub(None)
+    res = A.parse_query("Japanese banks under 10x earnings", llm_caller=stub, fx=FX)
+    assert stub.calls == 0                                   # read fully; Japan is reported, not guessed
+    assert not any(f["field"] == "market" for f in res["filters"])
+    assert any(u.startswith("Japan") for u in res["unparsed"])
+
+
+def test_hundred_q_score_rule():
+    got, left, _ = _rules("US names scoring over 70% on the 100-question checklist")
+    assert left == [] and got[("hq_score", "gte")] == 70.0
+    got, left, _ = _rules("100-question score above 60%")
+    assert left == [] and got[("hq_score", "gte")] == 60.0
+
+
+def test_rules_leave_vague_words_for_the_model():
+    _, left, _ = _rules("cheap stocks with strong balance sheets")
+    assert "cheap" in left and "balance" in left
+
+
+# ── parse_query: fast path, model path, cache, rate limit ─────────────────
+
+class _Stub:
+    def __init__(self, out):
+        self.out, self.calls = out, 0
+
+    def __call__(self, system, user):
+        self.calls += 1
+        assert "json" in (system + user).lower()          # DeepSeek/DashScope json_mode rule
+        assert "FIELD CATALOGUE" in user
+        return self.out
+
+
+def test_fast_path_never_calls_model():
+    stub = _Stub(None)
+    res = A.parse_query("US semis with revenue growth over 30%", llm_caller=stub, fx=FX)
+    assert stub.calls == 0
+    assert res["source"] == "rules" and res["unparsed"] == [] and res["cost_usd"] == 0.0
+    assert "Revenue growth" in res["explanation"]
+
+
+def test_model_path_validates_and_reports_unparsed(temp_db):
+    stub = _Stub(A._ParseOut(filters=[
+        {"field": "score_valuation", "op": "gte", "value": 70},
+        {"field": "net_cash_pct_mcap", "op": "gt", "value": 0},
+        {"field": "altman_z", "op": "gte", "value": 3},
+    ], unparsed=["founder-led"], explanation="cheap = high valuation score"))
+    res = A.parse_query("cheap founder-led stocks with strong balance sheets", llm_caller=stub, fx=FX,
+                        rate_key="u:1", user_id=1)
+    assert stub.calls == 1 and res["source"] == "ai"
+    assert {f["field"] for f in res["filters"]} == {"score_valuation", "net_cash_pct_mcap"}
+    assert "founder-led" in res["unparsed"]
+    assert any("altman_z" in u for u in res["unparsed"])
+
+
+def test_cache_by_normalized_query(temp_db):
+    stub = _Stub(A._ParseOut(filters=[{"field": "score_valuation", "op": "gte", "value": 70}]))
+    a = A.parse_query("Cheap   stocks!", llm_caller=stub, fx=FX)
+    b = A.parse_query("cheap stocks", llm_caller=stub, fx=FX)
+    assert stub.calls == 1
+    assert a["cached"] is False and b["cached"] is True and b["cost_usd"] == 0.0
+    assert a["filters"] == b["filters"]
+
+
+def test_model_unavailable_falls_back_to_rules_and_is_not_cached(temp_db):
+    stub = _Stub(None)
+    res = A.parse_query("HK tech with great management", llm_caller=stub, fx=FX)
+    assert res["source"] == "rules_partial"
+    assert _by_field(res["filters"]) == {("market", "eq"): "HK", ("sector", "eq"): "Technology"}
+    assert any("management" in u for u in res["unparsed"])
+    A.parse_query("HK tech with great management", llm_caller=stub, fx=FX)
+    assert stub.calls == 2
+
+
+def test_rate_limit_applies_to_model_calls_only(temp_db, monkeypatch):
+    monkeypatch.setattr(A, "LIMITS_SIGNED_OUT", ((2, 3600),))
+    stub = _Stub(A._ParseOut(filters=[]))
+    for i in range(2):
+        A.parse_query(f"vague query number {i}", llm_caller=stub, fx=FX, rate_key="ip:1.2.3.4")
+    with pytest.raises(A.RateLimited):
+        A.parse_query("vague query number 3", llm_caller=stub, fx=FX, rate_key="ip:1.2.3.4")
+    # rules and cache hits still work for the limited caller
+    A.parse_query("US semis with revenue growth over 30%", llm_caller=stub, fx=FX, rate_key="ip:1.2.3.4")
+    A.parse_query("vague query number 0", llm_caller=stub, fx=FX, rate_key="ip:1.2.3.4")
+    # another caller is unaffected
+    A.parse_query("vague query number 4", llm_caller=stub, fx=FX, rate_key="ip:5.6.7.8")
+
+
+def test_empty_and_long_queries_rejected():
+    with pytest.raises(ValueError):
+        A.parse_query("   ")
+    with pytest.raises(ValueError):
+        A.parse_query("x" * (A.MAX_QUERY_CHARS + 1))
+
+
+def test_route_parse_maps_rate_limit_to_429(monkeypatch):
+    from app.backend.routes import screener as R
+
+    def boom(*a, **k):
+        raise A.RateLimited(42)
+    monkeypatch.setattr(A, "parse_query", boom)
+
+    class _Req:
+        headers = {}
+        client = type("C", (), {"host": "9.9.9.9"})()
+        state = type("S", (), {})()
+    with pytest.raises(HTTPException) as ei:
+        asyncio.run(R.parse_screen(R.ParseRequest(query="anything"), _Req(), None))
+    assert ei.value.status_code == 429 and ei.value.headers["Retry-After"] == "42"
+
+
+# ── metric values ──────────────────────────────────────────────────────────
+
+def test_convert_metrics_units():
+    got = A.convert_metrics({"pe": 14.2, "rev_growth": 0.31, "net_margin": -0.05, "net_cash_to_mcap": 0.2,
+                             "div_yield": 0.045, "fcf_yield": 6.5, "price_1y": 25.0, "roe": None})
+    assert got == {"pe": 14.2, "rev_growth": 31.0, "net_margin": -5.0, "net_cash_pct_mcap": 20.0,
+                   "div_yield": 4.5, "fcf_yield": 6.5, "price_1y": 25.0}
+
+
+def test_metrics_for_reads_kg_cache_including_expired(temp_db):
+    db = temp_db
+    db.execute("CREATE TABLE IF NOT EXISTS kg_ticker_metrics (ticker TEXT PRIMARY KEY, sector TEXT, industry TEXT, "
+               "ttm_metrics_json TEXT, ttm_fetched_at TEXT, ttm_expires_at TEXT, last_earnings_date TEXT, "
+               "source TEXT)")
+    db.execute("INSERT INTO kg_ticker_metrics (ticker, ttm_metrics_json, ttm_expires_at) VALUES (?, ?, ?)",
+               ["AAPL", json.dumps({"pe": 30.0, "roe": 1.5}), "2000-01-01T00:00:00"])
+    out = A.metrics_for(["AAPL", "MSFT", "AAPL"])
+    assert out["metrics"] == {"AAPL": {"pe": 30.0, "roe": 150.0}}
+    assert out["missing"] == ["MSFT"]
+
+
+def test_metrics_for_adds_hundred_q_scores(temp_db):
+    db = temp_db
+    db.execute("CREATE TABLE IF NOT EXISTS hq_watchlist (ticker TEXT PRIMARY KEY, tier TEXT NOT NULL, "
+               "composite_pct REAL, quant_composite_pct REAL, qual_composite_pct REAL)")
+    db.execute("INSERT INTO hq_watchlist (ticker, tier, composite_pct, quant_composite_pct) VALUES (?, ?, ?, ?)",
+               ["MSFT", "active_pass", 0.72, 0.8])
+    out = A.metrics_for(["MSFT"])
+    assert out["metrics"] == {"MSFT": {"hq_score": 72.0, "hq_quant": 80.0}}
+
+
+def test_fetch_ticker_metrics_computes_net_cash(monkeypatch):
+    from app.backend.services import screener_service as S
+
+    def fake_get(url, params, timeout=10):
+        if url.endswith("/key-metrics-ttm"):
+            return [{"marketCap": 100.0, "enterpriseValueTTM": 80.0, "peRatioTTM": 12.0}]
+        return []
+    monkeypatch.setattr(S, "_fmp_get", fake_get)
+    m = S._fetch_ticker_metrics("ZZZZ", "k")
+    assert m["net_cash_to_mcap"] == pytest.approx(0.2)
+
+
+# ── saved screens ──────────────────────────────────────────────────────────
+
+class _U:
+    def __init__(self, uid):
+        self.id = uid
+
+
+def test_saved_screen_crud_and_isolation(temp_db):
+    from app.backend.routes import screener as R
+    alice, bob = _U(1), _U(2)
+    body = R.SavedScreenIn(name="  HK value ", query="profitable HK tech under 15x earnings",
+                           filters=[{"field": "market", "op": "eq", "value": "HK"},
+                                    {"field": "pe", "op": "lte", "value": 15}])
+    row = asyncio.run(R.create_saved_screen(body, alice))
+    assert row["name"] == "HK value" and row["filters"][1] == {"field": "pe", "op": "lte", "value": 15.0}
+
+    assert [r["id"] for r in asyncio.run(R.list_saved_screens(alice))["items"]] == [row["id"]]
+    assert asyncio.run(R.list_saved_screens(bob))["items"] == []
+    for call in (lambda: R.get_saved_screen(row["id"], bob),
+                 lambda: R.update_saved_screen(row["id"], R.SavedScreenPatch(name="mine"), bob),
+                 lambda: R.delete_saved_screen(row["id"], bob)):
+        with pytest.raises(HTTPException) as ei:
+            asyncio.run(call())
+        assert ei.value.status_code == 404
+
+    upd = asyncio.run(R.update_saved_screen(row["id"], R.SavedScreenPatch(name="HK cheap"), alice))
+    assert upd["name"] == "HK cheap" and upd["filters"] == row["filters"]
+    assert asyncio.run(R.delete_saved_screen(row["id"], alice)) == {"deleted": True}
+    assert asyncio.run(R.list_saved_screens(alice))["items"] == []
+
+
+def test_saved_screen_rejects_invalid_filters(temp_db):
+    from app.backend.routes import screener as R
+    body = R.SavedScreenIn(name="bad", filters=[{"field": "moat", "op": "gte", "value": 1}])
+    with pytest.raises(HTTPException) as ei:
+        asyncio.run(R.create_saved_screen(body, _U(1)))
+    assert ei.value.status_code == 422
+
+
+def test_saved_routes_require_auth():
+    from app.backend.routes import deps
+    with pytest.raises(HTTPException) as ei:
+        deps.require_user(authorization=None, db=None)
+    assert ei.value.status_code == 401
+
+
+def test_saved_screen_cap(temp_db, monkeypatch):
+    monkeypatch.setattr(A, "MAX_SAVED_PER_USER", 1)
+    A.create_saved(1, "one", "", [])
+    with pytest.raises(A.TooMany):
+        A.create_saved(1, "two", "", [])
+
+
+# ── frontend mirror ────────────────────────────────────────────────────────
+
+def test_frontend_field_meta_covers_catalogue():
+    ts = (Path(__file__).resolve().parents[1] / "app" / "frontend" / "src" / "lib" / "screenerAi.ts").read_text(
+        encoding="utf-8")
+    block = ts.split("export const FIELD_META", 1)[1].split("\n};", 1)[0]
+    keys = set(re.findall(r"^\s+([a-z_0-9]+):\s*\{", block, flags=re.M))
+    assert keys == set(A.FIELDS), (keys ^ set(A.FIELDS))

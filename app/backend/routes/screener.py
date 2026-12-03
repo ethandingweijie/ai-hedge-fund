@@ -8,14 +8,142 @@ import logging
 import threading
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
+from app.backend.database import get_db
 from app.backend.request_guards import internal_error
-from app.backend.services import screener_service
+from app.backend.routes.deps import require_user
+from app.backend.services import screener_ai, screener_service
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+# ── Describe a screen (P1-7) ─────────────────────────────────────────────────
+
+def _optional_user(request: Request,
+                   authorization: Optional[str] = Header(default=None),
+                   db: Session = Depends(get_db)):
+    """The signed-in user, or None. Parsing works signed out (wherever the
+    screener itself is reachable); saving does not."""
+    user = getattr(request.state, "user", None)
+    if user is not None:
+        return user
+    if not authorization or not authorization.startswith("Bearer "):
+        return None
+    from app.backend.services.auth_service import get_user_from_token
+    return get_user_from_token(authorization.removeprefix("Bearer ").strip(), db)
+
+
+def _client_key(request: Request, user) -> str:
+    if user is not None:
+        return f"u:{user.id}"
+    fwd = (request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+    host = fwd or (request.client.host if request.client else "") or "unknown"
+    return f"ip:{host}"
+
+
+class ParseRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=screener_ai.MAX_QUERY_CHARS)
+
+
+class MetricsRequest(BaseModel):
+    symbols: list[str] = Field(default_factory=list)
+
+
+class SavedScreenIn(BaseModel):
+    name: str = Field(..., min_length=1, max_length=80)
+    query: str = Field("", max_length=screener_ai.MAX_QUERY_CHARS)
+    filters: list[dict] = Field(default_factory=list)
+
+
+class SavedScreenPatch(BaseModel):
+    name: Optional[str] = Field(None, max_length=80)
+    query: Optional[str] = Field(None, max_length=screener_ai.MAX_QUERY_CHARS)
+    filters: Optional[list[dict]] = None
+
+
+@router.get("/fields")
+async def get_screener_fields():
+    """The filter catalogue a parse can return (fields, units, ops, ranges)."""
+    return screener_ai.public_catalogue()
+
+
+@router.post("/parse")
+async def parse_screen(body: ParseRequest, request: Request, user=Depends(_optional_user)):
+    """Plain English -> {filters, unparsed, explanation, notes, source, cached}.
+    Rules first; one cheap model call only for what the rules cannot read.
+    Model calls are rate limited per user (per address when signed out)."""
+    try:
+        return await asyncio.to_thread(
+            screener_ai.parse_query, body.query,
+            user_id=getattr(user, "id", None), rate_key=_client_key(request, user))
+    except screener_ai.RateLimited as exc:
+        raise HTTPException(status_code=429,
+                            detail="Too many AI screens for now; try again later or edit the filters directly.",
+                            headers={"Retry-After": str(exc.retry_after)})
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception:
+        raise internal_error(logger, "parse_screen")
+
+
+@router.post("/metrics")
+async def get_screener_metrics(body: MetricsRequest):
+    """Per-ticker values for the metric filters (P/E, growth, margins, net
+    cash...), in the catalogue's units, from the screener's TTM cache."""
+    if len(body.symbols) > screener_ai.MAX_METRIC_SYMBOLS:
+        raise HTTPException(status_code=400,
+                            detail=f"At most {screener_ai.MAX_METRIC_SYMBOLS} symbols per request")
+    try:
+        return await asyncio.to_thread(screener_ai.metrics_for, body.symbols)
+    except Exception:
+        raise internal_error(logger, "get_screener_metrics")
+
+
+@router.get("/saved")
+async def list_saved_screens(user=Depends(require_user)):
+    return {"items": await asyncio.to_thread(screener_ai.list_saved, user.id)}
+
+
+@router.post("/saved")
+async def create_saved_screen(body: SavedScreenIn, user=Depends(require_user)):
+    try:
+        return await asyncio.to_thread(screener_ai.create_saved, user.id, body.name, body.query, body.filters)
+    except screener_ai.TooMany as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get("/saved/{screen_id}")
+async def get_saved_screen(screen_id: str, user=Depends(require_user)):
+    row = await asyncio.to_thread(screener_ai.get_saved, user.id, screen_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Saved screen not found")
+    return row
+
+
+@router.put("/saved/{screen_id}")
+async def update_saved_screen(screen_id: str, body: SavedScreenPatch, user=Depends(require_user)):
+    try:
+        row = await asyncio.to_thread(screener_ai.update_saved, user.id, screen_id,
+                                      name=body.name, query=body.query, filters=body.filters)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    if row is None:
+        raise HTTPException(status_code=404, detail="Saved screen not found")
+    return row
+
+
+@router.delete("/saved/{screen_id}")
+async def delete_saved_screen(screen_id: str, user=Depends(require_user)):
+    if not await asyncio.to_thread(screener_ai.delete_saved, user.id, screen_id):
+        raise HTTPException(status_code=404, detail="Saved screen not found")
+    return {"deleted": True}
 
 
 @router.get("/stocks")

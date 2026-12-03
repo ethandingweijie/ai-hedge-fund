@@ -40,7 +40,22 @@ import {
 import { toast } from 'sonner';
 import { TabHero } from '@/components/layout/TabHero';
 import { useLayoutMode } from '@/contexts/layout-mode-context';
+import { useAuth } from '@/contexts/auth-context';
 import { useI18n } from '@/i18n';
+import { DescribeScreenInput, ScreenFilterChips, MyScreensControl } from '@/components/screener/DescribeScreen';
+import {
+  createSavedScreen,
+  deleteSavedScreen,
+  getScreenerMetrics,
+  listSavedScreens,
+  needsMetrics,
+  parseScreen,
+  rowHasData,
+  rowPasses,
+  type MetricMap,
+  type SavedScreen,
+  type ScreenFilter,
+} from '@/lib/screenerAi';
 
 type Market = 'US' | 'HK' | 'SG';
 type SortKey =
@@ -139,6 +154,21 @@ const CAP_RANGES: { id: string; label: string; min: number | null; max: number |
 type FilterOption = { id: string; label: string; count?: number };
 
 const TIMEOUT_ERROR = '__timeout__';
+
+/** Symbols per POST /screener/metrics call. */
+const METRICS_CHUNK = 1000;
+
+/** A parsed market-cap filter that is exactly one of the bands drives the
+ *  native Market Cap dropdown; anything else stays a chip. */
+function capBandFor(f: ScreenFilter): string | null {
+  for (const c of CAP_RANGES) {
+    if (c.id === 'all') continue;
+    if (f.op === 'between' && Array.isArray(f.value) && c.min != null && c.max != null
+        && f.value[0] === c.min && f.value[1] === c.max) return c.id;
+    if ((f.op === 'gte' || f.op === 'gt') && c.max == null && f.value === c.min) return c.id;
+  }
+  return null;
+}
 
 /** Market cap in its listing currency (HK$ / S$ / $), never relabelled. */
 function formatMarketCap(mc: number | null, ccy?: string | null): string {
@@ -303,6 +333,22 @@ export function ScreenerPage() {
   const [sortKey, setSortKey]       = useState<SortKey>('composite');
   const [search, setSearch]         = useState('');
 
+  // ── Describe a screen (P1-7) ─────────────────────────────────────────────
+  // `conditions` are the filters the native controls cannot show (metrics,
+  // scores, industry, multi-sector, off-band market caps), as chips.
+  const { user } = useAuth();
+  const [aiQuery, setAiQuery]         = useState('');
+  const [aiBusy, setAiBusy]           = useState(false);
+  const [appliedQuery, setAppliedQuery] = useState('');
+  const [conditions, setConditions]   = useState<ScreenFilter[]>([]);
+  const [aiExplanation, setAiExplanation] = useState<string | null>(null);
+  const [aiUnparsed, setAiUnparsed]   = useState<string[]>([]);
+  const [metricMap, setMetricMap]     = useState<MetricMap>({});
+  const [metricsLoading, setMetricsLoading] = useState(false);
+  const metricsRequested = useRef<Set<string>>(new Set());
+  const [saved, setSaved]             = useState<SavedScreen[]>([]);
+  const parseAbort = useRef<AbortController | null>(null);
+
   const [data, setData]             = useState<ScreenerResponse | null>(null);
   const [loading, setLoading]       = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -454,6 +500,148 @@ export function ScreenerPage() {
     return () => { clearTimeout(initial); clearInterval(id); };
   }, []);
 
+  // ── Describe a screen: apply / read back / keep ──────────────────────────
+  // Applying a screen replaces the previous one: controls the parse does not
+  // mention go back to their defaults, except the market, which stays.
+  const switchMarket = useCallback((m: Market) => {
+    if (m === market) return;
+    abortRef.current?.abort();
+    loadSeq.current += 1;
+    setData(null);
+    setLoading(true);
+    setMarket(m);
+  }, [market]);
+
+  const applyFilters = useCallback((filters: ScreenFilter[]) => {
+    let nextSector = 'all';
+    let nextCap = 'all';
+    let nextSort: SortKey = 'composite';
+    let nextMarket: Market | null = null;
+    const conds: ScreenFilter[] = [];
+    for (const f of filters) {
+      if (f.field === 'market' && typeof f.value === 'string') {
+        if (f.value === 'US' || f.value === 'HK' || f.value === 'SG') nextMarket = f.value;
+      } else if (f.field === 'sort' && typeof f.value === 'string') {
+        if (SORTS.some(s => s.id === f.value)) nextSort = f.value as SortKey;
+      } else if (f.field === 'sector' && f.op === 'eq' && typeof f.value === 'string') {
+        nextSector = f.value;
+      } else if (f.field === 'market_cap_usd' && capBandFor(f)) {
+        nextCap = capBandFor(f) as string;
+      } else {
+        conds.push(f);
+      }
+    }
+    if (nextMarket) switchMarket(nextMarket);
+    setSector(nextSector);
+    setCapId(nextCap);
+    setSortKey(nextSort);
+    setConditions(conds);
+  }, [switchMarket]);
+
+  /** The screen on screen, in the catalogue schema (what Save stores). */
+  const currentFilters = useCallback((): ScreenFilter[] => {
+    const out: ScreenFilter[] = [{ field: 'market', op: 'eq', value: market }];
+    if (sector !== 'all') out.push({ field: 'sector', op: 'eq', value: sector });
+    const band = CAP_RANGES.find(c => c.id === capId);
+    if (band && band.id !== 'all' && band.min != null) {
+      out.push(band.max != null
+        ? { field: 'market_cap_usd', op: 'between', value: [band.min, band.max] }
+        : { field: 'market_cap_usd', op: 'gte', value: band.min });
+    }
+    if (sortKey !== 'composite') out.push({ field: 'sort', op: 'eq', value: sortKey });
+    return [...out, ...conditions];
+  }, [market, sector, capId, sortKey, conditions]);
+
+  const runAiQuery = useCallback(async (q: string) => {
+    parseAbort.current?.abort();
+    const ctrl = new AbortController();
+    parseAbort.current = ctrl;
+    setAiBusy(true);
+    try {
+      const res = await parseScreen(q, ctrl.signal);
+      if (ctrl.signal.aborted) return;
+      applyFilters(res.filters);
+      setAppliedQuery(q);
+      setAiExplanation(res.explanation);
+      setAiUnparsed(res.unparsed);
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') toast.error((e as Error).message);
+    } finally {
+      if (parseAbort.current === ctrl) setAiBusy(false);
+    }
+  }, [applyFilters]);
+
+  const clearAi = useCallback(() => {
+    setConditions([]);
+    setAiExplanation(null);
+    setAiUnparsed([]);
+    setAppliedQuery('');
+  }, []);
+
+  useEffect(() => {
+    if (!user) { setSaved([]); return; }
+    let cancelled = false;
+    listSavedScreens()
+      .then(r => { if (!cancelled) setSaved(r.items); })
+      .catch(() => { /* list is optional */ });
+    return () => { cancelled = true; };
+  }, [user]);
+
+  const handleSaveScreen = async (name: string) => {
+    try {
+      const row = await createSavedScreen({ name, query: appliedQuery, filters: currentFilters() });
+      setSaved(prev => [row, ...prev.filter(s => s.id !== row.id)]);
+      toast.success(t('Saved "{name}"', { name: row.name }));
+    } catch (e) {
+      toast.error((e as Error).message);
+      throw e;
+    }
+  };
+
+  const handleRunSaved = (s: SavedScreen) => {
+    applyFilters(s.filters);
+    setAiQuery(s.query);
+    setAppliedQuery(s.query);
+    setAiExplanation(null);
+    setAiUnparsed([]);
+  };
+
+  const handleDeleteSaved = async (s: SavedScreen) => {
+    try {
+      await deleteSavedScreen(s.id);
+      setSaved(prev => prev.filter(x => x.id !== s.id));
+      toast.success(t('Deleted "{name}"', { name: s.name }));
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  // Metric values (P/E, growth, margins, net cash…) load only while a chip
+  // needs them, for the symbols of the loaded universe not yet fetched.
+  const wantMetrics = needsMetrics(conditions);
+  const itemCount = data?.items.length ?? 0;
+  useEffect(() => {
+    if (!wantMetrics || !dataRef.current?.items.length) return;
+    const need = dataRef.current.items.map(i => i.symbol).filter(s => !metricsRequested.current.has(s));
+    if (!need.length) return;
+    need.forEach(s => metricsRequested.current.add(s));
+    let cancelled = false;
+    setMetricsLoading(true);
+    (async () => {
+      for (let i = 0; i < need.length; i += METRICS_CHUNK) {
+        const chunk = need.slice(i, i + METRICS_CHUNK);
+        try {
+          const res = await getScreenerMetrics(chunk);
+          setMetricMap(prev => ({ ...prev, ...res.metrics }));
+        } catch {
+          chunk.forEach(s => metricsRequested.current.delete(s));   // retry on the next change
+        }
+      }
+      if (!cancelled) setMetricsLoading(false);
+    })();
+    return () => { cancelled = true; setMetricsLoading(false); };
+  }, [wantMetrics, itemCount, market]);
+
   // ── Sector dropdown options (derived from the loaded universe) ──────────
   // FMP tags every market with the same 11 sector names; deriving options
   // from the data guarantees the filter can never drift from the tagging.
@@ -486,12 +674,13 @@ export function ScreenerPage() {
   );
 
   // ── Filter + sort (client-side) ─────────────────────────────────────────
-  const rows = useMemo(() => {
+  const { rows, noDataCount } = useMemo(() => {
     const items = data?.items ?? [];
     const q = search.trim().toLowerCase();
     const capMin = capRange.min;
     const capMax = capRange.max;
-    let filtered = items.filter(r => {
+    let noData = 0;
+    const filtered = items.filter(r => {
       if (sector !== 'all') {
         const s = (r.sector || '').trim();
         const isOther = !s || s === 'Unknown';
@@ -509,11 +698,17 @@ export function ScreenerPage() {
       }
       if (q !== '' && !r.symbol.toLowerCase().includes(q) &&
           !(r.companyName || '').toLowerCase().includes(q)) return false;
+      if (conditions.length) {
+        // A row with no value for an active filter cannot be verified, so it
+        // is left out (same rule as the market-cap bands) and counted.
+        if (!conditions.every(c => rowHasData(c, r, metricMap))) { noData += 1; return false; }
+        if (!conditions.every(c => rowPasses(c, r, metricMap))) return false;
+      }
       return true;
     });
     // Numeric sorts: largest first, missing values always last.
     const num = (v: number | null | undefined) => (v == null ? -Infinity : v);
-    return [...filtered].sort((a, b) => {
+    const sorted = [...filtered].sort((a, b) => {
       if (sortKey === 'composite') return (b.composite_score ?? -1) - (a.composite_score ?? -1);
       if (sortKey === 'marketCap') return num(capUsd(b) ?? b.marketCap) - num(capUsd(a) ?? a.marketCap);
       if (sortKey === 'price')     return num(b.price) - num(a.price);
@@ -522,11 +717,12 @@ export function ScreenerPage() {
       const gb = b.vgpm?.[sortKey]?.grade;
       return gradeRank(gb) - gradeRank(ga);
     });
-  }, [data, sector, capRange, search, sortKey]);
+    return { rows: sorted, noDataCount: noData };
+  }, [data, sector, capRange, search, sortKey, conditions, metricMap]);
 
   // ── Paging (client-side over the filtered universe) ─────────────────────
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  useEffect(() => { setPage(0); }, [market, sector, capId, sortKey, search]);
+  useEffect(() => { setPage(0); }, [market, sector, capId, sortKey, search, conditions]);
   useEffect(() => { if (page > pageCount - 1) setPage(pageCount - 1); }, [page, pageCount]);
   const pageRows = useMemo(
     () => rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
@@ -611,6 +807,46 @@ export function ScreenerPage() {
             <FilterDropdown label="Market Cap" value={capId} options={capOptions} onSelect={setCapId}/>
             <FilterDropdown label="Sort" value={sortKey} options={SORT_OPTIONS}
                             onSelect={id => setSortKey(id as SortKey)} defaultValue="composite"/>
+          </div>
+        </div>
+      </div>
+
+      {/* Describe a screen: a second line of the filter bar. Plain words in,
+          the controls above and the chips below set from them. */}
+      <div className="px-3 md:px-6 pt-2">
+        <DescribeScreenInput
+          query={aiQuery}
+          onQueryChange={setAiQuery}
+          onSubmit={runAiQuery}
+          busy={aiBusy}
+          showExamples={!appliedQuery && conditions.length === 0}
+        />
+      </div>
+
+      {/* Filter chips (editable), what could not be applied, My screens */}
+      <div className="px-3 md:px-6 pt-1">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+          <div className="flex-1 min-w-[12rem]">
+            <ScreenFilterChips
+              conditions={conditions}
+              onChange={setConditions}
+              onClear={clearAi}
+              explanation={aiExplanation}
+              unparsed={aiUnparsed}
+              noDataCount={noDataCount}
+              metricsLoading={metricsLoading}
+            />
+          </div>
+          <div className="mt-2">
+            <MyScreensControl
+              signedIn={!!user}
+              saved={saved}
+              canSave
+              defaultName={appliedQuery}
+              onSave={handleSaveScreen}
+              onRun={handleRunSaved}
+              onDelete={handleDeleteSaved}
+            />
           </div>
         </div>
       </div>

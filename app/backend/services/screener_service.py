@@ -1562,6 +1562,15 @@ def _fetch_ticker_metrics(
         if p_fcf and p_fcf > 0:
             fcf_yield = (1.0 / p_fcf) * 100
 
+    # Net cash as a fraction of market cap, for the screener's "net cash"
+    # filter (P1-7): FMP's EV = market cap + total debt - cash, so
+    # (market cap - EV) / market cap > 0 means net cash. Not a VGPM factor.
+    net_cash_to_mcap = None
+    _mc = _safe_float(km.get("marketCap"))
+    _ev = _safe_float(km.get("enterpriseValueTTM"))
+    if _mc and _mc > 0 and _ev is not None:
+        net_cash_to_mcap = (_mc - _ev) / _mc
+
     # ── Growth ────────────────────────────────────────────────────────────────
     rev_growth    = _safe_float(fg[0].get("revenueGrowth"))      if fg else None
     eps_growth    = _safe_float(fg[0].get("epsgrowth"))          if fg else None
@@ -1673,6 +1682,8 @@ def _fetch_ticker_metrics(
         # Valuation
         "pe": pe, "pb": pb, "ev_ebitda": ev_ebitda, "ev_sales": ev_sales,
         "peg": peg, "fcf_yield": fcf_yield, "div_yield": div_yield, "fwd_pe": fwd_pe,
+        # Balance sheet (screener filter only)
+        "net_cash_to_mcap": net_cash_to_mcap,
         # Growth
         "rev_growth": rev_growth, "rev_cagr_3y": rev_cagr_3y,
         "eps_growth": eps_growth, "fcf_growth": fcf_growth,
