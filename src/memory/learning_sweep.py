@@ -38,4 +38,8 @@ def run_daily(*, write: bool = True) -> dict:
         _guard("override_outcomes", oo.score_matured, report, write=write)
     except ImportError:
         pass
+    # P1-4 (2026-12-03): reported figures for guided years the reports predate, fetched here so a report
+    # read never waits on FMP (capped per pass; GUIDANCE_TRACK=off skips it).
+    from src.memory import guidance_track as gt
+    _guard("guidance_actuals", gt.fill_pending_actuals, report, write=write)
     return report

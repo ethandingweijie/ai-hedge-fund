@@ -98,6 +98,7 @@ _PROCESS_CACHES = (
     ("src.memory.calibration", "_cache"),
     ("src.tools.earnings_calendar", "_CALENDAR_CACHE"),
     ("src.filings.tdnet_forecast", "_MEM"),
+    ("src.memory.guidance_track", "_CACHE"),
     ("src.data.holdco_template_store", "_MEM"),
 )
 
@@ -113,6 +114,23 @@ def _tdnet_forecast_offline():
         os.environ.pop("TDNET_FORECAST", None)
     else:
         os.environ["TDNET_FORECAST"] = old
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _guidance_track_offline():
+    """get_run_result attaches the guidance track record on read (P1-4, 2026-12-03) from the archive, and the
+    nightly learning sweep fetches FMP annuals for it. Off for the suite; its own tests set GUIDANCE_TRACK=on and
+    inject every read."""
+    keys = ("GUIDANCE_TRACK",)
+    old = {k: os.environ.get(k) for k in keys}
+    for k in keys:
+        os.environ[k] = "off"
+    yield
+    for k, v in old.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
 
 
 @pytest.fixture(autouse=True, scope="session")

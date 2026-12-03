@@ -67,6 +67,7 @@ import { PriceTargetPanel } from '@/components/report/PriceTargetPanel';
 import { SotpAnalystPanel } from '@/components/report/SotpAnalystPanel';
 import { sotpFor } from '@/lib/sotpBreakdown';
 import { GuidanceEstimatesPanel } from '@/components/report/GuidanceEstimatesPanel';
+import { GuidanceTrackCard, type GuidanceTrack } from '@/components/report/GuidanceTrackCard';
 import { PriceTargetHistoryStrip } from '@/components/report/PriceTargetHistoryStrip';
 import { PriorReportCard } from '@/components/report/PriorReportCard';
 import { ProgressHeader } from '@/components/report/ProgressHeader';
@@ -380,6 +381,7 @@ export function V2ReportView({
             ticker={ticker}
             stockMetrics={stockMetrics}
             statements={data.financial_statements as FinancialStatementsPayload | undefined}
+            guidanceTrack={(data.guidance_track as Record<string, GuidanceTrack> | undefined)?.[ticker]}
           />
         )}
         {tab === 'news' && <NewsBody ticker={ticker} reportEvents={freshnessDelta?.events} />}
@@ -1300,16 +1302,20 @@ function NewsBody({ ticker, reportEvents }: { ticker: string; reportEvents?: Fre
 
 /* ───────── Financials Tab — Revenue Build + Income Statement + Key Stats ─── */
 function FinancialsBody({
-  ticker, stockMetrics, statements,
+  ticker, stockMetrics, statements, guidanceTrack,
 }: {
   ticker: string;
   stockMetrics: Record<string, number | undefined> | null;
   statements?: FinancialStatementsPayload;
+  guidanceTrack?: GuidanceTrack;
 }) {
   return (
     <div className="px-4 pt-5 pb-10 space-y-5">
       {/* Three statements with derived YoY growth, profile-aware layout */}
       <FinancialStatements statements={statements} ticker={ticker} />
+
+      {/* P1-4 (owner, 2026-12-03): guidance track record; also mounted on the desktop pages. */}
+      <GuidanceTrackCard track={guidanceTrack} />
 
       {/* Revenue Build — FMP product segmentation (LTM fiscal year) */}
       <V2RevenueBuild ticker={ticker} kind="product" />
