@@ -1,0 +1,789 @@
+"""
+app/backend/services/mcp_server.py
+===================================
+The MCP connector (P3-11, owner 2026-12-03): our research inside Claude and ChatGPT as a remote MCP server.
+
+Protocol: the Model Context Protocol over Streamable HTTP, hand-written (the official `mcp` SDK is not installed and
+a lock change forces a full prod dependency reinstall, so no new dependency). The subset a read-only tool server
+needs: JSON-RPC 2.0 `initialize` (protocolVersion negotiation), `notifications/initialized`, `ping`, `tools/list`,
+`tools/call`; JSON responses only (no SSE stream, no sessions -- every request carries its bearer token). Batches are
+accepted for 2025-03-26 clients.
+
+Tools (read-only, v1 starts no runs):
+  search_coverage    companies the caller can read a report on (system reports + their own): rating, target, date
+  get_report         the latest readable report's summary: rating, target, IV, upside, methods + weights,
+                     bull/base/bear, risks, thesis, data limitations, filings since, sources, deep link
+  get_valuation      valuation detail: legs with multiples and their derivation, DCF assumptions, SOTP rows
+  get_filing_alerts  material filings (filing_events) for one ticker or everything the caller follows
+
+Access: the same rule as analysis_service.get_run_result -- a user reads their own rows and system rows
+(web_runs.user_id IS NULL), never another user's. An owner review hold withholds rating, target and value here too.
+
+Outputs are compact on purpose (an assistant pays for every token): rounded numbers, truncated prose, capped lists.
+Every tool result is returned twice, as `structuredContent` and as its JSON text, per the spec's compatibility note.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import math
+import os
+import re
+from datetime import datetime, timedelta, timezone
+from typing import Any, Callable, Optional
+
+logger = logging.getLogger(__name__)
+
+#: newest first; the first is what we answer when the client asks for something we do not know.
+SUPPORTED_PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+LATEST_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
+SERVER_NAME = "ai-hedge-fund-research"
+SERVER_TITLE = "AI Hedge Fund Research"
+SERVER_VERSION = "1.0.0"
+
+DISCLAIMER = ("Not investment advice. AI-generated equity research for information only; it does not consider any "
+              "reader's objectives, financial situation or needs.")
+
+INSTRUCTIONS = (
+    "Equity research from AI Hedge Fund: for companies we cover, the latest report's rating (Overweight / Neutral / "
+    "Underweight vs the market benchmark), 12-month target, intrinsic value, valuation methods, scenarios, risks, "
+    "filing alerts and sources. Start with search_coverage to see what is covered, then get_report for a company's "
+    "summary and get_valuation for the model detail. Quote the report date and link the report when you cite a "
+    "figure; figures are as of the report date, not live. " + DISCLAIMER
+)
+
+JSONRPC_PARSE_ERROR = -32700
+JSONRPC_INVALID_REQUEST = -32600
+JSONRPC_METHOD_NOT_FOUND = -32601
+JSONRPC_INVALID_PARAMS = -32602
+JSONRPC_INTERNAL_ERROR = -32603
+
+_READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
+
+_TICKER_SCHEMA = {"type": "string", "description": "Ticker as listed, e.g. AAPL, BRK.B, 0700.HK, D05.SI, 7203.T",
+                  "minLength": 1, "maxLength": 16}
+
+TOOLS: list[dict] = [
+    {
+        "name": "search_coverage",
+        "title": "Search covered companies",
+        "description": ("List companies with a research report you can read (our published coverage plus your own "
+                        "reports): ticker, name, latest report date, rating, 12-month target and currency. Filter by "
+                        "ticker, company name or sector; omit the query to list the most recent."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "maxLength": 60,
+                          "description": "Ticker, company name or sector to match (case-insensitive)."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"title": "Search covered companies", **_READ_ONLY},
+    },
+    {
+        "name": "get_report",
+        "title": "Get the latest research report",
+        "description": ("Summary of the latest research report on a company: rating, 12-month target, intrinsic value, "
+                        "price at report, upside, valuation methods with weights, bull/base/bear scenarios, key risks, "
+                        "thesis, data limitations, material filings since the report, sources with URLs and a link to "
+                        "the full report."),
+        "inputSchema": {"type": "object", "properties": {"ticker": _TICKER_SCHEMA}, "required": ["ticker"],
+                        "additionalProperties": False},
+        "annotations": {"title": "Get the latest research report", **_READ_ONLY},
+    },
+    {
+        "name": "get_valuation",
+        "title": "Get the valuation detail",
+        "description": ("Valuation model behind the latest report on a company: each method (leg) with its weight and "
+                        "value, multiples with how they were derived (peer multiple and adjustments), DCF assumptions "
+                        "(growth path, margins, WACC, terminal growth), scenario values and SOTP segment rows."),
+        "inputSchema": {"type": "object", "properties": {"ticker": _TICKER_SCHEMA}, "required": ["ticker"],
+                        "additionalProperties": False},
+        "annotations": {"title": "Get the valuation detail", **_READ_ONLY},
+    },
+    {
+        "name": "get_filing_alerts",
+        "title": "Get material filing alerts",
+        "description": ("Material regulatory filings (SEC EDGAR, HKEXnews, TDnet, DART, cninfo) judged against what the "
+                        "last report assumed: date, form, title, severity, direction, why it matters and the filing URL. "
+                        "For one ticker, or for every company you follow (watchlist, holdings, readable reports)."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "ticker": _TICKER_SCHEMA,
+                "days": {"type": "integer", "minimum": 1, "maximum": 180, "default": 30,
+                         "description": "Look-back window in days."},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"title": "Get material filing alerts", **_READ_ONLY},
+    },
+]
+TOOL_NAMES = {t["name"] for t in TOOLS}
+
+
+class ToolError(Exception):
+    """A tool-level failure the assistant should see (isError result), not a protocol error."""
+
+
+# ── small helpers ──────────────────────────────────────────────────────────
+
+def _num(v, nd: int = 2) -> Optional[float]:
+    if isinstance(v, bool) or v is None:
+        return None
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    if math.isnan(f) or math.isinf(f):
+        return None
+    if abs(f) >= 1e6:                       # large amounts: 4 significant figures are plenty
+        return float(f"{f:.4g}")
+    return round(f, nd)
+
+
+def _pct(v, nd: int = 1) -> Optional[float]:
+    f = _num(v, 6)
+    return None if f is None else round(f * 100, nd)
+
+
+def _text(v, n: int = 400) -> Optional[str]:
+    if v is None:
+        return None
+    s = re.sub(r"\s+", " ", str(v)).strip()
+    if not s:
+        return None
+    return s if len(s) <= n else s[:n - 1].rstrip() + "…"
+
+
+def _d(v) -> dict:
+    return v if isinstance(v, dict) else {}
+
+
+def _l(v) -> list:
+    return v if isinstance(v, list) else []
+
+
+def _row(r, key, idx=None):
+    try:
+        return r[key]
+    except Exception:                                       # noqa: BLE001
+        return r[idx] if idx is not None else None
+
+
+def _date(v) -> Optional[str]:
+    return str(v)[:10] if v else None
+
+
+def app_base_url() -> str:
+    return (os.environ.get("APP_BASE_URL") or "").rstrip("/")
+
+
+def report_url(run_id: str) -> str:
+    base = app_base_url()
+    return f"{base}/#/report/{run_id}" if base else f"#/report/{run_id}"
+
+
+def _validate_ticker(t) -> str:
+    from app.backend.request_guards import is_valid_ticker_input
+    if not isinstance(t, str) or not is_valid_ticker_input(t.strip()):
+        raise ToolError("ticker must be a listed symbol such as AAPL, 0700.HK or D05.SI")
+    return t.strip().upper()
+
+
+def _forms(ticker: str) -> list[str]:
+    try:
+        from src.tools.ticker_canonical import ticker_match_forms
+        forms = ticker_match_forms(ticker)
+    except Exception:                                       # noqa: BLE001
+        forms = []
+    return forms or [ticker.upper()]
+
+
+def _canon(ticker: str) -> str:
+    try:
+        from src.tools.ticker_canonical import canonical_ticker
+        return (canonical_ticker(ticker) or ticker).upper()
+    except Exception:                                       # noqa: BLE001
+        return ticker.upper()
+
+
+# ── readable reports (web_runs) ────────────────────────────────────────────
+
+def _readable_where(user_id: int) -> tuple[list[str], list]:
+    """WHERE fragments for completed, user-facing web_runs rows the user may read (own + system)."""
+    from app.backend.services.analysis_service import _json_field
+    where = [
+        "w.full_result_json IS NOT NULL",
+        f"(w.is_checkpoint = 0 OR (w.is_checkpoint IS NULL AND "
+        f"{_json_field('checkpoint', col='w.full_result_json')} IS NULL))",
+        "(w.model_name IS NULL OR (w.model_name NOT LIKE ? AND w.model_name != 'synthetic-dd-trigger'))",
+        "(w.user_id = ? OR w.user_id IS NULL)",
+    ]
+    return where, ["dd_%", user_id]
+
+
+def latest_readable_run(ticker: str, user_id: int) -> Optional[dict]:
+    """The newest report on `ticker` the user may read, as {run_id, run_at, ticker, user_id}."""
+    from app.backend.services import analysis_service as svc
+    svc._ensure_web_runs_table()
+    where, params = _readable_where(user_id)
+    forms = _forms(ticker)
+    where.append("UPPER(w.ticker) IN (" + ", ".join(["UPPER(?)"] * len(forms)) + ")")
+    params.extend(forms)
+    row = svc._fetch_one("SELECT w.run_id, w.run_at, w.ticker, w.user_id FROM web_runs w WHERE "
+                         + " AND ".join(where) + " ORDER BY w.run_at DESC LIMIT 1", params)
+    if not row:
+        return None
+    return {"run_id": row["run_id"], "run_at": row["run_at"], "ticker": row["ticker"], "user_id": row["user_id"]}
+
+
+def _load_report(ticker: str, user_id: int) -> tuple[dict, dict]:
+    from app.backend.services import analysis_service as svc
+    meta = latest_readable_run(ticker, user_id)
+    if not meta:
+        raise ToolError(f"No report on {ticker} is available to you. Use search_coverage to see covered companies.")
+    payload = svc.get_run_result(meta["run_id"], user_id=user_id)
+    if not payload:                      # access re-checked by get_run_result itself
+        raise ToolError(f"No report on {ticker} is available to you.")
+    return meta, payload
+
+
+def _pick(payload: dict, ticker: str) -> tuple[str, dict, dict, dict]:
+    """(payload ticker key, decision, dcf_range entry, data) for the report's subject."""
+    data = _d(payload.get("data"))
+    decisions = _d(payload.get("decisions")) or _d(data.get("decisions"))
+    dr = _d(data.get("dcf_range"))
+    cands = [payload.get("ticker"), ticker, _canon(ticker)] + list(decisions.keys())
+    key = next((c for c in cands if c and (c in decisions or c in dr)), None) or (payload.get("ticker") or ticker)
+    return key, _d(decisions.get(key)), _d(dr.get(key)), data
+
+
+def _company_name(data: dict, key: str) -> Optional[str]:
+    subj = _d(_d(_d(data.get("peer_comparison")).get(key)).get(key))
+    return subj.get("name") or None
+
+
+def _cached_names(tickers: list[str]) -> dict[str, str]:
+    """Names from company_name_cache only -- never a network lookup on the MCP path."""
+    if not tickers:
+        return {}
+    try:
+        from src.data import db
+        if not db.table_exists("company_name_cache"):
+            return {}
+        rows = db.query("SELECT ticker, name FROM company_name_cache WHERE ticker IN ("
+                        + ", ".join("?" * len(tickers)) + ")", list(tickers)) or []
+        return {str(_row(r, "ticker", 0)).upper(): _row(r, "name", 1) for r in rows if _row(r, "name", 1)}
+    except Exception as exc:                                # noqa: BLE001
+        logger.debug("mcp: company names unavailable: %s", exc)
+        return {}
+
+
+def _hold_for(ticker: str) -> Optional[dict]:
+    try:
+        from app.backend.services import review_holds
+        return review_holds.active(ticker)
+    except Exception:                                       # noqa: BLE001
+        return None
+
+
+# ── search_coverage ────────────────────────────────────────────────────────
+
+_SUMMARY_FIELDS = (
+    ("rv_rating", ("decisions", "{T}", "research_view", "rating_label")),
+    ("dec_rating", ("decisions", "{T}", "rating_label")),
+    ("rv_target", ("decisions", "{T}", "research_view", "target_12m")),
+    ("dec_target", ("decisions", "{T}", "price_target")),
+    ("price", ("decisions", "{T}", "research_view", "price")),
+    ("currency", ("data", "dcf_range", "{T}", "trading_currency")),
+    ("name", ("data", "peer_comparison", "{T}", "{T}", "name")),
+)
+#: run_id -> extracted summary fields. Completed rows are immutable, so this never goes stale (holds apply after).
+_SUMMARY_CACHE: dict[str, dict] = {}
+_SUMMARY_CACHE_MAX = 5000
+
+
+def _summary_select() -> str:
+    """Per-row JSON extraction keyed by the row's own ticker, in the active dialect."""
+    from src.data import db
+    cols = []
+    for alias, path in _SUMMARY_FIELDS:
+        if db.is_postgres():
+            parts = [("w.ticker" if p == "{T}" else f"'{p}'") for p in path]
+            cols.append(f"(j #>> ARRAY[{', '.join(parts)}]::text[]) AS {alias}")
+        else:
+            segs = "".join((".\"' || w.ticker || '\"" if p == "{T}" else f".{p}") for p in path)
+            cols.append(f"json_extract(w.full_result_json, '${segs}') AS {alias}")
+    return ", ".join(cols)
+
+
+def _summaries(run_ids: list[str]) -> dict[str, dict]:
+    from app.backend.services import analysis_service as svc
+    from src.data import db
+    out = {r: _SUMMARY_CACHE[r] for r in run_ids if r in _SUMMARY_CACHE}
+    missing = [r for r in run_ids if r not in out]
+    for i in range(0, len(missing), 50):
+        chunk = missing[i:i + 50]
+        ph = ", ".join("?" * len(chunk))
+        if db.is_postgres():
+            sql = (f"SELECT w.run_id, {_summary_select()} FROM (SELECT run_id, ticker, "
+                   f"NULLIF(full_result_json, '')::jsonb AS j FROM web_runs WHERE run_id IN ({ph})) w")
+        else:
+            sql = f"SELECT w.run_id, {_summary_select()} FROM web_runs w WHERE w.run_id IN ({ph})"
+        for r in svc._fetch(sql, chunk) or []:
+            rec = {alias: r[alias] for alias, _ in _SUMMARY_FIELDS}
+            out[r["run_id"]] = rec
+            if len(_SUMMARY_CACHE) < _SUMMARY_CACHE_MAX:
+                _SUMMARY_CACHE[r["run_id"]] = rec
+    return out
+
+
+def search_coverage(user, query: Optional[str] = None, limit: int = 20) -> dict:
+    from app.backend.services import analysis_service as svc
+    svc._ensure_web_runs_table()
+    try:
+        limit = max(1, min(50, int(limit)))
+    except (TypeError, ValueError):
+        limit = 20
+    q = (query or "").strip().lower()[:60] if isinstance(query, str) else ""
+    where, params = _readable_where(user.id)
+    rows = svc._fetch("SELECT w.run_id, w.run_at, w.ticker, w.user_id, w.final_action, w.sector, w.profile_name "
+                      "FROM web_runs w WHERE " + " AND ".join(where) + " ORDER BY w.run_at DESC", params) or []
+    latest: dict[str, Any] = {}
+    for r in rows:                                          # newest first: the first row per ticker wins
+        t = str(r["ticker"] or "").upper()
+        if t and t not in latest:
+            latest[t] = r
+    tickers = list(latest.keys())
+    names = _cached_names(tickers)
+    summaries = _summaries([latest[t]["run_id"] for t in tickers])
+
+    def _name(t):
+        return (summaries.get(latest[t]["run_id"]) or {}).get("name") or names.get(t)
+
+    if q:
+        def _hit(t):
+            r = latest[t]
+            hay = " ".join(str(x or "") for x in (t, _name(t), r["sector"], r["profile_name"])).lower()
+            return q in hay
+        tickers = [t for t in tickers if _hit(t)]
+    total = len(tickers)
+    results = []
+    for t in tickers[:limit]:
+        r = latest[t]
+        s = summaries.get(r["run_id"]) or {}
+        rating = s.get("rv_rating") or s.get("dec_rating") or (str(r["final_action"]).title() if r["final_action"] else None)
+        target = s.get("rv_target") if s.get("rv_target") is not None else s.get("dec_target")
+        item = {"ticker": t, "name": _name(t), "report_date": _date(r["run_at"]), "rating": rating,
+                "target_12m": _num(target), "price_at_report": _num(s.get("price")), "currency": s.get("currency"),
+                "sector": r["sector"] or None, "report_url": report_url(r["run_id"]),
+                "source": "own" if r["user_id"] is not None else "published"}
+        if _hold_for(t):
+            item.update({"rating": "Under Review", "target_12m": None})
+        results.append({k: v for k, v in item.items() if v is not None})
+    return {"count": len(results), "total_matches": total, "results": results,
+            "note": "Figures are as of each report date. " + DISCLAIMER}
+
+
+# ── get_report ─────────────────────────────────────────────────────────────
+
+def _sources(data: dict, cap: int = 12) -> list[dict]:
+    """Report sources with URLs: the sources registry when the payload carries one, else citation_registry."""
+    reg = None
+    for k in ("sources_registry", "source_registry", "sources"):
+        v = data.get(k)
+        if isinstance(v, dict) and isinstance(v.get("sources") or v.get("items"), list):
+            v = v.get("sources") or v.get("items")
+        if isinstance(v, list) and v:
+            reg = v
+            break
+    reg = reg if reg is not None else _l(data.get("citation_registry"))
+    out, seen = [], set()
+    for e in reg:
+        if not isinstance(e, dict):
+            continue
+        url = e.get("url") or e.get("source_url") or e.get("link")
+        if not url or not str(url).startswith(("http://", "https://")) or url in seen:
+            continue
+        seen.add(url)
+        item = {"id": e.get("ref_id") or e.get("id"), "title": _text(e.get("title") or e.get("source_name") or e.get("claim"), 120),
+                "url": url, "date": _date(e.get("date") or e.get("published_at")) or None,
+                "type": e.get("source_type") or e.get("type") or e.get("kind")}
+        out.append({k: v for k, v in item.items() if v})
+        if len(out) >= cap:
+            break
+    return out
+
+
+def _scenarios(entry: dict, data: dict, key: str) -> dict:
+    sa = _d(_d(data.get("scenario_analysis")).get(key))
+    t12 = _d(entry.get("12m_targets"))
+    out = {}
+    for sc in ("bull", "base", "bear"):
+        e, s = _d(entry.get(sc)), _d(sa.get(sc))
+        item = {"intrinsic_value": _num(e.get("intrinsic_value")), "target_12m": _num(t12.get(sc)),
+                "probability": _num(s.get("probability")), "assumptions": _text(s.get("assumptions"), 300)}
+        item = {k: v for k, v in item.items() if v is not None}
+        if item:
+            out[sc] = item
+    return out
+
+
+def _methods(entry: dict) -> list[dict]:
+    base = _d(entry.get("base"))
+    table = _d(base.get("method_iv_table"))
+    out = []
+    for w in _l(base.get("effective_weights")) or [{"method": p.get("name"), "weight": p.get("weight")}
+                                                      for p in _l(base.get("profile_weights")) if isinstance(p, dict)]:
+        if not isinstance(w, dict):
+            continue
+        m = w.get("method")
+        val = table.get(w.get("value_key") or m)
+        out.append({k: v for k, v in {"method": m, "weight": _num(w.get("weight"), 3), "value": _num(val)}.items()
+                    if v is not None})
+    return out
+
+
+def get_report(user, ticker) -> dict:
+    t = _validate_ticker(ticker)
+    meta, payload = _load_report(t, user.id)
+    key, dec, entry, data = _pick(payload, t)
+    rv = _d(dec.get("research_view"))
+    disc = _d(_d(data.get("report_disclosures")).get(key))
+    under_review = bool(rv.get("under_review")) or _d(entry.get("rating_state")).get("code") == "owner_review_hold"
+    price = rv.get("price") if rv.get("price") is not None else _d(entry.get("pt_bridge")).get("spot")
+    target = rv.get("target_12m") if "target_12m" in rv else dec.get("price_target")
+    iv = rv.get("intrinsic_value") if "intrinsic_value" in rv else _d(entry.get("base")).get("intrinsic_value")
+    upside = (float(target) / float(price) - 1) if (target and price and not under_review) else None
+    limitations = [_text(x, 240) for x in _l(disc.get("data_limitations")) + _l(data.get("research_degraded_reasons"))]
+    filings = [{k: v for k, v in {"filed_at": _date(e.get("filed_at")), "form": e.get("form"),
+                                  "title": _text(e.get("title"), 160), "severity": e.get("severity"),
+                                  "why": _text(e.get("why"), 240), "url": e.get("url")}.items() if v}
+               for e in _l(_d(rv.get("filing_watch")).get("events"))]
+    cons = _d(entry.get("consensus_pt"))
+    out = {
+        "ticker": key,
+        "name": _company_name(data, key) or _cached_names([key]).get(key),
+        "report_date": _date(meta["run_at"]),
+        "report_url": report_url(meta["run_id"]),
+        "run_id": meta["run_id"],
+        "source": "own" if meta["user_id"] is not None else "published",
+        "rating": rv.get("rating_label") or dec.get("rating_label") or dec.get("action"),
+        "under_review": under_review or None,
+        "review_note": _text(rv.get("callout"), 300) if under_review else None,
+        "currency": entry.get("trading_currency"),
+        "price_at_report": _num(price),
+        "price_as_of": rv.get("price_as_of"),
+        "target_12m": None if under_review else _num(target),
+        "intrinsic_value": None if under_review else _num(iv),
+        "upside_to_target_pct": _pct(upside),
+        "total_return_12m_pct": None if under_review else _pct(rv.get("tsr_12m")),
+        "rating_basis": None if under_review else _text(rv.get("callout"), 300),
+        "headline": _text(dec.get("headline"), 200),
+        "thesis": _text(dec.get("rationale") or dec.get("reasoning"), 900),
+        "profile": entry.get("profile") or data.get("profile_name"),
+        "sector": data.get("sector"),
+        "anchor_method": entry.get("anchor_method"),
+        "valuation_methods": None if under_review else _methods(entry),
+        "scenarios": None if under_review else _scenarios(entry, data, key),
+        "consensus_target": _num(cons.get("consensus") or cons.get("median")),
+        "key_risks": [_text(x, 300) for x in _l(dec.get("risks_to_rating"))[:6]],
+        "data_limitations": [x for x in limitations if x][:6],
+        "coverage_note": _text(_d(rv.get("coverage")).get("note"), 240),
+        "filings_since_report": filings or None,
+        "sources": _sources(data),
+        "disclaimer": DISCLAIMER,
+    }
+    return {k: v for k, v in out.items() if v not in (None, [], {})}
+
+
+# ── get_valuation ──────────────────────────────────────────────────────────
+
+_LEG_KEYS = ("kind", "metric", "basis", "target_yield", "capitalisation_rate", "consensus_value")
+
+
+def _leg(name: str, li: dict, weight, value) -> dict:
+    out: dict[str, Any] = {"method": name, "weight": _num(weight, 3), "value": _num(value)}
+    for k in _LEG_KEYS:
+        if li.get(k) not in (None, ""):
+            out[k] = _num(li[k], 4) if isinstance(li[k], (int, float)) and not isinstance(li[k], bool) else _text(li[k], 140)
+    if li.get("metric_value") is not None:
+        out["metric_value"] = _num(li.get("metric_value"))
+    if li.get("per_share_metric") is not None:
+        out["per_share_metric"] = _num(li.get("per_share_metric"))
+    if li.get("multiple") is not None:
+        out["multiple"] = _num(li.get("multiple"))
+    parts = _d(li.get("multiple_parts"))
+    if parts:
+        out["multiple_derivation"] = {k: (_num(v, 3) if isinstance(v, (int, float)) and not isinstance(v, bool)
+                                          else _text(v, 140)) for k, v in parts.items() if v is not None}
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def _dcf(entry: dict) -> Optional[dict]:
+    base = _d(entry.get("base"))
+    li = _d(base.get("leg_inputs"))
+    d = _d(li.get("DCF")) or next((v for v in li.values() if isinstance(v, dict) and v.get("kind") == "dcf"), {})
+    if not d and not base:
+        return None
+    rows = [{"year": r.get("year_label"), "revenue": _num(r.get("revenue")), "growth_pct": _pct(r.get("growth_pct")),
+             "fcf_margin_pct": _pct(r.get("fcf_margin")), "fcf": _num(r.get("fcf"))}
+            for r in _l(d.get("projection_rows") or entry.get("projection_rows"))[:10] if isinstance(r, dict)]
+    out = {
+        "value_per_share": _num(d.get("value") or base.get("iv_dcf")),
+        "revenue_base": _num(d.get("revenue_base") or entry.get("revenue_base")),
+        "fcf_margin_start_pct": _pct(d.get("fcf_margin_base") or base.get("fcf_margin_start")),
+        "growth_path_pct": [_pct(g) for g in _l(d.get("growth_schedule"))] or None,
+        "wacc_pct": _pct(d.get("wacc") or entry.get("wacc")),
+        "terminal_growth_pct": _pct(d.get("tgr") if d.get("tgr") is not None else base.get("tgr")),
+        "terminal_formula": d.get("terminal_formula"),
+        "terminal_value_share_pct": _share_pct(base.get("tv_pct")),
+        "pv_fcf_per_share": _num(d.get("pv_fcf_per_share") or entry.get("pv_fcf_base")),
+        "pv_terminal_per_share": _num(d.get("pv_tv_per_share") or entry.get("pv_tv_base")),
+        "net_debt": _num(d.get("net_debt") if d.get("net_debt") is not None else entry.get("net_debt")),
+        "shares": _num(d.get("shares") or entry.get("shares_outstanding")),
+        "projection": rows or None,
+    }
+    wb = _d(entry.get("wacc_build"))
+    bb = _d(wb.get("base_breakdown"))
+    if wb:
+        out["wacc_build"] = {k: v for k, v in {"table": bb.get("table"), "lookup": bb.get("lookup"),
+                                                "table_rate_pct": _pct(bb.get("table_rate")),
+                                                "macro_overlay_pct": _pct(bb.get("macro_overlay")),
+                                                "credit_rating": wb.get("rating"),
+                                                "rating_source": wb.get("rating_source")}.items() if v is not None}
+    return {k: v for k, v in out.items() if v not in (None, [], {})}
+
+
+def _share_pct(v) -> Optional[float]:
+    """A share stored as a fraction (0.48) or already in percent (48.0)."""
+    f = _num(v, 6)
+    if f is None:
+        return None
+    return round(f * 100, 1) if abs(f) <= 1.5 else round(f, 1)
+
+
+def _sotp(entry: dict) -> Optional[dict]:
+    s = _d(entry.get("sotp_breakdown"))
+    if not s:
+        return None
+    rows = [{k: v for k, v in {"segment": _text(r.get("name"), 100), "method": r.get("method"),
+                               "multiple": _num(r.get("multiple")), "value": _num(r.get("value")),
+                               "share_pct": _pct(r.get("value_split_pct")),
+                               "note": _text(r.get("rationale"), 120)}.items() if v is not None}
+            for r in _l(s.get("rows"))[:20] if isinstance(r, dict)]
+    out = {"method": s.get("method"), "currency": s.get("reporting_currency"), "summary": _text(s.get("sentence"), 500),
+           "segments": rows, "segment_value": _num(s.get("segment_value")), "net_cash": _num(s.get("net_cash")),
+           "nav": _num(s.get("nav")), "holdco_discount_pct": _pct(s.get("holdco_discount_pct")),
+           "per_share": _num(s.get("per_share")), "weight": _num(s.get("weight"), 3),
+           "basis_note": _text(s.get("basis_note"), 240)}
+    return {k: v for k, v in out.items() if v not in (None, [], {})}
+
+
+def get_valuation(user, ticker) -> dict:
+    t = _validate_ticker(ticker)
+    meta, payload = _load_report(t, user.id)
+    key, dec, entry, data = _pick(payload, t)
+    rv = _d(dec.get("research_view"))
+    head = {"ticker": key, "report_date": _date(meta["run_at"]), "report_url": report_url(meta["run_id"]),
+            "currency": entry.get("trading_currency")}
+    if rv.get("under_review") or _d(entry.get("rating_state")).get("code") == "owner_review_hold":
+        return {**head, "under_review": True, "review_note": _text(rv.get("callout"), 300),
+                "note": "The valuation is withheld while the report is under review.", "disclaimer": DISCLAIMER}
+    if not entry:
+        raise ToolError(f"The latest report on {t} has no valuation model attached.")
+    base = _d(entry.get("base"))
+    li = _d(base.get("leg_inputs"))
+    table = _d(base.get("method_iv_table"))
+    weighted = []
+    for w in _l(base.get("effective_weights")):
+        if isinstance(w, dict):
+            m = w.get("method")
+            vk = w.get("value_key") or m
+            leg = _leg(m, _d(li.get(vk)) or _d(li.get(m)), w.get("weight"), table.get(vk))
+            if w.get("bucket"):
+                leg["bucket"] = w.get("bucket")
+            weighted.append(leg)
+    used = {x.get("method") for x in weighted}
+    cross = [{"method": m, "value": _num(v)} for m, v in table.items()
+             if m not in used and v is not None and not (m == "DCF" and "DCF (2-stage)" in used)]
+    pt = _d(entry.get("pt_bridge"))
+    cons = _d(entry.get("consensus_pt"))
+    out = {
+        **head,
+        "profile": entry.get("profile"),
+        "anchor_method": entry.get("anchor_method"),
+        "profile_rationale": _text(entry.get("profile_rationale"), 300),
+        "intrinsic_value": _num(rv.get("intrinsic_value") if rv.get("intrinsic_value") is not None
+                                else base.get("intrinsic_value")),
+        "target_12m": _num(rv.get("target_12m") if rv.get("target_12m") is not None else dec.get("price_target")),
+        "price_at_report": _num(rv.get("price") if rv.get("price") is not None else pt.get("spot")),
+        "target_method": _text(entry.get("12m_pt_method"), 300),
+        "capture": _num(pt.get("capture"), 3),
+        "legs": weighted,
+        "cross_checks": cross or None,
+        "scenarios": _scenarios(entry, data, key),
+        "dcf": _dcf(entry),
+        "sotp": _sotp(entry),
+        "consensus_target": {k: _num(v) for k, v in cons.items() if v is not None} or None,
+        "disclaimer": DISCLAIMER,
+    }
+    return {k: v for k, v in out.items() if v not in (None, [], {})}
+
+
+# ── get_filing_alerts ──────────────────────────────────────────────────────
+
+def followed_tickers(user_id: int) -> list[str]:
+    """Watchlist + holdings + tickers with a readable report, canonical and de-duplicated."""
+    from app.backend.services import analysis_service as svc
+    from src.data import db
+    out: list[str] = []
+
+    def _add(t):
+        c = _canon(str(t or "").strip())
+        if c and c not in out:
+            out.append(c)
+
+    for table in ("watchlist", "user_holdings"):
+        try:
+            if db.table_exists(table) and db.column_exists(table, "user_id"):
+                for r in db.query(f"SELECT DISTINCT ticker FROM {table} WHERE user_id = ?", [user_id]) or []:
+                    _add(_row(r, "ticker", 0))
+        except Exception as exc:                            # noqa: BLE001
+            logger.debug("mcp: %s unreadable: %s", table, exc)
+    svc._ensure_web_runs_table()
+    where, params = _readable_where(user_id)
+    for r in svc._fetch("SELECT DISTINCT w.ticker FROM web_runs w WHERE " + " AND ".join(where), params) or []:
+        _add(r["ticker"])
+    return out
+
+
+def get_filing_alerts(user, ticker=None, days=30) -> dict:
+    from app.backend.services import filing_watcher as fw
+    from src.data import db
+    try:
+        days = max(1, min(180, int(days if days is not None else 30)))
+    except (TypeError, ValueError):
+        days = 30
+    if ticker not in (None, ""):
+        tickers = [_canon(_validate_ticker(ticker))]
+        tickers = list(dict.fromkeys(tickers + [f.upper() for f in _forms(tickers[0])]))
+    else:
+        tickers = followed_tickers(user.id)
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).replace(tzinfo=None).isoformat(timespec="seconds")
+    events: list[dict] = []
+    if tickers:
+        fw.ensure_table()
+        for i in range(0, len(tickers), 200):
+            chunk = tickers[i:i + 200]
+            rows = db.query("SELECT event_id, ticker, source, form, title, url, filed_at, severity, direction, drivers_json, "
+                            "why, judged_by FROM filing_events WHERE material = 1 AND filed_at >= ? AND ticker IN ("
+                            + ", ".join("?" * len(chunk)) + ") ORDER BY filed_at DESC LIMIT 50", [since, *chunk]) or []
+            events.extend(fw._ev_row(r) for r in rows)
+    events.sort(key=lambda e: str(e.get("filed_at") or ""), reverse=True)
+    alerts = [{k: v for k, v in {"ticker": e.get("ticker"), "filed_at": _date(e.get("filed_at")), "source": e.get("source"),
+                                 "form": e.get("form"), "title": _text(e.get("title"), 160), "severity": e.get("severity"),
+                                 "direction": e.get("direction"), "why": _text(e.get("why"), 300),
+                                 "url": e.get("url")}.items() if v}
+              for e in events[:25]]
+    return {"days": days, "tickers_checked": len(tickers), "count": len(alerts), "alerts": alerts,
+            "note": ("Material filings judged against each company's last report; the report's figures do not reflect "
+                     "filings made after its date. " + DISCLAIMER)}
+
+
+# ── JSON-RPC dispatch ──────────────────────────────────────────────────────
+
+_TOOL_FUNCS: dict[str, Callable[..., dict]] = {
+    "search_coverage": lambda user, a: search_coverage(user, a.get("query"), a.get("limit", 20)),
+    "get_report": lambda user, a: get_report(user, a.get("ticker")),
+    "get_valuation": lambda user, a: get_valuation(user, a.get("ticker")),
+    "get_filing_alerts": lambda user, a: get_filing_alerts(user, a.get("ticker"), a.get("days", 30)),
+}
+
+
+def negotiate_version(requested) -> str:
+    return requested if requested in SUPPORTED_PROTOCOL_VERSIONS else LATEST_PROTOCOL_VERSION
+
+
+def _result(id_, result: dict) -> dict:
+    return {"jsonrpc": "2.0", "id": id_, "result": result}
+
+
+def _error(id_, code: int, message: str, data: Any = None) -> dict:
+    err: dict[str, Any] = {"code": code, "message": message}
+    if data is not None:
+        err["data"] = data
+    return {"jsonrpc": "2.0", "id": id_, "error": err}
+
+
+def _tool_result(payload: dict, is_error: bool = False) -> dict:
+    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str)
+    return {"content": [{"type": "text", "text": text}], "structuredContent": payload, "isError": is_error}
+
+
+def call_tool(user, name: str, arguments: dict, *, quota_check: Callable[[Any], Optional[str]],
+              record: Callable[[Any], None]) -> dict:
+    """Run one tool. Returns an MCP CallToolResult (tool failures come back with isError, per the spec)."""
+    refusal = quota_check(user)
+    if refusal:
+        return _tool_result({"error": refusal}, is_error=True)
+    try:
+        record(user)
+    except Exception as exc:                                # noqa: BLE001
+        logger.warning("mcp: usage record failed for user %s: %s", getattr(user, "id", None), type(exc).__name__)
+    try:
+        return _tool_result(_TOOL_FUNCS[name](user, arguments))
+    except ToolError as exc:
+        return _tool_result({"error": str(exc)}, is_error=True)
+    except Exception:                                       # noqa: BLE001
+        logger.exception("mcp: tool %s failed for user %s", name, getattr(user, "id", None))
+        return _tool_result({"error": "The research service could not answer this request. Please try again."},
+                            is_error=True)
+
+
+def handle_message(msg: Any, user, *, quota_check: Callable[[Any], Optional[str]],
+                   record: Callable[[Any], None]) -> Optional[dict]:
+    """One JSON-RPC message -> its response, or None for a notification (or a client response)."""
+    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0":
+        return _error(msg.get("id") if isinstance(msg, dict) else None, JSONRPC_INVALID_REQUEST, "Invalid Request")
+    method = msg.get("method")
+    has_id = "id" in msg
+    id_ = msg.get("id")
+    if method is None:
+        # A response from the client (we never send requests to it): nothing to answer.
+        return None if ("result" in msg or "error" in msg) else _error(id_, JSONRPC_INVALID_REQUEST, "Invalid Request")
+    if not isinstance(method, str) or (has_id and (not isinstance(id_, (str, int)) or isinstance(id_, bool))):
+        return _error(id_ if isinstance(id_, (str, int)) else None, JSONRPC_INVALID_REQUEST, "Invalid Request")
+    if not has_id:                                          # notifications/initialized, cancelled, progress ...
+        return None
+    params = msg.get("params")
+    if params is not None and not isinstance(params, dict):
+        return _error(id_, JSONRPC_INVALID_PARAMS, "params must be an object")
+    params = params or {}
+
+    if method == "initialize":
+        return _result(id_, {
+            "protocolVersion": negotiate_version(params.get("protocolVersion")),
+            "capabilities": {"tools": {"listChanged": False}},
+            "serverInfo": {"name": SERVER_NAME, "title": SERVER_TITLE, "version": SERVER_VERSION},
+            "instructions": INSTRUCTIONS,
+        })
+    if method == "ping":
+        return _result(id_, {})
+    if method == "tools/list":
+        return _result(id_, {"tools": TOOLS})
+    if method == "tools/call":
+        name = params.get("name")
+        args = params.get("arguments")
+        if name not in TOOL_NAMES:
+            return _error(id_, JSONRPC_INVALID_PARAMS, f"Unknown tool: {str(name)[:60]}")
+        if args is not None and not isinstance(args, dict):
+            return _error(id_, JSONRPC_INVALID_PARAMS, "arguments must be an object")
+        return _result(id_, call_tool(user, name, args or {}, quota_check=quota_check, record=record))
+    if method in ("resources/list", "resources/templates/list"):
+        return _result(id_, {"resources": []} if method == "resources/list" else {"resourceTemplates": []})
+    if method == "prompts/list":
+        return _result(id_, {"prompts": []})
+    return _error(id_, JSONRPC_METHOD_NOT_FOUND, f"Method not found: {method[:60]}")

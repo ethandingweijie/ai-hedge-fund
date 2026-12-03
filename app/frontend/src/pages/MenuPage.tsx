@@ -30,6 +30,7 @@ import type { RunSummary } from '@/lib/reportTypes';
 import { NAV_ITEMS, useAppNav } from '@/components/nav-config';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { LayoutModeToggle } from '@/components/LayoutModeToggle';
+import { McpConnectorCard } from '@/components/McpConnectorCard';
 import { actionTone } from '@/lib/semanticColors';
 import { useI18n } from '@/i18n';
 
@@ -251,6 +252,14 @@ export function MenuPage() {
               <LanguageToggle />
             </div>
             <Row icon={LogOut} label="Sign out" muted onClick={() => logout()} />
+          </Card>
+        </section>
+
+        {/* P3-11 (owner, 2026-12-03): personal access tokens for the MCP connector (Claude / ChatGPT). */}
+        <section>
+          <SectionLabel>Connections</SectionLabel>
+          <Card>
+            <McpConnectorCard />
           </Card>
         </section>
 

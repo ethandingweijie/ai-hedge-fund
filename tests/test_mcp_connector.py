@@ -1,0 +1,403 @@
+"""P3-11 MCP connector (owner, 2026-12-03): JSON-RPC over Streamable HTTP, personal access tokens, read-only tools,
+access control, metering and the per-token rate limit. No network: a temp sqlite archive and fixture report rows."""
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import datetime, timedelta
+from types import SimpleNamespace
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app.backend.routes import mcp as mcp_routes
+from app.backend.routes.deps import require_user
+from app.backend.services import mcp_server, mcp_tokens
+from src.data import db
+
+OWNER, OTHER = 7, 8
+
+
+# ── fixtures ───────────────────────────────────────────────────────────────
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    monkeypatch.delenv("BILLING_ENFORCED", raising=False)
+    monkeypatch.delenv("MCP_RATE_LIMIT_PER_MIN", raising=False)
+    monkeypatch.setenv("FILING_WATCH", "on")
+    monkeypatch.setenv("APP_BASE_URL", "https://app.example.test")
+    monkeypatch.setenv("RUN_ARCHIVE_PATH", str(tmp_path / "run_archive.db"))
+    db.close_all_connections()
+    from app.backend.services import billing
+    monkeypatch.setitem(billing._READY, "v", False)
+    monkeypatch.setitem(mcp_tokens._READY, "path", None)
+    mcp_server._SUMMARY_CACHE.clear()
+    mcp_tokens.reset_local_buckets()
+    users = {OWNER: SimpleNamespace(id=OWNER, role="member", email="o@x.test"),
+             OTHER: SimpleNamespace(id=OTHER, role="member", email="p@x.test")}
+    monkeypatch.setattr(mcp_tokens, "load_user", lambda uid: users.get(uid))
+    from app.backend.services import analysis_service as svc
+    svc._ensure_web_runs_table()
+    yield users
+    db.close_all_connections()
+
+
+def _payload(ticker: str, *, rating="Overweight", target=120.0, price=100.0, iv=140.0, name="Acme Corp", sotp=False):
+    dcf_leg = {"kind": "dcf", "value": 150.0, "revenue_base": 5.0e9, "fcf_margin_base": 0.2,
+               "growth_schedule": [0.2, 0.15, 0.1], "wacc": 0.09, "tgr": 0.03, "terminal_formula": "value_driver",
+               "pv_fcf_per_share": 60.0, "pv_tv_per_share": 90.0, "net_debt": -1.0e9, "shares": 1.0e8,
+               "projection_rows": [{"year_label": "Yr 1", "revenue": 6.0e9, "growth_pct": 0.2, "fcf_margin": 0.21,
+                                    "fcf": 1.26e9}]}
+    pe_leg = {"kind": "equity_multiple", "metric": "EPS (NTM)", "per_share_metric": 5.0, "multiple": 25.0,
+              "multiple_parts": {"peer_multiple": 20.0, "peer_source": "peer median pe", "growth_premium": 1.25}}
+    base = {"intrinsic_value": iv, "tv_pct": 0.6,
+            "method_iv_table": {"DCF (2-stage)": 150.0, "Forward P/E": 125.0, "EPV": 80.0},
+            "effective_weights": [{"method": "DCF (2-stage)", "value_key": "DCF (2-stage)", "bucket": "dcf", "weight": 0.6},
+                                  {"method": "Forward P/E", "value_key": "Forward P/E", "bucket": "multi", "weight": 0.4}],
+            "leg_inputs": {"DCF (2-stage)": dcf_leg, "Forward P/E": pe_leg}}
+    entry = {"base": base, "bull": {"intrinsic_value": 180.0}, "bear": {"intrinsic_value": 90.0},
+             "12m_targets": {"bear": 95.0, "base": target, "bull": 150.0}, "trading_currency": "USD",
+             "profile": "Mature SaaS", "anchor_method": "Forward P/E", "wacc": 0.09,
+             "pt_bridge": {"spot": price, "capture": 0.35}, "consensus_pt": {"consensus": 118.0, "high": 140.0},
+             "12m_pt_method": "convergence toward intrinsic value: 35% of the gap",
+             "wacc_build": {"rating": "AA", "base_breakdown": {"table": "US sector WACC", "lookup": "Tech", "table_rate": 0.095}}}
+    if sotp:
+        entry["sotp_breakdown"] = {"method": "SOTP", "reporting_currency": "USD", "sentence": "SOTP 130 = segments",
+                                   "rows": [{"name": "Cloud", "method": "EV/EBITDA", "multiple": 12.0, "value": 9.0e9,
+                                             "value_split_pct": 0.7}], "nav": 1.3e10, "per_share": 130.0, "weight": 0.3}
+    decision = {"action": "BUY", "price_target": target, "headline": f"{ticker} headline", "rationale": "Thesis text. " * 5,
+                "risks_to_rating": ["Downside risk: demand slows.", "Margin risk."],
+                "research_view": {"rating_label": rating, "price": price, "price_as_of": "2026-11-30",
+                                  "target_12m": target, "intrinsic_value": iv, "tsr_12m": 0.2,
+                                  "callout": "Rating is based on 12-month TSR.",
+                                  "coverage": {"note": "Full coverage."}}}
+    data = {"dcf_range": {ticker: entry}, "decisions": {ticker: decision}, "sector": "Tech", "profile_name": "Mature SaaS",
+            "peer_comparison": {ticker: {ticker: {"is_subject": True, "name": name}}},
+            "scenario_analysis": {ticker: {"bull": {"probability": 0.25, "assumptions": "Growth beats."},
+                                           "base": {"probability": 0.55, "assumptions": "In line."},
+                                           "bear": {"probability": 0.2, "assumptions": "Demand slows."}}},
+            "report_disclosures": {ticker: {"data_limitations": ["Narrative figures differ from reported."]}},
+            "citation_registry": [{"ref_id": 1, "source_name": "Q3 release", "url": "https://ir.example.test/q3",
+                                   "source_type": "web_search"},
+                                  {"ref_id": 2, "source_name": "dup", "url": "https://ir.example.test/q3"},
+                                  {"ref_id": 3, "source_name": "no url"}],
+            "tickers": [ticker]}
+    return {"ticker": ticker, "run_at": "", "data": data, "decisions": {ticker: decision}}
+
+
+def _insert(ticker, user_id, *, minutes_ago=10, checkpoint=False, **kw) -> str:
+    from app.backend.services import analysis_service as svc
+    run_id = str(uuid.uuid4())
+    run_at = (datetime.utcnow() - timedelta(minutes=minutes_ago)).isoformat()
+    p = {"checkpoint": "phase3"} if checkpoint else _payload(ticker, **kw)
+    svc._exec("INSERT INTO web_runs (run_id, run_at, ticker, model_name, full_result_json, is_checkpoint, user_id, "
+              "final_action, sector) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              [run_id, run_at, ticker, "qwen3.8-flash", json.dumps(p), 1 if checkpoint else 0, user_id, "BUY", "Tech"])
+    return run_id
+
+
+@pytest.fixture
+def client(env):
+    app = FastAPI()
+    app.include_router(mcp_routes.router)
+    app.include_router(mcp_routes.account_router)
+    app.add_middleware(mcp_routes.McpCorsMiddleware)
+    current = {"user": env[OWNER]}
+    app.dependency_overrides[require_user] = lambda: current["user"]
+    c = TestClient(app)
+    c.current = current
+    return c
+
+
+def _token(user_id=OWNER) -> str:
+    raw, _ = mcp_tokens.create_token(user_id, "test")
+    return raw
+
+
+def _rpc(client, token, method, params=None, id_=1, headers=None):
+    body = {"jsonrpc": "2.0", "id": id_, "method": method}
+    if params is not None:
+        body["params"] = params
+    h = {"Authorization": f"Bearer {token}", "Accept": "application/json, text/event-stream", **(headers or {})}
+    return client.post("/mcp", json=body, headers=h)
+
+
+def _call(client, token, name, args=None):
+    r = _rpc(client, token, "tools/call", {"name": name, "arguments": args or {}})
+    assert r.status_code == 200, r.text
+    res = r.json()["result"]
+    assert res["content"][0]["type"] == "text"
+    assert json.loads(res["content"][0]["text"]) == res["structuredContent"]
+    return res
+
+
+# ── handshake + schemas ────────────────────────────────────────────────────
+
+def test_initialize_negotiates_version_and_lists_tools(client):
+    tok = _token()
+    r = _rpc(client, tok, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                         "clientInfo": {"name": "test", "version": "1"}})
+    assert r.status_code == 200
+    res = r.json()["result"]
+    assert r.json()["id"] == 1 and res["protocolVersion"] == "2025-06-18"
+    assert res["capabilities"] == {"tools": {"listChanged": False}}
+    assert res["serverInfo"]["name"] and "Not investment advice" in res["instructions"]
+    # unknown version -> our latest
+    r = _rpc(client, tok, "initialize", {"protocolVersion": "1999-01-01"})
+    assert r.json()["result"]["protocolVersion"] == mcp_server.LATEST_PROTOCOL_VERSION
+    # notifications get 202 and no body
+    r = client.post("/mcp", json={"jsonrpc": "2.0", "method": "notifications/initialized"},
+                    headers={"Authorization": f"Bearer {tok}"})
+    assert r.status_code == 202 and r.content == b""
+    assert _rpc(client, tok, "ping", id_="p").json() == {"jsonrpc": "2.0", "id": "p", "result": {}}
+    tools = _rpc(client, tok, "tools/list").json()["result"]["tools"]
+    assert [t["name"] for t in tools] == ["search_coverage", "get_report", "get_valuation", "get_filing_alerts"]
+    for t in tools:
+        s = t["inputSchema"]
+        assert s["type"] == "object" and isinstance(s["properties"], dict) and t["description"]
+        assert t["annotations"]["readOnlyHint"] is True
+    assert {t["name"]: t["inputSchema"].get("required") for t in tools}["get_report"] == ["ticker"]
+
+
+def test_protocol_errors(client):
+    tok = _token()
+    assert _rpc(client, tok, "nope").json()["error"]["code"] == -32601
+    assert _rpc(client, tok, "tools/call", {"name": "delete_everything"}).json()["error"]["code"] == -32602
+    r = client.post("/mcp", content=b"{not json", headers={"Authorization": f"Bearer {tok}"})
+    assert r.status_code == 400 and r.json()["error"]["code"] == -32700
+    r = client.post("/mcp", json={"id": 1, "method": "ping"}, headers={"Authorization": f"Bearer {tok}"})
+    assert r.json()["error"]["code"] == -32600
+    r = _rpc(client, tok, "ping", headers={"MCP-Protocol-Version": "1999-01-01"})
+    assert r.status_code == 400
+    assert _rpc(client, tok, "ping", headers={"MCP-Protocol-Version": "2025-06-18"}).status_code == 200
+    batch = [{"jsonrpc": "2.0", "id": 1, "method": "ping"}, {"jsonrpc": "2.0", "method": "notifications/initialized"},
+             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}]
+    r = client.post("/mcp", json=batch, headers={"Authorization": f"Bearer {tok}"})
+    assert [m["id"] for m in r.json()] == [1, 2]
+    assert client.get("/mcp", headers={"Authorization": f"Bearer {tok}"}).status_code == 405
+
+
+def test_cors_open_on_mcp_only(client):
+    r = client.options("/mcp", headers={"Origin": "https://inspector.example.test",
+                                        "Access-Control-Request-Method": "POST",
+                                        "Access-Control-Request-Headers": "authorization, content-type"})
+    assert r.status_code == 204 and r.headers["access-control-allow-origin"] == "*"
+    assert "Authorization" in r.headers["access-control-allow-headers"]
+    r = _rpc(client, _token(), "ping", headers={"Origin": "https://inspector.example.test"})
+    assert r.headers["access-control-allow-origin"] == "*"
+    assert "access-control-allow-credentials" not in r.headers
+
+
+# ── auth + tokens ──────────────────────────────────────────────────────────
+
+def test_bad_tokens_are_401(client):
+    for h in ({}, {"Authorization": "Bearer nope"}, {"Authorization": "Bearer ahfmcp_" + "x" * 43},
+              {"Authorization": "Basic abc"}):
+        r = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}, headers=h)
+        assert r.status_code == 401 and "Bearer" in r.headers["www-authenticate"]
+
+
+def test_token_lifecycle_hash_only_and_revoke(client):
+    r = client.post("/account/mcp-tokens", json={"name": "Claude\x00 desktop"})
+    assert r.status_code == 200
+    raw = r.json()["token"]
+    info = r.json()["token_info"]
+    assert raw.startswith("ahfmcp_") and len(raw) >= 40 and info["name"] == "Claude desktop"
+    assert raw.startswith(info["prefix"]) and len(info["prefix"]) < 15
+    stored = db.query("SELECT token_hash, prefix FROM mcp_tokens")
+    assert len(stored) == 1 and stored[0]["token_hash"] == mcp_tokens.hash_token(raw)
+    assert raw not in json.dumps([dict(x) for x in stored])                  # never stored in clear
+    listed = client.get("/account/mcp-tokens").json()
+    assert [t["id"] for t in listed["tokens"]] == [info["id"]] and "token" not in listed["tokens"][0]
+    assert listed["usage"]["limit"] == 300 and listed["usage"]["calls"] == 0
+    assert _rpc(client, raw, "ping").status_code == 200
+    assert db.query_one("SELECT last_used_at FROM mcp_tokens")["last_used_at"]
+    # another user cannot revoke it
+    client.current["user"] = SimpleNamespace(id=OTHER, role="member")
+    assert client.delete(f"/account/mcp-tokens/{info['id']}").status_code == 404
+    client.current["user"] = SimpleNamespace(id=OWNER, role="member")
+    assert client.delete(f"/account/mcp-tokens/{info['id']}").status_code == 200
+    assert _rpc(client, raw, "ping").status_code == 401
+    assert client.get("/account/mcp-tokens").json()["tokens"] == []
+
+
+def test_token_cap_and_inactive_owner(client, env, monkeypatch):
+    for _ in range(mcp_tokens.MAX_ACTIVE_TOKENS):
+        mcp_tokens.create_token(OWNER, "t")
+    assert client.post("/account/mcp-tokens", json={}).status_code == 409
+    tok = _token(OTHER)
+    monkeypatch.setattr(mcp_tokens, "load_user", lambda uid: None)            # deleted / deactivated account
+    assert _rpc(client, tok, "ping").status_code == 401
+
+
+# ── tools ──────────────────────────────────────────────────────────────────
+
+def test_search_coverage_scopes_to_own_and_system(client):
+    _insert("AAPL", None, minutes_ago=30, name="Apple Inc.", target=250.0)
+    _insert("AAPL", None, minutes_ago=5, name="Apple Inc.", target=260.0)          # newer wins
+    _insert("MSFT", OWNER, name="Microsoft")
+    _insert("NVDA", OTHER, name="Nvidia")                                           # someone else's: hidden
+    _insert("TSLA", None, checkpoint=True)                                          # checkpoint: hidden
+    res = _call(client, _token(), "search_coverage")
+    sc = res["structuredContent"]
+    assert {r["ticker"] for r in sc["results"]} == {"AAPL", "MSFT"}
+    aapl = next(r for r in sc["results"] if r["ticker"] == "AAPL")
+    assert aapl["target_12m"] == 260.0 and aapl["rating"] == "Overweight" and aapl["name"] == "Apple Inc."
+    assert aapl["currency"] == "USD" and aapl["source"] == "published"
+    assert aapl["report_url"].startswith("https://app.example.test/#/report/")
+    assert next(r for r in sc["results"] if r["ticker"] == "MSFT")["source"] == "own"
+    q = _call(client, _token(), "search_coverage", {"query": "micro"})["structuredContent"]
+    assert [r["ticker"] for r in q["results"]] == ["MSFT"]
+
+
+def test_get_report_summary_and_access_control(client):
+    sys_run = _insert("AAPL", None, name="Apple Inc.")
+    _insert("NVDA", OTHER)
+    tok = _token()
+    res = _call(client, tok, "get_report", {"ticker": "aapl"})
+    assert res["isError"] is False
+    r = res["structuredContent"]
+    assert r["ticker"] == "AAPL" and r["name"] == "Apple Inc." and r["run_id"] == sys_run
+    assert r["rating"] == "Overweight" and r["target_12m"] == 120.0 and r["intrinsic_value"] == 140.0
+    assert r["price_at_report"] == 100.0 and r["upside_to_target_pct"] == 20.0 and r["currency"] == "USD"
+    assert r["valuation_methods"] == [{"method": "DCF (2-stage)", "weight": 0.6, "value": 150.0},
+                                      {"method": "Forward P/E", "weight": 0.4, "value": 125.0}]
+    assert r["scenarios"]["bear"] == {"intrinsic_value": 90.0, "target_12m": 95.0, "probability": 0.2,
+                                      "assumptions": "Demand slows."}
+    assert r["key_risks"][0].startswith("Downside risk") and r["data_limitations"]
+    assert r["sources"] == [{"id": 1, "title": "Q3 release", "url": "https://ir.example.test/q3", "type": "web_search"}]
+    assert r["report_url"] == f"https://app.example.test/#/report/{sys_run}" and "Not investment advice" in r["disclaimer"]
+    # another user's private report is invisible, even by exact ticker
+    denied = _call(client, tok, "get_report", {"ticker": "NVDA"})
+    assert denied["isError"] is True and "No report" in denied["structuredContent"]["error"]
+    assert _call(client, _token(OTHER), "get_report", {"ticker": "NVDA"})["isError"] is False
+    bad = _call(client, tok, "get_report", {"ticker": "../../etc"})
+    assert bad["isError"] is True
+
+
+def test_own_private_report_preferred_when_newer(client):
+    _insert("AAPL", None, minutes_ago=60, target=100.0)
+    own = _insert("AAPL", OWNER, minutes_ago=5, target=111.0)
+    r = _call(client, _token(), "get_report", {"ticker": "AAPL"})["structuredContent"]
+    assert r["run_id"] == own and r["source"] == "own" and r["target_12m"] == 111.0
+    other = _call(client, _token(OTHER), "get_report", {"ticker": "AAPL"})["structuredContent"]
+    assert other["target_12m"] == 100.0 and other["source"] == "published"
+
+
+def test_review_hold_withholds_numbers(client):
+    from app.backend.services import review_holds
+    _insert("AAPL", None)
+    review_holds.place("AAPL", "Restating segment data.")
+    r = _call(client, _token(), "get_report", {"ticker": "AAPL"})["structuredContent"]
+    assert r["rating"] == "Under Review" and r["under_review"] is True
+    assert "target_12m" not in r and "intrinsic_value" not in r and "scenarios" not in r
+    v = _call(client, _token(), "get_valuation", {"ticker": "AAPL"})["structuredContent"]
+    assert v["under_review"] is True and "legs" not in v
+    s = _call(client, _token(), "search_coverage")["structuredContent"]["results"][0]
+    assert s["rating"] == "Under Review" and "target_12m" not in s
+
+
+def test_get_valuation_detail(client):
+    _insert("Z74.SI", None, sotp=True)
+    v = _call(client, _token(), "get_valuation", {"ticker": "Z74.SI"})["structuredContent"]
+    assert [l["method"] for l in v["legs"]] == ["DCF (2-stage)", "Forward P/E"]
+    pe = v["legs"][1]
+    assert pe["multiple"] == 25.0 and pe["multiple_derivation"]["peer_multiple"] == 20.0 and pe["weight"] == 0.4
+    assert v["cross_checks"] == [{"method": "EPV", "value": 80.0}]
+    d = v["dcf"]
+    assert d["wacc_pct"] == 9.0 and d["terminal_growth_pct"] == 3.0 and d["growth_path_pct"] == [20.0, 15.0, 10.0]
+    assert d["terminal_value_share_pct"] == 60.0 and d["projection"][0]["revenue"] == 6.0e9
+    assert v["sotp"]["segments"][0] == {"segment": "Cloud", "method": "EV/EBITDA", "multiple": 12.0, "value": 9.0e9,
+                                        "share_pct": 70.0}
+    assert v["scenarios"]["bull"]["target_12m"] == 150.0 and v["capture"] == 0.35
+    assert len(json.dumps(v)) < 6000                                                 # compact
+
+
+def test_get_filing_alerts(client):
+    from app.backend.services import filing_watcher as fw
+    fw.ensure_table()
+    now = datetime.utcnow()
+
+    def ev(eid, ticker, material, days_ago):
+        db.execute("INSERT INTO filing_events (event_id, ticker, source, form, title, url, filed_at, signal, material, "
+                   "severity, direction, drivers_json, why, judged_by, created_at) VALUES "
+                   "(?, ?, 'sec', '8-K', 'Results', 'https://sec.example.test/x', ?, 'judged', ?, 'high', 'negative', "
+                   "'[]', 'Guidance cut.', 'model', ?)",
+                   [eid, ticker, (now - timedelta(days=days_ago)).isoformat(timespec="seconds"), material,
+                    now.isoformat(timespec="seconds")])
+
+    ev("e1", "AAPL", 1, 2)
+    ev("e2", "AAPL", 0, 1)            # routine: not an alert
+    ev("e3", "AAPL", 1, 90)           # outside 30 days
+    ev("e4", "NVDA", 1, 1)            # not followed by the owner
+    _insert("AAPL", None)
+    _insert("NVDA", OTHER)
+    a = _call(client, _token(), "get_filing_alerts")["structuredContent"]
+    assert [x["ticker"] for x in a["alerts"]] == ["AAPL"] and a["alerts"][0]["why"] == "Guidance cut."
+    assert a["alerts"][0]["url"] == "https://sec.example.test/x"
+    a = _call(client, _token(), "get_filing_alerts", {"ticker": "AAPL", "days": 120})["structuredContent"]
+    assert a["count"] == 2
+    # the report carries filings made after it
+    r = _call(client, _token(), "get_report", {"ticker": "AAPL"})["structuredContent"]
+    assert r.get("filings_since_report") is None or all(f["url"] for f in r["filings_since_report"])
+
+
+# ── metering + rate limit ──────────────────────────────────────────────────
+
+def test_usage_counted_and_enforced_only_when_billing_on(client, monkeypatch):
+    _insert("AAPL", None)
+    tok = _token()
+    _call(client, tok, "search_coverage")
+    _rpc(client, tok, "tools/list")                                                 # not metered
+    _call(client, tok, "get_report", {"ticker": "AAPL"})
+    assert mcp_tokens.calls_this_month(OWNER) == 2
+    from app.backend.services import billing
+    monkeypatch.setitem(billing.PLANS["free"], "mcp_calls_monthly", 2)
+    assert _call(client, tok, "search_coverage")["isError"] is False                 # shadow mode: never blocks
+    monkeypatch.setenv("BILLING_ENFORCED", "true")
+    res = _call(client, tok, "search_coverage")
+    assert res["isError"] is True and "limit reached" in res["structuredContent"]["error"]
+    assert billing.mcp_call_limit("professional") is None and billing.mcp_call_limit("starter") is None
+
+
+def test_rate_limit_per_token(client, monkeypatch):
+    monkeypatch.setenv("MCP_RATE_LIMIT_PER_MIN", "3")
+    monkeypatch.setattr(mcp_tokens, "time", SimpleNamespace(time=lambda: 1_000_020.0))   # no minute rollover mid-test
+    a, b = _token(), _token()
+    codes = [_rpc(client, a, "ping").status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429]
+    r = _rpc(client, a, "ping")
+    assert r.status_code == 429 and int(r.headers["retry-after"]) >= 1
+    assert _rpc(client, b, "ping").status_code == 200                              # per token, not per user
+
+
+def test_local_bucket_resets_each_minute():
+    mcp_tokens.reset_local_buckets()
+    assert mcp_tokens._local_hit(99, 1, now=120.0)[0] is True
+    assert mcp_tokens._local_hit(99, 1, now=150.0)[0] is False
+    assert mcp_tokens._local_hit(99, 1, now=181.0)[0] is True
+
+
+def test_mcp_path_is_public_in_auth_gate_but_token_routes_are_not():
+    from app.backend.auth_gate import _is_public
+    assert _is_public("/mcp") and not _is_public("/account/mcp-tokens")
+
+
+def test_full_app_gate_and_cors_order(env, monkeypatch):
+    """Through the real app: the auth gate lets /mcp through to its own token check, the /mcp preflight is answered
+    for any origin, and the token routes still need a session."""
+    monkeypatch.setenv("AUTH_ENFORCED", "false")              # import-time config check only
+    import app.backend.main as main
+    monkeypatch.setenv("AUTH_ENFORCED", "true")
+    c = TestClient(main.app)
+    r = c.options("/mcp", headers={"Origin": "https://claude.ai", "Access-Control-Request-Method": "POST"})
+    assert r.status_code == 204 and r.headers["access-control-allow-origin"] == "*"
+    r = c.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"})
+    assert r.status_code == 401 and r.json()["error"]["code"] == -32001          # our check, not the gate's
+    tok = _token()
+    r = c.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}, headers={"Authorization": f"Bearer {tok}"})
+    assert r.status_code == 200 and r.json()["result"] == {}
+    assert c.get("/account/mcp-tokens", headers={"Authorization": f"Bearer {tok}"}).status_code == 401

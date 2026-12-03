@@ -52,18 +52,21 @@ PLANS: dict[str, dict[str, Any]] = {
         "credits": 3, "credit_period": "month",
         "watchlist_limit": 5, "history_months": 1,
         "pdf_export": False, "excel_export": False, "addon": None,
+        "mcp_calls_monthly": 300,
     },
     "starter": {
         "name": "Starter", "price_monthly": 29,
         "credits": 15, "credit_period": "month",
         "watchlist_limit": 30, "history_months": 12,
         "pdf_export": True, "excel_export": False, "addon": {"credits": 10, "price": 12},
+        "mcp_calls_monthly": UNLIMITED,
     },
     "professional": {
         "name": "Professional", "price_monthly": 79,
         "credits": 50, "credit_period": "month",
         "watchlist_limit": UNLIMITED, "history_months": UNLIMITED,
         "pdf_export": True, "excel_export": True, "addon": {"credits": 25, "price": 25},
+        "mcp_calls_monthly": UNLIMITED,
     },
 }
 PLAN_ORDER = ("free", "starter", "professional")
@@ -83,6 +86,13 @@ CREDIT_COSTS = {"covered": 1, "new": 2, "limited": 1, "premium": 4}
 #: Item 3 (owner, 2026-11-28): analyses one account may run at once, by plan -- the per-user half of fair queueing
 #: (the global cap lives in services/admission.py). Admins: unlimited.
 CONCURRENT_BY_PLAN = {"free": 1, "starter": 2, "professional": 3}
+
+
+def mcp_call_limit(plan: str) -> Optional[int]:
+    """MCP connector tool calls a month for the plan (P3-11, owner 2026-12-03: Free 300 like Baseline, paid unlimited).
+    None = unlimited. Enforced only under BILLING_ENFORCED (services/mcp_tokens.quota_message)."""
+    n = PLANS.get(plan, PLANS["free"]).get("mcp_calls_monthly", 300)
+    return None if n == UNLIMITED else int(n)
 
 
 def concurrent_limit(user) -> Optional[int]:
