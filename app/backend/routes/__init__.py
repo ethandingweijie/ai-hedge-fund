@@ -22,6 +22,7 @@ from app.backend.routes.owner import router as owner_router
 from app.backend.routes.model_accuracy import router as model_accuracy_router
 from app.backend.routes.billing import router as billing_router
 from app.backend.routes.market import router as market_router
+from app.backend.routes.price_moves import router as price_moves_router
 
 # Main API router
 api_router = APIRouter()
@@ -49,3 +50,4 @@ api_router.include_router(owner_router, prefix="/owner", tags=["owner"])
 api_router.include_router(model_accuracy_router)
 api_router.include_router(billing_router)
 api_router.include_router(market_router)
+api_router.include_router(price_moves_router)
