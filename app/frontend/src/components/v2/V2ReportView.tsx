@@ -77,7 +77,7 @@ import { NewsPanel } from '@/components/report/NewsPanel';
 import { useIsResearchPhase, useProgressDerived } from '@/hooks/useProgressDerived';
 // MobileChartStrip / MobileKeyStats replaced with v2-native components below
 
-import { Delta, BRAND } from '@/components/v2/shared';
+import { BRAND } from '@/components/v2/shared';
 import { actionTone, gradeTone } from '@/lib/semanticColors';
 import { RationaleBlock } from '@/components/report/shared/RationaleBlock';
 import { ResearchRatingBlock, TargetPill } from '@/components/report/shared/ResearchRatingBlock';
@@ -144,7 +144,6 @@ export function V2ReportView({
   const { t: tr } = useI18n();
   const [tab, setTab] = useState<TabId>('summary');
   const [livePrice, setLivePrice] = useState<number | null>(null);
-  const [priceChangePct, setPriceChangePct] = useState<number | null>(null);
   const [stockMetrics, setStockMetrics] = useState<Record<string, number | undefined> | null>(null);
   const [companyName, setCompanyName] = useState<string>('');
 
@@ -199,9 +198,7 @@ export function V2ReportView({
         const history = d?.history ?? [];
         if (history.length > 0) {
           const latest = history[history.length - 1].close;
-          const first = history[0].close;
           setLivePrice(latest);
-          if (first > 0) setPriceChangePct(((latest - first) / first) * 100);
         }
         setStockMetrics((d?.metrics as Record<string, number | undefined>) ?? null);
       })
@@ -231,14 +228,11 @@ export function V2ReportView({
               <span className="text-[22px] font-bold tracking-tight text-foreground leading-none" style={{ letterSpacing: '-0.02em' }}>
                 {ticker || '—'}
               </span>
-              {livePrice != null && (
+              {/* Owner, 2026-12-04: Summary's chart already shows the price and its change for the chosen
+                  period, so the header repeats neither there; other tabs keep the price for reference. */}
+              {livePrice != null && tab !== 'summary' && (
                 <span className="text-[15px] font-semibold tabular-nums text-foreground/80 leading-none">
                   {currencySymbol(ticker)}{livePrice.toFixed(2)}
-                </span>
-              )}
-              {priceChangePct != null && (
-                <span className="text-[13px] leading-none" title="Change over the past year">
-                  <Delta v={priceChangePct} /> <span className="text-muted-foreground">1Y</span>
                 </span>
               )}
             </div>
