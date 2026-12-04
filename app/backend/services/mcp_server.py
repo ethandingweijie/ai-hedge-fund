@@ -198,9 +198,15 @@ def report_url(run_id: str) -> str:
 
 def _validate_ticker(t) -> str:
     from app.backend.request_guards import is_valid_ticker_input
-    if not isinstance(t, str) or not is_valid_ticker_input(t.strip()):
+    if not isinstance(t, str) or not t.strip():
         raise ToolError("ticker must be a listed symbol such as AAPL, 0700.HK or D05.SI")
-    return t.strip().upper()
+    t = t.strip()
+    if is_valid_ticker_input(t):
+        return t.upper()
+    # A short company name (letters, digits, spaces, CJK) is resolved by search; anything else is refused.
+    if len(t) <= 40 and re.fullmatch(r"[\w .&'\-\u3040-\u30ff\u3400-\u9fff]+", t):
+        return t
+    raise ToolError("ticker must be a listed symbol such as AAPL, 0700.HK or D05.SI, or a company name")
 
 
 def _forms(ticker: str) -> list[str]:
@@ -250,11 +256,82 @@ def latest_readable_run(ticker: str, user_id: int) -> Optional[dict]:
     return {"run_id": row["run_id"], "run_at": row["run_at"], "ticker": row["ticker"], "user_id": row["user_id"]}
 
 
-def _load_report(ticker: str, user_id: int) -> tuple[dict, dict]:
-    from app.backend.services import analysis_service as svc
+# US listings (ADRs) whose report is on the Hong Kong line (owner, 2026-12-04): BABA -> 09988.HK etc.
+ADR_TO_HK = {"BABA": "09988.HK", "JD": "09618.HK", "BIDU": "09888.HK", "NTES": "09999.HK", "BILI": "09626.HK",
+             "NIO": "09866.HK", "LI": "02015.HK", "XPEV": "09868.HK", "TME": "01698.HK", "TCEHY": "00700.HK",
+             "TCTZF": "00700.HK", "MPNGY": "03690.HK", "XIACY": "01810.HK", "BYDDY": "01211.HK", "PNGAY": "02318.HK",
+             "TCOM": "09961.HK", "YUMC": "09987.HK", "ZTO": "02057.HK", "BEKE": "02423.HK", "HTHT": "01179.HK",
+             "WB": "09898.HK", "PONY": "02026.HK", "KC": "03896.HK"}
+
+# Chinese names for search (owner, 2026-12-04): users type 腾讯, not 00700.HK. Simplified and common short forms.
+ZH_NAMES = {"00700.HK": "腾讯控股 腾讯", "09988.HK": "阿里巴巴 阿里", "09618.HK": "京东集团 京东", "09888.HK": "百度集团 百度",
+            "09999.HK": "网易", "09626.HK": "哔哩哔哩 B站", "09866.HK": "蔚来", "02015.HK": "理想汽车 理想",
+            "09868.HK": "小鹏汽车 小鹏", "01698.HK": "腾讯音乐", "03690.HK": "美团", "01810.HK": "小米集团 小米",
+            "01211.HK": "比亚迪", "02318.HK": "中国平安 平安", "02026.HK": "小马智行", "PDD": "拼多多 PDD控股",
+            "LKNCY": "瑞幸咖啡 瑞幸", "FUTU": "富途控股 富途", "JKS": "晶科能源 晶科", "00005.HK": "汇丰控股 汇丰",
+            "00388.HK": "香港交易所 港交所", "01299.HK": "友邦保险 友邦", "00941.HK": "中国移动", "00939.HK": "建设银行",
+            "01398.HK": "工商银行", "03988.HK": "中国银行", "09961.HK": "携程", "D05.SI": "星展银行", "U11.SI": "大华银行",
+            "O39.SI": "华侨银行", "Z74.SI": "新加坡电信", "7203.T": "丰田汽车 丰田", "8031.T": "三井物产",
+            "285A.T": "铠侠", "AAPL": "苹果", "MSFT": "微软", "NVDA": "英伟达", "TSLA": "特斯拉", "GOOGL": "谷歌 字母表",
+            "AMZN": "亚马逊", "META": "Meta 脸书", "AMD": "超威半导体 超微", "INTC": "英特尔", "MU": "美光",
+            "AVGO": "博通", "LLY": "礼来", "V": "维萨"}
+
+
+def _bare_code_forms(t: str) -> list[str]:
+    """A bare exchange code can be any market: 8031 is Mitsui on Tokyo, 700 is Tencent in Hong Kong."""
+    if not t.isdigit():
+        return []
+    forms = [f"{t.zfill(5)}.HK", f"{t}.T"]
+    if len(t) == 6:
+        forms += [f"{t}.KS", f"{t}.KQ", f"{t}.SS", f"{t}.SZ"]
+    return forms
+
+
+def _candidates(ticker: str, user_id: int) -> list[dict]:
+    """Readable reports a ticker-ish input could mean, best first: exact, US->HK listing, bare code, name."""
     meta = latest_readable_run(ticker, user_id)
-    if not meta:
-        raise ToolError(f"No report on {ticker} is available to you. Use search_coverage to see covered companies.")
+    if meta:
+        return [meta]
+    alt = ADR_TO_HK.get(ticker.upper())
+    if alt:
+        meta = latest_readable_run(alt, user_id)
+        if meta:
+            return [{**meta, "resolved_note": f"{ticker.upper()} is covered on its Hong Kong listing {alt}."}]
+    for f in _bare_code_forms(ticker):
+        meta = latest_readable_run(f, user_id)
+        if meta:
+            return [{**meta, "resolved_note": f"{ticker} read as {meta['ticker']}."}]
+    return []
+
+
+def _not_found(ticker: str, user) -> ToolError:
+    sugg = []
+    if user is not None:
+        try:
+            sugg = [f"{r['ticker']} ({r.get('name') or r['ticker']})"
+                    for r in search_coverage(user, ticker, 5).get("results", [])]
+        except Exception:                                   # noqa: BLE001
+            sugg = []
+    if sugg:
+        return ToolError(f"No report under the ticker {ticker}. Did you mean: " + "; ".join(sugg)
+                         + "? Call again with one of these tickers.")
+    return ToolError(f"No report on {ticker} is available to you. Use search_coverage to see covered companies; a "
+                     f"company we have not covered needs an analysis run in the app.")
+
+
+def _load_report(ticker: str, user_id: int, user=None) -> tuple[dict, dict]:
+    from app.backend.services import analysis_service as svc
+    cands = _candidates(ticker, user_id)
+    if not cands and user is not None:
+        # A company name ("Tencent", "腾讯"): resolve only when exactly one covered company matches.
+        hits = search_coverage(user, ticker, 5).get("results", [])
+        if len(hits) == 1:
+            meta = latest_readable_run(hits[0]["ticker"], user_id)
+            if meta:
+                cands = [{**meta, "resolved_note": f"'{ticker}' read as {meta['ticker']} ({hits[0].get('name')})."}]
+    if not cands:
+        raise _not_found(ticker, user)
+    meta = cands[0]
     payload = svc.get_run_result(meta["run_id"], user_id=user_id)
     if not payload:                      # access re-checked by get_run_result itself
         raise ToolError(f"No report on {ticker} is available to you.")
@@ -269,6 +346,24 @@ def _pick(payload: dict, ticker: str) -> tuple[str, dict, dict, dict]:
     cands = [payload.get("ticker"), ticker, _canon(ticker)] + list(decisions.keys())
     key = next((c for c in cands if c and (c in decisions or c in dr)), None) or (payload.get("ticker") or ticker)
     return key, _d(decisions.get(key)), _d(dr.get(key)), data
+
+
+def _split_rating(label) -> tuple[Optional[str], Optional[str]]:
+    """("Unrated", reason) / ("Withheld", reason) for unrated labels, else (label, None)."""
+    if not label:
+        return None, None
+    s = str(label).strip()
+    low = s.lower()
+    if low.startswith("valuation withheld"):
+        return "Withheld", (s[len("valuation withheld"):].lstrip(" :—-").strip() or None)
+    if low.startswith("unrated"):
+        return "Unrated", (s[len("unrated"):].lstrip(" :—-").strip() or None)
+    return s, None
+
+
+def _is_unrated(entry: dict, rv: dict) -> bool:
+    return (_d(entry.get("rating_state")).get("state") == "unrated" or str(rv.get("research_rating") or "").upper()
+            == "UNRATED" or _split_rating(rv.get("rating_label"))[0] in ("Unrated", "Withheld"))
 
 
 def _company_name(data: dict, key: str) -> Optional[str]:
@@ -377,7 +472,8 @@ def search_coverage(user, query: Optional[str] = None, limit: int = 20) -> dict:
     if q:
         def _hit(t):
             r = latest[t]
-            hay = " ".join(str(x or "") for x in (t, _name(t), r["sector"], r["profile_name"])).lower()
+            hay = " ".join(str(x or "") for x in (t, _name(t), r["sector"], r["profile_name"], ZH_NAMES.get(t),
+                                                  " ".join(k for k, v in ADR_TO_HK.items() if v == t))).lower()
             return q in hay
         tickers = [t for t in tickers if _hit(t)]
     total = len(tickers)
@@ -386,8 +482,12 @@ def search_coverage(user, query: Optional[str] = None, limit: int = 20) -> dict:
         r = latest[t]
         s = summaries.get(r["run_id"]) or {}
         rating = s.get("rv_rating") or s.get("dec_rating") or (str(r["final_action"]).title() if r["final_action"] else None)
+        rating, reason = _split_rating(rating)
         target = s.get("rv_target") if s.get("rv_target") is not None else s.get("dec_target")
+        if reason is not None or rating in ("Unrated", "Withheld"):
+            target = None
         item = {"ticker": t, "name": _name(t), "report_date": _date(r["run_at"]), "rating": rating,
+                "rating_reason": _text(reason, 200),
                 "target_12m": _num(target), "price_at_report": _num(s.get("price")), "currency": s.get("currency"),
                 "sector": r["sector"] or None, "report_url": report_url(r["run_id"]),
                 "source": "own" if r["user_id"] is not None else "published"}
@@ -428,13 +528,14 @@ def _sources(data: dict, cap: int = 12) -> list[dict]:
     return out
 
 
-def _scenarios(entry: dict, data: dict, key: str) -> dict:
+def _scenarios(entry: dict, data: dict, key: str, values: bool = True) -> dict:
     sa = _d(_d(data.get("scenario_analysis")).get(key))
     t12 = _d(entry.get("12m_targets"))
     out = {}
     for sc in ("bull", "base", "bear"):
         e, s = _d(entry.get(sc)), _d(sa.get(sc))
-        item = {"intrinsic_value": _num(e.get("intrinsic_value")), "target_12m": _num(t12.get(sc)),
+        item = {"intrinsic_value": _num(e.get("intrinsic_value")) if values else None,
+                "target_12m": _num(t12.get(sc)) if values else None,
                 "probability": _num(s.get("probability")), "assumptions": _text(s.get("assumptions"), 300)}
         item = {k: v for k, v in item.items() if v is not None}
         if item:
@@ -442,7 +543,7 @@ def _scenarios(entry: dict, data: dict, key: str) -> dict:
     return out
 
 
-def _methods(entry: dict) -> list[dict]:
+def _methods(entry: dict, values: bool = True) -> list[dict]:
     base = _d(entry.get("base"))
     table = _d(base.get("method_iv_table"))
     out = []
@@ -451,23 +552,33 @@ def _methods(entry: dict) -> list[dict]:
         if not isinstance(w, dict):
             continue
         m = w.get("method")
-        val = table.get(w.get("value_key") or m)
-        out.append({k: v for k, v in {"method": m, "weight": _num(w.get("weight"), 3), "value": _num(val)}.items()
-                    if v is not None})
+        wt = _num(w.get("weight"), 3)
+        if not wt:                                          # a zero-weight method does not feed the answer
+            continue
+        val = table.get(w.get("value_key") or m) if values else None
+        out.append({k: v for k, v in {"method": m, "weight": wt, "value": _num(val)}.items() if v is not None})
     return out
 
 
 def get_report(user, ticker) -> dict:
     t = _validate_ticker(ticker)
-    meta, payload = _load_report(t, user.id)
-    key, dec, entry, data = _pick(payload, t)
+    meta, payload = _load_report(t, user.id, user)
+    key, dec, entry, data = _pick(payload, meta.get("ticker") or t)
     rv = _d(dec.get("research_view"))
-    disc = _d(_d(data.get("report_disclosures")).get(key))
     under_review = bool(rv.get("under_review")) or _d(entry.get("rating_state")).get("code") == "owner_review_hold"
+    unrated = _is_unrated(entry, rv) and not under_review      # a review hold has its own wording
+    rating, rating_reason = _split_rating(rv.get("rating_label") or dec.get("rating_label") or dec.get("action"))
+    if unrated and rating not in ("Unrated", "Withheld"):
+        rating = "Unrated"
+    rs = _d(entry.get("rating_state"))
+    if unrated and not rating_reason:
+        rating_reason = rs.get("reason")
+    disc = _d(_d(data.get("report_disclosures")).get(key))
     price = rv.get("price") if rv.get("price") is not None else _d(entry.get("pt_bridge")).get("spot")
     target = rv.get("target_12m") if "target_12m" in rv else dec.get("price_target")
     iv = rv.get("intrinsic_value") if "intrinsic_value" in rv else _d(entry.get("base")).get("intrinsic_value")
-    upside = (float(target) / float(price) - 1) if (target and price and not under_review) else None
+    hide = under_review or unrated
+    upside = (float(target) / float(price) - 1) if (target and price and not hide) else None
     from src.utils.report_disclosures import is_corrected_divergence
     limitations = [_text(x, 240) for x in _l(disc.get("data_limitations"))
                    + [r for r in _l(data.get("research_degraded_reasons")) if not is_corrected_divergence(r)]]
@@ -483,24 +594,28 @@ def get_report(user, ticker) -> dict:
         "report_url": report_url(meta["run_id"]),
         "run_id": meta["run_id"],
         "source": "own" if meta["user_id"] is not None else "published",
-        "rating": rv.get("rating_label") or dec.get("rating_label") or dec.get("action"),
+        "rating": rating,
+        "rating_reason": _text(rating_reason, 300),
         "under_review": under_review or None,
+        "resolved_from": meta.get("resolved_note"),
         "review_note": _text(rv.get("callout"), 300) if under_review else None,
         "currency": entry.get("trading_currency"),
         "price_at_report": _num(price),
         "price_as_of": rv.get("price_as_of"),
-        "target_12m": None if under_review else _num(target),
-        "intrinsic_value": None if under_review else _num(iv),
+        "target_12m": None if hide else _num(target),
+        "intrinsic_value": None if hide else _num(iv),
         "upside_to_target_pct": _pct(upside),
-        "total_return_12m_pct": None if under_review else _pct(rv.get("tsr_12m")),
-        "rating_basis": None if under_review else _text(rv.get("callout"), 300),
+        "total_return_12m_pct": None if hide else _pct(rv.get("tsr_12m")),
+        "rating_basis": None if (under_review or unrated) else _text(rv.get("callout"), 300),
         "headline": _text(dec.get("headline"), 200),
         "thesis": _text(dec.get("rationale") or dec.get("reasoning"), 900),
         "profile": entry.get("profile") or data.get("profile_name"),
         "sector": data.get("sector"),
         "anchor_method": entry.get("anchor_method"),
-        "valuation_methods": None if under_review else _methods(entry),
-        "scenarios": None if under_review else _scenarios(entry, data, key),
+        "valuation_methods": None if under_review else _methods(entry, values=not unrated),
+        "scenarios": None if under_review else _scenarios(entry, data, key, values=not unrated),
+        "unpublished_note": ("No intrinsic value, target or method values are published for this report; the methods "
+                             "and scenario assumptions are listed for context only.") if unrated else None,
         "consensus_target": _num(cons.get("consensus") or cons.get("median")),
         "key_risks": [_text(x, 300) for x in _l(dec.get("risks_to_rating"))[:6]],
         "data_limitations": [x for x in limitations if x][:6],
@@ -517,6 +632,37 @@ def get_report(user, ticker) -> dict:
 _LEG_KEYS = ("kind", "metric", "basis", "target_yield", "capitalisation_rate", "consensus_value")
 
 
+def _peer_list(v) -> Optional[list]:
+    """members_used-style peer lists (list of dicts, or a str() of one from older runs) as clean rows."""
+    if isinstance(v, str) and v.lstrip().startswith("[{"):
+        import ast
+        try:
+            v = ast.literal_eval(v)
+        except (ValueError, SyntaxError):
+            return None
+    if not isinstance(v, list) or not v or not all(isinstance(x, dict) for x in v):
+        return None
+    rows = []
+    for x in v[:15]:
+        r = {"symbol": x.get("symbol") or x.get("ticker"), "name": _text(x.get("name"), 60),
+             "value": _num(x.get("value"), 2)}
+        rows.append({k: val for k, val in r.items() if val is not None})
+    return rows
+
+
+def _deriv_value(v):
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)):
+        return _num(v, 3)
+    peers = _peer_list(v)
+    if peers is not None:
+        return peers
+    if isinstance(v, (list, dict)):
+        return None
+    return _text(v, 140)
+
+
 def _leg(name: str, li: dict, weight, value) -> dict:
     out: dict[str, Any] = {"method": name, "weight": _num(weight, 3), "value": _num(value)}
     for k in _LEG_KEYS:
@@ -530,8 +676,7 @@ def _leg(name: str, li: dict, weight, value) -> dict:
         out["multiple"] = _num(li.get("multiple"))
     parts = _d(li.get("multiple_parts"))
     if parts:
-        out["multiple_derivation"] = {k: (_num(v, 3) if isinstance(v, (int, float)) and not isinstance(v, bool)
-                                          else _text(v, 140)) for k, v in parts.items() if v is not None}
+        out["multiple_derivation"] = {k: _deriv_value(v) for k, v in parts.items() if v is not None}
     return {k: v for k, v in out.items() if v is not None}
 
 
@@ -597,16 +742,36 @@ def _sotp(entry: dict) -> Optional[dict]:
 
 def get_valuation(user, ticker) -> dict:
     t = _validate_ticker(ticker)
-    meta, payload = _load_report(t, user.id)
-    key, dec, entry, data = _pick(payload, t)
+    meta, payload = _load_report(t, user.id, user)
+    key, dec, entry, data = _pick(payload, meta.get("ticker") or t)
     rv = _d(dec.get("research_view"))
     head = {"ticker": key, "report_date": _date(meta["run_at"]), "report_url": report_url(meta["run_id"]),
             "currency": entry.get("trading_currency")}
+    if meta.get("resolved_note"):
+        head["resolved_from"] = meta["resolved_note"]
     if rv.get("under_review") or _d(entry.get("rating_state")).get("code") == "owner_review_hold":
         return {**head, "under_review": True, "review_note": _text(rv.get("callout"), 300),
                 "note": "The valuation is withheld while the report is under review.", "disclaimer": DISCLAIMER}
     if not entry:
         raise ToolError(f"The latest report on {t} has no valuation model attached.")
+    if _is_unrated(entry, rv):
+        # Same rule as the app: an unrated or withheld report publishes no values (owner, 2026-12-04).
+        rating, reason = _split_rating(rv.get("rating_label") or dec.get("rating_label"))
+        base = _d(entry.get("base"))
+        methods = [{"method": w.get("method"), "weight": _num(w.get("weight"), 3)}
+                   for w in _l(base.get("effective_weights")) if isinstance(w, dict) and _num(w.get("weight"), 3)]
+        out = {**head, "rating": rating if rating in ("Unrated", "Withheld") else "Unrated",
+               "rating_reason": _text(reason or _d(entry.get("rating_state")).get("reason"), 300),
+               "profile": entry.get("profile"), "anchor_method": entry.get("anchor_method"),
+               "profile_rationale": _text(entry.get("profile_rationale"), 300),
+               "price_at_report": _num(rv.get("price") if rv.get("price") is not None
+                                       else _d(entry.get("pt_bridge")).get("spot")),
+               "intended_methods": methods or None,
+               "scenarios": _scenarios(entry, data, key, values=False) or None,
+               "note": ("This report is unrated: no intrinsic value, target, method values or DCF are published "
+                        "until the issue in rating_reason is resolved."),
+               "disclaimer": DISCLAIMER}
+        return {k: v for k, v in out.items() if v not in (None, [], {})}
     base = _d(entry.get("base"))
     li = _d(base.get("leg_inputs"))
     table = _d(base.get("method_iv_table"))
@@ -615,6 +780,8 @@ def get_valuation(user, ticker) -> dict:
         if isinstance(w, dict):
             m = w.get("method")
             vk = w.get("value_key") or m
+            if not _num(w.get("weight"), 3):                # zero weight: a cross-check, not a leg
+                continue
             leg = _leg(m, _d(li.get(vk)) or _d(li.get(m)), w.get("weight"), table.get(vk))
             if w.get("bucket"):
                 leg["bucket"] = w.get("bucket")
@@ -681,8 +848,14 @@ def get_filing_alerts(user, ticker=None, days=30) -> dict:
     except (TypeError, ValueError):
         days = 30
     if ticker not in (None, ""):
-        tickers = [_canon(_validate_ticker(ticker))]
-        tickers = list(dict.fromkeys(tickers + [f.upper() for f in _forms(tickers[0])]))
+        raw = _validate_ticker(ticker)
+        cands = _candidates(raw, user.id)
+        resolved = cands[0]["ticker"].upper() if cands else _canon(raw)
+        followed = followed_tickers(user.id)
+        if not cands and resolved not in followed:
+            raise ToolError(f"{raw} is not covered by a report you can read and is not on your watchlist or holdings, "
+                            f"so no filings are tracked for it. Use search_coverage to find covered companies.")
+        tickers = list(dict.fromkeys([resolved] + [f.upper() for f in _forms(resolved)]))
     else:
         tickers = followed_tickers(user.id)
     since = (datetime.now(timezone.utc) - timedelta(days=days)).replace(tzinfo=None).isoformat(timespec="seconds")

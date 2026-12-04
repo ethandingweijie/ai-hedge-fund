@@ -401,3 +401,87 @@ def test_full_app_gate_and_cors_order(env, monkeypatch):
     r = c.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}, headers={"Authorization": f"Bearer {tok}"})
     assert r.status_code == 200 and r.json()["result"] == {}
     assert c.get("/account/mcp-tokens", headers={"Authorization": f"Bearer {tok}"}).status_code == 401
+
+
+# ── 2026-12-04 connector test-sweep fixes (owner) ──────────────────────────
+
+def _insert_payload(ticker, payload, user_id=None) -> str:
+    from app.backend.services import analysis_service as svc
+    run_id = str(uuid.uuid4())
+    svc._exec("INSERT INTO web_runs (run_id, run_at, ticker, model_name, full_result_json, is_checkpoint, user_id, "
+              "final_action, sector) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              [run_id, (datetime.utcnow() - timedelta(minutes=5)).isoformat(), ticker, "qwen3.8-flash",
+               json.dumps(payload), 0, user_id, "HOLD", "Tech"])
+    return run_id
+
+
+def _unrated_payload(ticker, label="Valuation withheld: the value is 120.4x the share price"):
+    p = _payload(ticker)
+    e = p["data"]["dcf_range"][ticker]
+    e["rating_state"] = {"state": "unrated", "code": "currency_check", "label": "Valuation withheld",
+                         "reason": "the value is 120.4x the share price"}
+    rv = p["decisions"][ticker]["research_view"]
+    rv.update({"rating_label": label, "target_12m": None, "intrinsic_value": None})
+    p["data"]["decisions"] = p["decisions"]
+    return p
+
+
+def test_withheld_report_publishes_no_values(client):
+    _insert_payload("JKS", _unrated_payload("JKS"))
+    tok = _token()
+    r = _call(client, tok, "get_report", {"ticker": "JKS"})["structuredContent"]
+    assert r["rating"] == "Withheld" and "120.4x" in r["rating_reason"]
+    assert "target_12m" not in r and "intrinsic_value" not in r and "upside_to_target_pct" not in r
+    assert all("value" not in m for m in r["valuation_methods"])
+    assert all("intrinsic_value" not in s and "target_12m" not in s for s in r["scenarios"].values())
+    v = _call(client, tok, "get_valuation", {"ticker": "JKS"})["structuredContent"]
+    assert v["rating"] == "Withheld" and "legs" not in v and "dcf" not in v and "intrinsic_value" not in v
+    assert {m["method"] for m in v["intended_methods"]} == {"DCF (2-stage)", "Forward P/E"}
+    s = _call(client, tok, "search_coverage", {"query": "JKS"})["structuredContent"]["results"][0]
+    assert s["rating"] == "Withheld" and "target_12m" not in s and s["rating_reason"]
+
+
+def test_unrated_label_is_split_into_rating_and_reason(client):
+    _insert_payload("BILI", _unrated_payload("BILI", "Unrated — too little of the method set could be computed"))
+    s = _call(client, _token(), "search_coverage", {"query": "BILI"})["structuredContent"]["results"][0]
+    assert s["rating"] == "Unrated" and s["rating_reason"].startswith("too little")
+
+
+def test_us_listing_and_bare_codes_and_names_resolve(client):
+    _insert("09988.HK", None, name="Alibaba Group Holding Limited")
+    _insert("8031.T", None, name="Mitsui & Co., Ltd.")
+    _insert("00700.HK", None, name="Tencent Holdings Limited")
+    _insert("01698.HK", None, name="Tencent Music Entertainment Group")
+    tok = _token()
+    r = _call(client, tok, "get_report", {"ticker": "BABA"})["structuredContent"]
+    assert r["ticker"] == "09988.HK" and "Hong Kong listing" in r["resolved_from"]
+    assert _call(client, tok, "get_report", {"ticker": "8031"})["structuredContent"]["ticker"] == "8031.T"
+    assert _call(client, tok, "get_valuation", {"ticker": "Alibaba"})["structuredContent"]["ticker"] == "09988.HK"
+    amb = _call(client, tok, "get_report", {"ticker": "Tencent"})
+    assert amb["isError"] and "00700.HK" in amb["content"][0]["text"] and "01698.HK" in amb["content"][0]["text"]
+    zh = _call(client, tok, "search_coverage", {"query": "腾讯控股"})["structuredContent"]["results"]
+    assert [x["ticker"] for x in zh] == ["00700.HK"]
+    assert _call(client, tok, "get_report", {"ticker": "阿里巴巴"})["structuredContent"]["ticker"] == "09988.HK"
+
+
+def test_filing_alerts_on_an_unknown_ticker_say_so(client):
+    res = _call(client, _token(), "get_filing_alerts", {"ticker": "ZZZZ"})
+    assert res["isError"] and "not covered" in res["content"][0]["text"]
+
+
+def test_zero_weight_methods_are_not_listed_as_legs_and_peer_lists_are_clean(client):
+    p = _payload("AAPL")
+    base = p["data"]["dcf_range"]["AAPL"]["base"]
+    base["effective_weights"].append({"method": "EPV", "value_key": "EPV", "weight": 0.0})
+    base["leg_inputs"]["Forward P/E"]["multiple_parts"]["members_used"] = str(
+        [{"symbol": "MSFT", "name": "Microsoft Corporation", "market_cap": None, "value": 30.123}])
+    p["data"]["decisions"] = p["decisions"]
+    _insert_payload("AAPL", p)
+    tok = _token()
+    r = _call(client, tok, "get_report", {"ticker": "AAPL"})["structuredContent"]
+    assert "EPV" not in {m["method"] for m in r["valuation_methods"]}
+    v = _call(client, tok, "get_valuation", {"ticker": "AAPL"})["structuredContent"]
+    assert "EPV" not in {x["method"] for x in v["legs"]} and "EPV" in {x["method"] for x in v["cross_checks"]}
+    pe = next(x for x in v["legs"] if x["method"] == "Forward P/E")
+    assert pe["multiple_derivation"]["members_used"] == [{"symbol": "MSFT", "name": "Microsoft Corporation",
+                                                          "value": 30.12}]

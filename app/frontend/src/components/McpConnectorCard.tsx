@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, KeyRound, Plug } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useI18n } from '@/i18n';
 import { parseBackendIso } from '@/lib/utils';
 import {
@@ -110,6 +111,9 @@ export function McpConnectorCard() {
         <p className="text-xs text-muted-foreground leading-relaxed">
           {t('Add this URL as a connector in Claude or ChatGPT. It opens our sign-in, you choose Allow, and you are connected: no token to copy.')}
         </p>
+        <Link to="/connect" className="inline-block text-xs font-semibold text-foreground underline underline-offset-2">
+          {t('Read the guide: set-up, what it can do, use cases')}
+        </Link>
       </div>
 
       <div className="space-y-2">

@@ -660,6 +660,7 @@ export const ZH: Record<string, string> = {
   'vs {b}': '对比 {b}',
   'Why this rating': '为什么是这个评级',
   'Rating details': '评级详情',
+  'Read the guide: set-up, what it can do, use cases': '阅读指南：设置、功能与使用场景',
   'Long-run view': '长期观点',
   '12-month view': '12 个月观点',
   'the views differ': '两种观点不同',

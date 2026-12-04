@@ -20,6 +20,7 @@ import { ShortlistedIdeasPage } from './pages/ShortlistedIdeasPage';
 import { PricingPage } from './pages/PricingPage';
 import { LegalPage } from './pages/LegalPage';
 import ConnectAuthorizePage, { OAUTH_RETURN_KEY } from './pages/ConnectAuthorizePage';
+import { ConnectGuidePage } from './pages/ConnectGuidePage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { OwnerConsolePage } from './pages/OwnerConsolePage';
@@ -117,6 +118,7 @@ export default function App() {
           <Route path="/coverage" element={<CoveragePage />} />
           {/* Terms / Privacy / Refunds: public, readable before sign-in (owner, 2026-11-28). */}
           <Route path="/legal/:doc" element={<LegalPage />} />
+          <Route path="/connect" element={<ConnectGuidePage />} />
           <Route path="/connect/authorize" element={<RequireAuth><ConnectAuthorizePage /></RequireAuth>} />
           <Route path="/menu" element={<RequireAuth><MenuPage /></RequireAuth>} />
 
