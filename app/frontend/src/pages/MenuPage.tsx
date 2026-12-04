@@ -18,7 +18,7 @@
 import { useEffect, useState } from 'react';
 import {
   ChevronLeft, Plus, BarChart2, MessageSquare, Zap, LogOut,
-  Sun, Moon, Monitor, User, PieChart, BookMarked, Newspaper, FileText, Trash2, type LucideIcon,
+  Sun, Moon, Monitor, User, PieChart, BookMarked, Newspaper, FileText, Trash2, Plug, type LucideIcon,
 } from 'lucide-react';
 import { deleteAccount } from '@/lib/api';
 import { useNavigate } from 'react-router-dom';
@@ -30,7 +30,6 @@ import type { RunSummary } from '@/lib/reportTypes';
 import { NAV_ITEMS, useAppNav } from '@/components/nav-config';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { LayoutModeToggle } from '@/components/LayoutModeToggle';
-import { McpConnectorCard } from '@/components/McpConnectorCard';
 import { actionTone } from '@/lib/semanticColors';
 import { useI18n } from '@/i18n';
 
@@ -208,6 +207,8 @@ export function MenuPage() {
             <Row icon={Newspaper} label="News" onClick={() => handleNav(byPath('/news'))} />
             <Row icon={PieChart} label="Portfolio" onClick={() => handleNav(byPath('/portfolio'))} />
             <Row icon={MessageSquare} label="Discuss" onClick={() => handleNav(byPath('/discuss'))} />
+            {/* Connections (owner, 2026-12-04): the Claude / ChatGPT connector opens on its own page. */}
+            <Row icon={Plug} label="Connections" onClick={() => handleNav(byPath('/connections'))} />
             {user?.role === 'admin' && (
               <Row icon={byPath('/owner').icon} label="Owner Console" onClick={() => handleNav(byPath('/owner'))} />
             )}
@@ -253,14 +254,6 @@ export function MenuPage() {
               <LanguageToggle />
             </div>
             <Row icon={LogOut} label="Sign out" muted onClick={() => logout()} />
-          </Card>
-        </section>
-
-        {/* P3-11 (owner, 2026-12-03): personal access tokens for the MCP connector (Claude / ChatGPT). */}
-        <section>
-          <SectionLabel>Connections</SectionLabel>
-          <Card>
-            <McpConnectorCard />
           </Card>
         </section>
 

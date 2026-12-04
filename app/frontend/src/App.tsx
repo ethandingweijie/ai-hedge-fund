@@ -21,6 +21,7 @@ import { PricingPage } from './pages/PricingPage';
 import { LegalPage } from './pages/LegalPage';
 import ConnectAuthorizePage, { OAUTH_RETURN_KEY } from './pages/ConnectAuthorizePage';
 import { ConnectGuidePage } from './pages/ConnectGuidePage';
+import { ConnectionsPage } from './pages/ConnectionsPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { OwnerConsolePage } from './pages/OwnerConsolePage';
@@ -120,6 +121,7 @@ export default function App() {
           <Route path="/legal/:doc" element={<LegalPage />} />
           <Route path="/connect" element={<ConnectGuidePage />} />
           <Route path="/connect/authorize" element={<RequireAuth><ConnectAuthorizePage /></RequireAuth>} />
+          <Route path="/connections" element={<RequireAuth><ConnectionsPage /></RequireAuth>} />
           <Route path="/menu" element={<RequireAuth><MenuPage /></RequireAuth>} />
 
           {/* Default: redirect to login (will redirect to /report after auth) */}

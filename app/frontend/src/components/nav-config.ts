@@ -21,7 +21,7 @@
  */
 import {
   Plus, BarChart2, Filter, BookMarked, Lightbulb, History, Wallet, MessageSquare, PieChart,
-  Newspaper, Gauge, ShieldCheck, LibraryBig, type LucideIcon } from 'lucide-react';
+  Newspaper, Gauge, ShieldCheck, LibraryBig, Plug, type LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export interface NavItem {
@@ -48,6 +48,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'News',             icon: Newspaper,  path: '/news',           hint: 'Latest coverage across everything on your watchlist' },
   { label: 'Portfolio',        icon: PieChart,   path: '/portfolio',     hint: 'Your holdings vs the system\'s latest valuation signals' },
   { label: 'Discuss',          icon: MessageSquare, path: '/discuss'     },
+  { label: 'Connections',      icon: Plug,       path: '/connections',    hint: 'Use Equitable research inside Claude or ChatGPT' },
   { label: 'Robo Strategy',    icon: Wallet,     path: '/robo-strategy',  hint: 'Get a personalized portfolio recommendation' },
   { label: 'Research Ideas',   icon: Lightbulb,  path: '/research-ideas' },
   { label: 'History',          icon: History,    path: '/history'        },

@@ -19,6 +19,8 @@ export const ZH: Record<string, string> = {
   'Research Ideas': '研究灵感',
   'History': '历史',
   'Model Accuracy': '模型准确度',
+  'Connections': '连接',
+  'Use Equitable research inside Claude or ChatGPT': '在 Claude 或 ChatGPT 中使用 Equitable 研究',
   'Pricing': '价格方案',
   'Sign out': '退出登录',
   'Sign in': '登录',
