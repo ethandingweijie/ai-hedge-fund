@@ -659,6 +659,7 @@ export const ZH: Record<string, string> = {
   'Unrated = we do not publish a value or rating for this stock yet.': '未评级 = 我们暂不对该股发布估值或评级。',
   'vs {b}': '对比 {b}',
   'Why this rating': '为什么是这个评级',
+  'Rating details': '评级详情',
   'Long-run view': '长期观点',
   '12-month view': '12 个月观点',
   'the views differ': '两种观点不同',

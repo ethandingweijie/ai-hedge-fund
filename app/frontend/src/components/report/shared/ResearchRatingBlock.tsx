@@ -133,10 +133,13 @@ function WhyThisRating({ view, compact }: { view: ResearchView; compact: boolean
   );
 }
 
-export function ResearchRatingBlock({ view, ticker, compact = false, delta, priorRunAt }: {
+export function ResearchRatingBlock({ view, ticker, compact = false, delta, priorRunAt, part = 'all' }: {
   view: ResearchView;
   ticker: string;
   compact?: boolean;
+  /** Owner, 2026-12-04: the verdict leads with the pills, then the summary; the rest sits in a drop-down below it.
+   *  'head' = the pills; 'details' = alerts + the "Rating details" drop-down; 'all' = both, stacked. */
+  part?: 'all' | 'head' | 'details';
   /** Freshness check since the prior report (its events feed the "what's new" line). */
   delta?: FreshnessDelta | null;
   priorRunAt?: string | null;
@@ -149,6 +152,7 @@ export function ResearchRatingBlock({ view, ticker, compact = false, delta, prio
   // Unrated / Pre-Revenue: no target, no upside, no TSR, no benchmark. The
   // block shows the state and WHY, and nothing that reads like a valuation.
   if (view.research_rating === 'UNRATED') {
+    if (part === 'details') return null;
     return (
       <div className={`flex flex-col gap-3 ${text}`}>
         <div className="flex items-center gap-2 flex-wrap">
@@ -179,47 +183,64 @@ export function ResearchRatingBlock({ view, ticker, compact = false, delta, prio
     );
   }
 
-  return (
-    <div className={`flex flex-col gap-3 ${text}`}>
-      <div className="flex items-center gap-2 flex-wrap">
-        <RatingPill view={view} />
-        {isRangeView(view)
-          ? <RangePill low={view.publication!.low!} high={view.publication!.high!} ticker={ticker} />
-          : view.target_12m != null && <TargetPill value={view.target_12m} ticker={ticker} />}
-        {view.benchmark && <span className="text-content-medium">{t('vs {b}', { b: view.benchmark.name })}</span>}
-      </div>
-      {/* Owner, 2026-11-27: the rating word explained in one visible line. */}
-      <RatingOneLiner view={view} className="-mt-1" />
+  const head = (
+    <div className="flex items-center gap-2 flex-wrap">
+      <RatingPill view={view} />
+      {isRangeView(view)
+        ? <RangePill low={view.publication!.low!} high={view.publication!.high!} ticker={ticker} />
+        : view.target_12m != null && <TargetPill value={view.target_12m} ticker={ticker} />}
+    </div>
+  );
 
+  const details = (
+    <>
       {/* Owner, 2026-11-27: what this report did with material news since the prior one, in plain words. */}
       <MaterialNewsLine view={view} delta={delta} priorRunAt={priorRunAt} compact={compact} />
 
       {/* Owner, 2026-12-02: material filings made after this report (filing watcher, attached on read). */}
       <FilingWatchLine watch={view.filing_watch} ticker={ticker} compact={compact} />
 
-      {isRangeView(view) && view.publication?.reason && (
-        <p className={`${compact ? 'text-xs' : 'text-[12.5px]'} text-foreground -mt-1`}>
-          {t('No single target: {r}. This analysis does not use a credit.', { r: view.publication.reason })}
-        </p>
-      )}
+      {/* Owner, 2026-12-04: the benchmark, the rating definition, the range reason, provenance, the reasons and the
+          notice in one drop-down below the summary. */}
+      <details className={`${compact ? 'text-[12.5px]' : 'text-[13px]'} group`}>
+        <summary className="cursor-pointer select-none text-foreground font-semibold w-fit flex items-center gap-1.5 [&::-webkit-details-marker]:hidden">
+          <span className="inline-block transition-transform group-open:rotate-90" aria-hidden>›</span>
+          {t('Rating details')}
+        </summary>
+        <div className="mt-3 flex flex-col gap-3">
+          {view.benchmark && <p className="text-content-medium">{t('vs {b}', { b: view.benchmark.name })}</p>}
+          {/* Owner, 2026-11-27: the rating word explained in one line. */}
+          <RatingOneLiner view={view} className="-mt-1" />
 
-      {view.coverage?.level === 'limited' && view.coverage.note && (
-        <p className={`${compact ? 'text-xs' : 'text-[12.5px]'} text-foreground -mt-1`}>{t(view.coverage.note)}</p>
-      )}
+          {isRangeView(view) && view.publication?.reason && (
+            <p className={`${compact ? 'text-xs' : 'text-[12.5px]'} text-foreground`}>
+              {t('No single target: {r}. This analysis does not use a credit.', { r: view.publication.reason })}
+            </p>
+          )}
 
-      {/* D2 (owner, 2026-11-28): research age and the span the news check covered, always visible. */}
-      <ProvenanceLine p={view.provenance} compact={compact} />
+          {view.coverage?.level === 'limited' && view.coverage.note && (
+            <p className={`${compact ? 'text-xs' : 'text-[12.5px]'} text-foreground`}>{t(view.coverage.note)}</p>
+          )}
 
-      <WhyThisRating view={view} compact={compact} />
+          {/* D2 (owner, 2026-11-28): research age and the span the news check covered. */}
+          <ProvenanceLine p={view.provenance} compact={compact} />
 
-      {/* Owner, 2026-11-28 (trust review): the web report carries the same notice the PDF does, on both render paths. */}
-      <p className={`${compact ? 'text-[11px]' : 'text-xs'} text-muted-foreground leading-relaxed`}>
-        {t(RESEARCH_NOTICE)}{' '}
-        <a href="#/legal/terms" className="underline underline-offset-2 hover:text-foreground">{t('Terms')}</a>
-      </p>
+          <WhyThisRating view={view} compact={compact} />
+
+          {/* Owner, 2026-11-28 (trust review): the web report carries the same notice the PDF does, on both render paths. */}
+          <p className={`${compact ? 'text-[11px]' : 'text-xs'} text-muted-foreground leading-relaxed`}>
+            {t(RESEARCH_NOTICE)}{' '}
+            <a href="#/legal/terms" className="underline underline-offset-2 hover:text-foreground">{t('Terms')}</a>
+          </p>
+        </div>
+      </details>
 
       {/* Owner, 2026-10-03: the price / target / upside / dividend / TSR row is removed on web and mobile;
           those figures remain in the price-target panel, on the pin's hover title and in the PDF. */}
-    </div>
+    </>
   );
+
+  if (part === 'head') return head;
+  if (part === 'details') return <div className={`flex flex-col gap-3 ${text}`}>{details}</div>;
+  return <div className={`flex flex-col gap-3 ${text}`}>{head}{details}</div>;
 }

@@ -265,7 +265,7 @@ export function ReportHero({
           <section>
             <HeroSectionTitle>Our verdict</HeroSectionTitle>
             {rated ? (
-              <ResearchRatingBlock view={decision.research_view!} ticker={ticker} delta={delta} priorRunAt={priorRunAt} />
+              <ResearchRatingBlock view={decision.research_view!} ticker={ticker} part="head" />
             ) : (
               <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
                 <span className="inline-flex items-center gap-2">
@@ -316,6 +316,12 @@ export function ReportHero({
                 className="mt-4 max-w-[68ch]"
                 itemClassName="text-[17px] text-foreground/80 leading-relaxed"
               />
+            )}
+            {/* Owner, 2026-12-04: pills, then the summary, then the rating details drop-down. */}
+            {rated && (
+              <div className="mt-6 max-w-[68ch]">
+                <ResearchRatingBlock view={decision.research_view!} ticker={ticker} delta={delta} priorRunAt={priorRunAt} part="details" />
+              </div>
             )}
             {decision.price_target_override && (
               <p className="mt-3 text-xs text-muted-foreground">

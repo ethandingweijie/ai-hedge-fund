@@ -508,7 +508,7 @@ function SummaryBody({
               {decision.research_view ? (
                 /* Rated runs lead with the research rating and its disclosure
                    checklist; shared with the desktop hero. */
-                <ResearchRatingBlock view={decision.research_view} ticker={ticker} compact delta={delta} priorRunAt={prior?.run_at} />
+                <ResearchRatingBlock view={decision.research_view} ticker={ticker} compact part="head" />
               ) : (
                 <>
                 {actionWords && (
@@ -546,6 +546,12 @@ function SummaryBody({
                   className="mt-3"
                   itemClassName="text-[16px] text-foreground/80 leading-relaxed"
                 />
+              )}
+              {/* Owner, 2026-12-04: pills, then the summary, then the rating details drop-down. */}
+              {decision.research_view && (
+                <div className="mt-4">
+                  <ResearchRatingBlock view={decision.research_view} ticker={ticker} compact delta={delta} priorRunAt={prior?.run_at} part="details" />
+                </div>
               )}
               {decision.price_target_override ? (
                 <p className="mt-3 text-[12px] text-muted-foreground">
