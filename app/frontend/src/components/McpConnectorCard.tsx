@@ -57,7 +57,7 @@ export function McpConnectorCard() {
   const [connections, setConnections] = useState<McpConnection[] | null>(null);
   const [confirmConn, setConfirmConn] = useState<number | null>(null);
   const url = mcpServerUrl();
-  const cliCmd = `claude mcp add --transport http ai-hedge-fund ${url} --header "Authorization: Bearer <token>"`;
+  const cliCmd = `claude mcp add --transport http equitable ${url} --header "Authorization: Bearer <token>"`;
 
   const load = useCallback(() => {
     listMcpTokens().then(setSummary).catch((e) => setErr(e instanceof Error ? e.message : String(e)));

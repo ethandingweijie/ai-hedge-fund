@@ -92,7 +92,7 @@ Accept: application/json, text/event-stream
 
 ```json
 {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},
- "serverInfo":{"name":"ai-hedge-fund-research","title":"AI Hedge Fund Research","version":"1.0.0"},
+ "serverInfo":{"name":"equitable-research","title":"Equitable Research","version":"1.0.0"},
  "instructions":"Equity research from AI Hedge Fund: ... Not investment advice. ..."}}
 ```
 
@@ -161,7 +161,7 @@ Claude's custom connectors and ChatGPT's connectors sign the user in; they canno
   and choose Allow.
 * **ChatGPT** (Settings > Apps & Connectors > Advanced settings > Developer mode): create a connector with the
   server URL and OAuth; sign in and choose Allow.
-* **Claude Code**: `claude mcp add --transport http ai-hedge-fund https://<api>/mcp` (OAuth via `/mcp` in Claude
+* **Claude Code**: `claude mcp add --transport http equitable https://mcp.equitableresearch.app/mcp` (OAuth via `/mcp` in Claude
   Code), or with a personal access token: `--header "Authorization: Bearer <token>"`.
 
 ## Follow-ups

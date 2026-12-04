@@ -35,9 +35,17 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 /** The MCP server URL users paste into Claude / ChatGPT: absolute, even when the API base is relative. */
+// Branded connector address (owner, 2026-12-04): the production backend also answers on mcp.equitableresearch.app,
+// so users never see the hosting provider's name. VITE_MCP_URL overrides; local/dev builds keep their own backend.
+const PROD_API_HOST = 'ai-hedge-fund-production-7131.up.railway.app';
+const PUBLIC_MCP_URL = 'https://mcp.equitableresearch.app/mcp';
+
 export function mcpServerUrl(): string {
+  const override = (import.meta.env.VITE_MCP_URL as string | undefined)?.trim();
+  if (override) return override;
   try {
-    return new URL(`${API_BASE_URL.replace(/\/$/, '')}/mcp`, window.location.href).toString();
+    const u = new URL(`${API_BASE_URL.replace(/\/$/, '')}/mcp`, window.location.href);
+    return u.host === PROD_API_HOST ? PUBLIC_MCP_URL : u.toString();
   } catch {
     return `${API_BASE_URL}/mcp`;
   }

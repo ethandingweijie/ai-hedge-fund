@@ -37,8 +37,8 @@ logger = logging.getLogger(__name__)
 #: newest first; the first is what we answer when the client asks for something we do not know.
 SUPPORTED_PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 LATEST_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
-SERVER_NAME = "ai-hedge-fund-research"
-SERVER_TITLE = "AI Hedge Fund Research"
+SERVER_NAME = "equitable-research"
+SERVER_TITLE = "Equitable Research"
 SERVER_VERSION = "1.0.0"
 
 DISCLAIMER = ("Not investment advice. AI-generated equity research for information only; it does not consider any "
