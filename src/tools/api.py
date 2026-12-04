@@ -104,6 +104,9 @@ _INCOME_MAP: dict[str, str] = {
     "netInterestIncome":                 "net_interest_income",
     "costAndExpenses":                   "cost_and_expenses",
     "totalOtherIncomeExpensesNet":       "other_income_expense",
+    # Connector sweep 2026-12-04 (owner 3b): the operating "other expenses" line, where FMP books impairments and
+    # write-offs (SNDK FY25 1.88bn, its goodwill impairment); caps the write-off the normalisation adds back.
+    "otherExpenses":                     "other_operating_expenses",
 }
 
 _BALANCE_MAP: dict[str, str] = {

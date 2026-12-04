@@ -2073,3 +2073,19 @@ This entry supersedes nothing: the 2026-09-18T14:40:47 entry above records the f
 - tolerance: ±5% on numeric leaves
 - reason: 2026-12-02 Japan recs 1-4: new Trading House (Sogo Shosha) profile moves the profile-weights digest (param_version only; no valuation figure changes)
 
+## 2026-12-04T15:25:41+00:00
+
+- regenerated at HEAD: `4ca2010d`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: Connector sweep 2026-12-04 issue 2: the regime WACC overlay is retired with the firm CAPM (owner CFA decision 2026-11-25; FIRM_CAPM=off restores it). Valuation moves only where the table rate is the rate (capm.FINANCIAL_PROFILES): BN4_SI (holdco, fixture regime risk-on) WACC 5.75% -> 6.25%, DDM leg base 6.61 -> 6.04 (bear 5.50 -> 5.09, bull 8.25 -> 7.38), IV bear/base/bull 7.91/10.44/13.05 -> 7.85/10.36/12.92, 12m targets 10.35/11.26/12.21 -> 10.32/11.24/12.16; D05_SI (risk-on) WACC 5.75% -> 6.25%, IV unchanged 45.08 (bank legs price on the bank cost of equity); 02888_HK (risk-off, overlay capped at the +1.0pt bank leverage cap) WACC 6.05% -> 5.05% and tv_pct +9%, IV unchanged 302.43. Disclosure-only on firm-CAPM names (the replaced table rate's flag text loses the overlay; WACC and every value unchanged): 09988_HK, BABA, COST (+0.5pt in the text), MU, MELI, U96_SI (-1.5pt in the text). Issues 1 and 3 move no golden: the frozen comps carry neither the XMKT hardware basket nor the new NCI / operating-earnings member shares.
+
+## 2026-12-04T16:03:05+00:00
+
+- regenerated at HEAD: `bb428cab`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: Connector sweep owner decisions 2026-12-04. 2a: insider and research-risk WACC loadings retired on the financial profiles (one lever with the regime overlay, FIRM_CAPM=off restores all): BN4_SI WACC 6.25% -> 6.00%, DDM 6.04 -> 6.31, IV 7.85/10.36/12.92 -> 7.88/10.40/12.98, targets 10.32/11.24/12.16 -> 10.34/11.25/12.19; D05_SI WACC 6.25% -> 6.00%, IV unchanged; SCHW WACC 6.25% -> 6.00%, DCF 78.63 -> 82.01, P/BV 57.93 -> 58.60, Forward P/E 79.07 -> 79.98, SOTP 89.90 -> 90.89, IV base 67.34 -> 67.62, target base 94.68 -> 94.84; 02888_HK WACC 5.05% -> 4.90% (insider -10bp and research +25bp removed), IV unchanged. 3b: impairments and write-offs (goodwill fall capped at operating other expenses) excluded from the normalised EBITDA / EBIT, outlier years picked on the reported margins: 09988_HK EV/EBITDA (norm) 114.26 -> 116.53, IV 71.75/88.98/169.67 -> 72.72/89.68/170.54; BABA EV/EBITDA (norm) 82.40 -> 84.06, IV 57.26/81.48/159.27 -> 57.97/81.99/159.91. Flag text only: MU, MELI, SCHW. 1a/1b/3a move no golden (frozen comps).
+

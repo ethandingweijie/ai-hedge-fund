@@ -326,3 +326,18 @@ def test_reject_is_final(temp_db):
     assert sw.upsert_proposals([_view("AAA", static=("pe",))], {"AAA": [{"code": "c", "why": "x"}]}) == []
     v2 = sw.run_view("r-new", "AAA", _ago(1), _payload("AAA", static=("pe",)))
     assert len(sw.upsert_proposals([v2], {"AAA": [{"code": "c", "why": "x"}]})) == 1
+
+
+def test_a_member_new_in_code_refetches_its_basket(temp_db):
+    """Connector sweep 2026-12-04: a basket whose membership changed in code is missing until its new members are
+    stored -- otherwise it sits under its floor and the leg falls back silently until the weekly refresh."""
+    from src.data import regional_comps as rc
+    key = "Consumer Technology Ecosystem: Hardware"
+    syms = rc.CROSS_MARKET_BASKETS[key]["symbols"]
+    rows = [{"level": "profile", "key": key, "cohort": "all", "symbol": s.upper(), "name": s, "market_cap": None,
+             "metrics": {"pe_ntm": {"value": 20.0, "in_band": True}}} for s in syms[:-1]]
+    rc.save_members(rc.CROSS_MARKET_EXCHANGE, rows, "2026-12-04T00:00:00+00:00")
+    assert key in sw._xmkt_missing_baskets()
+    rows.append({**rows[0], "symbol": syms[-1].upper()})
+    rc.save_members(rc.CROSS_MARKET_EXCHANGE, rows, "2026-12-04T00:00:00+00:00")
+    assert key not in sw._xmkt_missing_baskets()

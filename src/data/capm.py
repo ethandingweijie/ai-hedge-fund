@@ -231,6 +231,13 @@ def local_min_spread(market: str) -> Optional[float]:
         return None
 
 
+def overlays_retired() -> bool:
+    """Owner, 2026-11-25 / 2026-12-04: no WACC overlay anywhere -- regime, insider or research-risk -- for every
+    profile, the firm-CAPM ones and the financial profiles that keep the table rate. FIRM_CAPM=off, the single
+    rollback lever, restores all of them with the table rate."""
+    return os.environ.get("FIRM_CAPM", "on").strip().lower() not in ("0", "false", "no", "off")
+
+
 def applies(profile: Optional[str]) -> bool:
     """FIRM_CAPM=off restores the sector table and its overlays (rollback lever)."""
     if os.environ.get("FIRM_CAPM", "on").strip().lower() in ("0", "false", "no", "off"):

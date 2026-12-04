@@ -398,7 +398,7 @@ BASKET_FLOORS: dict[str, int] = {
     "Payment Networks: Global": 3,                  # display only (owner, 2026-11-27)
     "Hyper-Growth Platform": 4,                     # MELI's marketplace basket, six names (owner, 2026-11-27)
     "Membership / Subscription Retail": 3,          # WMT, PSMT, BJ once COST is out (owner, 2026-11-25)
-    "Consumer Technology Ecosystem: Hardware": 3,   # SONY, RMS.PA, MC.PA, RACE (owner, 2026-11-25)
+    "Consumer Technology Ecosystem: Hardware": 3,   # SONY, Xiaomi, Logitech, Garmin, Nintendo (owner, 2026-12-04)
     "Consumer Technology Ecosystem: Services": 4,   # MSFT, GOOGL, META, V, MA, SPGI (owner, 2026-11-25)
     "Memory / DRAM-NAND": 3,                        # MU, Kioxia, Nanya + the other Korean maker (owner, 2026-11-28)
     "Korean Tech Hardware": 4,                      # Samsung's non-memory peers (owner, 2026-11-28)
@@ -433,8 +433,15 @@ CROSS_MARKET_BASKETS: dict[str, dict] = {
     # live forward P/E medians instead of the 2026-10-10 fixed 16.5x / 29x. Hardware: premium consumer hardware
     # and luxury annuity brands; services: asset-light platform and network franchises. Not profile baskets
     # (no `markets`): read only by the SOTP leg, refreshed weekly with the rest of this exchange.
+    # Owner, 2026-12-04 (connector sweep 1a, docs/CONNECTOR_SWEEP_FIXES.md): the 2026-11-25 hardware set (SONY,
+    # RMS.PA, MC.PA, RACE) priced iPhone/Mac/iPad on two luxury houses and a sports-car maker (23.56x NTM in prod
+    # 2026-12-03). Replaced by the branded consumer-device OEMs (candidate 1, approved). The owner's 15-18x
+    # premium-OEM band is REFERENCE only (1b): it does not cap the live median. Live NTM P/E, FMP analyst-estimates blend, 2026-12-04: SONY 19.71x,
+    # Xiaomi 19.26x, Logitech 17.16x, Garmin 25.71x, Nintendo 24.30x -> median 19.71x (no MAD trim). Candidate 2 adds
+    # the PC / handset assemblers (HPQ 9.85x, DELL 10.45x, Lenovo 6.88x, ASUS 9.15x) -> 13.80x. Samsung (2.54x NTM at
+    # the memory peak) is trimmed as an outlier and left out. Rollback: restore the four symbols above.
     "Consumer Technology Ecosystem: Hardware": {"markets": (),
-                                                "symbols": ("SONY", "RMS.PA", "MC.PA", "RACE")},
+                                                "symbols": ("SONY", "1810.HK", "LOGI", "GRMN", "7974.T")},
     "Consumer Technology Ecosystem: Services": {"markets": (),
                                                 "symbols": ("MSFT", "GOOGL", "META", "V", "MA", "SPGI")},
     # Owner, 2026-11-25 (HK/SG audit): SGX has one airline, one exchange and four planters, so these legs priced on
@@ -1303,6 +1310,28 @@ def ev_ebit_from_ttm(km: dict, rt: dict) -> Optional[float]:
     return ev_ebitda * m_ebitda / m_ebit
 
 
+def non_operating_earnings_ratios(rt: dict) -> dict:
+    """{ebitda_op_x, ebit_op_x}: FMP's TTM EBITDA and EBIT over their OPERATING counterparts, from ratios-ttm margins.
+
+    Connector sweep 2026-12-04: FMP builds EBITDA as pretax + interest expense + D&A, so it carries interest income,
+    investment gains and the associates' share of profit (JD 25.0bn against 17.5bn operating, Baidu 19.3 vs 15.3).
+    Owner, 2026-12-04 (3a): a restated member's multiple prices operating earnings on every restated basis
+    (on_subject_ev_basis). Operating EBITDA = operating income
+    + D&A, D&A = EBITDA - EBIT (FMP's own split). 0 = no positive operating figure to price."""
+    em = _safe_float((rt or {}).get("ebitdaMarginTTM"))
+    bm = _safe_float((rt or {}).get("ebitMarginTTM"))
+    om = _safe_float((rt or {}).get("operatingProfitMarginTTM"))
+    out: dict = {}
+    if em is None or bm is None or om is None:
+        return out
+    op_ebitda = om + (em - bm)
+    if em > 0:
+        out["ebitda_op_x"] = (em / op_ebitda) if op_ebitda > 0 else 0.0
+    if bm > 0:
+        out["ebit_op_x"] = (bm / om) if om > 0 else 0.0
+    return out
+
+
 def ntm_enabled() -> bool:
     """COMPS_NTM_DISABLED=true drops the fourth call per name (about 6,000 FMP
     calls a week across US, HKSE and SES) and the two NTM fields with it."""
@@ -1428,6 +1457,9 @@ def fetch_name_multiples(symbol: str) -> Optional[dict]:
         if _bs_row and _ev_km and _ev_km > 0:
             out["ev_x_sti"] = max(_safe_float(_bs_row.get("shortTermInvestments")) or 0.0, 0.0) / _ev_km
             out["ev_x_lti"] = max(_safe_float(_bs_row.get("longTermInvestments")) or 0.0, 0.0) / _ev_km
+            # Connector sweep 2026-12-04: FMP's EV leaves out the minority interest the valued company's bridge
+            # deducts (dcf_agent._ev_to_equity_ps), so a restated peer EV carries it back in (on_subject_ev_basis).
+            out["ev_x_nci"] = max(_safe_float(_bs_row.get("minorityInterest")) or 0.0, 0.0) / _ev_km
         out["ev_ebitda"] = _safe_float(row.get("evToEBITDATTM"))
         out["ev_revenue"] = _safe_float(row.get("evToSalesTTM"))
         out["fcf_yield"] = _safe_float(row.get("freeCashFlowYieldTTM"))
@@ -1442,6 +1474,7 @@ def fetch_name_multiples(symbol: str) -> Optional[dict]:
         out["pe"] = _safe_float(row.get("priceToEarningsRatioTTM"))
         out["pb"] = _safe_float(row.get("priceToBookRatioTTM"))
         out["ev_ebit"] = ev_ebit_from_ttm(_km_row, row)
+        out.update(non_operating_earnings_ratios(row))
 
     gr = _fmp_get(f"{_STABLE}/financial-growth",
                   {"symbol": symbol, "period": "annual", "limit": 3}, api_key=None)
@@ -1929,12 +1962,17 @@ def _store_investment_shares(vals: dict, symbol: str, sector: Optional[str], ind
     if isinstance(mm.get("fcf_lease_x"), (int, float)):
         _r = float(((vals.get("_listing_restated") or {}).get("value")) or 1.0) or 1.0
         vals["_fcf_lease_x"] = {"value": float(mm["fcf_lease_x"]) / _r, "in_band": False}
+    for k in ("ebitda_op_x", "ebit_op_x"):                 # connector sweep 2026-12-04: scale-free earnings ratios
+        if isinstance(mm.get(k), (int, float)):
+            vals["_" + k] = {"value": float(mm[k]), "in_band": False}
     xs, xi = investment_ev_shares(symbol, sector, industry, mm.get("ev_x_sti"), mm.get("ev_x_lti"))
     if xs is None:
         return
     sc = float(mm.get("_ev_scale") or 1.0) or 1.0
     vals["_ev_x_sti"] = {"value": xs / sc, "in_band": False}
     vals["_ev_x_inv"] = {"value": xi / sc, "in_band": False}
+    if isinstance(mm.get("ev_x_nci"), (int, float)):
+        vals["_ev_x_nci"] = {"value": float(mm["ev_x_nci"]) / sc, "in_band": False}
 
 
 def on_subject_ev_basis(metrics: dict, basis: Optional[str] = None) -> dict:
@@ -1957,16 +1995,31 @@ def on_subject_ev_basis(metrics: dict, basis: Optional[str] = None) -> dict:
     x = (metrics.get(ck) or {}).get("value")
     if not isinstance(x, (int, float)):
         return out if out.get("fcf_yield") is not metrics.get("fcf_yield") else metrics
-    k = 1.0 - float(x)
+    # Connector sweep 2026-12-04: like-for-like with the valued company's bridge. (1) The bridge deducts minority
+    # interest (dcf_agent._ev_to_equity_ps) and FMP's EV omits it, so the member's EV takes it back in -- once the
+    # investments are out, it is a large share of what is left (JD: NCI 64bn against a 99bn EV ex short-term
+    # investments; the China Internet Platform median fell to 3.8x). (2) Owner, 2026-12-04 (3a): on every restated
+    # basis ("sti" and "sti_lti") the member's TTM EBITDA / EBIT lose their non-operating income (interest, investment
+    # gains, associates; lower-only, as _operating_earnings_for_netted_holdings). Members stored before the refresh
+    # carried these shares restate on investments alone, as before.
+    nci = (metrics.get("_ev_x_nci") or {}).get("value")
+    k = 1.0 - float(x) + (float(nci) if isinstance(nci, (int, float)) and nci > 0 else 0.0)
+    _op = ({"ev_ebitda": (metrics.get("_ebitda_op_x") or {}).get("value"),
+            "ev_ebit": (metrics.get("_ebit_op_x") or {}).get("value")})
     for f in _EV_FIELDS:
         cell = out.get(f)
         v = cell.get("value") if isinstance(cell, dict) else None
         if not isinstance(v, (int, float)):
             continue
-        nv = v * k
+        r = _op.get(f)
+        e = max(float(r), 1.0) if isinstance(r, (int, float)) and r > 0 else (0.0 if r == 0 else 1.0)
+        nv = v * k * e
         lo, hi = _BANDS.get(f, (float("-inf"), float("inf")))
-        out[f] = {"value": nv, "in_band": bool(v > 0 and k > 0 and lo <= nv <= hi), "ev_basis": basis,
-                  "feed_value": v}
+        out[f] = {"value": nv, "in_band": bool(v > 0 and k > 0 and e > 0 and lo <= nv <= hi), "ev_basis": basis,
+                  "feed_value": v,
+                  **({"operating_earnings_factor": round(e, 6)} if e not in (1.0,) else {}),
+                  **({"minority_interest_share": round(float(nci), 6)} if isinstance(nci, (int, float)) and nci > 0
+                     else {})}
     return out
 
 

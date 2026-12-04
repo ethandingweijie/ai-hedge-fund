@@ -77,7 +77,7 @@ def _sotp(monkeypatch, fc, scenario="base"):
 
 
 def test_sotp_prices_segments_on_live_forward_pe_and_ntm_earnings(store, monkeypatch):
-    _members(rc.CROSS_MARKET_EXCHANGE, "profile", HW, {"SONY": 20.4, "RMS.PA": 26.2, "MC.PA": 16.8, "RACE": 33.8}, "pe_ntm",
+    _members(rc.CROSS_MARKET_EXCHANGE, "profile", HW, {"SONY": 20.4, "1810.HK": 26.2, "LOGI": 16.8, "GRMN": 33.8}, "pe_ntm",
              more=[(SVC, {"MSFT": 22.9, "GOOGL": 17.9, "META": 17.5, "V": 30.1, "MA": 28.6, "SPGI": 23.2})])
     eps_ttm = 132e9 / 14.59e9
     fc = {"eps": {"base": eps_ttm * 1.06}}
@@ -98,7 +98,7 @@ def test_sotp_prices_segments_on_live_forward_pe_and_ntm_earnings(store, monkeyp
 
 
 def test_sotp_falls_back_to_the_owner_constants_without_a_basket_or_consensus(store, monkeypatch):
-    _members(rc.CROSS_MARKET_EXCHANGE, "profile", HW, {"SONY": 20.4, "RMS.PA": 26.2}, "pe_ntm")   # short of 3
+    _members(rc.CROSS_MARKET_EXCHANGE, "profile", HW, {"SONY": 20.4, "1810.HK": 26.2}, "pe_ntm")   # short of 3
     v, tr = _sotp(monkeypatch, {"eps": {"base": 9.6}})
     assert {s["multiple"] for s in tr["segments"]} == {16.5, 29.0}
     assert "fallback" in tr["multiple_parts"]["peer_source"]
@@ -117,3 +117,12 @@ def test_priced_in_states_implied_model_and_own_growth():
 def test_priced_in_is_silent_when_the_reverse_dcf_did_not_solve():
     assert priced_in({"reverse_dcf": {"solved": False}}, "US$")["applies"] is False
     assert priced_in({}, "US$")["text"] is None
+
+
+def test_hardware_segment_basket_holds_consumer_device_makers_not_luxury_houses():
+    """Owner, 2026-12-04 (connector sweep 1a): AAPL's hardware leg priced on LVMH, Hermes and Ferrari
+    (23.56x NTM, outside the owner's 15-18x premium-OEM band). Every member must be a device maker."""
+    syms = rc.CROSS_MARKET_BASKETS[HW]["symbols"]
+    assert not {"RMS.PA", "MC.PA", "RACE", "CFR.SW", "KER.PA"} & set(syms)
+    assert set(syms) == {"SONY", "1810.HK", "LOGI", "GRMN", "7974.T"}
+    assert len(syms) >= rc.BASKET_FLOORS[HW]

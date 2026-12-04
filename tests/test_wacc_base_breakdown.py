@@ -18,7 +18,7 @@ _GRID = list(product(_SECTORS, _PROFILES, (0.0, 1.2, 1.5, 2.3, 6.0),
 def _reference(sector, leverage, macro_regime, profile, is_hk, is_sg):
     """The inline formula `get_wacc_for_exchange` carried before 2026-09-19."""
     if is_sg:
-        overlay = sp._MACRO_WACC_OVERLAY.get(macro_regime, 0.0)
+        overlay = sp.macro_wacc_overlay(macro_regime)   # retired 2026-11-25 unless FIRM_CAPM=off
         if sector == "Energy" and profile in sp._ENERGY_PROFILE_WACC:
             base = sp._ENERGY_PROFILE_WACC[profile] + sp._SG_CRP
             lev_cap = sp._ENERGY_LEVERAGE_CAP.get(profile, 0.035)
@@ -32,7 +32,7 @@ def _reference(sector, leverage, macro_regime, profile, is_hk, is_sg):
         return round(min(base + prem + overlay, base + lev_cap), 4)
     if not is_hk:
         return sp.get_wacc(sector, leverage, macro_regime=macro_regime, profile=profile)
-    overlay = sp._MACRO_WACC_OVERLAY.get(macro_regime, 0.0)
+    overlay = sp.macro_wacc_overlay(macro_regime)   # retired 2026-11-25 unless FIRM_CAPM=off
     if sector == "Energy" and profile in sp._ENERGY_PROFILE_WACC:
         base = sp._ENERGY_PROFILE_WACC[profile] + sp._HK_CHINA_CRP
         lev_cap = sp._ENERGY_LEVERAGE_CAP.get(profile, 0.035)

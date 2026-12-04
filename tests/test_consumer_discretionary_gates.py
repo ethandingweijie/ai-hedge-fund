@@ -1430,7 +1430,9 @@ def test_normalized_ebit_is_computed_for_every_name_and_read_by_nothing():
     # prices on the peers' basis.
     assert src.count("_normalized_earnings(") == 14   # def + twelve call sites + _normalized_ex_ramp (2026-11-25)
     # 2026-10-04 (plan 1E.1): normalised on CORE earnings (a disposal gain is not cycle profit).
-    assert '_norm_ebit   = _normalized_earnings(_norm_series, "ebit",       window=5)' in src
+    # 2026-12-04 (connector sweep 3b): outlier years picked on the reported series, before the write-off add-back.
+    assert ('_norm_ebit   = _normalized_earnings(_norm_series, "ebit",       window=5, '
+            'outlier_series=_norm_series_reported)') in src
     assert 'most_recent["normalized_ebit"]       = _norm_ebit' in src
 
 

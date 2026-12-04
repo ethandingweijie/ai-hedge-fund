@@ -2232,7 +2232,7 @@ _FX_MONETARY_FIELDS: frozenset[str] = frozenset({
     "short_term_investments", "long_term_investments", "dividends_and_distributions", "aoci",
     "minority_interest", "preferred_equity", "lease_liabilities",
     "pretax_income", "income_tax_expense",
-    "goodwill", "intangible_assets",
+    "goodwill", "intangible_assets", "other_operating_expenses",
     # The two operating-capital lines the deterministic ROIC denominator floor
     # needs (operating working capital + net PP&E). Both were already fetched
     # by data_router for the three-statement view and mapped in api.py, but
@@ -2333,6 +2333,7 @@ def _extract_annual_series(line_items: list) -> tuple[list[dict], str]:
             "interest_income":           _safe(getattr(li, "interest_income", None)),
             "provision_for_loan_losses": _safe(getattr(li, "provision_for_loan_losses", None)),
             "goodwill":                  _safe(getattr(li, "goodwill", None)),
+            "other_operating_expenses":  _safe(getattr(li, "other_operating_expenses", None)),
             "intangible_assets":         _safe(getattr(li, "intangible_assets", None)),
             # FMP's pre-computed TBV/sh from /stable/ratios — preferred over our
             # blind goodwill+intang strip because FMP applies the bank's own
@@ -4553,6 +4554,28 @@ def _interest_heavy(series: list) -> bool:
     return bool(shares) and statistics.median(shares) >= _INTEREST_HEAVY_SHARE
 
 
+def _add_back_write_offs(rows: list[dict]) -> list[tuple[str, float]]:
+    """Owner, 2026-12-04 (connector sweep 3b): impairments and write-offs are not mid-cycle earnings. FMP gives no
+    impairment line, so a year's write-off is read as the fall in its goodwill balance (goodwill is not amortised:
+    a fall is an impairment, a disposal or FX), capped at that year's operating "other expenses" (where the charge is
+    booked -- a disposal books none there). It is added back to EBITDA and EBIT in place, for every name.
+    SNDK FY25: goodwill fell 1.83bn, other expenses 1.88bn -> EBITDA -1.25bn becomes +0.58bn. Returns
+    [(fiscal year, amount)] for the years adjusted. Net income is untouched (P/E (norm) has its own rules)."""
+    done = []
+    for prev, row in zip(rows, rows[1:]):
+        g0, g1, oe = prev.get("goodwill"), row.get("goodwill"), row.get("other_operating_expenses")
+        if not all(isinstance(x, (int, float)) for x in (g0, g1, oe)):
+            continue
+        wo = min(max(float(g0) - float(g1), 0.0), max(float(oe), 0.0))
+        if wo <= 0:
+            continue
+        for k in ("ebitda", "ebit"):
+            if isinstance(row.get(k), (int, float)):
+                row[k] = float(row[k]) + wo
+        done.append((str(row.get("period") or "")[:4], wo))
+    return done
+
+
 def _core_earnings(row: dict, prior_rows: Optional[list] = None) -> dict:
     """Owner, 2026-10-04 (plan 1E.1): earnings without a non-recurring item a multiple must not
     capitalise. FMP's EBITDA is pre-tax profit + interest + D&A, so it carries everything below
@@ -4624,17 +4647,20 @@ def _windfall_periods(series: list[dict], field: str, window: int = 5) -> list[s
     return out if len(pts) - len(out) >= 2 else []
 
 
-def _normalized_ex_ramp(series: list[dict], field: str, window: int = 5) -> Optional[float]:
+def _normalized_ex_ramp(series: list[dict], field: str, window: int = 5,
+                        outlier_series: Optional[list[dict]] = None) -> Optional[float]:
     """The 5y normalisation without the window's leading pre-profit years (owner, 2026-11-25): a non-cyclical
     company's scale-up losses are not a mid-cycle year. Later loss years (a price war) stay. None when nothing was
     dropped or fewer than three years remain -- the caller then keeps the plain normalisation."""
     tail = list(series[-window:])
+    ref = list(outlier_series[-window:]) if (outlier_series is not None and len(outlier_series) == len(series)) else tail
     k = 0
-    while k < len(tail) and not (isinstance(tail[k].get(field), (int, float)) and tail[k][field] > 0):
+    while k < len(ref) and not (isinstance(ref[k].get(field), (int, float)) and ref[k][field] > 0):
         k += 1
     if k == 0 or len(tail) - k < 3:
         return None
-    return _normalized_earnings(tail[k:], field, window=len(tail) - k)
+    return _normalized_earnings(tail[k:], field, window=len(tail) - k,
+                                outlier_series=ref[k:] if ref is not tail else None)
 
 
 def _normalized_earnings(
@@ -4642,8 +4668,15 @@ def _normalized_earnings(
     field: str,
     window: int = 5,
     exclude_windfalls: bool = False,
+    outlier_series: Optional[list[dict]] = None,
 ) -> Optional[float]:
     """Cycle-normalized earnings figure for ``field`` (e.g. net_income, ebitda).
+
+    ``outlier_series`` (owner, 2026-12-04, connector sweep 3b): the same years as reported, before the impairment
+    and write-off add-back. Which years are windfalls or outliers is decided on it; the mean is taken over the
+    adjusted margins of the years it keeps. An add-back of a non-cash charge must not change which years count:
+    on SNDK it narrowed the spread until the FY26 peak (65% margin) became an "outlier" and the mid-cycle EBITDA
+    fell from 1.52bn to 0.45bn; on BABA it let the FY26 trough back in.
 
     Method (Damodaran): compute the mean of (field / revenue) over the window,
     then multiply by current revenue. This captures *what would earnings be if
@@ -4661,24 +4694,29 @@ def _normalized_earnings(
     tail = series[-window:]
     if not tail:
         return None
-    _wf = set(_windfall_periods(series, field, window)) if exclude_windfalls else set()
+    ref_series = outlier_series if (outlier_series is not None and len(outlier_series) == len(series)) else series
+    ref_tail = ref_series[-window:]
+    _wf = set(_windfall_periods(ref_series, field, window)) if exclude_windfalls else set()
     margins: list[float] = []
-    for row in tail:
+    ref_margins: list[float] = []
+    for row, ref in zip(tail, ref_tail):
         rev = row.get("revenue")
         val = row.get(field)
         if rev and rev > 0 and val is not None and str(row.get("period") or "")[:4] not in _wf:
             margins.append(val / rev)
+            rv = ref.get(field)
+            ref_margins.append(rv / rev if isinstance(rv, (int, float)) else val / rev)
     if len(margins) < 2:
         return None
 
     if len(margins) <= 2:
         avg_margin = statistics.mean(margins)
     else:
-        sorted_m = sorted(margins)
+        sorted_m = sorted(ref_margins)
         q1 = sorted_m[len(sorted_m) // 4]
         q3 = sorted_m[3 * len(sorted_m) // 4]
         iqr = q3 - q1
-        med = statistics.median(margins)
+        med = statistics.median(ref_margins)
         #: Outlier threshold, RELATIVE to the margin level.
         #:
         #: This used to be `max(iqr * 2, 0.05)` — an absolute 500bp floor. That
@@ -4760,8 +4798,8 @@ def _normalized_earnings(
         #: leave FCX untouched. It is NOT taken here because it is a clamp, and
         #: clamps on estimates are the owner's choice, not the engine's.
         threshold = max(iqr * 2, abs(med) * _NORMALIZED_OUTLIER_REL)
-        filtered = [m for m in margins if abs(m - med) <= threshold]
-        avg_margin = statistics.mean(filtered) if len(filtered) >= 2 else med
+        filtered = [m for m, r in zip(margins, ref_margins) if abs(r - med) <= threshold]
+        avg_margin = statistics.mean(filtered) if len(filtered) >= 2 else statistics.median(margins)
 
     current_revenue = tail[-1].get("revenue")
     if current_revenue is None or current_revenue <= 0:
@@ -10690,7 +10728,10 @@ def _compute_method_value(
                     "hardware_peer_pe_ntm": _live["hw"]["value"], "services_peer_pe_ntm": _live["svc"]["value"],
                     "hardware_members_used": _live["hw"]["members_used"],
                     "services_members_used": _live["svc"]["members_used"],
-                    "scenario_band": "owner band around base (hardware 15-18x on 16.5x, services 26-32x on 29x)"}
+                    # Owner, 2026-12-04 (1b): the 15-18x / 26-32x bands set only the bear / bull spread around the
+                    # live median (x15/16.5, x18/16.5); they are reference, never a cap on the multiple.
+                    "scenario_band": "bear / bull spread from the owner's reference band (hardware 15-18x on 16.5x, "
+                                     "services 26-32x on 29x); the live median is not capped"}
         else:
             pe_hw, pe_svc = float(c["hw_pe"][scenario]), float(c["svc_pe"][scenario])
             _src = {"peer_source": "owner spec 2026-10-10 fixed 16.5x / 29x (fallback: a live segment basket "
@@ -14222,6 +14263,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                      # Bank-specific (Tier 2)
                      "interest_income", "provision_for_loan_losses",
                      "goodwill", "intangible_assets",
+                     # Owner 3b (2026-12-04): requested AND copied AND converted -- the write-off cap.
+                     "other_operating_expenses",
                      "tangible_book_value_per_share",     # FMP-direct TBV (fixes JPM over-strip bug)
                      "total_liabilities",
                      "operating_expense",
@@ -14967,6 +15010,13 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     "valuation_constants.bridge_adjustments): " + ", ".join(_oo_done))
         _norm_series = [{**_row, **{k: _row[k + "_core"] for k in ("ebitda", "ebit", "net_income")
                                     if _row.get(k + "_core") is not None}} for _row in series]
+        # Owner, 2026-12-04 (connector sweep 3b): the mid-cycle EBITDA / EBIT exclude impairments and write-offs.
+        _norm_series_reported = [dict(_r) for _r in _norm_series]
+        _wo_done = _add_back_write_offs(_norm_series)
+        if _wo_done:
+            ticker_forward_flags.append(
+                "Normalised EBITDA / EBIT exclude impairments and write-offs (owner, 2026-12-04): "
+                + ", ".join(f"FY{p} {v / 1e9:,.2f}bn" if v >= 1e8 else f"FY{p} {v / 1e6:,.1f}m" for p, v in _wo_done))
         # A bank's through-cycle earnings are its own mean ROE on today's book (audit 2026-11-25 HK/SG): FMP's
         # bank "revenue" is gross interest + fees, which moves with rates, so a net-margin x revenue mean is not
         # mid-cycle earnings (DBS +17% on the leg, OCBC -84% through the core-earnings strip).
@@ -14976,8 +15026,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         most_recent["_roe_mean_5y"] = (sum(_roes) / len(_roes)) if len(_roes) >= 3 else None
         most_recent["_roe_mean_5y_n"] = len(_roes)
         _norm_ni     = _normalized_earnings(_norm_series, "net_income", window=5)
-        _norm_ebitda = _normalized_earnings(_norm_series, "ebitda",     window=5)
-        _norm_ebit   = _normalized_earnings(_norm_series, "ebit",       window=5)
+        _norm_ebitda = _normalized_earnings(_norm_series, "ebitda",     window=5, outlier_series=_norm_series_reported)
+        _norm_ebit   = _normalized_earnings(_norm_series, "ebit",       window=5, outlier_series=_norm_series_reported)
         if most_recent.get("non_operating_gap") is not None:
             ticker_forward_flags.append(
                 f"Core earnings: {most_recent['non_operating_gap'] / 1e9:+,.2f}bn below the operating line "
@@ -15027,16 +15077,19 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         except NameError:
             _wf_ni_series = _norm_series
         most_recent["_normalized_ex_windfall"] = {
-            "periods": sorted(set(_windfall_periods(_wf_ni_series, "net_income")) | set(_windfall_periods(_norm_series, "ebitda"))),
+            "periods": sorted(set(_windfall_periods(_wf_ni_series, "net_income")) | set(_windfall_periods(_norm_series_reported, "ebitda"))),
             "net_income": _normalized_earnings(_wf_ni_series, "net_income", window=5, exclude_windfalls=True),
-            "ebitda": _normalized_earnings(_norm_series, "ebitda", window=5, exclude_windfalls=True),
-            "ebit": _normalized_earnings(_norm_series, "ebit", window=5, exclude_windfalls=True),
+            "ebitda": _normalized_earnings(_norm_series, "ebitda", window=5, exclude_windfalls=True,
+                                           outlier_series=_norm_series_reported),
+            "ebit": _normalized_earnings(_norm_series, "ebit", window=5, exclude_windfalls=True,
+                                         outlier_series=_norm_series_reported),
             "fcf_owner_earnings": (_normalized_earnings(series, "fcf_owner_earnings", window=5, exclude_windfalls=True)
                                    or _normalized_earnings(series, "free_cash_flow", window=5, exclude_windfalls=True)),
         }
         most_recent["normalized_net_income"] = _norm_ni
         most_recent["normalized_ebitda"]     = _norm_ebitda
-        most_recent["_normalized_ebitda_ex_ramp"] = _normalized_ex_ramp(_norm_series, "ebitda")
+        most_recent["_normalized_ebitda_ex_ramp"] = _normalized_ex_ramp(_norm_series, "ebitda",
+                                                                         outlier_series=_norm_series_reported)
         most_recent["_normalized_net_income_ex_ramp"] = _normalized_ex_ramp(_norm_series, "net_income")
         most_recent["normalized_fcf_owner_earnings"] = _norm_fcf
         # audit E13 / E15: the cyclical FCF Yield leg's normalised figure on the peers' basis (OCF less all capex)
@@ -17405,8 +17458,11 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         try:
             from src.data import capm as _capmm
             _use_firm_capm = bool(_capmm.applies(profile_name) and _market_cap and _market_cap > 0)
+            # Owner, 2026-12-04 (connector sweep 2a): no loading for the financial profiles either.
+            _no_overlays = bool(_use_firm_capm or _capmm.overlays_retired())
         except Exception:                                  # noqa: BLE001
             _use_firm_capm = False
+            _no_overlays = False
         try:
             _insider_data = (
                 state["data"].get("insider_activity", {}) or {}
@@ -17414,7 +17470,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             _ins_bps, _ins_audit = _insider_wacc_modifier(_insider_data, _market_cap)
             _wacc_build["insider_bps"] = _ins_bps
             # Owner, 2026-11-25: insider activity is information, not a cost of capital -- no overlay under firm CAPM.
-            if _ins_bps != 0.0 and not _use_firm_capm:
+            if _ins_bps != 0.0 and not _no_overlays:
                 wacc = wacc + _ins_bps / 10000.0
                 if _ins_audit:
                     ticker_forward_flags.append(_ins_audit)
@@ -17425,8 +17481,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # Deep-research risk_flag → WACC loading (+50bps HIGH, +25bps MEDIUM)
         _risk_flag = dcf_cal.get("risk_flag", "MEDIUM")
         _wacc_loading = {"HIGH": 0.0050, "MEDIUM": 0.0025, "LOW": 0.0}.get(_risk_flag, 0.0025)
-        if _use_firm_capm:
-            _wacc_loading = 0.0      # owner, 2026-11-25: research risk belongs in the scenarios, not the discount rate
+        if _no_overlays:
+            _wacc_loading = 0.0      # owner, 2026-11-25 / 2026-12-04: research risk belongs in the scenarios, not the discount rate
         # Plan E4 (owner, 2026-10-07; GILD / AMGN reviews): for a DRUG DEVELOPER a MEDIUM research-risk loading is waived
         # when it was profitable in each of its last three years or its pipeline is priced explicitly -- the rNPV
         # (PTRS) and the LOE model already carry the clinical risk; the charge double-penalised GILD and AMGN. HIGH stays.

@@ -111,6 +111,18 @@ _MACRO_WACC_OVERLAY: dict[str, float] = {
     "risk-on":  -0.005,    # -50 bps — compress ERP slightly in risk-on regimes
 }
 
+
+def macro_wacc_overlay(macro_regime: str) -> float:
+    """The regime overlay on the table rate: 0 under the owner's CFA decision (2026-11-25: firm CAPM, the risk-off
+    overlay removed). The firm CAPM replaced the table rate for operating companies, but the table path still added
+    +150bp in a risk-off regime for every profile the firm CAPM does not price (banks, insurers, brokers, holdcos --
+    capm.FINANCIAL_PROFILES) and showed it on every replaced table rate (connector sweep 2026-12-04: AAPL
+    macro_overlay_pct 1.5). FIRM_CAPM=off, the rollback lever, restores the overlay with the rest of the old build."""
+    from src.data.capm import overlays_retired
+    if overlays_retired():
+        return 0.0
+    return _MACRO_WACC_OVERLAY.get(macro_regime, 0.0)
+
 # ── Energy sub-type WACC overrides ────────────────────────────────────────────
 # Source: Damodaran January 2026 wacc.xls (recalibrated 2026-03-26).
 # Prior values (Regulated Utility 7.5%, IPP 8.0%, Merchant 9.5%) were ~250–350bps
@@ -503,7 +515,8 @@ def get_wacc(sector: str, leverage: float = 0.0,
     capped by a sector/profile-specific maximum to prevent runaway discounting.
 
     macro_regime: "risk-off" | "neutral" | "risk-on" — sourced from macro_regime agent.
-      risk-off adds +150 bps (widen ERP); risk-on subtracts 50 bps.
+      Retired 2026-11-25 (firm CAPM, no overlays): 0 unless FIRM_CAPM=off, which restores
+      risk-off +150 bps / risk-on -50 bps (macro_wacc_overlay).
 
     profile: optional valuation profile name.
       Energy:     "Regulated Utility" | "IPP" | "Merchant Power"
@@ -529,7 +542,7 @@ def get_wacc(sector: str, leverage: float = 0.0,
         leverage_premium = 0.0
     else:
         leverage_premium = max(0.0, (leverage - 1.5) * 0.01)
-    overlay = _MACRO_WACC_OVERLAY.get(macro_regime, 0.0)
+    overlay = macro_wacc_overlay(macro_regime)
     return round(min(base + leverage_premium + overlay, base + lev_cap), 4)
 
 
@@ -4822,7 +4835,7 @@ def wacc_base_breakdown(
     applies = not (market == "US" and sector in ("REIT", "RealEstate"))
     premium = (max(0.0, (leverage - WACC_LEVERAGE_THRESHOLD) * WACC_LEVERAGE_SLOPE)
                if applies else 0.0)
-    overlay = _MACRO_WACC_OVERLAY.get(macro_regime, 0.0)
+    overlay = macro_wacc_overlay(macro_regime)
     uncapped = rate + premium + overlay
     return {
         "market": market, "table": table, "lookup": lookup,

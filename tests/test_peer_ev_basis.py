@@ -125,3 +125,64 @@ def test_lease_share_follows_the_listing_restate():
     rc._store_investment_shares(vals, "0728.HK", "Communication Services", "Telecommunications Services",
                                 {"fcf_lease_x": 0.0073})
     assert vals["_fcf_lease_x"]["value"] == pytest.approx(0.01)
+
+
+# ── Connector sweep 2026-12-04: the restatement is like-for-like with the subject's bridge ─────────────────────────
+
+def _jd_like(**extra):
+    """JD on the 2026-11-28 store: EV/EBITDA 7.94x feed, short-term investments 61% of EV; FMP balance sheet NCI
+    64.4bn on a 220.9bn EV (29%); FMP EBITDA 1.428x operating EBITDA (ratios-ttm margins)."""
+    m = _member(7.94, 0.6135, 1.1026)
+    m.update({"_ev_x_nci": {"value": 64.4 / 220.9, "in_band": False},
+              "_ebitda_op_x": {"value": 1.428, "in_band": False}, **extra})
+    return m
+
+
+def test_restated_ev_carries_the_minority_interest_the_subject_bridge_deducts():
+    s = rc.on_subject_ev_basis(_jd_like(), "sti")
+    assert s["ev_ebitda"]["minority_interest_share"] == pytest.approx(64.4 / 220.9, rel=1e-5)
+    # owner 2026-12-04 (3a): the short-term basis prices operating earnings too
+    assert s["ev_ebitda"]["operating_earnings_factor"] == pytest.approx(1.428)
+    assert s["ev_ebitda"]["value"] == pytest.approx(7.94 * (1 - 0.6135 + 64.4 / 220.9) * 1.428)
+    assert s["ev_ebitda_ntm"]["value"] == pytest.approx(7.94 * 0.9 * (1 - 0.6135 + 64.4 / 220.9))
+
+
+def test_long_term_basis_prices_operating_earnings_like_the_subject():
+    m = _member(6.0, 0.1, 0.4)
+    m.update({"_ebitda_op_x": {"value": 1.25, "in_band": False}, "_ebit_op_x": {"value": 1.4, "in_band": False},
+              "ev_ebit": {"value": 9.0, "in_band": True}})
+    i = rc.on_subject_ev_basis(m, "sti_lti")
+    assert i["ev_ebitda"]["value"] == pytest.approx(6.0 * 0.6 * 1.25)
+    assert i["ev_ebit"]["value"] == pytest.approx(9.0 * 0.6 * 1.4)
+    assert i["ev_ebitda_ntm"]["value"] == pytest.approx(6.0 * 0.9 * 0.6)      # consensus EBITDA is operating already
+    # lower-only: a non-operating LOSS is not added back
+    m["_ebitda_op_x"] = {"value": 0.9, "in_band": False}
+    assert rc.on_subject_ev_basis(m, "sti_lti")["ev_ebitda"]["value"] == pytest.approx(6.0 * 0.6)
+    # no positive operating EBITDA: no reading
+    m["_ebitda_op_x"] = {"value": 0.0, "in_band": False}
+    assert rc.on_subject_ev_basis(m, "sti_lti")["ev_ebitda"]["in_band"] is False
+
+
+def test_members_stored_before_the_refresh_restate_as_before():
+    s = rc.on_subject_ev_basis(_member(7.94, 0.6135, 1.1026), "sti")
+    assert s["ev_ebitda"]["value"] == pytest.approx(7.94 * (1 - 0.6135))
+
+
+def test_operating_ratios_from_ratios_ttm_margins():
+    # Tencent ratios-ttm 2026-12-04: EBITDA 42.64%, EBIT 33.43%, operating 31.58% of revenue
+    r = rc.non_operating_earnings_ratios({"ebitdaMarginTTM": 0.42640, "ebitMarginTTM": 0.33428,
+                                          "operatingProfitMarginTTM": 0.31581})
+    assert r["ebitda_op_x"] == pytest.approx(0.42640 / (0.31581 + 0.42640 - 0.33428))
+    assert r["ebit_op_x"] == pytest.approx(0.33428 / 0.31581)
+    assert rc.non_operating_earnings_ratios({"ebitdaMarginTTM": 0.05, "ebitMarginTTM": 0.03,
+                                             "operatingProfitMarginTTM": -0.04})["ebitda_op_x"] == 0.0
+    assert rc.non_operating_earnings_ratios({}) == {}
+
+
+def test_refresh_stores_the_new_shares():
+    vals = {}
+    rc._store_investment_shares(vals, "9618.HK", "Consumer Cyclical", "Specialty Retail",
+                                {"ev_x_sti": 0.55, "ev_x_lti": 0.44, "ev_x_nci": 0.29, "ebitda_op_x": 1.43,
+                                 "ebit_op_x": 1.6, "_ev_scale": 0.5})
+    assert vals["_ev_x_nci"]["value"] == pytest.approx(0.58) and vals["_ebitda_op_x"]["value"] == 1.43
+    assert not any(v["in_band"] for v in vals.values())

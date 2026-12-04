@@ -706,8 +706,26 @@ def _dcf(entry: dict) -> Optional[dict]:
     }
     wb = _d(entry.get("wacc_build"))
     bb = _d(wb.get("base_breakdown"))
-    if wb:
-        out["wacc_build"] = {k: v for k, v in {"table": bb.get("table"), "lookup": bb.get("lookup"),
+    fc = _d(wb.get("firm_capm"))
+    if wb and fc:
+        # Connector sweep 2026-12-04: under the firm CAPM (owner, 2026-11-25) the sector table rate and its regime
+        # overlay are replaced, not used -- AAPL published "Tech 8.25% + macro overlay 1.5%" beside a 10.29% WACC
+        # that contained neither. Publish the build the rate actually came from.
+        out["wacc_build"] = {k: v for k, v in {"basis": "firm CAPM", "risk_free_pct": _pct(fc.get("rf"), 2),
+                                                "risk_free_source": fc.get("rf_source"),
+                                                "beta": _num(fc.get("beta_levered"), 3),
+                                                "industry": fc.get("industry"),
+                                                "equity_risk_premium_pct": _pct(fc.get("erp"), 2),
+                                                "country_risk_premium_pct": _pct(fc.get("crp"), 2),
+                                                "cost_of_equity_pct": _pct(fc.get("cost_of_equity"), 2),
+                                                "cost_of_debt_pct": _pct(fc.get("cost_of_debt"), 2),
+                                                "debt_weight_pct": _pct(fc.get("dv_ratio"), 2),
+                                                "wacc_pct": _pct(fc.get("wacc"), 2),
+                                                "credit_rating": wb.get("rating"),
+                                                "rating_source": wb.get("rating_source")}.items() if v is not None}
+    elif wb:
+        out["wacc_build"] = {k: v for k, v in {"basis": "sector / profile table", "table": bb.get("table"),
+                                                "lookup": bb.get("lookup"),
                                                 "table_rate_pct": _pct(bb.get("table_rate")),
                                                 "macro_overlay_pct": _pct(bb.get("macro_overlay")),
                                                 "credit_rating": wb.get("rating"),
