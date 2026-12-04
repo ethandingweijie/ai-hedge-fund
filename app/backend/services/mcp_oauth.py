@@ -465,6 +465,11 @@ def describe_request(rid: Any) -> dict:
 def decide(rid: Any, user_id: int, approve: bool, base: str) -> str:
     """Record the user's decision; returns where the browser goes next (the client's redirect_uri)."""
     r = _load_request(rid)
+    # iss (RFC 9207) must be the issuer the client discovered, i.e. the address the sign-in STARTED on. The consent
+    # page posts this decision to the app's own API host, which can differ (mcp.equitableresearch.app vs the Railway
+    # host): Claude rejects the mismatch. The request's stored resource is "<issuer>/mcp".
+    res = (r.get("resource") or "").rstrip("/")
+    base = res[: -len("/mcp")] if res.endswith("/mcp") else base
     from src.data import db
     n = db.execute("UPDATE oauth_requests SET decided_at = ? WHERE id = ? AND decided_at IS NULL", [_iso(), r["id"]])
     if not n:

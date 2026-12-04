@@ -319,3 +319,29 @@ def test_account_deletion_covers_the_oauth_tables():
     from app.backend.services.account_deletion import RAW_TABLES
     names = {t for t, _ in RAW_TABLES}
     assert {"oauth_grants", "oauth_tokens", "oauth_codes"} <= names
+
+
+def test_iss_is_the_address_sign_in_started_on_even_when_the_app_posts_elsewhere(client, monkeypatch):
+    """Regression (owner, 2026-12-04): Claude added the connector at mcp.equitableresearch.app, but the consent page
+    posts its decision to the API's Railway host; iss came back as the Railway host and Claude refused the issuer."""
+    monkeypatch.delenv("MCP_PUBLIC_URL", raising=False)
+    brand = {"x-forwarded-proto": "https", "x-forwarded-host": "mcp.brand.test"}
+    other = {"x-forwarded-proto": "https", "x-forwarded-host": "backend.host.test"}
+    meta = client.get("/.well-known/oauth-authorization-server", headers=brand).json()
+    assert meta["issuer"] == "https://mcp.brand.test"
+    reg = client.post("/oauth/register", json={"client_name": "Claude", "redirect_uris": [REDIRECT]}, headers=brand).json()
+    verifier, challenge = _pkce()
+    r = client.get("/oauth/authorize", headers=brand, allow_redirects=False, params={
+        "response_type": "code", "client_id": reg["client_id"], "redirect_uri": REDIRECT, "code_challenge": challenge,
+        "code_challenge_method": "S256", "state": "s", "resource": "https://mcp.brand.test/mcp"})
+    rid = r.headers["location"].split("request=")[1]
+    d = client.post(f"/oauth/requests/{rid}/decision", json={"approve": True}, headers=other).json()
+    q = parse_qs(urlparse(d["redirect"]).query)
+    assert q["iss"] == [meta["issuer"]]
+    tok = client.post("/oauth/token", headers=brand, data={
+        "grant_type": "authorization_code", "code": q["code"][0], "redirect_uri": REDIRECT,
+        "client_id": reg["client_id"], "code_verifier": verifier, "resource": "https://mcp.brand.test/mcp"})
+    assert tok.status_code == 200, tok.text
+    listed = client.post("/mcp", headers={**brand, "Authorization": f"Bearer {tok.json()['access_token']}"},
+                         json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+    assert listed.status_code == 200 and listed.json()["result"]["tools"]
