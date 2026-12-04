@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, KeyRound, Plug } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ConnectGuide } from '@/pages/ConnectGuidePage';
 import { useI18n } from '@/i18n';
 import { parseBackendIso } from '@/lib/utils';
 import {
@@ -46,6 +46,8 @@ function CodeLine({ value, label }: { value: string; label: string }) {
 
 const fmtDate = (iso: string | null) =>
   iso ? parseBackendIso(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : null;
+const fmtDateTime = (iso: string | null) =>
+  iso ? parseBackendIso(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : null;
 
 export function McpConnectorCard() {
   const { t } = useI18n();
@@ -57,6 +59,7 @@ export function McpConnectorCard() {
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [connections, setConnections] = useState<McpConnection[] | null>(null);
   const [confirmConn, setConfirmConn] = useState<number | null>(null);
+  const [tab, setTab] = useState<'connect' | 'readme'>('connect');
   const url = mcpServerUrl();
   const cliCmd = `claude mcp add --transport http equitable ${url} --header "Authorization: Bearer <token>"`;
 
@@ -93,6 +96,12 @@ export function McpConnectorCard() {
   };
 
   const usage = summary?.usage;
+  const tabBtn = (k: 'connect' | 'readme', label: string) => (
+    <button type="button" onClick={() => setTab(k)}
+            className={`pb-2 -mb-px text-sm ${tab === k ? 'border-b-2 border-foreground font-semibold text-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
+      {label}
+    </button>
+  );
   return (
     <div className="px-4 py-4 space-y-4">
       <div className="flex items-start gap-3">
@@ -100,20 +109,28 @@ export function McpConnectorCard() {
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground">{t('Connect to Claude / ChatGPT')}</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            {t('Ask Claude or ChatGPT about the companies we cover: they read our ratings, targets, valuations, risks and filing alerts, with sources. Read-only.')}
+            {t('Ask Claude or ChatGPT about the companies we cover. Read-only.')}
           </p>
         </div>
       </div>
 
+      <nav className="flex gap-5 border-b border-border">
+        {tabBtn('connect', t('Connect'))}
+        {tabBtn('readme', t('Read me'))}
+      </nav>
+
+      {tab === 'readme' ? (
+        <ConnectGuide embedded />
+      ) : (
+      <>
       <div className="space-y-1.5">
-        <p className="text-xs font-semibold text-muted-foreground/60">{t('Server URL')}</p>
         <CodeLine value={url} label="Copy server URL" />
         <p className="text-xs text-muted-foreground leading-relaxed">
-          {t('Add this URL as a connector in Claude or ChatGPT. It opens our sign-in, you choose Allow, and you are connected: no token to copy.')}
+          {t('Add this URL as a custom connector in Claude or ChatGPT, then sign in and choose Allow.')}{' '}
+          <button type="button" onClick={() => setTab('readme')} className="font-semibold text-foreground underline underline-offset-2">
+            {t('Step by step')}
+          </button>
         </p>
-        <Link to="/connect" className="inline-block text-xs font-semibold text-foreground underline underline-offset-2">
-          {t('Read the guide: set-up, what it can do, use cases')}
-        </Link>
       </div>
 
       <div className="space-y-2">
@@ -127,9 +144,9 @@ export function McpConnectorCard() {
               <li key={c.id} className="flex items-center gap-3 px-3 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-foreground truncate">{c.client_name}</p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {t('connected')} {fmtDate(c.created_at)}
-                    {c.last_used_at ? ` · ${t('last used')} ${fmtDate(c.last_used_at)}` : ` · ${t('never used')}`}
+                  <p className="text-xs text-muted-foreground truncate tabular-nums">
+                    {t('connected')} {fmtDateTime(c.created_at)}
+                    {c.last_used_at ? ` · ${t('used')} ${fmtDateTime(c.last_used_at)}` : ` · ${t('never used')}`}
                   </p>
                 </div>
                 {confirmConn === c.id ? (
@@ -149,6 +166,12 @@ export function McpConnectorCard() {
             ))}
           </ul>
         )}
+        {usage && (
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {t('This month')}: {usage.calls}{usage.limit != null ? ` / ${usage.limit}` : ''} {t('tool calls')}
+            {usage.limit == null ? ` (${t('unlimited')})` : ''}
+          </p>
+        )}
       </div>
 
       {fresh && (
@@ -162,78 +185,54 @@ export function McpConnectorCard() {
         </div>
       )}
 
-      <div className="space-y-2">
-        <p className="text-xs font-semibold text-muted-foreground/60">{t('Access tokens (Claude Code and other clients that take a header)')}</p>
-        <div className="flex gap-2">
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t('Token name, e.g. Claude desktop')}
-                 className="flex-1 min-w-0 h-9 px-3 text-sm rounded-md bg-card border border-border focus:outline-none focus:border-foreground" />
-          <button type="button" onClick={create} disabled={busy}
-                  className="shrink-0 h-9 px-3 rounded-full text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-40 flex items-center gap-1.5">
-            <KeyRound size={13} /> {busy ? t('Creating…') : t('Create token')}
-          </button>
-        </div>
-        {summary && summary.tokens.length === 0 && (
-          <p className="text-xs text-muted-foreground">{t('No tokens yet.')}</p>
-        )}
-        {summary && summary.tokens.length > 0 && (
-          <ul className="divide-y divide-border/60 rounded-md border border-border/70">
-            {summary.tokens.map((tk) => (
-              <li key={tk.id} className="flex items-center gap-3 px-3 py-2">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-foreground truncate">{tk.name}</p>
-                  <p className="text-xs text-muted-foreground font-mono truncate">
-                    {tk.prefix}… · {t('created')} {fmtDate(tk.created_at)}
-                    {tk.last_used_at ? ` · ${t('last used')} ${fmtDate(tk.last_used_at)}` : ` · ${t('never used')}`}
-                  </p>
-                </div>
-                {confirmId === tk.id ? (
-                  <div className="flex gap-1.5 shrink-0">
-                    <button type="button" onClick={() => setConfirmId(null)}
-                            className="h-7 px-2.5 rounded-full text-xs font-semibold border border-border">{t('Cancel')}</button>
-                    <button type="button" onClick={() => revoke(tk.id)}
-                            className="h-7 px-2.5 rounded-full text-xs font-semibold bg-primary text-primary-foreground">{t('Revoke')}</button>
+      <details className="group" open={!!fresh || (summary?.tokens.length ?? 0) > 0}>
+        <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
+          {t('Advanced: access tokens for Claude Code and other clients')}
+        </summary>
+        <div className="mt-2 space-y-2">
+          <div className="flex gap-2">
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t('Token name, e.g. Claude desktop')}
+                   className="flex-1 min-w-0 h-9 px-3 text-sm rounded-md bg-card border border-border focus:outline-none focus:border-foreground" />
+            <button type="button" onClick={create} disabled={busy}
+                    className="shrink-0 h-9 px-3 rounded-full text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-40 flex items-center gap-1.5">
+              <KeyRound size={13} /> {busy ? t('Creating…') : t('Create token')}
+            </button>
+          </div>
+          {summary && summary.tokens.length > 0 && (
+            <ul className="divide-y divide-border/60 rounded-md border border-border/70">
+              {summary.tokens.map((tk) => (
+                <li key={tk.id} className="flex items-center gap-3 px-3 py-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-foreground truncate">{tk.name}</p>
+                    <p className="text-xs text-muted-foreground font-mono truncate">
+                      {tk.prefix}… · {t('created')} {fmtDate(tk.created_at)}
+                      {tk.last_used_at ? ` · ${t('last used')} ${fmtDate(tk.last_used_at)}` : ` · ${t('never used')}`}
+                    </p>
                   </div>
-                ) : (
-                  <button type="button" onClick={() => setConfirmId(tk.id)}
-                          className="shrink-0 h-7 px-2.5 rounded-full text-xs font-semibold border border-border hover:bg-muted">
-                    {t('Revoke')}
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {usage && (
-          <p className="text-xs text-muted-foreground tabular-nums">
-            {t('This month')}: {usage.calls}{usage.limit != null ? ` / ${usage.limit}` : ''} {t('tool calls')}
-            {usage.limit == null ? ` (${t('unlimited')})` : ''}
-          </p>
-        )}
-        {err && <p className="text-xs font-semibold text-foreground">{err}</p>}
-      </div>
-
-      <details className="group">
-        <summary className="cursor-pointer text-xs font-semibold text-foreground">{t('Set up in Claude')}</summary>
-        <ol className="mt-2 ml-4 list-decimal space-y-1.5 text-xs text-muted-foreground leading-relaxed">
-          <li>{t('Claude app or claude.ai: Settings > Connectors > Add custom connector, paste the server URL, then Connect. Sign in here and choose Allow.')}</li>
-          <li>
-            {t('Claude Code: create a token above and run this, replacing <token> with yours.')}
-            <div className="mt-1"><CodeLine value={cliCmd} label="Copy command" /></div>
-          </li>
-          <li>{t('Ask, for example: "What is the rating and target on AAPL, and why?"')}</li>
-        </ol>
+                  {confirmId === tk.id ? (
+                    <div className="flex gap-1.5 shrink-0">
+                      <button type="button" onClick={() => setConfirmId(null)}
+                              className="h-7 px-2.5 rounded-full text-xs font-semibold border border-border">{t('Cancel')}</button>
+                      <button type="button" onClick={() => revoke(tk.id)}
+                              className="h-7 px-2.5 rounded-full text-xs font-semibold bg-primary text-primary-foreground">{t('Revoke')}</button>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => setConfirmId(tk.id)}
+                            className="shrink-0 h-7 px-2.5 rounded-full text-xs font-semibold border border-border hover:bg-muted">
+                      {t('Revoke')}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-xs text-muted-foreground">{t('Claude Code: create a token, then run this with your token in place of <token>.')}</p>
+          <CodeLine value={cliCmd} label="Copy command" />
+        </div>
       </details>
-      <details className="group">
-        <summary className="cursor-pointer text-xs font-semibold text-foreground">{t('Set up in ChatGPT')}</summary>
-        <ol className="mt-2 ml-4 list-decimal space-y-1.5 text-xs text-muted-foreground leading-relaxed">
-          <li>{t('Settings > Apps & Connectors > Advanced settings: turn on Developer mode.')}</li>
-          <li>{t('Create a connector with the server URL and OAuth authentication, then sign in here and choose Allow.')}</li>
-          <li>{t('In a chat, enable the connector from the tools menu and ask about a covered company.')}</li>
-        </ol>
-      </details>
-      <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
-        {t('Read-only: assistants never start analyses, spend credits or change your account. Not investment advice.')}
-      </p>
+      {err && <p className="text-xs font-semibold text-foreground">{err}</p>}
+      </>
+      )}
     </div>
   );
 }

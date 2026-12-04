@@ -95,25 +95,25 @@ const TROUBLE: [string, string][] = [
   ['It stopped working after a while', 'Disconnect and connect again: access lapses after 30 days unused.'],
 ];
 
-export function ConnectGuidePage() {
-  const navigate = useNavigate();
+/** The manual itself: the public /connect page and the "Read me" tab in Menu > Connections both render this. */
+export function ConnectGuide({ embedded = false }: { embedded?: boolean }) {
   const url = mcpServerUrl();
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-2xl mx-auto px-4 pt-8 pb-32">
-        <button type="button" onClick={() => navigate(-1)} className="text-xs text-muted-foreground hover:text-foreground mb-4">← Back</button>
-        <h1 className="text-2xl font-semibold tracking-tight">Equitable Research in Claude and ChatGPT</h1>
-        <p className="text-[14px] leading-relaxed text-foreground/85 mt-2">
+    <div className="text-foreground">
+        {!embedded && <h1 className="text-2xl font-semibold tracking-tight">Equitable Research in Claude and ChatGPT</h1>}
+        <p className={`${embedded ? 'text-[13px]' : 'text-[14px] mt-2'} leading-relaxed text-foreground/85`}>
           Bring our research into the assistant you already use. Once connected, Claude or ChatGPT can look up our
           ratings, price targets, valuation models and filing alerts while it answers you, and cite the report it used.
           It only reads research: it never trades, never starts an analysis and never changes your account.
         </p>
+        {!embedded && (
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-0 text-[13px] mt-4 text-muted-foreground">
           {[['setup', 'Set up'], ['tools', 'What it can call'], ['use-cases', 'Use cases'], ['notes', 'What to note'], ['help', 'Troubleshooting']].map(([id, label]) => (
             <a key={id} href={`#/connect`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }}
                className="hover:text-foreground underline-offset-2 hover:underline">{label}</a>
           ))}
         </nav>
+        )}
 
         <H id="setup">1. Set up</H>
         <P><B>Server URL</B>: the same for everyone; each person signs in as themselves.</P>
@@ -202,6 +202,17 @@ export function ConnectGuidePage() {
           See also our <Link to="/legal/terms" className="underline underline-offset-2">Terms</Link> and{' '}
           <Link to="/legal/privacy" className="underline underline-offset-2">Privacy Policy</Link>.
         </p>
+    </div>
+  );
+}
+
+export function ConnectGuidePage() {
+  const navigate = useNavigate();
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="max-w-2xl mx-auto px-4 pt-8 pb-32">
+        <button type="button" onClick={() => navigate(-1)} className="text-xs text-muted-foreground hover:text-foreground mb-4">← Back</button>
+        <ConnectGuide />
       </div>
     </div>
   );
