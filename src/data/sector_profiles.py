@@ -118,8 +118,8 @@ def macro_wacc_overlay(macro_regime: str) -> float:
     +150bp in a risk-off regime for every profile the firm CAPM does not price (banks, insurers, brokers, holdcos --
     capm.FINANCIAL_PROFILES) and showed it on every replaced table rate (connector sweep 2026-12-04: AAPL
     macro_overlay_pct 1.5). FIRM_CAPM=off, the rollback lever, restores the overlay with the rest of the old build."""
-    import os as _os
-    if _os.environ.get("FIRM_CAPM", "on").strip().lower() not in ("0", "false", "no", "off"):
+    from src.data.capm import overlays_retired
+    if overlays_retired():
         return 0.0
     return _MACRO_WACC_OVERLAY.get(macro_regime, 0.0)
 

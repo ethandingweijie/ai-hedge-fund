@@ -140,11 +140,10 @@ def _jd_like(**extra):
 
 def test_restated_ev_carries_the_minority_interest_the_subject_bridge_deducts():
     s = rc.on_subject_ev_basis(_jd_like(), "sti")
-    assert s["ev_ebitda"]["value"] == pytest.approx(7.94 * (1 - 0.6135 + 64.4 / 220.9))
     assert s["ev_ebitda"]["minority_interest_share"] == pytest.approx(64.4 / 220.9, rel=1e-5)
-    # the short-term basis keeps FMP's EBITDA: only the short-term book left the EV, and its interest is in the
-    # subject's EBITDA too
-    assert "operating_earnings_factor" not in s["ev_ebitda"]
+    # owner 2026-12-04 (3a): the short-term basis prices operating earnings too
+    assert s["ev_ebitda"]["operating_earnings_factor"] == pytest.approx(1.428)
+    assert s["ev_ebitda"]["value"] == pytest.approx(7.94 * (1 - 0.6135 + 64.4 / 220.9) * 1.428)
     assert s["ev_ebitda_ntm"]["value"] == pytest.approx(7.94 * 0.9 * (1 - 0.6135 + 64.4 / 220.9))
 
 

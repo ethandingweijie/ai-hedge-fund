@@ -63,3 +63,66 @@ def test_connector_publishes_the_firm_capm_build_not_the_replaced_table_rate():
 def test_connector_keeps_the_table_build_where_the_table_rate_is_the_rate():
     out = mcp_server._dcf(_entry(firm=False))["wacc_build"]
     assert out["basis"] == "sector / profile table" and out["table_rate_pct"] == 8.2
+
+
+def test_one_lever_retires_every_overlay(monkeypatch):
+    """Owner, 2026-12-04 (2a): regime, insider and research-risk loadings are all off unless FIRM_CAPM=off."""
+    assert capm.overlays_retired() is True
+    monkeypatch.setenv("FIRM_CAPM", "off")
+    assert capm.overlays_retired() is False
+
+
+# ── Owner, 2026-12-04 (3b): impairments and write-offs leave the mid-cycle EBITDA ──────────────────────────────
+
+def _sndk_rows():
+    # FMP SNDK FY24 / FY25 (USD bn): goodwill fell 1.83bn in FY25, other operating expenses 1.884bn
+    return [{"period": "2024-06-28", "ebitda": -0.239e9, "ebit": -0.463e9, "goodwill": 6.65e9,
+             "other_operating_expenses": 0.024e9},
+            {"period": "2025-06-27", "ebitda": -1.253e9, "ebit": -1.416e9, "goodwill": 4.82e9,
+             "other_operating_expenses": 1.884e9}]
+
+
+def test_goodwill_write_off_is_added_back_to_ebitda_and_ebit():
+    from src.agents.analysis.dcf_agent import _add_back_write_offs
+    rows = _sndk_rows()
+    done = _add_back_write_offs(rows)
+    assert done == [("2025", pytest.approx(1.83e9))]
+    assert rows[1]["ebitda"] == pytest.approx(-1.253e9 + 1.83e9)
+    assert rows[1]["ebit"] == pytest.approx(-1.416e9 + 1.83e9)
+    assert rows[0]["ebitda"] == -0.239e9
+
+
+def test_a_disposal_with_no_operating_charge_adds_nothing():
+    from src.agents.analysis.dcf_agent import _add_back_write_offs
+    rows = _sndk_rows()
+    rows[1]["other_operating_expenses"] = 0.0          # goodwill left with a sold business: no charge booked
+    assert _add_back_write_offs(rows) == [] and rows[1]["ebitda"] == -1.253e9
+    rows = _sndk_rows()
+    rows[1]["other_operating_expenses"] = 0.4e9         # the add-back never exceeds the charge booked
+    _add_back_write_offs(rows)
+    assert rows[1]["ebitda"] == pytest.approx(-1.253e9 + 0.4e9)
+    rows = _sndk_rows()
+    rows[1]["goodwill"] = None
+    assert _add_back_write_offs(rows) == []
+
+
+def test_an_add_back_does_not_change_which_years_are_outliers():
+    """SNDK FY22-FY26 EBITDA margins: the add-back of FY23 / FY25 write-offs narrowed the spread until the FY26 peak
+    became an IQR outlier and the mid-cycle EBITDA fell 1.52bn -> 0.45bn. Outlier years are picked on the reported
+    margins; the mean is over the adjusted ones, so excluding a write-off can only raise the figure."""
+    from src.agents.analysis.dcf_agent import _add_back_write_offs, _normalized_earnings
+    rev = [9.75e9, 6.09e9, 6.66e9, 7.36e9, 20.25e9]
+    ebitda = [1.741e9, -1.523e9, -0.239e9, -1.253e9, 13.239e9]
+    gw = [7.887e9, 7.212e9, 7.207e9, 4.999e9, 4.994e9]
+    oe = [0.016e9, 0.74e9, 0.024e9, 1.884e9, 0.079e9]
+    rows = [{"period": f"{2022 + i}-06-30", "revenue": rev[i], "ebitda": ebitda[i], "ebit": ebitda[i],
+             "goodwill": gw[i], "other_operating_expenses": oe[i]} for i in range(5)]
+    reported = [dict(r) for r in rows]
+    before = _normalized_earnings(reported, "ebitda")
+    _add_back_write_offs(rows)
+    after = _normalized_earnings(rows, "ebitda", outlier_series=reported)
+    assert before == pytest.approx(1.522e9, rel=1e-3)
+    assert after > before
+    adj = [r["ebitda"] / r["revenue"] for r in rows]
+    assert after == pytest.approx(sum(adj) / 5 * rev[-1])      # all five years kept, as on the reported margins
+    assert _normalized_earnings(rows, "ebitda") < before        # without the reported mask the peak drops out

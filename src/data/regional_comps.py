@@ -398,7 +398,7 @@ BASKET_FLOORS: dict[str, int] = {
     "Payment Networks: Global": 3,                  # display only (owner, 2026-11-27)
     "Hyper-Growth Platform": 4,                     # MELI's marketplace basket, six names (owner, 2026-11-27)
     "Membership / Subscription Retail": 3,          # WMT, PSMT, BJ once COST is out (owner, 2026-11-25)
-    "Consumer Technology Ecosystem: Hardware": 3,   # SONY, Xiaomi, Logitech, Garmin, Nintendo (PROPOSED 2026-12-04)
+    "Consumer Technology Ecosystem: Hardware": 3,   # SONY, Xiaomi, Logitech, Garmin, Nintendo (owner, 2026-12-04)
     "Consumer Technology Ecosystem: Services": 4,   # MSFT, GOOGL, META, V, MA, SPGI (owner, 2026-11-25)
     "Memory / DRAM-NAND": 3,                        # MU, Kioxia, Nanya + the other Korean maker (owner, 2026-11-28)
     "Korean Tech Hardware": 4,                      # Samsung's non-memory peers (owner, 2026-11-28)
@@ -433,10 +433,10 @@ CROSS_MARKET_BASKETS: dict[str, dict] = {
     # live forward P/E medians instead of the 2026-10-10 fixed 16.5x / 29x. Hardware: premium consumer hardware
     # and luxury annuity brands; services: asset-light platform and network franchises. Not profile baskets
     # (no `markets`): read only by the SOTP leg, refreshed weekly with the rest of this exchange.
-    # PROPOSED, pending owner approval (connector sweep 2026-12-04, docs/CONNECTOR_SWEEP_FIXES.md issue 1): the
-    # 2026-11-25 hardware set (SONY, RMS.PA, MC.PA, RACE) priced iPhone/Mac/iPad on two luxury houses and a sports-car
-    # maker -- 23.56x NTM in prod 2026-12-03, outside the owner's own 15-18x premium-OEM band. Replaced by the
-    # branded consumer-device OEMs (candidate 1). Live NTM P/E, FMP analyst-estimates blend, 2026-12-04: SONY 19.71x,
+    # Owner, 2026-12-04 (connector sweep 1a, docs/CONNECTOR_SWEEP_FIXES.md): the 2026-11-25 hardware set (SONY,
+    # RMS.PA, MC.PA, RACE) priced iPhone/Mac/iPad on two luxury houses and a sports-car maker (23.56x NTM in prod
+    # 2026-12-03). Replaced by the branded consumer-device OEMs (candidate 1, approved). The owner's 15-18x
+    # premium-OEM band is REFERENCE only (1b): it does not cap the live median. Live NTM P/E, FMP analyst-estimates blend, 2026-12-04: SONY 19.71x,
     # Xiaomi 19.26x, Logitech 17.16x, Garmin 25.71x, Nintendo 24.30x -> median 19.71x (no MAD trim). Candidate 2 adds
     # the PC / handset assemblers (HPQ 9.85x, DELL 10.45x, Lenovo 6.88x, ASUS 9.15x) -> 13.80x. Samsung (2.54x NTM at
     # the memory peak) is trimmed as an outlier and left out. Rollback: restore the four symbols above.
@@ -1315,8 +1315,8 @@ def non_operating_earnings_ratios(rt: dict) -> dict:
 
     Connector sweep 2026-12-04: FMP builds EBITDA as pretax + interest expense + D&A, so it carries interest income,
     investment gains and the associates' share of profit (JD 25.0bn against 17.5bn operating, Baidu 19.3 vs 15.3).
-    When a run's bridge counts a member's long-term investments as cash ("sti_lti"), the subject prices operating
-    earnings, so the member's restated multiple must too (on_subject_ev_basis). Operating EBITDA = operating income
+    Owner, 2026-12-04 (3a): a restated member's multiple prices operating earnings on every restated basis
+    (on_subject_ev_basis). Operating EBITDA = operating income
     + D&A, D&A = EBITDA - EBIT (FMP's own split). 0 = no positive operating figure to price."""
     em = _safe_float((rt or {}).get("ebitdaMarginTTM"))
     bm = _safe_float((rt or {}).get("ebitMarginTTM"))
@@ -1998,14 +1998,14 @@ def on_subject_ev_basis(metrics: dict, basis: Optional[str] = None) -> dict:
     # Connector sweep 2026-12-04: like-for-like with the valued company's bridge. (1) The bridge deducts minority
     # interest (dcf_agent._ev_to_equity_ps) and FMP's EV omits it, so the member's EV takes it back in -- once the
     # investments are out, it is a large share of what is left (JD: NCI 64bn against a 99bn EV ex short-term
-    # investments; the China Internet Platform median fell to 3.8x). (2) When the bridge also counts long-term
-    # investments as cash ("sti_lti"), the subject prices operating earnings (_operating_earnings_for_netted_holdings),
-    # so the member's TTM EBITDA / EBIT lose their non-operating income too (lower-only, the same rule). Members
-    # stored before the refresh carried these shares restate on investments alone, as before.
+    # investments; the China Internet Platform median fell to 3.8x). (2) Owner, 2026-12-04 (3a): on every restated
+    # basis ("sti" and "sti_lti") the member's TTM EBITDA / EBIT lose their non-operating income (interest, investment
+    # gains, associates; lower-only, as _operating_earnings_for_netted_holdings). Members stored before the refresh
+    # carried these shares restate on investments alone, as before.
     nci = (metrics.get("_ev_x_nci") or {}).get("value")
     k = 1.0 - float(x) + (float(nci) if isinstance(nci, (int, float)) and nci > 0 else 0.0)
     _op = ({"ev_ebitda": (metrics.get("_ebitda_op_x") or {}).get("value"),
-            "ev_ebit": (metrics.get("_ebit_op_x") or {}).get("value")} if basis == "sti_lti" else {})
+            "ev_ebit": (metrics.get("_ebit_op_x") or {}).get("value")})
     for f in _EV_FIELDS:
         cell = out.get(f)
         v = cell.get("value") if isinstance(cell, dict) else None

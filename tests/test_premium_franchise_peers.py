@@ -120,7 +120,7 @@ def test_priced_in_is_silent_when_the_reverse_dcf_did_not_solve():
 
 
 def test_hardware_segment_basket_holds_consumer_device_makers_not_luxury_houses():
-    """Connector sweep 2026-12-04 (PROPOSED, pending owner): AAPL's hardware leg priced on LVMH, Hermes and Ferrari
+    """Owner, 2026-12-04 (connector sweep 1a): AAPL's hardware leg priced on LVMH, Hermes and Ferrari
     (23.56x NTM, outside the owner's 15-18x premium-OEM band). Every member must be a device maker."""
     syms = rc.CROSS_MARKET_BASKETS[HW]["symbols"]
     assert not {"RMS.PA", "MC.PA", "RACE", "CFR.SW", "KER.PA"} & set(syms)
