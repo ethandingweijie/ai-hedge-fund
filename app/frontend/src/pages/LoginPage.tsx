@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/auth-context';
+import { OAUTH_RETURN_KEY } from '@/pages/ConnectAuthorizePage';
 import { EquitableMark } from '@/components/brand/EquitableMark';
 import { useI18n } from '@/i18n';
 
@@ -39,12 +40,21 @@ function Check({ width = 12, height = 12 }: { width?: number; height?: number })
   );
 }
 
+
+/** An assistant's OAuth consent page the user was sent to sign in from (survives a full-page sign-in redirect). */
+function connectReturn(): string | null {
+  try {
+    const v = sessionStorage.getItem(OAUTH_RETURN_KEY);
+    return v && v.startsWith('/connect/') ? v : null;
+  } catch { return null; }
+}
+
 export function LoginPage() {
   const { t } = useI18n();
   const { loginWithGoogle, loginWithApple, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string })?.from ?? '/report';
+  const from = (location.state as { from?: string })?.from ?? connectReturn() ?? '/report';
   // P0-3 (2026-12-03): why a signed-out visitor was sent here -- a run or an export needs a (free) account.
   const why = location.state as { reason?: 'run' | 'export'; ticker?: string } | null;
   const reasonLine = why?.reason === 'run'

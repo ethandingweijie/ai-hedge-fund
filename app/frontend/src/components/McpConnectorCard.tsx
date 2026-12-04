@@ -1,6 +1,7 @@
 /**
- * "Connect to Claude / ChatGPT" (P3-11, owner 2026-12-03): create a personal access token for the MCP connector,
- * see it once, copy it, list and revoke tokens, and read the short setup steps for each assistant.
+ * "Connect to Claude / ChatGPT" (P3-11, owner 2026-12-03; OAuth sign-in 2026-12-04): the server URL to add as a
+ * connector (the assistant then opens our sign-in and consent page), the connected apps with Disconnect, and
+ * personal access tokens for clients that take a header (Claude Code).
  * Monochrome per lib/semanticColors.ts: no green/red here (errors are full-contrast text).
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -8,7 +9,8 @@ import { Check, Copy, KeyRound, Plug } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { parseBackendIso } from '@/lib/utils';
 import {
-  createMcpToken, listMcpTokens, mcpServerUrl, revokeMcpToken, type McpTokenSummary,
+  createMcpToken, listMcpConnections, listMcpTokens, mcpServerUrl, revokeMcpConnection, revokeMcpToken,
+  type McpConnection, type McpTokenSummary,
 } from '@/lib/mcpApi';
 
 function CopyButton({ value, label }: { value: string; label: string }) {
@@ -52,11 +54,14 @@ export function McpConnectorCard() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [connections, setConnections] = useState<McpConnection[] | null>(null);
+  const [confirmConn, setConfirmConn] = useState<number | null>(null);
   const url = mcpServerUrl();
   const cliCmd = `claude mcp add --transport http ai-hedge-fund ${url} --header "Authorization: Bearer <token>"`;
 
   const load = useCallback(() => {
     listMcpTokens().then(setSummary).catch((e) => setErr(e instanceof Error ? e.message : String(e)));
+    listMcpConnections().then((r) => setConnections(r.connections)).catch(() => setConnections([]));
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -80,6 +85,12 @@ export function McpConnectorCard() {
     catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
   };
 
+  const disconnect = async (id: number) => {
+    setErr(null);
+    try { await revokeMcpConnection(id); setConfirmConn(null); load(); }
+    catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
+  };
+
   const usage = summary?.usage;
   return (
     <div className="px-4 py-4 space-y-4">
@@ -96,6 +107,44 @@ export function McpConnectorCard() {
       <div className="space-y-1.5">
         <p className="text-xs font-semibold text-muted-foreground/60">{t('Server URL')}</p>
         <CodeLine value={url} label="Copy server URL" />
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {t('Add this URL as a connector in Claude or ChatGPT. It opens our sign-in, you choose Allow, and you are connected: no token to copy.')}
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-semibold text-muted-foreground/60">{t('Connected apps')}</p>
+        {connections && connections.length === 0 && (
+          <p className="text-xs text-muted-foreground">{t('None yet.')}</p>
+        )}
+        {connections && connections.length > 0 && (
+          <ul className="divide-y divide-border/60 rounded-md border border-border/70">
+            {connections.map((c) => (
+              <li key={c.id} className="flex items-center gap-3 px-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-foreground truncate">{c.client_name}</p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {t('connected')} {fmtDate(c.created_at)}
+                    {c.last_used_at ? ` · ${t('last used')} ${fmtDate(c.last_used_at)}` : ` · ${t('never used')}`}
+                  </p>
+                </div>
+                {confirmConn === c.id ? (
+                  <div className="flex gap-1.5 shrink-0">
+                    <button type="button" onClick={() => setConfirmConn(null)}
+                            className="h-7 px-2.5 rounded-full text-xs font-semibold border border-border">{t('Cancel')}</button>
+                    <button type="button" onClick={() => disconnect(c.id)}
+                            className="h-7 px-2.5 rounded-full text-xs font-semibold bg-primary text-primary-foreground">{t('Disconnect')}</button>
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => setConfirmConn(c.id)}
+                          className="shrink-0 h-7 px-2.5 rounded-full text-xs font-semibold border border-border hover:bg-muted">
+                    {t('Disconnect')}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {fresh && (
@@ -110,7 +159,7 @@ export function McpConnectorCard() {
       )}
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-muted-foreground/60">{t('Access tokens')}</p>
+        <p className="text-xs font-semibold text-muted-foreground/60">{t('Access tokens (Claude Code and other clients that take a header)')}</p>
         <div className="flex gap-2">
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t('Token name, e.g. Claude desktop')}
                  className="flex-1 min-w-0 h-9 px-3 text-sm rounded-md bg-card border border-border focus:outline-none focus:border-foreground" />
@@ -162,12 +211,11 @@ export function McpConnectorCard() {
       <details className="group">
         <summary className="cursor-pointer text-xs font-semibold text-foreground">{t('Set up in Claude')}</summary>
         <ol className="mt-2 ml-4 list-decimal space-y-1.5 text-xs text-muted-foreground leading-relaxed">
-          <li>{t('Create a token above and copy it.')}</li>
+          <li>{t('Claude app or claude.ai: Settings > Connectors > Add custom connector, paste the server URL, then Connect. Sign in here and choose Allow.')}</li>
           <li>
-            {t('Claude Code: run this, replacing <token> with yours.')}
+            {t('Claude Code: create a token above and run this, replacing <token> with yours.')}
             <div className="mt-1"><CodeLine value={cliCmd} label="Copy command" /></div>
           </li>
-          <li>{t('Claude app: Settings > Connectors > Add custom connector, paste the server URL, and add the header Authorization: Bearer <token> where the connector asks for authentication.')}</li>
           <li>{t('Ask, for example: "What is the rating and target on AAPL, and why?"')}</li>
         </ol>
       </details>
@@ -175,12 +223,12 @@ export function McpConnectorCard() {
         <summary className="cursor-pointer text-xs font-semibold text-foreground">{t('Set up in ChatGPT')}</summary>
         <ol className="mt-2 ml-4 list-decimal space-y-1.5 text-xs text-muted-foreground leading-relaxed">
           <li>{t('Settings > Apps & Connectors > Advanced settings: turn on Developer mode.')}</li>
-          <li>{t('Create a connector with the server URL and the header Authorization: Bearer <token>.')}</li>
+          <li>{t('Create a connector with the server URL and OAuth authentication, then sign in here and choose Allow.')}</li>
           <li>{t('In a chat, enable the connector from the tools menu and ask about a covered company.')}</li>
         </ol>
       </details>
       <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
-        {t('Connector screens that offer only sign-in (OAuth) are not supported yet; one-click setup is coming. Not investment advice.')}
+        {t('Read-only: assistants never start analyses, spend credits or change your account. Not investment advice.')}
       </p>
     </div>
   );

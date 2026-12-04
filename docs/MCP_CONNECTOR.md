@@ -122,21 +122,51 @@ curl -s "$API/mcp" -H "Authorization: Bearer $MCP_TOKEN" -H 'Content-Type: appli
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
+## Auth: OAuth 2.1 (Claude and ChatGPT connectors, owner 2026-12-04)
+
+Claude's custom connectors and ChatGPT's connectors sign the user in; they cannot take a pasted header. Code:
+`app/backend/services/mcp_oauth.py`, `app/backend/routes/mcp_oauth.py`, consent page
+`app/frontend/src/pages/ConnectAuthorizePage.tsx` (`#/connect/authorize`). Tests: `tests/test_mcp_oauth.py`.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /.well-known/oauth-protected-resource[/mcp]` | RFC 9728: resource `{base}/mcp`, authorization server `{base}` |
+| `GET /.well-known/oauth-authorization-server`, `/.well-known/openid-configuration` | RFC 8414 metadata |
+| `POST /oauth/register` | RFC 7591 dynamic registration (https redirect URIs, or http on loopback) |
+| `GET /oauth/authorize` | validates, stores the request 10 min, redirects to `{APP_BASE_URL}/#/connect/authorize?request=<id>` |
+| `GET /oauth/requests/{id}`, `POST .../decision` | (session JWT) consent screen data; Allow/Decline -> the client's redirect URL |
+| `POST /oauth/token` | `authorization_code` (PKCE S256 required) and `refresh_token` |
+| `POST /oauth/revoke` | RFC 7009; revoking either token ends the connection |
+| `GET /account/mcp-connections`, `DELETE .../{id}` | (session JWT) connected apps, Disconnect |
+
+* Clients register by DCR or by a **Client ID Metadata Document** (an https `client_id` whose JSON lists the
+  redirect URIs; public clients only). The fetch is guarded: https only, every resolved address must be public,
+  no redirects, 16 KB cap, 5 s timeout; cached 24 h.
+* `redirect_uri` must match a registered one exactly. An unknown client or unregistered redirect is shown as an error
+  page and never redirected to. Other errors go back to the client's redirect URI with `state` and `iss`.
+* `resource` (RFC 8707), when sent, must be this server's `/mcp`.
+* Tokens are opaque: `ahfoat_` access (1 hour), `ahfort_` refresh (30 days, rotated on every use). Presenting a
+  rotated refresh token again revokes the whole connection (replay detection). Only SHA-256 hashes are stored.
+* `/mcp` accepts either credential; an OAuth connection is rate-limited per grant like a token. The 401 carries
+  `WWW-Authenticate: Bearer resource_metadata="{base}/.well-known/oauth-protected-resource/mcp"`.
+* Unauthenticated endpoints are per-IP limited (register 20, authorize 60, token 60 a minute).
+* Tables (lazy, no ALTER): `oauth_clients`, `oauth_requests`, `oauth_codes`, `oauth_grants`, `oauth_tokens`;
+  grants, tokens and codes are erased by account deletion.
+* **Env:** `APP_BASE_URL` (the web app origin; authorize fails closed with 503 when unset) and optionally
+  `MCP_PUBLIC_URL` (this API's public origin; else taken from `X-Forwarded-Proto` / `Host`).
+
 ## Connecting an assistant
 
-* **Claude Code**: `claude mcp add --transport http ai-hedge-fund https://<api>/mcp --header "Authorization: Bearer <token>"`.
-* **Claude app** (Settings > Connectors > Add custom connector): paste the server URL and supply the bearer header
-  where the connector offers authentication. Connector screens that only offer OAuth sign-in need the OAuth
-  follow-up below.
+* **Claude app / claude.ai** (Settings > Connectors > Add custom connector): paste the server URL, Connect, sign in
+  and choose Allow.
 * **ChatGPT** (Settings > Apps & Connectors > Advanced settings > Developer mode): create a connector with the
-  server URL and the bearer header; same OAuth caveat.
+  server URL and OAuth; sign in and choose Allow.
+* **Claude Code**: `claude mcp add --transport http ai-hedge-fund https://<api>/mcp` (OAuth via `/mcp` in Claude
+  Code), or with a personal access token: `--header "Authorization: Bearer <token>"`.
 
 ## Follow-ups
 
-1. **OAuth 2.1** (authorization server metadata, protected-resource metadata at
-   `/.well-known/oauth-protected-resource`, dynamic client registration, PKCE) — required for one-click listing in
-   the Claude and ChatGPT connector directories and for connector screens that accept only OAuth. Personal access
-   tokens stay as the developer path.
+1. Directory listings (Claude connector directory, ChatGPT apps): submission and review are the owner's.
 2. **Write tools**: start an analysis (`run_analysis`, metered by credits through `billing.reserve_run`), add to
    watchlist, ask a market question. Need confirmation semantics (`destructiveHint`) and per-tool scopes on tokens.
 3. Token scopes and expiry; per-token usage breakdown in Settings.

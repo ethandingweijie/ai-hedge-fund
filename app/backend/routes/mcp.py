@@ -27,7 +27,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 
 from app.backend.routes.deps import require_user
-from app.backend.services import mcp_server, mcp_tokens
+from app.backend.services import mcp_oauth, mcp_server, mcp_tokens
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,6 @@ account_router = APIRouter(prefix="/account/mcp-tokens", tags=["mcp"])
 MCP_PATH = "/mcp"
 MAX_BODY_BYTES = 256 * 1024
 MAX_BATCH = 20
-_WWW_AUTH = 'Bearer realm="mcp", error="invalid_token"'
 
 
 def _rpc_error_response(status: int, code: int, message: str, headers: Optional[dict] = None) -> JSONResponse:
@@ -54,18 +53,27 @@ def _bearer(request: Request) -> Optional[str]:
 
 @router.post(MCP_PATH)
 async def mcp_post(request: Request):
+    from app.backend.routes.mcp_oauth import request_base
+    www_auth = mcp_oauth.www_authenticate(request_base(request))
     raw = _bearer(request)
-    ident = await asyncio.to_thread(mcp_tokens.verify_token, raw) if raw else None
+    # Two credentials: an OAuth access token (Claude / ChatGPT connectors, owner 2026-12-04) or a personal access token.
+    ident, rl_key = None, None
+    if raw and raw.startswith(mcp_oauth.ACCESS_PREFIX):
+        ident = await asyncio.to_thread(mcp_oauth.verify_access_token, raw)
+        rl_key = f"o{ident['grant_id']}" if ident else None
+    elif raw:
+        ident = await asyncio.to_thread(mcp_tokens.verify_token, raw)
+        rl_key = ident["token_id"] if ident else None
     if not ident:
-        return _rpc_error_response(401, -32001, "Unauthorized: create a token in Settings > Connect to Claude / "
-                                   "ChatGPT and send it as 'Authorization: Bearer <token>'.",
-                                   {"WWW-Authenticate": _WWW_AUTH})
+        return _rpc_error_response(401, -32001, "Unauthorized: connect from Claude or ChatGPT (sign-in opens "
+                                   "automatically), or create a token in Menu > Connections and send it as "
+                                   "'Authorization: Bearer <token>'.", {"WWW-Authenticate": www_auth})
     user = await asyncio.to_thread(mcp_tokens.load_user, ident["user_id"])
     if user is None:
         return _rpc_error_response(401, -32001, "Unauthorized: this token's account is not active.",
-                                   {"WWW-Authenticate": _WWW_AUTH})
+                                   {"WWW-Authenticate": www_auth})
 
-    allowed, retry_after = await mcp_tokens.rate_limit(ident["token_id"])
+    allowed, retry_after = await mcp_tokens.rate_limit(rl_key)
     if not allowed:
         return _rpc_error_response(429, -32002, f"Rate limit: at most {mcp_tokens.rate_limit_per_min()} requests a "
                                    "minute per token. Retry shortly.", {"Retry-After": str(retry_after)})
@@ -156,6 +164,15 @@ _STRIP = {b"access-control-allow-origin", b"access-control-allow-credentials", b
           b"vary"}
 
 
+_CORS_PATHS = {MCP_PATH, "/oauth/token", "/oauth/register", "/oauth/revoke"}
+
+
+def _cors_path(path: str) -> bool:
+    """/mcp plus the OAuth endpoints a browser client (e.g. the MCP Inspector) calls directly. /oauth/authorize is
+    a browser navigation, and /oauth/requests/* use the session JWT under the app's own CORS allowlist."""
+    return path in _CORS_PATHS or path.startswith("/.well-known/oauth-") or         path.startswith("/.well-known/openid-configuration")
+
+
 class McpCorsMiddleware:
     """Pure ASGI: open CORS on /mcp (bearer-token auth, no cookies), untouched everywhere else. Registered last so it
     is the outermost layer and answers /mcp preflights before the app-wide allowlist CORS can reject them."""
@@ -164,7 +181,7 @@ class McpCorsMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope.get("type") != "http" or scope.get("path") != MCP_PATH:
+        if scope.get("type") != "http" or not _cors_path(scope.get("path") or ""):
             return await self.app(scope, receive, send)
         if scope.get("method") == "OPTIONS":
             await send({"type": "http.response.start", "status": 204, "headers": _PREFLIGHT_HEADERS})

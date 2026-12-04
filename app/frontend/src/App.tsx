@@ -19,6 +19,7 @@ import { IdeaOfTheDayPage } from './pages/IdeaOfTheDayPage';
 import { ShortlistedIdeasPage } from './pages/ShortlistedIdeasPage';
 import { PricingPage } from './pages/PricingPage';
 import { LegalPage } from './pages/LegalPage';
+import ConnectAuthorizePage, { OAUTH_RETURN_KEY } from './pages/ConnectAuthorizePage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { OwnerConsolePage } from './pages/OwnerConsolePage';
@@ -41,7 +42,15 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   if (loading) return null; // wait for auth check
   // `from` brings the user back to the page they asked for after sign-in (e.g. a covered report linked from the
   // public Coverage page, owner 2026-12-03); LoginPage falls back to /report without it.
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (!user) {
+    const from = location.pathname + location.search;
+    // An assistant's OAuth sign-in (owner 2026-12-04) must survive a sign-in that leaves the page and loses
+    // router state; LoginPage falls back to this.
+    if (location.pathname.startsWith('/connect/')) {
+      try { sessionStorage.setItem(OAUTH_RETURN_KEY, from); } catch { /* storage blocked */ }
+    }
+    return <Navigate to="/login" replace state={{ from }} />;
+  }
   return <>{children}</>;
 }
 
@@ -108,6 +117,7 @@ export default function App() {
           <Route path="/coverage" element={<CoveragePage />} />
           {/* Terms / Privacy / Refunds: public, readable before sign-in (owner, 2026-11-28). */}
           <Route path="/legal/:doc" element={<LegalPage />} />
+          <Route path="/connect/authorize" element={<RequireAuth><ConnectAuthorizePage /></RequireAuth>} />
           <Route path="/menu" element={<RequireAuth><MenuPage /></RequireAuth>} />
 
           {/* Default: redirect to login (will redirect to /report after auth) */}

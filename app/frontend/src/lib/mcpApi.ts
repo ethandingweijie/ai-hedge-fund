@@ -54,3 +54,39 @@ export function createMcpToken(name: string): Promise<{ token: string; token_inf
 export function revokeMcpToken(id: number): Promise<{ revoked: boolean }> {
   return call(`/account/mcp-tokens/${id}`, { method: 'DELETE', headers: headers() });
 }
+
+// ── OAuth connections (owner, 2026-12-04): Claude / ChatGPT sign in instead of pasting a token ──
+
+export interface McpConnection {
+  id: number;
+  client_name: string;
+  created_at: string;
+  last_used_at: string | null;
+}
+
+export interface OAuthRequestInfo {
+  client_name: string;
+  client_uri: string | null;
+  redirect_host: string | null;
+  scope: string;
+  access: string[];
+  never: string[];
+  expires_at: string;
+}
+
+export function listMcpConnections(): Promise<{ connections: McpConnection[] }> {
+  return call('/account/mcp-connections', { headers: headers() });
+}
+
+export function revokeMcpConnection(id: number): Promise<{ revoked: boolean }> {
+  return call(`/account/mcp-connections/${id}`, { method: 'DELETE', headers: headers() });
+}
+
+export function getOAuthRequest(id: string): Promise<OAuthRequestInfo> {
+  return call(`/oauth/requests/${encodeURIComponent(id)}`, { headers: headers() });
+}
+
+export function decideOAuthRequest(id: string, approve: boolean): Promise<{ redirect: string }> {
+  return call(`/oauth/requests/${encodeURIComponent(id)}/decision`,
+    { method: 'POST', headers: headers(true), body: JSON.stringify({ approve }) });
+}

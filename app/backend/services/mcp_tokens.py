@@ -244,11 +244,11 @@ def quota_message(user) -> Optional[str]:
 
 # ── rate limit ─────────────────────────────────────────────────────────────
 
-_BUCKETS: dict[int, tuple[int, int]] = {}
+_BUCKETS: dict = {}       # token id (PAT) or 'o<grant id>' (OAuth) -> (window, n)
 _BUCKETS_LOCK = threading.Lock()
 
 
-def _local_hit(token_id: int, limit: int, now: Optional[float] = None) -> tuple[bool, int]:
+def _local_hit(token_id, limit: int, now: Optional[float] = None) -> tuple[bool, int]:
     t = time.time() if now is None else now
     window = int(t // 60)
     with _BUCKETS_LOCK:
@@ -268,7 +268,7 @@ def reset_local_buckets() -> None:
         _BUCKETS.clear()
 
 
-async def rate_limit(token_id: int) -> tuple[bool, int]:
+async def rate_limit(token_id) -> tuple[bool, int]:
     """(allowed, retry_after_seconds) for one request on this token."""
     limit = rate_limit_per_min()
     if os.environ.get("REDIS_URL"):
