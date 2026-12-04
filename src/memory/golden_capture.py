@@ -706,6 +706,9 @@ PINNED_ENV = {
     # 2026-12-02 (trading houses): the ten-year ROE history behind the justified P/B is a statement fetch the
     # fixtures hold no record of; no golden name is on the profile, and a replay must not reach the network.
     "PB_ROE_LONG_HISTORY": "off",
+    # 2026-12-04: the loss-maker valuation path is a valuation change awaiting owner sign-off; the baseline is pinned
+    # to the flag's default so a developer shell with it on cannot move a golden.
+    "LOSSMAKER_VALUATION": "off",
     "PYTHONUTF8": "1",
 }
 
