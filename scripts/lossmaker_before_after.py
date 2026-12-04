@@ -12,7 +12,9 @@ Two parts:
      ADSK, captured 2026-09-16) -- injected as the peer basket so the target margin has a real market derivation.
   B. The 14 golden fixtures (recorded production inputs) replayed with the flag off and on: none of them is a
      loss-maker, so none may move. Run separately with `--golden` (one subprocess per fixture per mode).
-  C. Real loss-makers (tests/fixtures/lossmaker_real, recorded 2026-12-04) replayed off and on: `--real`.
+  C. Real loss-makers (tests/fixtures/lossmaker_real, re-recorded 2026-12-05) replayed off and on: `--real`. A
+     fixture with a production run replays with that run's archived guidance block re-injected
+     (`archived_state_patch`), as production saw it.
 
 No network, no database writes, no API keys.
 """
@@ -211,10 +213,10 @@ def summarise(e: dict) -> dict:
         "fcf_margin_start": b.get("fcf_margin_start"),
         "legs": legs, "methods_unavailable": e.get("methods_unavailable"),
         "methods_not_applicable": [r.get("method") for r in e.get("methods_not_applicable") or []],
-        "lossmaker": e.get("lossmaker"),
+        "lossmaker": e.get("lossmaker"), "ttm_base": e.get("ttm_base"),
         "flags": [f for f in (b.get("forward_flags") or []) if any(
             s in f for s in ("OE≤0", "Loss-maker", "Path to profitability", "Not applicable", "Cash runway",
-                             "FCF margin below", "Non-positive leg"))],
+                             "FCF margin below", "Non-positive leg", "Stale fiscal-year"))],
     }
 
 
@@ -222,6 +224,24 @@ def summarise(e: dict) -> dict:
 #: run where one exists). Kept apart from tests/fixtures/golden so no golden baseline moves; peer `members_used` is
 #: kept in comps.json because the path's market target is derived from the members.
 REAL_ROOT = ROOT / "tests" / "fixtures" / "lossmaker_real"
+
+
+def archived_state_patch(fixture_dir: Path) -> dict:
+    """LLM inputs the archived production row carries but `golden_state.build_state` does not rebuild.
+
+    The 2G guidance extractor's block (`guidance_estimates`) is archived only inside the run's own
+    dcf_range[ticker], never at the top of state.data, so a plain replay runs without it. Without it the guidance
+    forecast never runs and the OE<=0 cascade's fade takes over the DCF margin: XPeng (09868.HK) replayed at a 6.2%
+    median-of-positive margin and DCF 17.80, against production's guidance-forecast margin of -1.0% held, DCF -0.40,
+    Unrated (2026-12-03). Re-injected here for the loss-maker harness only (the 14 goldens are untouched)."""
+    p = fixture_dir / "web_run.json"
+    if not p.exists():
+        return {}
+    web = json.loads(p.read_text(encoding="utf-8"))
+    meta = json.loads((fixture_dir / "meta.json").read_text(encoding="utf-8"))
+    t = meta.get("ticker")
+    ge = (((web.get("data") or {}).get("dcf_range") or {}).get(t) or {}).get("guidance_estimates")
+    return {"guidance_estimates": {t: ge}} if isinstance(ge, dict) and ge else {}
 
 
 def golden(flag: str, root: Path | None = None) -> dict:
@@ -237,10 +257,12 @@ def golden(flag: str, root: Path | None = None) -> dict:
                     "from src.memory import golden_capture as gc; gc.GOLDEN_ROOT=Path(r'%s');"
                     "gc.PINNED_ENV['LOSSMAKER_VALUATION']='%s';"
                     "from scripts.lossmaker_before_after import summarise;"
-                    "from src.memory.golden_replay import replay_fixture; r=replay_fixture('%s'); e=r.get('entry');"
+                    "from scripts.lossmaker_before_after import archived_state_patch;"
+                    "from src.memory.golden_replay import replay_fixture;"
+                    "r=replay_fixture('%s', state_patch=archived_state_patch(gc.GOLDEN_ROOT / '%s')); e=r.get('entry');"
                     "s=summarise(e) if e else {'skip': r.get('skip_reason')}; s['spot']=((e or {}).get('pt_bridge') or {}).get('spot');"
                     "s['replay_misses']=len(r['diagnostics']['misses']); print(json.dumps(s, default=str))"
-                    ) % (ROOT, root, flag, name)
+                    ) % (ROOT, root, flag, name, name)
         else:
             code = ("import sys,json; sys.path.insert(0, r'%s');"
                 "from src.memory import golden_capture as gc; gc.PINNED_ENV['LOSSMAKER_VALUATION']='%s';"

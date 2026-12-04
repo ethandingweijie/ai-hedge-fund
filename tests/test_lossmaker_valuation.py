@@ -82,41 +82,65 @@ def test_detect_biopharma_left_to_rnpv():
 
 # ── 2. target margin and the path ───────────────────────────────────────────
 
-def _basis(members_rev, members_ebit, basis="profile"):
-    return {"ev_revenue": {"basis": basis, "key": "Mature SaaS", "exchange": "US",
+def _basis(members_rev, members_ebit, basis="profile", key="Mature SaaS", exchange="US", key_ebit=None):
+    return {"ev_revenue": {"basis": basis, "key": key, "exchange": exchange,
                            "members_used": [{"symbol": s, "value": v} for s, v in members_rev]},
-            "ev_ebit": {"basis": basis, "key": "Mature SaaS", "exchange": "US",
+            "ev_ebit": {"basis": basis, "key": key_ebit or key, "exchange": exchange,
                         "members_used": [{"symbol": s, "name": s, "value": v} for s, v in members_ebit]}}
 
 
+_REV6 = [("A", 5.0), ("B", 4.0), ("C", 6.0), ("D", 3.0), ("E", 2.0), ("F", 3.0)]
+_EBIT6 = [("A", 20.0), ("B", 10.0), ("C", 60.0), ("E", 10.0), ("F", 12.0)]   # D has no EV/EBIT: a loss-maker
+
+
 def test_peer_target_margin_is_the_median_member_ebit_margin_after_tax():
-    cb = _basis([("A", 5.0), ("B", 4.0), ("C", 6.0), ("D", 3.0)],
-                [("A", 20.0), ("B", 10.0), ("C", 60.0)])          # D has no EV/EBIT: a loss-maker, left out
-    t = lm.peer_target_margin(cb, tax_rate=0.20, tax_source="US statutory rate")
-    assert [m["symbol"] for m in t["members"]] == ["A", "B", "C"]
-    assert t["ebit_margin"] == pytest.approx(0.25)                 # margins 0.25, 0.40, 0.10 -> median 0.25
+    t = lm.peer_target_margin(_basis(_REV6, _EBIT6), tax_rate=0.20, tax_source="US statutory rate", market="US")
+    assert [m["symbol"] for m in t["members"]] == ["A", "B", "C", "E", "F"]
+    assert t["ebit_margin"] == pytest.approx(0.25)                 # 0.25, 0.40, 0.10, 0.20, 0.25 -> 0.25
     assert t["fcf_margin"] == pytest.approx(0.25 * 0.80)
     assert t["source"] == "peer basket" and t["status"] == "PROPOSED"
-    assert "3 profitable members of Mature SaaS (US)" in t["basis"]
+    assert "5 profitable members of Mature SaaS (US)" in t["basis"]
 
 
-def test_peer_target_margin_needs_three_live_members():
-    cb = _basis([("A", 5.0), ("B", 4.0)], [("A", 20.0), ("B", 10.0)])
-    assert lm.peer_target_margin(cb, tax_rate=0.2) is None
-    static = _basis([("A", 5.0), ("B", 4.0), ("C", 6.0)], [("A", 20.0), ("B", 10.0), ("C", 30.0)], basis="static")
-    assert lm.peer_target_margin(static, tax_rate=0.2) is None      # a static table is not a market derivation
+def test_peer_target_margin_needs_five_profitable_members_of_one_own_basket():
+    why = []
+    assert lm.peer_target_margin(_basis(_REV6[:4], _EBIT6[:3]), tax_rate=0.2, why=why) is None
+    assert "fewer than 5" in why[0]
+    # a static table is not a market derivation
+    assert lm.peer_target_margin(_basis(_REV6, _EBIT6, basis="static"), tax_rate=0.2) is None
     assert lm.peer_target_margin(None, tax_rate=0.2) is None
+    # RIVN 2026-12-04: a SECTOR basket pooled Toyota, Ferrari and GM -- never a target
+    why = []
+    assert lm.peer_target_margin(_basis(_REV6, _EBIT6, basis="sector"), tax_rate=0.2, why=why) is None
+    assert "sector basket" in why[0]
+    # EV/Revenue on the industry basket, EV/EBIT on another: no member margin off one EV
+    why = []
+    assert lm.peer_target_margin(_basis(_REV6, _EBIT6, basis="industry", key="Auto", key_ebit="Auto - Parts"),
+                                 tax_rate=0.2, why=why) is None
+    assert "different baskets" in why[0]
+    # another market's basket is borrowed
+    why = []
+    assert lm.peer_target_margin(_basis(_REV6, _EBIT6, exchange="US"), tax_rate=0.2, market="HKSE", why=why) is None
+    assert "not the subject's own market" in why[0]
+
+
+def test_a_ladder_picked_profile_basket_is_not_the_subjects_own():
+    """GRAB (2026-12-04): no assigned profile, the classifier ladder put it on Mature SaaS and the path converged a
+    ride-hailing / delivery business to a 28% SaaS EBIT margin."""
+    why = []
+    assert lm.peer_target_margin(_basis(_REV6, _EBIT6), tax_rate=0.17, profile_is_own=False, why=why) is None
+    assert "fallback ladder" in why[0]
+    assert lm.peer_target_margin(_basis(_REV6, _EBIT6, basis="industry"), tax_rate=0.17, profile_is_own=False)
 
 
 def test_peer_target_margin_drops_out_of_band_members():
-    cb = _basis([("A", 5.0), ("B", 4.0), ("C", 6.0), ("E", 9.0)],
-                [("A", 20.0), ("B", 10.0), ("C", 30.0), ("E", 10.0)])   # E: 90% EBIT margin, an artefact
+    cb = _basis(_REV6 + [("G", 9.0)], _EBIT6 + [("G", 10.0)])        # G: 90% EBIT margin, an artefact
     t = lm.peer_target_margin(cb, tax_rate=0.2)
-    assert "E" not in [m["symbol"] for m in t["members"]]
+    assert "G" not in [m["symbol"] for m in t["members"]]
 
 
 def test_owner_set_target_wins():
-    cb = _basis([("A", 5.0), ("B", 4.0), ("C", 6.0)], [("A", 20.0), ("B", 10.0), ("C", 30.0)])
+    cb = _basis(_REV6, _EBIT6)
     t = lm.peer_target_margin(cb, tax_rate=0.2, owner={"ebit_margin": 0.18, "tax_rate": 0.25, "source": "profile",
                                                       "ramp_years": 5})
     assert t["source"] == "owner-set" and t["ebit_margin"] == 0.18 and t["fcf_margin"] == pytest.approx(0.135)
@@ -129,8 +153,75 @@ def test_margin_path_converges_then_holds():
     assert all(b >= a for a, b in zip(p, p[1:]))
 
 
-def test_margin_path_never_starts_above_target():
-    assert lm.margin_path(0.35, 0.20, ramp_years=5, years=3) == [pytest.approx(0.20)] * 3
+def test_margin_path_fades_down_to_a_lower_target():
+    """Owner, 2026-12-05: XPeng's +6.2% latest margin fades to the 3.1% target; it is no longer cut to it at once."""
+    p = lm.margin_path(0.062, 0.031, ramp_years=3, years=5)
+    assert p[0] == pytest.approx(0.062 - 0.031 / 3) and p[2] == pytest.approx(0.031) and p[-1] == pytest.approx(0.031)
+    assert all(b <= a for a, b in zip(p, p[1:]))
+
+
+def test_ramp_scales_with_the_gap_and_is_bounded():
+    assert lm.ramp_years(-0.133, 0.222) == 8                     # 35.5pp / 5pp -> 7.1 -> 8
+    assert lm.ramp_years(0.05, 0.20) == 3                         # 15pp -> 3
+    assert lm.ramp_years(0.10, 0.12) == lm.RAMP_MIN_YEARS          # a small gap still takes the floor
+    assert lm.ramp_years(-0.93, 0.22) == lm.RAMP_MAX_YEARS         # a deep burn is held to the ceiling
+
+
+def test_scenarios_vary_the_ramp_not_the_target():
+    assert lm.scenario_ramps(8, horizon=10) == {"bear": 10, "base": 8, "bull": 6}
+    assert lm.scenario_ramps(3, horizon=10) == {"bear": 4, "base": 3, "bull": 3}   # the bull never below the floor
+
+
+# ── 2b. stale base, domicile, gross-profit routing ──────────────────────────
+
+def _li(period, **kw):
+    from types import SimpleNamespace
+    base = {f: None for f in lm.TTM_FLOW_FIELDS}
+    base.update({"report_period": period, "cash_and_equivalents": None})
+    base.update(kw)
+    return SimpleNamespace(**base)
+
+
+def test_ttm_base_rolls_a_stale_fiscal_year():
+    """ANT (2026-12-04): FY2025 revenue 4.6bn against TTM 35.3bn; the annual base made the IV a sixth of spot."""
+    fy = _li("2025-12-31", revenue=4.585e9, ebit=-8.06e9, gross_profit=-2.7e9)
+    qs = [_li("2026-09-30", revenue=16.956e9, ebit=-0.567e9, gross_profit=5.0e9),
+          _li("2026-06-30", revenue=11.555e9, ebit=0.974e9, gross_profit=4.0e9),
+          _li("2026-03-31", revenue=4.731e9, ebit=-1.667e9, gross_profit=1.0e9),
+          _li("2025-12-31", revenue=2.040e9, ebit=-2.836e9, gross_profit=None)]
+    tb = lm.ttm_base([fy], qs)
+    assert tb["row"]["revenue"] == pytest.approx(35.282e9)
+    assert tb["row"]["ebit"] == pytest.approx(-0.567e9 + 0.974e9 - 1.667e9 - 2.836e9)
+    assert tb["row"]["gross_profit"] == -2.7e9 and tb["record"]["kept_annual"] == ["gross_profit"]
+    assert tb["record"]["quarters"] == ["2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"]
+    assert tb["record"]["ratio"] == pytest.approx(35.282 / 4.585, abs=1e-3)
+
+
+def test_ttm_base_leaves_an_ordinary_year_alone():
+    fy = _li("2025-12-31", revenue=10.0e9, ebit=-1.0e9)
+    qs = [_li(d, revenue=3.0e9) for d in ("2026-09-30", "2026-06-30", "2026-03-31", "2025-12-31")]
+    assert lm.ttm_base([fy], qs) is None                            # 12bn vs 10bn: +20%, under the 50% gap
+    # a profitable fiscal year is never rolled (golden MU, a memory cyclical into its peak: 181 -> 498 if it were)
+    big = [_li(d, revenue=6.0e9) for d in ("2026-09-30", "2026-06-30", "2026-03-31", "2025-12-31")]
+    assert lm.ttm_base([_li("2025-12-31", revenue=10.0e9, ebit=2.0e9, net_income=1.5e9)], big) is None
+    assert lm.ttm_base([fy], big) is not None
+    # a half-yearly reporter's rows are not four quarters
+    hy = [_li(d, revenue=9.0e9) for d in ("2026-06-30", "2025-12-31", "2025-06-30", "2024-12-31")]
+    assert lm.ttm_base([_li("2024-12-31", revenue=10.0e9, ebit=-1.0)], hy) is None
+    # a quarter no newer than the fiscal year end
+    assert lm.ttm_base([_li("2026-09-30", revenue=1.0e9, ebit=-1.0)], qs) is None
+
+
+def test_domicile_sets_the_statutory_tax_market():
+    assert lm.domicile_tax_market("SG") == "SG" and lm.domicile_tax_market("us") == "US"
+    assert lm.domicile_tax_market("KY") is None and lm.domicile_tax_market(None) is None
+
+
+def test_low_gross_margin_reads_the_companys_own_margin():
+    assert lm.use_gross_profit_leg(1.0e9, 10.0e9) is True             # 10%: an automaker
+    assert lm.use_gross_profit_leg(-1.0e9, 10.0e9) is True            # negative: still low-margin (no leg prices it)
+    assert lm.use_gross_profit_leg(4.3e9, 10.0e9) is False            # 43%: a platform
+    assert lm.use_gross_profit_leg(None, 10.0e9) is False
 
 
 # ── 3. not-applicable legs ──────────────────────────────────────────────────
@@ -146,7 +237,7 @@ def test_negative_denominator_legs_move_to_the_revenue_leg():
     assert names["EV/Revenue"] == pytest.approx(0.35)
     assert sum(names.values()) == pytest.approx(1.0)
     assert na == [{"method": "P/E", "weight": 0.15, "denominator": "net income (TTM)", "denominator_value": -5.0,
-                   "reason": "not_applicable", "moved_to": "EV/Revenue"}]
+                   "per_share": False, "reason": "not_applicable", "moved_to": "EV/Revenue"}]
     assert _CYBER[3]["name"] == "P/E" and len(_CYBER) == 5      # the registry rows are never mutated
 
 
@@ -180,6 +271,34 @@ def test_forward_legs_read_consensus():
     assert na[0]["denominator"].startswith("NTM EPS")
 
 
+def test_no_qualifying_basket_keeps_todays_treatment():
+    """Owner, 2026-12-05: no industry / profile basket of >= 5 own-market members -> the weight is not moved; the leg
+    stays, drops on its own and is renormalised as today, and the record says why."""
+    rows, na = lm.not_applicable_legs(_CYBER, {"net_income": -5.0}, revenue_block="the basket has 3 members")
+    assert [r["name"] for r in rows] == [r["name"] for r in _CYBER]      # P/E still in the method set
+    assert {r["name"]: r["weight"] for r in rows}["EV/Revenue"] == 0.20   # nothing moved onto the revenue leg
+    assert na[0]["moved_to"] is None and na[0]["kept_reason"] == "the basket has 3 members"
+    line = next(x for x in lm.describe({"not_applicable": na}) if x.startswith("Not applicable"))
+    assert "renormalised over the other legs as before, because the basket has 3 members" in line
+
+
+def test_low_gross_margin_weight_moves_to_ev_gross_profit():
+    auto = [{"name": "EV/Revenue", "weight": 0.50}, {"name": "P/BV", "weight": 0.30}, {"name": "EV/EBITDA", "weight": 0.20}]
+    rows, na = lm.not_applicable_legs(auto, {"ebitda": -1.0, "gross_profit": 2.0}, gross_profit=True)
+    w = {r["name"]: r["weight"] for r in rows}
+    assert w[lm.GROSS_PROFIT_LEG] == 0.20 and w["EV/Revenue"] == 0.50 and na[0]["moved_to"] == lm.GROSS_PROFIT_LEG
+    # gross profit not positive: EV/Gross profit is itself not applicable, so the revenue legs take it
+    rows, na = lm.not_applicable_legs(auto, {"ebitda": -1.0, "gross_profit": -2.0}, gross_profit=True)
+    assert lm.GROSS_PROFIT_LEG not in {r["name"] for r in rows}
+
+
+def test_per_share_denominators_print_with_decimals():
+    rows, na = lm.not_applicable_legs([{"name": "Forward P/E", "weight": 0.5}, {"name": "EV/NTM Revenue", "weight": 0.5}],
+                                      {"ntm_eps": -0.36})
+    line = next(x for x in lm.describe({"not_applicable": na}) if x.startswith("Not applicable"))
+    assert "-0.36 <= 0" in line                                   # XPeng printed "-1" on a :,.0f format
+
+
 # ── 4. runway and dilution ─────────────────────────────────────────────────
 
 def test_no_burn_no_runway_question():
@@ -202,6 +321,16 @@ def test_short_runway_prices_the_raise():
     assert lm.apply_dilution(12.0, r) == pytest.approx((12.0e9 + 0.44e9) / (1.0e9 + 0.44e9 / 7.2))
     assert lm.apply_dilution(12.0, r) < 12.0 and lm.apply_dilution(5.0, r) > 5.0
     assert lm.apply_dilution(None, r) is None
+
+
+def test_undrawn_committed_credit_counts_as_liquidity():
+    r = lm.runway(cash=1.0e9, free_cash_flow=-0.72e9, shares=1.0e9, spot=8.0, undrawn_credit=0.5e9,
+                  undrawn_source="us-gaap:LineOfCreditFacilityRemainingBorrowingCapacity, 10-K 2025-12-31")
+    assert r["runway_months"] == pytest.approx(25.0) and r["applied"] is False
+    assert r["cash_only_runway_months"] == pytest.approx(16.7, abs=0.05)
+    assert "undrawn committed credit" in lm.describe({"runway": r})[0]
+    r2 = lm.runway(cash=1.0e9, free_cash_flow=-1.0e9, shares=1.0e9, spot=8.0, undrawn_credit=0.5e9)
+    assert r2["raise"] == pytest.approx(2.0e9 - 1.5e9)                 # 24 months of burn less cash AND the facility
 
 
 def test_dilution_never_turns_a_non_positive_leg_positive():
@@ -245,3 +374,54 @@ def test_engine_flag_on_values_the_path_to_profitability():
     before = h.run_case(case, "off")
     assert out["legs"]["EV/Revenue"]["value"] == before["legs"]["EV/Revenue"]["value"]
     assert out["rating_state"] == "rated"
+
+
+# ── 2026-12-05 owner decisions: classification, filed liquidity, the gross-profit field ───────────
+
+def test_a_loss_after_a_profitable_history_is_not_pre_profit():
+    """Meituan (2026-12-05): EBIT positive in 2023 and 2024, a loss in 2025 on the delivery subsidy war. A window mean
+    of owner earnings that dips to zero must not put it on the path to a peer margin."""
+    st = _detect(mean_oe_margin=-0.001, profitable_years=2)
+    assert st["kind"] == "profitable_history" and st["profitable_years"] == 2
+    assert _detect(profitable_years=1)["kind"] == "pre_profit_growth"
+    # the cycle and decline readings still come first
+    assert _detect(profitable_years=3, cycle={"cyclical": True})["kind"] == "cyclical"
+
+
+def test_sec_facts_reads_undrawn_committed_credit():
+    from datetime import date
+    from src.filings.sec_facts import parse_companyfacts
+    from tests.test_filings_p0 import _cf
+    lc = {"LineOfCreditFacilityRemainingBorrowingCapacity": {"units": {"USD": [
+        {"end": "2026-09-26", "val": 1.75e9, "accn": "0000000001-26-000010", "form": "10-K", "fy": 2026, "fp": "FY",
+         "filed": "2026-11-03"}]}}}
+    rec = parse_companyfacts(_cf(extra=lc), today=date(2026, 12, 1))
+    u = rec["liquidity"]["undrawn_credit"]
+    assert u["value"] == 1.75e9 and u["concept"] == "us-gaap:LineOfCreditFacilityRemainingBorrowingCapacity"
+    assert "liquidity" not in parse_companyfacts(_cf(), today=date(2026, 12, 1))   # absent when not filed
+
+
+def test_member_ev_gross_profit_is_ev_revenue_over_gross_margin():
+    from src.data.regional_comps import FIELDS, ev_gross_profit_from_ttm
+    assert "ev_gross_profit" in FIELDS
+    assert ev_gross_profit_from_ttm(0.8, {"grossProfitMarginTTM": 0.20}) == {"gross_margin": 0.20,
+                                                                          "ev_gross_profit": pytest.approx(4.0)}
+    assert ev_gross_profit_from_ttm(0.8, {"grossProfitMarginTTM": -0.05}) == {"gross_margin": -0.05}
+    assert ev_gross_profit_from_ttm(None, {}) == {}
+
+
+def test_flag_off_never_shows_the_gross_profit_multiple(monkeypatch):
+    """Off, the stored EV / gross profit never reaches the peer dict (no multiple that nothing prices is shown)."""
+    from src.data import regional_comps as rc, sector_profiles as sp
+    cell = {"value": 3.3, "basis": "industry", "cohort": "all", "peer_count": 8, "key": "Auto - Manufacturers",
+            "exchange": "HKSE"}
+    monkeypatch.setattr(sp, "_regional_peer_multiples",
+                        lambda *a, **k: {"ev_gross_profit": dict(cell), "ev_revenue": {**cell, "value": 0.3}})
+    monkeypatch.setattr(rc, "profile_basket_multiples", lambda *a, **k: {})
+    monkeypatch.setattr(rc, "get_fmp_classification", lambda *a, **k: {})
+    monkeypatch.setattr(rc, "latest_refresh_age_days", lambda *a, **k: 1.0)
+    monkeypatch.setenv(lm.FLAG, "off")
+    off = sp.get_sector_peer_multiples("Consumer", exchange="HKSE")
+    assert "ev_gross_profit" not in off and "ev_gross_profit" not in off["_comp_basis"] and off["ev_revenue"] == 0.3
+    monkeypatch.setenv(lm.FLAG, "on")
+    assert sp.get_sector_peer_multiples("Consumer", exchange="HKSE")["ev_gross_profit"] == 3.3

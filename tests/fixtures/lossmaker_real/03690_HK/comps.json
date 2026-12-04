@@ -1,0 +1,1955 @@
+{
+ "comp_age_days": 6.85,
+ "fields": {
+  "ev_ebit": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 535271900000.0,
+     "name": "NetEase, Inc.",
+     "symbol": "9999.HK",
+     "value": 6.600531743705861
+    },
+    {
+     "market_cap": 3170946800000.0,
+     "name": "Tencent Holdings Limited",
+     "symbol": "0700.HK",
+     "value": 10.310927950835369
+    },
+    {
+     "market_cap": 170454780000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "9888.HK",
+     "value": 5.4947482796296745
+    },
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 3.1610063636607273
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 12.0227255003998
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 4.501417815424422
+    },
+    {
+     "market_cap": 198483080000.0,
+     "name": "Trip.com Group Limited",
+     "symbol": "9961.HK",
+     "value": 4.204252848884646
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 5.4947
+  },
+  "ev_ebitda": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 535271900000.0,
+     "name": "NetEase, Inc.",
+     "symbol": "9999.HK",
+     "value": 6.305693373617774
+    },
+    {
+     "market_cap": 3170946800000.0,
+     "name": "Tencent Holdings Limited",
+     "symbol": "0700.HK",
+     "value": 8.0832697199068
+    },
+    {
+     "market_cap": 170454780000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "9888.HK",
+     "value": 3.4969452620652435
+    },
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 1.373205115258915
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 8.106593258165274
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 3.0685617842863393
+    },
+    {
+     "market_cap": 198483080000.0,
+     "name": "Trip.com Group Limited",
+     "symbol": "9961.HK",
+     "value": 4.111080390586614
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 4.1111
+  },
+  "ev_ebitda_ntm": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 535271900000.0,
+     "name": "NetEase, Inc.",
+     "symbol": "9999.HK",
+     "value": 4.909869040880659
+    },
+    {
+     "market_cap": 3170946800000.0,
+     "name": "Tencent Holdings Limited",
+     "symbol": "0700.HK",
+     "value": 6.519000798267299
+    },
+    {
+     "market_cap": 170454780000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "9888.HK",
+     "value": 1.7477300201821113
+    },
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 1.333288345357859
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 5.749654476376643
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 1.1743687939122553
+    },
+    {
+     "market_cap": 198483080000.0,
+     "name": "Trip.com Group Limited",
+     "symbol": "9961.HK",
+     "value": 4.688138297938349
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 4.6881
+  },
+  "ev_ocf": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 535271900000.0,
+     "name": "NetEase, Inc.",
+     "symbol": "9999.HK",
+     "value": 5.665402021209727
+    },
+    {
+     "market_cap": 3170946800000.0,
+     "name": "Tencent Holdings Limited",
+     "symbol": "0700.HK",
+     "value": 12.372174881961165
+    },
+    {
+     "market_cap": 170454780000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "9888.HK",
+     "value": 6.766670695545606
+    },
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 1.3006536456701627
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 15.142197177194811
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 1.8781729484211431
+    }
+   ],
+   "peer_count": 6,
+   "subject_excluded": true,
+   "value": 6.216
+  },
+  "ev_revenue": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 535271900000.0,
+     "name": "NetEase, Inc.",
+     "symbol": "9999.HK",
+     "value": 2.4164200448381172
+    },
+    {
+     "market_cap": 3170946800000.0,
+     "name": "Tencent Holdings Limited",
+     "symbol": "0700.HK",
+     "value": 3.4467284195786725
+    },
+    {
+     "market_cap": 170454780000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "9888.HK",
+     "value": 0.5312809868783877
+    },
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 0.16729554289590054
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 1.2117272157891708
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 0.05830338869875646
+    },
+    {
+     "market_cap": 198483080000.0,
+     "name": "Trip.com Group Limited",
+     "symbol": "9961.HK",
+     "value": 1.7664437645911095
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 1.2117
+  },
+  "ev_revenue_ntm": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 535271900000.0,
+     "name": "NetEase, Inc.",
+     "symbol": "9999.HK",
+     "value": 2.176392375579415
+    },
+    {
+     "market_cap": 3170946800000.0,
+     "name": "Tencent Holdings Limited",
+     "symbol": "0700.HK",
+     "value": 3.0714269353962753
+    },
+    {
+     "market_cap": 170454780000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "9888.HK",
+     "value": 0.49943869812650554
+    },
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 0.16312922554748638
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 1.066669956280563
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 0.054346368127837635
+    },
+    {
+     "market_cap": 198483080000.0,
+     "name": "Trip.com Group Limited",
+     "symbol": "9961.HK",
+     "value": 1.6054894619444913
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 1.0667
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Specialty Retail",
+   "members_used": [
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 0.08452155519799476
+    },
+    {
+     "market_cap": 99336070000.0,
+     "name": "SHEIN Global Holdings Limited",
+     "symbol": "0625.HK",
+     "value": 0.08394285597824391
+    },
+    {
+     "market_cap": 99056000000.0,
+     "name": "China Tourism Group Duty Free Corporation Limited",
+     "symbol": "1880.HK",
+     "value": 0.03104045740693648
+    },
+    {
+     "market_cap": 4142758000.0,
+     "name": "Sa Sa International Holdings Limited",
+     "symbol": "0178.HK",
+     "value": 0.129646242815492
+    },
+    {
+     "market_cap": 2100000000.0,
+     "name": "Zibuyu Group Limited",
+     "symbol": "2420.HK",
+     "value": 0.0708284952560182
+    },
+    {
+     "market_cap": 1223869000.0,
+     "name": "YesAsia Holdings Limited",
+     "symbol": "2209.HK",
+     "value": 0.1272576732983118
+    },
+    {
+     "market_cap": 1032966400.0,
+     "name": "Ciprun Technology Holdings Company Limited",
+     "symbol": "1020.HK",
+     "value": 0.07106885207041545
+    }
+   ],
+   "peer_count": 7,
+   "value": 0.0839,
+   "value_with_subject": 0.078622
+  },
+  "growth_avg": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 535271900000.0,
+     "name": "NetEase, Inc.",
+     "symbol": "9999.HK",
+     "value": 0.053177676200597594
+    },
+    {
+     "market_cap": 3170946800000.0,
+     "name": "Tencent Holdings Limited",
+     "symbol": "0700.HK",
+     "value": 0.10698199408764152
+    },
+    {
+     "market_cap": 170454780000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "9888.HK",
+     "value": 0.015661335593083078
+    },
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 0.15248169065158035
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 0.05649626987964993
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 0.06851037797086425
+    }
+   ],
+   "peer_count": 6,
+   "subject_excluded": true,
+   "value": 0.0625
+  },
+  "pb": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 0.9469338133715384
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 1.2227218317001107
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 1.0812001465945542
+    },
+    {
+     "market_cap": 198483080000.0,
+     "name": "Trip.com Group Limited",
+     "symbol": "9961.HK",
+     "value": 1.0644817419474661
+    }
+   ],
+   "peer_count": 4,
+   "subject_excluded": true,
+   "value": 1.0728
+  },
+  "pe": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 535271900000.0,
+     "name": "NetEase, Inc.",
+     "symbol": "9999.HK",
+     "value": 14.164365805168986
+    },
+    {
+     "market_cap": 3170946800000.0,
+     "name": "Tencent Holdings Limited",
+     "symbol": "0700.HK",
+     "value": 11.52813559322034
+    },
+    {
+     "market_cap": 170454780000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "9888.HK",
+     "value": 18.11735714285714
+    },
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 7.519068354430378
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 12.286851063829786
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 15.174998319327731
+    },
+    {
+     "market_cap": 198483080000.0,
+     "name": "Trip.com Group Limited",
+     "symbol": "9961.HK",
+     "value": 7.2781922868006514
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 12.2869
+  },
+  "pe_ntm": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 535271900000.0,
+     "name": "NetEase, Inc.",
+     "symbol": "9999.HK",
+     "value": 10.161767956032673
+    },
+    {
+     "market_cap": 3170946800000.0,
+     "name": "Tencent Holdings Limited",
+     "symbol": "0700.HK",
+     "value": 10.066802879496917
+    },
+    {
+     "market_cap": 170454780000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "9888.HK",
+     "value": 10.841407950682022
+    },
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 9.827738235629313
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 10.935796283542585
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 6.813164321026176
+    },
+    {
+     "market_cap": 198483080000.0,
+     "name": "Trip.com Group Limited",
+     "symbol": "9961.HK",
+     "value": 10.448327112712477
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 10.1618
+  },
+  "roic": {
+   "basis": "profile",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "China Internet Platform",
+   "members_used": [
+    {
+     "market_cap": 3170946800000.0,
+     "name": "Tencent Holdings Limited",
+     "symbol": "0700.HK",
+     "value": 0.11132199178173277
+    },
+    {
+     "market_cap": 170454780000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "9888.HK",
+     "value": 0.014799663120361507
+    },
+    {
+     "market_cap": 89812386000.0,
+     "name": "Kuaishou Technology",
+     "symbol": "1024.HK",
+     "value": 0.06565960407251968
+    },
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 0.026295894348154977
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 0.018946056397027726
+    },
+    {
+     "market_cap": 198483080000.0,
+     "name": "Trip.com Group Limited",
+     "symbol": "9961.HK",
+     "value": 0.04415221514454623
+    }
+   ],
+   "peer_count": 6,
+   "subject_excluded": true,
+   "value": 0.0352
+  }
+ },
+ "store_calls": {
+  "basket_multiples|[[\"HKSE\", [\"9988.HK\", \"0700.HK\", \"3690.HK\", \"9618.HK\", \"9999.HK\", \"9888.HK\", \"1024.HK\", \"9961.HK\"], \"China Internet Platform\"], {\"exclude\": \"03690.HK\", \"max_age_days\": 14}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 6.600531743705861
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 10.310927950835369
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 5.4947482796296745
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 3.1610063636607273
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 12.0227255003998
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 4.501417815424422
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 4.204252848884646
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 5.494748
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 6.305693373617774
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 8.0832697199068
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 3.4969452620652435
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 1.373205115258915
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 8.106593258165274
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 3.0685617842863393
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 4.111080390586614
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 4.11108
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 4.909869040880659
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 6.519000798267299
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 1.7477300201821113
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 1.333288345357859
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 5.749654476376643
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 1.1743687939122553
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 4.688138297938349
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 4.688138
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 5.665402021209727
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 12.372174881961165
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 6.766670695545606
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 1.3006536456701627
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 15.142197177194811
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 1.8781729484211431
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 6.216036
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 2.4164200448381172
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 3.4467284195786725
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 0.5312809868783877
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 0.16729554289590054
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 1.2117272157891708
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 0.05830338869875646
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 1.7664437645911095
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 1.211727
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 2.176392375579415
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 3.0714269353962753
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 0.49943869812650554
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 0.16312922554748638
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 1.066669956280563
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 0.054346368127837635
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 1.6054894619444913
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 1.06667
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "9961.HK",
+      "value": 0.5429310563659467
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 0.053177676200597594
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 0.10698199408764152
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 0.015661335593083078
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 0.15248169065158035
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 0.05649626987964993
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 0.06851037797086425
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.062503
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "9999.HK",
+      "value": 2.629140984924428
+     },
+     {
+      "symbol": "0700.HK",
+      "value": 2.2269499262633623
+     },
+     {
+      "symbol": "9888.HK",
+      "value": 0.5308095697203452
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 0.9469338133715384
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 1.2227218317001107
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 1.0812001465945542
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 1.0644817419474661
+     }
+    ],
+    "peer_count": 4,
+    "subject_excluded": true,
+    "value": 1.072841
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 14.164365805168986
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 11.52813559322034
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 18.11735714285714
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 7.519068354430378
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 12.286851063829786
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 15.174998319327731
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 7.2781922868006514
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 12.286851
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 10.161767956032673
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 10.066802879496917
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 10.841407950682022
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 9.827738235629313
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 10.935796283542585
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 6.813164321026176
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 10.448327112712477
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 10.161768
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "9999.HK",
+      "value": 0.17447919239586257
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 0.11132199178173277
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 0.014799663120361507
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 0.06565960407251968
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 0.026295894348154977
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 0.018946056397027726
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 0.04415221514454623
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.035224
+   }
+  },
+  "profile_basket_multiples|[[\"HKSE\", \"China Internet Platform\"], {\"exclude\": \"03690.HK\"}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 6.600531743705861
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 10.310927950835369
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 5.4947482796296745
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 3.1610063636607273
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 12.0227255003998
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 4.501417815424422
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 4.204252848884646
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 5.494748
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 6.305693373617774
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 8.0832697199068
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 3.4969452620652435
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 1.373205115258915
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 8.106593258165274
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 3.0685617842863393
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 4.111080390586614
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 4.11108
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 4.909869040880659
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 6.519000798267299
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 1.7477300201821113
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 1.333288345357859
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 5.749654476376643
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 1.1743687939122553
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 4.688138297938349
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 4.688138
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 5.665402021209727
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 12.372174881961165
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 6.766670695545606
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 1.3006536456701627
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 15.142197177194811
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 1.8781729484211431
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 6.216036
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 2.4164200448381172
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 3.4467284195786725
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 0.5312809868783877
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 0.16729554289590054
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 1.2117272157891708
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 0.05830338869875646
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 1.7664437645911095
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 1.211727
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 2.176392375579415
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 3.0714269353962753
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 0.49943869812650554
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 0.16312922554748638
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 1.066669956280563
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 0.054346368127837635
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 1.6054894619444913
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 1.06667
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "9961.HK",
+      "value": 0.5429310563659467
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 0.053177676200597594
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 0.10698199408764152
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 0.015661335593083078
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 0.15248169065158035
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 0.05649626987964993
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 0.06851037797086425
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.062503
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "9999.HK",
+      "value": 2.629140984924428
+     },
+     {
+      "symbol": "0700.HK",
+      "value": 2.2269499262633623
+     },
+     {
+      "symbol": "9888.HK",
+      "value": 0.5308095697203452
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 0.9469338133715384
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 1.2227218317001107
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 1.0812001465945542
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 1.0644817419474661
+     }
+    ],
+    "peer_count": 4,
+    "subject_excluded": true,
+    "value": 1.072841
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 14.164365805168986
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 11.52813559322034
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 18.11735714285714
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 7.519068354430378
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 12.286851063829786
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 15.174998319327731
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 7.2781922868006514
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 12.286851
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "9999.HK",
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_used": [
+     {
+      "market_cap": 535271900000.0,
+      "name": "NetEase, Inc.",
+      "symbol": "9999.HK",
+      "value": 10.161767956032673
+     },
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 10.066802879496917
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 10.841407950682022
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 9.827738235629313
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 10.935796283542585
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 6.813164321026176
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 10.448327112712477
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 10.161768
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "HKSE",
+    "key": "China Internet Platform",
+    "members": [
+     "0700.HK",
+     "9888.HK",
+     "1024.HK",
+     "9988.HK",
+     "9618.HK",
+     "9961.HK"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "9999.HK",
+      "value": 0.17447919239586257
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 3170946800000.0,
+      "name": "Tencent Holdings Limited",
+      "symbol": "0700.HK",
+      "value": 0.11132199178173277
+     },
+     {
+      "market_cap": 170454780000.0,
+      "name": "Baidu, Inc.",
+      "symbol": "9888.HK",
+      "value": 0.014799663120361507
+     },
+     {
+      "market_cap": 89812386000.0,
+      "name": "Kuaishou Technology",
+      "symbol": "1024.HK",
+      "value": 0.06565960407251968
+     },
+     {
+      "market_cap": 1757343000000.0,
+      "name": "Alibaba Group Holding Limited",
+      "symbol": "9988.HK",
+      "value": 0.026295894348154977
+     },
+     {
+      "market_cap": 255928760000.0,
+      "name": "JD.com, Inc.",
+      "symbol": "9618.HK",
+      "value": 0.018946056397027726
+     },
+     {
+      "market_cap": 198483080000.0,
+      "name": "Trip.com Group Limited",
+      "symbol": "9961.HK",
+      "value": 0.04415221514454623
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.035224
+   }
+  }
+ }
+}

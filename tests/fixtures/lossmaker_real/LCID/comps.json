@@ -316,6 +316,77 @@
    "value": 6.681,
    "value_with_subject": 6.681069
   },
+  "ev_gross_profit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 253244360000.0,
+     "name": "Toyota Motor Corporation",
+     "symbol": "TM",
+     "value": 5.878327296363432
+    },
+    {
+     "market_cap": 72527120000.0,
+     "name": "Ferrari N.V.",
+     "symbol": "RACE",
+     "value": 17.22098605524036
+    },
+    {
+     "market_cap": 71870415000.0,
+     "name": "General Motors Company",
+     "symbol": "GM",
+     "value": 9.962478331548256
+    },
+    {
+     "market_cap": 49236374000.0,
+     "name": "Ford Motor Company",
+     "symbol": "F",
+     "value": 7.587128818980438
+    },
+    {
+     "market_cap": 43783463000.0,
+     "name": "Honda Motor Co., Ltd.",
+     "symbol": "HMC",
+     "value": 3.5315437712470614
+    },
+    {
+     "market_cap": 17781418000.0,
+     "name": "Rivian Automotive, Inc.",
+     "symbol": "RIVN",
+     "value": 27.00912253872054
+    },
+    {
+     "market_cap": 11265069000.0,
+     "name": "Stellantis N.V.",
+     "symbol": "STLA",
+     "value": 1.931862469416126
+    },
+    {
+     "market_cap": 8816069000.0,
+     "name": "XPeng Inc.",
+     "symbol": "XPEV",
+     "value": 4.141453342491024
+    },
+    {
+     "market_cap": 3539782000.0,
+     "name": "Harley-Davidson, Inc.",
+     "symbol": "HOG",
+     "value": 4.804809899363837
+    },
+    {
+     "market_cap": 1786157700.0,
+     "name": "Blue Bird Corporation",
+     "symbol": "BLBD",
+     "value": 5.45735728961113
+    }
+   ],
+   "peer_count": 10,
+   "value": 5.6678,
+   "value_with_subject": 5.131126
+  },
   "ev_ocf": {
    "basis": "industry",
    "cohort": "all",

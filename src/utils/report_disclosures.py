@@ -313,6 +313,10 @@ def data_limitations(data: dict, ticker: str) -> list[str]:
         out.append("The valuation was not computed: no exchange rate was available to convert the reported "
                    "statements into the currency the shares trade in, and an unconverted figure would be wrong.")
     mu = dcf_t.get("methods_unavailable") or []
+    # LOSSMAKER_VALUATION (default OFF): a leg named not applicable is said once, below, not also as "could not be computed".
+    _na_names = {str(r.get("method")) for r in (dcf_t.get("methods_not_applicable") or []) if isinstance(r, dict)}
+    if _na_names:
+        mu = [m for m in mu if str((m or {}).get("method") if isinstance(m, dict) else m) not in _na_names]
     if mu:
         names = ", ".join(_plain(str((m or {}).get("method") if isinstance(m, dict) else m)) for m in mu[:6])
         out.append(f"Valuation methods that could not be computed and carry no weight: {names}.")
@@ -324,8 +328,15 @@ def data_limitations(data: dict, ticker: str) -> list[str]:
         out.append(f"Valuation methods that do not apply to a loss-making company and carry no weight: {names}.")
     _rw = ((dcf_t.get("lossmaker") or {}).get("runway") or {})
     if _rw.get("applied"):
-        out.append(f"Cash runway is about {_rw.get('runway_months'):.0f} months at the latest cash burn; the valuation "
-                   f"assumes an equity raise that dilutes existing holders by about {float(_rw.get('dilution') or 0):.0%}.")
+        out.append(f"Cash runway is about {_rw.get('runway_months'):.0f} months at the latest cash burn"
+                   + (" (counting undrawn committed credit facilities stated in the filing)" if _rw.get("undrawn_credit") else "")
+                   + f"; the valuation assumes an equity raise that dilutes existing holders by about "
+                   f"{float(_rw.get('dilution') or 0):.0%}.")
+    _tb = ((dcf_t.get("lossmaker") or {}).get("ttm_base") or dcf_t.get("ttm_base") or {})
+    if _tb.get("applied"):
+        out.append(f"The latest fiscal year (to {_tb.get('fiscal_year_end')}) no longer describes the business: trailing "
+                   f"twelve-month revenue is {float(_tb.get('ratio') or 0):.1f} times it, so the valuation runs on the "
+                   f"trailing four quarters.")
     # Owner, 2026-11-25 (CFA review item 5): a key input that fails its accounting identity is a stated limitation.
     for c in ((dcf_t.get("input_checks") or {}).get("checks") or []):
         if isinstance(c, dict) and c.get("status") == "fail":

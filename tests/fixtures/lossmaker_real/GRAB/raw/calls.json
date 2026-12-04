@@ -2264,21 +2264,21 @@
    {
     "symbol": "GRAB",
     "name": "Grab Holdings Limited",
-    "price": 2.78,
-    "changePercentage": -1.76678,
-    "change": -0.05,
-    "volume": 11146189,
-    "dayLow": 2.77,
+    "price": 2.79,
+    "changePercentage": -1.41343,
+    "change": -0.04,
+    "volume": 74466023,
+    "dayLow": 2.75,
     "dayHigh": 2.83,
     "yearHigh": 5.36,
     "yearLow": 2.67,
-    "marketCap": 10958760000,
+    "marketCap": 10998180000,
     "priceAvg50": 3.0193,
     "priceAvg200": 3.4813,
     "exchange": "NASDAQ",
     "open": 2.81,
     "previousClose": 2.83,
-    "timestamp": 1796396957
+    "timestamp": 1796418001
    }
   ]
  },
@@ -2302,8 +2302,8 @@
    {
     "symbol": "GRAB",
     "date": "2026-12-04",
-    "price": 2.78,
-    "volume": 8031188
+    "price": 2.79,
+    "volume": 74445211
    }
   ]
  },
@@ -2382,14 +2382,14 @@
   "result": [
    {
     "symbol": "GRAB",
-    "price": 2.78,
-    "marketCap": 10958760000,
+    "price": 2.79,
+    "marketCap": 10998180000,
     "beta": 0.833,
     "lastDividend": 0,
     "range": "2.67-5.36",
-    "change": -0.05,
-    "changePercentage": -1.76678,
-    "volume": 11177303,
+    "change": -0.04,
+    "changePercentage": -1.41343,
+    "volume": 74466023,
     "averageVolume": 66415766,
     "companyName": "Grab Holdings Limited",
     "currency": "USD",
@@ -4244,21 +4244,21 @@
    {
     "symbol": "GRAB",
     "name": "Grab Holdings Limited",
-    "price": 2.78,
-    "changePercentage": -1.76679,
-    "change": -0.05000003,
-    "volume": 11224725,
-    "dayLow": 2.77,
+    "price": 2.79,
+    "changePercentage": -1.41343,
+    "change": -0.04,
+    "volume": 74466023,
+    "dayLow": 2.75,
     "dayHigh": 2.83,
     "yearHigh": 5.36,
     "yearLow": 2.67,
-    "marketCap": 10958759887,
+    "marketCap": 10998180000,
     "priceAvg50": 3.0193,
     "priceAvg200": 3.4813,
     "exchange": "NASDAQ",
     "open": 2.81,
     "previousClose": 2.83,
-    "timestamp": 1796396968
+    "timestamp": 1796418001
    }
   ]
  },

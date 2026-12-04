@@ -2264,21 +2264,21 @@
    {
     "symbol": "RIVN",
     "name": "Rivian Automotive, Inc.",
-    "price": 12.49,
-    "changePercentage": 2.2932,
-    "change": 0.28,
-    "volume": 5004610.86619,
-    "dayLow": 12.3,
-    "dayHigh": 12.69,
+    "price": 12.31,
+    "changePercentage": 0.819,
+    "change": 0.1,
+    "volume": 31163145,
+    "dayLow": 12.1802,
+    "dayHigh": 12.82,
     "yearHigh": 22.69,
     "yearLow": 10.28,
-    "marketCap": 18233983634,
+    "marketCap": 17971204046,
     "priceAvg50": 12.9586,
     "priceAvg200": 15.11965,
     "exchange": "NASDAQ",
     "open": 12.3,
     "previousClose": 12.21,
-    "timestamp": 1796396707
+    "timestamp": 1796418000
    }
   ]
  },
@@ -2302,8 +2302,8 @@
    {
     "symbol": "RIVN",
     "date": "2026-12-04",
-    "price": 12.645,
-    "volume": 4566314
+    "price": 12.31,
+    "volume": 31141954
    }
   ]
  },
@@ -2341,15 +2341,15 @@
   "result": [
    {
     "symbol": "RIVN",
-    "price": 12.485,
-    "marketCap": 18226684201,
+    "price": 12.31,
+    "marketCap": 17971204046,
     "beta": 1.644,
     "lastDividend": 0,
     "range": "10.28-22.69",
-    "change": 0.275,
-    "changePercentage": 2.25225,
-    "volume": 5005009.67287,
-    "averageVolume": 25611665,
+    "change": 0.1,
+    "changePercentage": 0.819,
+    "volume": 31163145,
+    "averageVolume": 25691018,
     "companyName": "Rivian Automotive, Inc.",
     "currency": "USD",
     "cik": "0001874178",
@@ -4186,21 +4186,21 @@
    {
     "symbol": "RIVN",
     "name": "Rivian Automotive, Inc.",
-    "price": 12.4816,
-    "changePercentage": 2.2244,
-    "change": 0.2716,
-    "volume": 5006129,
-    "dayLow": 12.3,
-    "dayHigh": 12.69,
+    "price": 12.31,
+    "changePercentage": 0.819,
+    "change": 0.1,
+    "volume": 31163145,
+    "dayLow": 12.1802,
+    "dayHigh": 12.82,
     "yearHigh": 22.69,
     "yearLow": 10.28,
-    "marketCap": 18221720306,
+    "marketCap": 17971204046,
     "priceAvg50": 12.9586,
     "priceAvg200": 15.11965,
     "exchange": "NASDAQ",
     "open": 12.3,
     "previousClose": 12.21,
-    "timestamp": 1796396714
+    "timestamp": 1796418000
    }
   ]
  },

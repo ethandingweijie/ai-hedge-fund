@@ -29,23 +29,47 @@ All constants are PROPOSED; the owner sets them.
 """
 from __future__ import annotations
 
+import math
 import os
 import statistics
 from typing import Any, Iterable, Optional
 
 FLAG = "LOSSMAKER_VALUATION"
 
-#: PROPOSED: years over which a pre-profit margin converges to the steady-state target, then holds.
+#: Owner, 2026-12-05: the ramp scales with the gap between the latest (TTM) margin and the target -- one year per
+#: RAMP_PP_PER_YEAR of gap, rounded up, bounded to [RAMP_MIN_YEARS, RAMP_MAX_YEARS]. PROPOSED values.
+RAMP_PP_PER_YEAR = 0.05
+RAMP_MIN_YEARS = 3
+RAMP_MAX_YEARS = 10
+#: Kept for an owner-set record without its own ramp and for callers that pass no gap (the old fixed 7 years).
 RAMP_YEARS = 7
+#: Owner, 2026-12-05: bear / bull vary the RAMP (the time to reach the target), not the target. PROPOSED multipliers
+#: on the base ramp, bounded to [RAMP_MIN_YEARS, horizon]: the bear takes half as long again, the bull a quarter less.
+SCENARIO_RAMP = {"bear": 1.5, "base": 1.0, "bull": 0.75}
 #: PROPOSED: revenue growth (the engine's base growth, else the historical CAGR) at or above which a loss-maker with
 #: no cycle and no structural decline is "pre-profit growth" and gets the path-to-profitability DCF.
 GROWTH_MIN = 0.10
+#: PROPOSED (2026-12-05): years of operating profit (EBIT > 0) in the window that make a loss a reversal of a
+#: profitable business, not a pre-profit one (Meituan: EBIT positive in 2023 and 2024, a loss in 2025 on the delivery
+#: subsidy war). Such a name never gets the path to a peer margin; it keeps today's DCF treatment.
+PROFIT_HISTORY_YEARS = 2
 #: PROPOSED: runway (months of cash at the latest year's burn) under which dilution is priced in.
 RUNWAY_THRESHOLD_MONTHS = 24
 #: PROPOSED: discount to spot at which the assumed raise is placed.
 ISSUE_DISCOUNT = 0.10
-#: Peer members needed for a market-derived target margin.
-MIN_TARGET_PEERS = 3
+#: Owner, 2026-12-05: a market-derived target margin, and the revenue-multiple fallback, need an industry or profile
+#: basket of at least this many members from the subject's own market (no sector rung, no other market's basket).
+MIN_TARGET_PEERS = 5
+MIN_BASKET_MEMBERS = 5
+#: Bases that describe the subject's own business. "sector" pools a whole sector (RIVN: Toyota, Ferrari, GM).
+OWN_BASKET_BASES = ("industry", "profile")
+#: PROPOSED (2026-12-05): the latest fiscal year is stale as a valuation base when trailing-twelve-month revenue
+#: differs from it by at least this share (ANT: FY2025 4.6bn against TTM 35.3bn). The flows then roll to TTM.
+STALE_BASE_GAP = 0.50
+#: PROPOSED (2026-12-05): a loss-maker whose own gross margin is below this is a low-gross-margin business
+#: (automakers, hardware); its not-applicable weight moves to EV/Gross profit instead of EV/Revenue.
+LOW_GROSS_MARGIN = 0.25
+GROSS_PROFIT_LEG = "EV/Gross Profit"
 #: A member EBIT margin outside this band is a data artefact, not a steady state.
 TARGET_MARGIN_BAND = (0.0, 0.60)
 
@@ -59,6 +83,7 @@ LEG_DENOMINATOR: dict[str, str] = {
     "P/E (norm)": "normalized_net_income",
     "EV/EBITDA (norm)": "normalized_ebitda", "EV/EBITDA (Norm)": "normalized_ebitda",
     "FCF Yield": "fcf",
+    GROSS_PROFIT_LEG: "gross_profit",
 }
 #: The normalised spelling a cyclical's not-applicable trailing leg moves to (same map as the cycle-peak swap).
 NORMALISED_LEG: dict[str, str] = {
@@ -73,8 +98,10 @@ _DENOM_LABEL = {
     "net_income": "net income (TTM)", "ntm_eps": "NTM EPS (consensus, base)", "ebitda": "EBITDA (TTM)",
     "ntm_ebitda": "NTM EBITDA (consensus, base)", "ebit": "EBIT (TTM)", "ntm_ebit": "NTM EBIT (consensus, base)",
     "normalized_net_income": "normalised net income", "normalized_ebitda": "normalised EBITDA",
-    "fcf": "free cash flow (TTM)",
+    "fcf": "free cash flow (TTM)", "gross_profit": "gross profit (TTM)",
 }
+#: Denominators stated per share (printed to two decimals, not as a whole number).
+_PER_SHARE_DENOMS = frozenset({"ntm_eps"})
 
 
 def enabled() -> bool:
@@ -90,7 +117,8 @@ def _num(v: Any) -> Optional[float]:
 
 def detect(*, latest_oe_margin: Optional[float], mean_oe_margin: Optional[float],
            net_income: Optional[float], ebit: Optional[float], ebitda: Optional[float],
-           growth: Optional[float], cycle: Optional[dict] = None, biopharma: bool = False) -> dict:
+           growth: Optional[float], cycle: Optional[dict] = None, biopharma: bool = False,
+           profitable_years: Optional[int] = None) -> dict:
     """The loss-maker state, read off the numbers.
 
     `signals` names every earnings line at or below zero. `is_lossmaker` is any of them. `oe_negative` (the
@@ -98,6 +126,9 @@ def detect(*, latest_oe_margin: Optional[float], mean_oe_margin: Optional[float]
       biopharma           -- left to the rNPV path
       cyclical            -- profile- or data-cyclical: stays on normalised / through-cycle earnings
       structural_decline  -- a one-way margin slide, or a loss-making mid-cycle: never reverted to a peer margin
+      profitable_history  -- at least PROFIT_HISTORY_YEARS years of operating profit in the window (`profitable_years`):
+                             a loss after a profitable history (competitive spending, a downturn) is not pre-profit
+                             and is never put on the path to a peer margin; today's DCF treatment
       pre_profit_growth   -- growth >= GROWTH_MIN with the owner-earnings margin <= 0: path-to-profitability DCF
       other               -- a loss-maker none of the above describes: today's DCF treatment
     """
@@ -120,25 +151,54 @@ def detect(*, latest_oe_margin: Optional[float], mean_oe_margin: Optional[float]
         kind = "cyclical"
     elif c.get("structural_decline") or c.get("loss_making_mid_cycle"):
         kind = "structural_decline"
+    elif profitable_years is not None and profitable_years >= PROFIT_HISTORY_YEARS:
+        kind = "profitable_history"
     elif sig["owner_earnings_margin_le0"] and growth is not None and growth >= GROWTH_MIN:
         kind = "pre_profit_growth"
     else:
         kind = "other"
     return {"is_lossmaker": is_lm, "signals": sig, "kind": kind, "oe_negative": sig["owner_earnings_margin_le0"],
             "latest_oe_margin": latest_oe_margin, "mean_oe_margin": mean_oe_margin,
-            "growth": growth, "cycle_position": c.get("position")}
+            "growth": growth, "cycle_position": c.get("position"), "profitable_years": profitable_years}
 
 
 # ── 2. Steady-state target margin and the path ──────────────────────────────
 
+def basket_problem(cell: Optional[dict], *, market: Optional[str] = None, min_members: int = MIN_BASKET_MEMBERS,
+                   profile_is_own: bool = True) -> Optional[str]:
+    """Why a peer-basket cell may NOT carry a loss-maker's target or its moved weight, or None when it may.
+
+    Owner rule (2026-12-05): an industry or profile basket of at least `min_members` members from the subject's own
+    market. A sector basket pools businesses the subject is not (RIVN's sector basket held Toyota, Ferrari and GM); a
+    static table is not a market reading; a profile the classifier ladder picked from financial shape alone is not the
+    subject's own business (GRAB, no assigned profile, landed on Mature SaaS); another market's basket is borrowed."""
+    c = cell or {}
+    b = c.get("basis")
+    if b not in OWN_BASKET_BASES:
+        return (f"the basket is a {b} basket ({c.get('key') or 'no key'}), not an industry or profile basket"
+                if b else "no live peer basket")
+    if b == "profile" and not profile_is_own:
+        return (f"the {c.get('key')} profile basket comes from the classifier's fallback ladder, not an assigned "
+                f"profile, so it does not describe this business")
+    if market and c.get("exchange") and str(c.get("exchange")) != str(market):
+        return f"the basket is from {c.get('exchange')}, not the subject's own market ({market})"
+    n = len([m for m in (c.get("members_used") or []) if isinstance(m, dict)]) or int(c.get("peer_count") or 0)
+    if n < min_members:
+        return f"the {c.get('key')} basket has {n} member(s), fewer than {min_members}"
+    return None
+
+
 def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_source: str = "",
-                       owner: Optional[dict] = None) -> Optional[dict]:
+                       owner: Optional[dict] = None, market: Optional[str] = None, profile_is_own: bool = True,
+                       why: Optional[list] = None) -> Optional[dict]:
     """The steady-state margin the path converges to, with its derivation.
 
     Owner-set first (`owner` = valuation_constants.target_margin(ticker, profile): an EBIT margin the owner
     recorded). Else the market: per member of the subject's own peer basket, EBIT margin = EV/Revenue / EV/EBIT
     (one EV, so the ratio is EBIT / revenue). EV/EBIT exists only for members with a positive EBIT margin, so the
-    set is the basket's PROFITABLE members. Median over at least MIN_TARGET_PEERS. None when neither exists.
+    set is the basket's PROFITABLE members. Both readings must come from ONE industry or profile basket of the
+    subject's own market (`basket_problem`), and at least MIN_TARGET_PEERS members must carry both. None when
+    neither exists; `why` (a list) receives the reason.
     The FCF-margin target is the EBIT margin after tax (NOPAT margin), the basis `Rev DCF (Target Margin)` uses.
     """
     tax = min(max(float(tax_rate), 0.0), 0.5)
@@ -152,9 +212,19 @@ def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_sourc
                 **({"ramp_years": int(owner["ramp_years"])} if isinstance(owner.get("ramp_years"), int) else {})}
     cb = comp_basis or {}
     a, b = cb.get("ev_revenue") or {}, cb.get("ev_ebit") or {}
-    live = ("industry", "profile", "sector")
-    if a.get("basis") not in live or b.get("basis") not in live:
+
+    def _no(reason: str) -> None:
+        if why is not None:
+            why.append(reason)
         return None
+
+    for lbl, cell in (("EV/Revenue", a), ("EV/EBIT", b)):
+        prob = basket_problem(cell, market=market, min_members=MIN_TARGET_PEERS, profile_is_own=profile_is_own)
+        if prob:
+            return _no(f"{lbl}: {prob}")
+    if (a.get("basis"), a.get("key"), a.get("exchange")) != (b.get("basis"), b.get("key"), b.get("exchange")):
+        return _no(f"EV/Revenue ({a.get('key')}) and EV/EBIT ({b.get('key')}) come from different baskets, so no "
+                   f"member margin can be read off one EV")
     ma = {m.get("symbol"): _num(m.get("value")) for m in (a.get("members_used") or []) if isinstance(m, dict)}
     rows = []
     for m in (b.get("members_used") or []):
@@ -168,7 +238,8 @@ def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_sourc
                 rows.append({"symbol": s, "name": m.get("name") or s, "ev_revenue": round(er, 4),
                              "ev_ebit": round(eb, 4), "ebit_margin": round(mg, 4)})
     if len(rows) < MIN_TARGET_PEERS:
-        return None
+        return _no(f"{len(rows)} profitable member(s) of {b.get('key')} carry both EV/Revenue and EV/EBIT, fewer "
+                   f"than {MIN_TARGET_PEERS}")
     m = statistics.median(r["ebit_margin"] for r in rows)
     return {"ebit_margin": round(m, 6), "tax_rate": tax, "fcf_margin": round(m * (1.0 - tax), 6),
             "source": "peer basket",
@@ -178,12 +249,111 @@ def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_sourc
             "key": b.get("key"), "exchange": b.get("exchange"), "members": rows, "status": "PROPOSED"}
 
 
+def ramp_years(start: float, target: float, *, per_year: float = RAMP_PP_PER_YEAR,
+               lo: int = RAMP_MIN_YEARS, hi: int = RAMP_MAX_YEARS) -> int:
+    """Owner, 2026-12-05: years to the target scale with the gap -- one year per `per_year` of margin, rounded up,
+    within [lo, hi]. A -13pp start against a 22% target (35pp) takes 7 years; a -93% start is held to `hi`."""
+    gap = abs(float(target) - float(start))
+    return int(min(max(math.ceil(round(gap / per_year, 9)), lo), hi))
+
+
+def scenario_ramps(base_ramp: int, *, horizon: int) -> dict:
+    """Bear / base / bull ramp lengths (owner, 2026-12-05: scenarios vary the time to the target, not the target).
+    Each is the base ramp times SCENARIO_RAMP, rounded, within [RAMP_MIN_YEARS, horizon]."""
+    return {sc: int(min(max(round(base_ramp * k), RAMP_MIN_YEARS), horizon)) for sc, k in SCENARIO_RAMP.items()}
+
+
 def margin_path(start: float, target: float, *, ramp_years: int = RAMP_YEARS, years: int = 10) -> list[float]:
-    """FCF margin per projection year: linear from `start` (capped at the target) to `target` over `ramp_years`,
-    then held. Year 1 already moves one step: the latest audited year is year 0."""
-    s = min(float(start), float(target))
+    """FCF margin per projection year: linear from `start` to `target` over `ramp_years`, then held. A start above
+    the target fades DOWN to it (owner, 2026-12-05: XPeng's +6.2% latest margin is no longer cut to the 3.1% target
+    in year 0). Year 1 already moves one step: the latest audited (or TTM) year is year 0."""
+    s = float(start)
     n = max(int(ramp_years), 1)
     return [s + (float(target) - s) * min(t, n) / n for t in range(1, years + 1)]
+
+
+# ── 2b. A stale annual base and the subject's own market ────────────────────
+
+#: Flow lines that roll to the trailing four quarters when the latest fiscal year is stale (balance-sheet lines take
+#: the newest quarter). Per-share dividends are a flow too.
+TTM_FLOW_FIELDS = ("revenue", "free_cash_flow", "ebitda", "net_income", "pretax_income", "income_tax_expense",
+                   "dividends_and_distributions", "dividends_per_share", "capital_expenditure", "ebit",
+                   "operating_income", "interest_expense", "research_and_development", "stock_based_compensation",
+                   "depreciation_and_amortization", "operating_cash_flow", "change_in_working_capital",
+                   "interest_income", "provision_for_loan_losses", "other_operating_expenses", "operating_expense",
+                   "gross_profit", "cost_of_revenue", "share_buyback")
+
+
+def ttm_base(annual: list, quarters: list, *, gap: float = STALE_BASE_GAP) -> Optional[dict]:
+    """Whether the latest fiscal year is a stale valuation base, and the trailing-twelve-month row that replaces it.
+
+    `annual` and `quarters` are provider line items, newest first. Applies only when the four newest quarters are
+    newer than the fiscal year end, consecutive (75-105 days apart: a half-yearly reporter's rows are not quarters)
+    and all carry positive revenue, and TTM revenue differs from the fiscal year's by at least `gap`. The row is the
+    newest quarter (its balance sheet) with each flow summed over the four quarters; a flow missing in any quarter
+    keeps the fiscal-year figure and is named. Returns {"row": {field: value}, "record": {...}} or None."""
+    from datetime import date as _date
+
+    def _d(x):
+        try:
+            return _date.fromisoformat(str(getattr(x, "report_period", "") or "")[:10])
+        except ValueError:
+            return None
+    if not annual or len(quarters or []) < 4:
+        return None
+    fy = annual[0]
+    fy_d = _d(fy)
+    q4 = sorted([q for q in quarters if _d(q)], key=_d, reverse=True)[:4]
+    if fy_d is None or len(q4) < 4 or _d(q4[0]) <= fy_d:
+        return None
+    ds = [_d(q) for q in q4]
+    if not all(75 <= (a - b).days <= 105 for a, b in zip(ds, ds[1:])):
+        return None
+    # Scope (2026-12-05): a loss-making fiscal year only (net income or EBIT <= 0). Rolled for every name, the
+    # golden MU (a memory cyclical into its peak) went from 181 to 498: a profitable cyclical's TTM is the cycle
+    # machinery's question, not a stale base. Extending the roll beyond loss-makers is an owner decision.
+    ni, eb = _num(getattr(fy, "net_income", None)), _num(getattr(fy, "ebit", None))
+    if not ((ni is not None and ni <= 0) or (eb is not None and eb <= 0)):
+        return None
+    revs = [_num(getattr(q, "revenue", None)) for q in q4]
+    fy_rev = _num(getattr(fy, "revenue", None))
+    if any(r is None or r <= 0 for r in revs) or not fy_rev or fy_rev <= 0:
+        return None
+    ttm_rev = sum(revs)
+    if abs(ttm_rev / fy_rev - 1.0) < gap:
+        return None
+    row: dict = {}
+    kept_annual = []
+    for f in TTM_FLOW_FIELDS:
+        vals = [_num(getattr(q, f, None)) for q in q4]
+        if all(v is not None for v in vals):
+            row[f] = sum(vals)
+        else:
+            fv = _num(getattr(fy, f, None))
+            if fv is not None:
+                row[f] = fv
+                kept_annual.append(f)
+    return {"row": row, "record": {
+        "applied": True, "fiscal_year_end": str(fy_d), "fiscal_year_revenue": fy_rev,
+        "quarters": [str(d) for d in reversed(ds)], "ttm_revenue": ttm_rev,
+        "ratio": round(ttm_rev / fy_rev, 4), "threshold": gap, "kept_annual": kept_annual, "status": "PROPOSED"}}
+
+
+#: Domicile country (FMP profile `country`) -> the statutory-tax market key the engine's table uses.
+_DOMICILE_TAX_MARKET = {"US": "US", "HK": "HK", "SG": "SG", "CN": "CN", "JP": "JP"}
+
+
+def domicile_tax_market(country: Optional[str]) -> Optional[str]:
+    """The market whose statutory rate a company with no filed rate pays: its domicile (GRAB, Singapore: 17%, not the
+    US 21% of its NASDAQ listing). None when the domicile is unknown or has no statutory rate on file."""
+    return _DOMICILE_TAX_MARKET.get(str(country or "").strip().upper()) or None
+
+
+def use_gross_profit_leg(gross_profit: Optional[float], revenue: Optional[float]) -> bool:
+    """Owner, 2026-12-05: a low-gross-margin loss-maker (automakers, hardware) moves its not-applicable weight to
+    EV/Gross profit. Read from the company's own gross margin, never a ticker list."""
+    gp, rv = _num(gross_profit), _num(revenue)
+    return bool(rv and rv > 0 and gp is not None and gp / rv < LOW_GROSS_MARGIN)
 
 
 # ── 3. Not-applicable legs ───────────────────────────────────────────────────
@@ -192,7 +362,7 @@ def denominators(most_recent: dict, forward_consensus: Optional[dict]) -> dict:
     """The denominators `not_applicable_legs` reads, off the engine's latest row and its base-case consensus."""
     mr, fc = most_recent or {}, forward_consensus or {}
     out = {k: mr.get(f) for k, f in (("net_income", "net_income"), ("ebitda", "ebitda"), ("ebit", "ebit"),
-                                     ("fcf", "free_cash_flow"))}
+                                     ("fcf", "free_cash_flow"), ("gross_profit", "gross_profit"))}
     out.update({k: (fc.get(f) or {}).get("base") for k, f in (("ntm_eps", "eps"), ("ntm_ebitda", "ebitda"),
                                                              ("ntm_ebit", "ebit"))})
     for k in ("normalized_net_income", "normalized_ebitda"):
@@ -201,12 +371,17 @@ def denominators(most_recent: dict, forward_consensus: Optional[dict]) -> dict:
 
 
 def not_applicable_legs(methods: Iterable[dict], denominators: dict, *, kind: Optional[str] = None,
-                        revenue_leg: str = REVENUE_LEG) -> tuple[list[dict], list[dict]]:
+                        revenue_leg: str = REVENUE_LEG, revenue_block: Optional[str] = None,
+                        gross_profit: bool = False) -> tuple[list[dict], list[dict]]:
     """(new method rows, not-applicable records).
 
-    A row whose leg divides by a denominator that is known and <= 0 is removed. Its weight (and anchor) moves:
+    A row whose leg divides by a denominator that is known and <= 0 is not applicable. Its weight (and anchor) moves:
       * for a cyclical, to the normalised leg when that leg's own denominator is positive (it is added if absent);
+      * with `gross_profit` (a low-gross-margin loss-maker), to GROSS_PROFIT_LEG (added if absent);
       * otherwise to the profile's revenue legs pro rata (REVENUE_LEGS), or to a new `revenue_leg` row.
+    `revenue_block` (the reason no qualifying revenue / gross-profit basket exists) keeps today's treatment for
+    the legs that would have moved there: the row stays, prices nothing (its own None-return or a dropped
+    non-positive value) and its weight is renormalised over the survivors as today; the record says why.
     An unknown denominator (None) is left alone: that leg's own None-return already handles a missing input.
     Returns NEW dicts; the profile registry is never mutated.
     """
@@ -230,14 +405,26 @@ def not_applicable_legs(methods: Iterable[dict], denominators: dict, *, kind: Op
             nd = _num(denominators.get(nk))
             if nd is not None and nd > 0:
                 dest = NORMALISED_LEG[name]
-        out_na.append({"method": name, "weight": round(w, 6), "denominator": _DENOM_LABEL.get(den_key, den_key),
-                       "denominator_value": den, "reason": "not_applicable",
-                       "moved_to": dest or "revenue multiple"})
+        rec = {"method": name, "weight": round(w, 6), "denominator": _DENOM_LABEL.get(den_key, den_key),
+               "denominator_value": den, "per_share": den_key in _PER_SHARE_DENOMS, "reason": "not_applicable",
+               "moved_to": dest or "revenue multiple"}
+        if not dest and revenue_block:
+            # Today's treatment: the row stays and drops on its own; its weight is renormalised, not moved.
+            rec.update({"moved_to": None, "kept_reason": revenue_block})
+            keep.append(m)
+            out_na.append(rec)
+            continue
+        out_na.append(rec)
         moved.append((dest or "", w, bool(m.get("anchor"))))
-    if not out_na:
-        return rows, []
+    if not moved:
+        return keep, out_na
     by_name = {m.get("name"): m for m in keep}
-    rev_present = [n for n in REVENUE_LEGS if n in by_name]
+    gp_den = _num(denominators.get("gross_profit"))
+    if gross_profit and gp_den is not None and gp_den > 0:
+        rev_present = [GROSS_PROFIT_LEG] if GROSS_PROFIT_LEG in by_name else []
+        revenue_leg = GROSS_PROFIT_LEG
+    else:
+        rev_present = [n for n in REVENUE_LEGS if n in by_name]
     for dest, w, anchor in moved:
         if dest:
             if dest in by_name:
@@ -270,25 +457,34 @@ def not_applicable_legs(methods: Iterable[dict], denominators: dict, *, kind: Op
 
 def runway(*, cash: Optional[float], free_cash_flow: Optional[float], shares: Optional[float],
            spot: Optional[float], threshold_months: float = RUNWAY_THRESHOLD_MONTHS,
-           issue_discount: float = ISSUE_DISCOUNT) -> Optional[dict]:
-    """Months of cash at the latest year's burn, and the raise priced in when it is short.
+           issue_discount: float = ISSUE_DISCOUNT, undrawn_credit: Optional[float] = None,
+           undrawn_source: Optional[str] = None) -> Optional[dict]:
+    """Months of liquidity at the latest year's burn, and the raise priced in when it is short.
 
     Burn is the latest year's REPORTED free cash flow when negative (cash out the door; SBC is non-cash). With no
-    burn there is no runway question (None). Under the threshold the company raises enough to restore it:
-        raise      = burn x threshold / 12 - cash
+    burn there is no runway question (None). Liquidity is cash plus short-term investments plus, where the filing
+    states it (owner, 2026-12-05), the undrawn capacity of committed credit facilities (`undrawn_credit`, named by
+    `undrawn_source`). Under the threshold the company raises enough to restore it:
+        raise      = burn x threshold / 12 - liquidity
         new_shares = raise / (spot x (1 - issue_discount))
     and each per-share value v becomes (v x N + raise) / (N + new_shares) -- see `apply_dilution`.
     """
     f, c, n, p = _num(free_cash_flow), _num(cash), _num(shares), _num(spot)
     if f is None or f >= 0 or c is None or not n or n <= 0:
         return None
+    u = _num(undrawn_credit)
+    u = u if (u is not None and u > 0) else 0.0
     burn = -f
-    months = max(c, 0.0) / burn * 12.0
+    liquidity = max(c, 0.0) + u
+    months = liquidity / burn * 12.0
     rec = {"cash": c, "annual_burn": burn, "runway_months": round(months, 1),
            "threshold_months": threshold_months, "short": months < threshold_months,
            "raise": 0.0, "new_shares": 0.0, "issue_price": None, "dilution": 0.0, "applied": False}
+    if u > 0:
+        rec.update({"undrawn_credit": u, "undrawn_source": undrawn_source or "filed",
+                    "cash_only_runway_months": round(max(c, 0.0) / burn * 12.0, 1)})
     if months < threshold_months and p and p > 0:
-        raise_amt = burn * threshold_months / 12.0 - max(c, 0.0)
+        raise_amt = burn * threshold_months / 12.0 - liquidity
         px = p * (1.0 - issue_discount)
         new = raise_amt / px
         rec.update({"raise": raise_amt, "new_shares": new, "issue_price": round(px, 4),
@@ -313,31 +509,60 @@ def apply_dilution(value: Optional[float], rec: Optional[dict]) -> Optional[floa
     return (float(value) * n + float(rec["raise"])) / (n + float(rec["new_shares"]))
 
 
+def _den(r: dict) -> str:
+    v = r.get("denominator_value")
+    if not isinstance(v, (int, float)):
+        return str(v)
+    if r.get("per_share"):
+        return f"{v:,.2f}"
+    return f"{v / 1e9:,.2f}bn" if abs(v) >= 1e8 else f"{v / 1e6:,.1f}m"
+
+
 def describe(rec: dict) -> list[str]:
-    """Forward-flag lines for a run (one per element that acted)."""
+    """Forward-flag lines for a run (one per element that acted). Owner rule (no display-only figures): a line
+    carries a valuation figure only when that figure is a weighted leg; a path whose DCF carries no weight is
+    described without its margins (the caller withdraws it, `path.applied` False, before this is read)."""
     out = []
     st = rec.get("state") or {}
     if st.get("is_lossmaker"):
         on = [k.replace("_le0", "").replace("_", " ") for k, v in (st.get("signals") or {}).items() if v]
         out.append(f"Loss-maker ({st.get('kind')}): {', '.join(on)} at or below zero (LOSSMAKER_VALUATION)")
+    tb = rec.get("ttm_base")
+    if tb and tb.get("applied"):
+        out.append(f"Stale fiscal-year base: trailing-twelve-month revenue ({tb['quarters'][0]} to {tb['quarters'][-1]}) "
+                   f"is {tb['ratio']:.2f}x the fiscal year to {tb['fiscal_year_end']}, so the valuation's flows are the "
+                   f"trailing four quarters (threshold {tb['threshold']:.0%}, PROPOSED)"
+                   + (f"; kept at the fiscal year (a quarter is missing): {', '.join(tb['kept_annual'])}"
+                      if tb.get("kept_annual") else ""))
     p = rec.get("path")
     if p and p.get("applied"):
         t = p["target"]
+        sr = p.get("scenario_ramps") or {}
         out.append(f"Path to profitability: FCF margin {p['start']:+.1%} -> {t['fcf_margin']:.1%} over {p['ramp_years']} years "
+                   f"(one year per {RAMP_PP_PER_YEAR:.0%} of gap, {RAMP_MIN_YEARS}-{RAMP_MAX_YEARS}; bear "
+                   f"{sr.get('bear', p['ramp_years'])} / bull {sr.get('bull', p['ramp_years'])} years, the same target) "
                    f"(EBIT margin {t['ebit_margin']:.1%} after tax; {t['basis']}; {t['status']}); the FCF floor is lifted "
                    f"so the burn years are projected as they are")
     elif p and p.get("reason"):
         out.append(f"Path to profitability not applied: {p['reason']}")
     for r in rec.get("not_applicable") or []:
-        out.append(f"Not applicable: {r['method']} ({r['denominator']} {r['denominator_value']:,.0f} <= 0); its weight "
-                   f"(w={r['weight']:.2f}) moves to {r['moved_to']}")
+        if r.get("moved_to"):
+            out.append(f"Not applicable: {r['method']} ({r['denominator']} {_den(r)} <= 0); its weight "
+                       f"(w={r['weight']:.2f}) moves to {r['moved_to']}")
+        else:
+            out.append(f"Not applicable: {r['method']} ({r['denominator']} {_den(r)} <= 0); its weight "
+                       f"(w={r['weight']:.2f}) is renormalised over the other legs as before, because "
+                       f"{r.get('kept_reason')}")
     rw = rec.get("runway")
     if rw:
+        _u = (f" (cash and short-term investments plus {rw['undrawn_credit'] / 1e6:,.0f}m undrawn committed credit, "
+              f"{rw.get('undrawn_source')}; cash alone {rw.get('cash_only_runway_months', 0):.0f} months)"
+              if rw.get("undrawn_credit") else "")
         if rw.get("applied"):
-            out.append(f"Cash runway {rw['runway_months']:.0f} months (< {rw['threshold_months']:.0f}): a raise of "
+            out.append(f"Cash runway {rw['runway_months']:.0f} months{_u} (< {rw['threshold_months']:.0f}): a raise of "
                        f"{rw['raise'] / 1e6:,.0f}m at {rw['issue_price']:,.2f} ({rw['dilution']:.1%} dilution) is priced "
                        f"into every leg")
         else:
-            out.append(f"Cash runway {rw['runway_months']:.0f} months at the latest burn (threshold "
+            out.append(f"Cash runway {rw['runway_months']:.0f} months{_u} at the latest burn (threshold "
                        f"{rw['threshold_months']:.0f}): no dilution priced")
     return out

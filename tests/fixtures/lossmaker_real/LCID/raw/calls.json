@@ -2264,21 +2264,21 @@
    {
     "symbol": "LCID",
     "name": "Lucid Group, Inc.",
-    "price": 2.7372,
-    "changePercentage": -2.93617,
-    "change": -0.0828,
-    "volume": 1016142.83349,
-    "dayLow": 2.735,
-    "dayHigh": 2.815,
+    "price": 2.75,
+    "changePercentage": -2.48227,
+    "change": -0.07,
+    "volume": 7847287,
+    "dayLow": 2.67,
+    "dayHigh": 2.8187,
     "yearHigh": 14.26,
     "yearLow": 2.37,
-    "marketCap": 870096168,
+    "marketCap": 874165009,
     "priceAvg50": 3.3294,
     "priceAvg200": 5.9938,
     "exchange": "NASDAQ",
     "open": 2.7962,
     "previousClose": 2.82,
-    "timestamp": 1796396752
+    "timestamp": 1796418001
    }
   ]
  },
@@ -2302,8 +2302,8 @@
    {
     "symbol": "LCID",
     "date": "2026-12-04",
-    "price": 2.79,
-    "volume": 829670
+    "price": 2.75,
+    "volume": 7850006
    }
   ]
  },
@@ -2329,14 +2329,14 @@
   "result": [
    {
     "symbol": "LCID",
-    "price": 2.73,
-    "marketCap": 867807445,
+    "price": 2.75,
+    "marketCap": 874165009,
     "beta": 0.879,
     "lastDividend": 0,
     "range": "2.37-14.26",
-    "change": -0.09,
-    "changePercentage": -3.19149,
-    "volume": 1016242.83349,
+    "change": -0.07,
+    "changePercentage": -2.48227,
+    "volume": 7847287,
     "averageVolume": 11555460,
     "companyName": "Lucid Group, Inc.",
     "currency": "USD",
@@ -2563,7 +2563,7 @@
  {
   "key": "[\"src.tools.fred.get_fred_spread\", [\"BAMLH0A3HYC\"]]",
   "target": "src.tools.fred.get_fred_spread",
-  "result": 13.46
+  "result": 13.5
  },
  {
   "key": "[\"src.memory.assumption_store.get_analyst_reports\", [\"LCID\", [\"limit\", 1]]]",
@@ -4179,21 +4179,21 @@
    {
     "symbol": "LCID",
     "name": "Lucid Group, Inc.",
-    "price": 2.7303,
-    "changePercentage": -3.18085,
-    "change": -0.08970005,
-    "volume": 1016834,
-    "dayLow": 2.73,
-    "dayHigh": 2.815,
+    "price": 2.75,
+    "changePercentage": -2.48227,
+    "change": -0.07,
+    "volume": 7847287,
+    "dayLow": 2.67,
+    "dayHigh": 2.8187,
     "yearHigh": 14.26,
     "yearLow": 2.37,
-    "marketCap": 867902792,
+    "marketCap": 874165009,
     "priceAvg50": 3.3294,
     "priceAvg200": 5.9938,
     "exchange": "NASDAQ",
     "open": 2.7962,
     "previousClose": 2.82,
-    "timestamp": 1796396762
+    "timestamp": 1796418001
    }
   ]
  },
@@ -4296,7 +4296,7 @@
  {
   "key": "[\"src.tools.fred.get_fred_spread\", [\"BAMLH0A3HYC\"]]",
   "target": "src.tools.fred.get_fred_spread",
-  "result": 13.46
+  "result": 13.5
  },
  {
   "key": "[\"src.memory.assumption_store.get_analyst_reports\", [\"LCID\", [\"limit\", 1]]]",

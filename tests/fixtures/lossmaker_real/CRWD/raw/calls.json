@@ -2264,21 +2264,21 @@
    {
     "symbol": "CRWD",
     "name": "CrowdStrike Holdings, Inc.",
-    "price": 268.13,
-    "changePercentage": -1.28488,
-    "change": -3.49,
-    "volume": 1992274,
-    "dayLow": 267.66,
-    "dayHigh": 274.65,
+    "price": 267.31,
+    "changePercentage": -1.58678,
+    "change": -4.31,
+    "volume": 11690895,
+    "dayLow": 262.3,
+    "dayHigh": 274.6638,
     "yearHigh": 286.99,
     "yearLow": 85.68,
-    "marketCap": 276333845176,
+    "marketCap": 275488756029,
     "priceAvg50": 244.2634,
     "priceAvg200": 181.18877,
     "exchange": "NASDAQ",
     "open": 270.985,
     "previousClose": 271.62,
-    "timestamp": 1796396616
+    "timestamp": 1796418001
    }
   ]
  },
@@ -2302,8 +2302,8 @@
    {
     "symbol": "CRWD",
     "date": "2026-12-04",
-    "price": 268.995,
-    "volume": 1832294
+    "price": 267.31,
+    "volume": 11446051
    }
   ]
  },
@@ -2396,14 +2396,14 @@
   "result": [
    {
     "symbol": "CRWD",
-    "price": 268.08,
-    "marketCap": 276282315350,
+    "price": 267.31,
+    "marketCap": 275488756029,
     "beta": 1.15,
     "lastDividend": 0,
     "range": "85.68-286.99",
-    "change": -3.54,
-    "changePercentage": -1.30329,
-    "volume": 1993940,
+    "change": -4.31,
+    "changePercentage": -1.58678,
+    "volume": 11690895,
     "averageVolume": 10420977,
     "companyName": "CrowdStrike Holdings, Inc.",
     "currency": "USD",
@@ -4320,21 +4320,21 @@
    {
     "symbol": "CRWD",
     "name": "CrowdStrike Holdings, Inc.",
-    "price": 267.5001,
-    "changePercentage": -1.51679,
-    "change": -4.1199,
-    "volume": 2000283.3984,
-    "dayLow": 267.5001,
-    "dayHigh": 274.65,
+    "price": 267.31,
+    "changePercentage": -1.58678,
+    "change": -4.31,
+    "volume": 11690895,
+    "dayLow": 262.3,
+    "dayHigh": 274.6638,
     "yearHigh": 286.99,
     "yearLow": 85.68,
-    "marketCap": 275684672427,
+    "marketCap": 275488756029,
     "priceAvg50": 244.2634,
     "priceAvg200": 181.18877,
     "exchange": "NASDAQ",
     "open": 270.985,
     "previousClose": 271.62,
-    "timestamp": 1796396626
+    "timestamp": 1796418001
    }
   ]
  },

@@ -1,7 +1,7 @@
 {
   "ticker": "09868.HK",
-  "captured_at": "2026-12-04T15:08:46+00:00",
-  "commit": "58b7dfe7f5475b52e388aeeb758caa0ee2b93505",
+  "captured_at": "2026-12-04T22:48:24+00:00",
+  "commit": "bf8777a140fbb9fb7b50c851a36c3c4f37c71562",
   "end_date": "2026-12-03",
   "state_source": "prod_web_run",
   "source_run_id": "249c8617-37cc-4fa1-a0ff-9d798bb85e94",
@@ -21,9 +21,9 @@
     "src.tools.fred.get_fred_spread": 2
   },
   "recorded_calls": 45,
-  "note": "lossmaker before/after fixture: recorded with LOSSMAKER_VALUATION off then on in one Recorder; comps from a copy of the production comps store (2026-11-28 refresh); members_used kept",
+  "note": "lossmaker before/after fixture: recorded with LOSSMAKER_VALUATION off then on in one Recorder; comps from a copy of the production comps store (2026-11-28 refresh; ev_gross_profit added 2026-12-05 for the auto baskets from live ratios-ttm); members_used kept; archived guidance_estimates re-injected",
   "replay": {
-    "base_iv": 21.95,
+    "base_iv": null,
     "profile": "Automotive & EV",
     "skip_reason": null
   }

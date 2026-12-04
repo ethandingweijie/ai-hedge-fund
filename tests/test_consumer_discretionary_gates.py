@@ -1418,7 +1418,9 @@ def test_normalized_ebit_is_computed_for_every_name_and_read_by_nothing():
     # 2026-11-12: + the cycle measure's mid-cycle rebuild (a write); 2026-11-25: + `_trailing_pe_earnings` (item 7)
     # 2026-11-25 (HK/SG audit): - the bank-fallback label read (the bank leg now states its own basis).
     # 2026-12-02 (owner, Japan recommendation 4): + the "P/B (ROE vs CoE)" leg (trading houses) reads it for its ROE.
-    assert src.count('"normalized_net_income"') == 10
+    # 2026-12-05 (LOSSMAKER_VALUATION, flag-gated): + two writes of the P/E (norm) not-applicable test's denominator
+    # (what the leg prices: the memory through-cycle EPS x shares, else the ex-ramp normalised NI). Not a valuation read.
+    assert src.count('"normalized_net_income"') == 12
     # SIX since 2026-09-20: the FCF Yield leg on a cyclical profile now stands
     # on the same five-year normalisation as the EV/EBITDA and P/E legs, so
     # `_norm_fcf` is computed beside the other three (with a `free_cash_flow`

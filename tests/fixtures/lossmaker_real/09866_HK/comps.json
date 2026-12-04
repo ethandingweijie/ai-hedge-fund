@@ -1,5 +1,5 @@
 {
- "comp_age_days": 6.53,
+ "comp_age_days": 6.85,
  "fields": {
   "ev_ebit": {
    "basis": "industry",
@@ -279,6 +279,60 @@
    "peer_count": 29,
    "value": 4.7564,
    "value_with_subject": 6.385335
+  },
+  "ev_gross_profit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 3.8501656550078867
+    },
+    {
+     "market_cap": 143996350000.0,
+     "name": "Geely Automobile Holdings Limited",
+     "symbol": "0175.HK",
+     "value": 0.488245347656617
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 5.095165160955669
+    },
+    {
+     "market_cap": 70162220000.0,
+     "name": "XPeng Inc.",
+     "symbol": "9868.HK",
+     "value": 4.1489096776319725
+    },
+    {
+     "market_cap": 56272433000.0,
+     "name": "Seres Group Co.,Ltd",
+     "symbol": "9927.HK",
+     "value": 0.5552578070844949
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 1.7272707887195107
+    },
+    {
+     "market_cap": 5068224000.0,
+     "name": "Luyuan Group Holding (Cayman) Limited",
+     "symbol": "2451.HK",
+     "value": 6.288147303406272
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 3.8502,
+   "value_with_subject": 3.26886
   },
   "ev_ocf": {
    "basis": "sector",
