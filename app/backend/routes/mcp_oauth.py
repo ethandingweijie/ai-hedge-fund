@@ -27,11 +27,12 @@ import base64
 import html
 import json
 import logging
+from pathlib import Path
 from typing import Optional
 from urllib.parse import parse_qsl, unquote
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
 from app.backend.routes.deps import require_user
 from app.backend.services import mcp_oauth as oa
@@ -113,6 +114,43 @@ async def protected_resource(request: Request):
 async def authorization_server(request: Request):
     return JSONResponse(oa.authorization_server_metadata(request_base(request)),
                         headers={"Cache-Control": "public, max-age=3600"})
+
+
+# ── brand icons ────────────────────────────────────────────────────────────
+# Claude and ChatGPT show a connector's icon from its domain (mcp.equitableresearch.app), so the backend serves the
+# Equitable icon set itself (copies of app/frontend/public; owner, 2026-12-04).
+
+_BRAND_DIR = Path(__file__).resolve().parent.parent / "static" / "brand"
+_BRAND = {"favicon.ico": "image/x-icon", "favicon.svg": "image/svg+xml", "icon-512x512.png": "image/png",
+          "apple-touch-icon.png": "image/png"}
+
+
+def _brand_icon(name: str) -> Response:
+    try:
+        data = (_BRAND_DIR / name).read_bytes()
+    except OSError:
+        return Response(status_code=404)
+    return Response(data, media_type=_BRAND[name], headers={"Cache-Control": "public, max-age=86400"})
+
+
+@router.get("/favicon.ico", include_in_schema=False)
+async def favicon_ico():
+    return _brand_icon("favicon.ico")
+
+
+@router.get("/favicon.svg", include_in_schema=False)
+async def favicon_svg():
+    return _brand_icon("favicon.svg")
+
+
+@router.get("/icon-512x512.png", include_in_schema=False)
+async def icon_png():
+    return _brand_icon("icon-512x512.png")
+
+
+@router.get("/apple-touch-icon.png", include_in_schema=False)
+async def apple_icon():
+    return _brand_icon("apple-touch-icon.png")
 
 
 # ── registration ───────────────────────────────────────────────────────────

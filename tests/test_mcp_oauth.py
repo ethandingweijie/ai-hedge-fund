@@ -345,3 +345,13 @@ def test_iss_is_the_address_sign_in_started_on_even_when_the_app_posts_elsewhere
     listed = client.post("/mcp", headers={**brand, "Authorization": f"Bearer {tok.json()['access_token']}"},
                          json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
     assert listed.status_code == 200 and listed.json()["result"]["tools"]
+
+
+def test_connector_domain_serves_the_brand_icon_and_initialize_names_it(client, monkeypatch):
+    for path, ctype in (("/favicon.ico", "image/x-icon"), ("/favicon.svg", "image/svg+xml"),
+                        ("/icon-512x512.png", "image/png")):
+        r = client.get(path)
+        assert r.status_code == 200 and r.headers["content-type"].startswith(ctype) and len(r.content) > 100
+    info = mcp_server.server_info()
+    assert info["title"] == "Equitable Research" and info["websiteUrl"] == APP
+    assert info["icons"][0]["src"] == f"{APP}/icon-512x512.png"

@@ -41,6 +41,17 @@ SERVER_NAME = "equitable-research"
 SERVER_TITLE = "Equitable Research"
 SERVER_VERSION = "1.0.0"
 
+
+def server_info() -> dict:
+    """MCP Implementation info; icons + websiteUrl (spec 2025-11-25) point at the app when APP_BASE_URL is set."""
+    info: dict = {"name": SERVER_NAME, "title": SERVER_TITLE, "version": SERVER_VERSION}
+    app = (os.environ.get("APP_BASE_URL") or "").strip().rstrip("/")
+    if app:
+        info["websiteUrl"] = app
+        info["icons"] = [{"src": f"{app}/icon-512x512.png", "mimeType": "image/png", "sizes": ["512x512"]},
+                         {"src": f"{app}/favicon.svg", "mimeType": "image/svg+xml", "sizes": ["any"]}]
+    return info
+
 DISCLAIMER = ("Not investment advice. AI-generated equity research for information only; it does not consider any "
               "reader's objectives, financial situation or needs.")
 
@@ -769,7 +780,7 @@ def handle_message(msg: Any, user, *, quota_check: Callable[[Any], Optional[str]
         return _result(id_, {
             "protocolVersion": negotiate_version(params.get("protocolVersion")),
             "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": {"name": SERVER_NAME, "title": SERVER_TITLE, "version": SERVER_VERSION},
+            "serverInfo": server_info(),
             "instructions": INSTRUCTIONS,
         })
     if method == "ping":

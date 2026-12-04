@@ -56,6 +56,9 @@ PUBLIC_PATHS: frozenset[str] = frozenset({
     "/ping",
     "/health",
     "/favicon.ico",
+    "/favicon.svg",          # brand icons (owner, 2026-12-04): the connector domain shows the Equitable icon
+    "/icon-512x512.png",
+    "/apple-touch-icon.png",
     "/docs",                # OpenAPI UI
     "/redoc",
     "/openapi.json",
