@@ -1,0 +1,28 @@
+{
+  "ticker": "CRWD",
+  "captured_at": "2026-12-04T15:03:50+00:00",
+  "commit": "58b7dfe7f5475b52e388aeeb758caa0ee2b93505",
+  "end_date": "2026-12-04",
+  "state_source": "lookup_tables",
+  "source_run_id": null,
+  "source_run_at": null,
+  "archive_run_id": null,
+  "targets_hit": {
+    "src.memory.analyst_basis.get_analyst_basis": 2,
+    "src.memory.assumption_steward.steward_enabled": 2,
+    "src.memory.assumption_store.get_analyst_reports": 4,
+    "src.memory.assumption_store.get_latest_earnings_assumptions": 2,
+    "src.memory.assumption_store.get_open_challenges": 2,
+    "src.memory.calibration.active_version": 18,
+    "src.memory.calibration.apply_profile_weights": 2,
+    "src.memory.calibration.iv_multiplier": 2,
+    "src.tools.api._fmp_get": 18
+  },
+  "recorded_calls": 52,
+  "note": "lossmaker before/after fixture: recorded with LOSSMAKER_VALUATION off then on in one Recorder; comps from a copy of the production comps store (2026-11-28 refresh); members_used kept",
+  "replay": {
+    "base_iv": 28.6,
+    "profile": "Cybersecurity / Mission-Critical SaaS",
+    "skip_reason": null
+  }
+}

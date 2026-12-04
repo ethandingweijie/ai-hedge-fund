@@ -1,0 +1,30 @@
+{
+  "ticker": "09868.HK",
+  "captured_at": "2026-12-04T15:08:46+00:00",
+  "commit": "58b7dfe7f5475b52e388aeeb758caa0ee2b93505",
+  "end_date": "2026-12-03",
+  "state_source": "prod_web_run",
+  "source_run_id": "249c8617-37cc-4fa1-a0ff-9d798bb85e94",
+  "source_run_at": "2026-12-03T16:05:20.984596",
+  "archive_run_id": "077ad8a8-f99b-4633-a4f8-c40508423aa6",
+  "targets_hit": {
+    "src.memory.analyst_basis.get_analyst_basis": 2,
+    "src.memory.assumption_steward.steward_enabled": 2,
+    "src.memory.assumption_store.get_analyst_reports": 4,
+    "src.memory.assumption_store.get_latest_earnings_assumptions": 2,
+    "src.memory.assumption_store.get_open_challenges": 2,
+    "src.memory.calibration.active_version": 12,
+    "src.memory.calibration.apply_profile_weights": 2,
+    "src.memory.calibration.iv_multiplier": 2,
+    "src.tools.api._fmp_get": 13,
+    "src.tools.api.get_listing_currency": 2,
+    "src.tools.fred.get_fred_spread": 2
+  },
+  "recorded_calls": 45,
+  "note": "lossmaker before/after fixture: recorded with LOSSMAKER_VALUATION off then on in one Recorder; comps from a copy of the production comps store (2026-11-28 refresh); members_used kept",
+  "replay": {
+    "base_iv": 21.95,
+    "profile": "Automotive & EV",
+    "skip_reason": null
+  }
+}

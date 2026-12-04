@@ -204,6 +204,16 @@ def test_short_runway_prices_the_raise():
     assert lm.apply_dilution(None, r) is None
 
 
+def test_dilution_never_turns_a_non_positive_leg_positive():
+    # LCID, 2026-12-04: a leg at 0.00 (equity below zero on EV/Revenue) became the raise's cash per share (2.21
+    # on a 2.74 spot) and the Unrated name was rated on the assumed issue price alone.
+    r = lm.runway(cash=0.94e9, free_cash_flow=-3.83e9, shares=0.318e9, spot=2.74)
+    assert r["applied"]
+    assert lm.apply_dilution(0.0, r) == 0.0
+    assert lm.apply_dilution(-1.5, r) == -1.5
+    assert 0 < lm.apply_dilution(3.07, r) < 3.07
+
+
 # ── engine, through the offline seams ───────────────────────────────────────
 
 def _saas_case():

@@ -1,0 +1,1072 @@
+{
+ "comp_age_days": 6.53,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 14.959993322817413
+    },
+    {
+     "market_cap": 143996350000.0,
+     "name": "Geely Automobile Holdings Limited",
+     "symbol": "0175.HK",
+     "value": 1.5730703507670722
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 6.700167058379171
+    },
+    {
+     "market_cap": 39810753000.0,
+     "name": "Zhejiang Leapmotor Technology Co., Ltd.",
+     "symbol": "9863.HK",
+     "value": 1.2426947196566467
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 4.470402286776951
+    },
+    {
+     "market_cap": 5068224000.0,
+     "name": "Luyuan Group Holding (Cayman) Limited",
+     "symbol": "2451.HK",
+     "value": 58.651643944910155
+    }
+   ],
+   "peer_count": 6,
+   "value": 5.5853,
+   "value_with_subject": 16.672344
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 6.976901543614063
+    },
+    {
+     "market_cap": 143996350000.0,
+     "name": "Geely Automobile Holdings Limited",
+     "symbol": "0175.HK",
+     "value": 0.6382550637122357
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 3.934827588111741
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 3.7094142844506783
+    },
+    {
+     "market_cap": 5068224000.0,
+     "name": "Luyuan Group Holding (Cayman) Limited",
+     "symbol": "2451.HK",
+     "value": 21.07991053917941
+    },
+    {
+     "market_cap": 831559900.0,
+     "name": "Qingling Motors Co., Ltd.",
+     "symbol": "1122.HK",
+     "value": 1.5820199615999746
+    }
+   ],
+   "peer_count": 6,
+   "value": 3.8221,
+   "value_with_subject": 8.311696
+  },
+  "ev_ebitda_ntm": {
+   "basis": "sector",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Consumer Cyclical",
+   "members_used": [
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 3.10271189891775
+    },
+    {
+     "market_cap": 764564140000.0,
+     "name": "Midea Group",
+     "symbol": "0300.HK",
+     "value": 8.874994094599934
+    },
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 3.1406283807543214
+    },
+    {
+     "market_cap": 418759400000.0,
+     "name": "Meituan",
+     "symbol": "3690.HK",
+     "value": 4.358995883923545
+    },
+    {
+     "market_cap": 228289170000.0,
+     "name": "ANTA Sports Products Limited",
+     "symbol": "2020.HK",
+     "value": 4.662753152179044
+    },
+    {
+     "market_cap": 201034420000.0,
+     "name": "Haier Smart Home Co., Ltd.",
+     "symbol": "6690.HK",
+     "value": 4.619714370246972
+    },
+    {
+     "market_cap": 198483080000.0,
+     "name": "Trip.com Group Limited",
+     "symbol": "9961.HK",
+     "value": 2.6057838856483224
+    },
+    {
+     "market_cap": 187665600000.0,
+     "name": "Weichai Power Co., Ltd.",
+     "symbol": "2338.HK",
+     "value": 3.1078390855765496
+    },
+    {
+     "market_cap": 186463080000.0,
+     "name": "Pop Mart International Group Limited",
+     "symbol": "9992.HK",
+     "value": 10.955618787116146
+    },
+    {
+     "market_cap": 145699000000.0,
+     "name": "Galaxy Entertainment Group Limited",
+     "symbol": "0027.HK",
+     "value": 4.756369261332879
+    },
+    {
+     "market_cap": 136967274000.0,
+     "name": "Yum China Holdings, Inc.",
+     "symbol": "9987.HK",
+     "value": 6.861183707701002
+    },
+    {
+     "market_cap": 135184720000.0,
+     "name": "Fuyao Glass Industry Group Co., Ltd.",
+     "symbol": "3606.HK",
+     "value": 6.527892300424241
+    },
+    {
+     "market_cap": 127487100000.0,
+     "name": "H World Group Limited",
+     "symbol": "1179.HK",
+     "value": 9.868666170714533
+    },
+    {
+     "market_cap": 114942750000.0,
+     "name": "Chow Tai Fook Jewellery Group Limited",
+     "symbol": "1929.HK",
+     "value": 8.757775160665156
+    },
+    {
+     "market_cap": 99384720000.0,
+     "name": "Prada S.p.A.",
+     "symbol": "1913.HK",
+     "value": 7.669120827836907
+    },
+    {
+     "market_cap": 99056000000.0,
+     "name": "China Tourism Group Duty Free Corporation Limited",
+     "symbol": "1880.HK",
+     "value": 7.250982289216073
+    },
+    {
+     "market_cap": 84980490000.0,
+     "name": "Sands China Ltd.",
+     "symbol": "1928.HK",
+     "value": 6.179149065339048
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 2.1446893897275623
+    },
+    {
+     "market_cap": 63119110000.0,
+     "name": "Shenzhou International Group Holdings Limited",
+     "symbol": "2313.HK",
+     "value": 4.931469119773746
+    },
+    {
+     "market_cap": 52952637000.0,
+     "name": "Guming",
+     "symbol": "1364.HK",
+     "value": 7.226019253045135
+    },
+    {
+     "market_cap": 52773835000.0,
+     "name": "Haidilao International Holding Ltd.",
+     "symbol": "6862.HK",
+     "value": 4.723980424549197
+    },
+    {
+     "market_cap": 51459660000.0,
+     "name": "Bosideng International Holdings Limited",
+     "symbol": "3998.HK",
+     "value": 5.04208644358483
+    },
+    {
+     "market_cap": 46695895000.0,
+     "name": "Laopu Gold Co., Ltd.",
+     "symbol": "6181.HK",
+     "value": 5.022984928540964
+    },
+    {
+     "market_cap": 43499713000.0,
+     "name": "Guangzhou Automobile Group Co., Ltd.",
+     "symbol": "2238.HK",
+     "value": 4.16230487195849
+    },
+    {
+     "market_cap": 40726950000.0,
+     "name": "MGM China Holdings Limited",
+     "symbol": "2282.HK",
+     "value": 6.171360833064664
+    },
+    {
+     "market_cap": 32777953000.0,
+     "name": "Li Ning Company Limited",
+     "symbol": "2331.HK",
+     "value": 1.1677646021162011
+    },
+    {
+     "market_cap": 26464696000.0,
+     "name": "Hisense Home Appliances Group Co. Ltd. Class H",
+     "symbol": "0921.HK",
+     "value": 1.9657491862394674
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 2.4881985008741982
+    },
+    {
+     "market_cap": 25724674000.0,
+     "name": "Minth Group Limited",
+     "symbol": "0425.HK",
+     "value": 2.6258209684376252
+    }
+   ],
+   "peer_count": 29,
+   "value": 4.7564,
+   "value_with_subject": 6.385335
+  },
+  "ev_ocf": {
+   "basis": "sector",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Consumer Cyclical",
+   "members_used": [
+    {
+     "market_cap": 1757343000000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "9988.HK",
+     "value": 8.171251950960446
+    },
+    {
+     "market_cap": 1307221700000.0,
+     "name": "Fast Retailing Co., Ltd.",
+     "symbol": "6288.HK",
+     "value": 32.24111277696691
+    },
+    {
+     "market_cap": 764564140000.0,
+     "name": "Midea Group",
+     "symbol": "0300.HK",
+     "value": 14.14206697395487
+    },
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 7.370312010417848
+    },
+    {
+     "market_cap": 228289170000.0,
+     "name": "ANTA Sports Products Limited",
+     "symbol": "2020.HK",
+     "value": 6.161607834223307
+    },
+    {
+     "market_cap": 201034420000.0,
+     "name": "Haier Smart Home Co., Ltd.",
+     "symbol": "6690.HK",
+     "value": 7.963695962383001
+    },
+    {
+     "market_cap": 187665600000.0,
+     "name": "Weichai Power Co., Ltd.",
+     "symbol": "2338.HK",
+     "value": 5.371162701586638
+    },
+    {
+     "market_cap": 186463080000.0,
+     "name": "Pop Mart International Group Limited",
+     "symbol": "9992.HK",
+     "value": 16.737269562848493
+    },
+    {
+     "market_cap": 145699000000.0,
+     "name": "Galaxy Entertainment Group Limited",
+     "symbol": "0027.HK",
+     "value": 7.005756517054842
+    },
+    {
+     "market_cap": 136967274000.0,
+     "name": "Yum China Holdings, Inc.",
+     "symbol": "9987.HK",
+     "value": 10.27195408492476
+    },
+    {
+     "market_cap": 135184720000.0,
+     "name": "Fuyao Glass Industry Group Co., Ltd.",
+     "symbol": "3606.HK",
+     "value": 11.081594164544692
+    },
+    {
+     "market_cap": 127487100000.0,
+     "name": "H World Group Limited",
+     "symbol": "1179.HK",
+     "value": 11.034891180561894
+    },
+    {
+     "market_cap": 99384720000.0,
+     "name": "Prada S.p.A.",
+     "symbol": "1913.HK",
+     "value": 9.006916656535545
+    },
+    {
+     "market_cap": 99056000000.0,
+     "name": "China Tourism Group Duty Free Corporation Limited",
+     "symbol": "1880.HK",
+     "value": 14.112622674021052
+    },
+    {
+     "market_cap": 84980490000.0,
+     "name": "Sands China Ltd.",
+     "symbol": "1928.HK",
+     "value": 8.254520460951156
+    },
+    {
+     "market_cap": 63119110000.0,
+     "name": "Shenzhou International Group Holdings Limited",
+     "symbol": "2313.HK",
+     "value": 7.298341231927665
+    },
+    {
+     "market_cap": 52773835000.0,
+     "name": "Haidilao International Holding Ltd.",
+     "symbol": "6862.HK",
+     "value": 7.072711912498057
+    },
+    {
+     "market_cap": 51459660000.0,
+     "name": "Bosideng International Holdings Limited",
+     "symbol": "3998.HK",
+     "value": 6.075283542494472
+    },
+    {
+     "market_cap": 40726950000.0,
+     "name": "MGM China Holdings Limited",
+     "symbol": "2282.HK",
+     "value": 8.150782971255591
+    },
+    {
+     "market_cap": 26464696000.0,
+     "name": "Hisense Home Appliances Group Co. Ltd. Class H",
+     "symbol": "0921.HK",
+     "value": 1.9338365553078285
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 3.489630642333592
+    },
+    {
+     "market_cap": 25724674000.0,
+     "name": "Minth Group Limited",
+     "symbol": "0425.HK",
+     "value": 4.603150218545463
+    }
+   ],
+   "peer_count": 22,
+   "value": 8.0572,
+   "value_with_subject": 8.953695
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 0.6694304323977313
+    },
+    {
+     "market_cap": 143996350000.0,
+     "name": "Geely Automobile Holdings Limited",
+     "symbol": "0175.HK",
+     "value": 0.06434608369420179
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 0.22935169369394603
+    },
+    {
+     "market_cap": 56272433000.0,
+     "name": "Seres Group Co.,Ltd",
+     "symbol": "9927.HK",
+     "value": 0.1350108861583803
+    },
+    {
+     "market_cap": 43499713000.0,
+     "name": "Guangzhou Automobile Group Co., Ltd.",
+     "symbol": "2238.HK",
+     "value": 0.16563461004351515
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 0.31352630252739216
+    },
+    {
+     "market_cap": 5068224000.0,
+     "name": "Luyuan Group Holding (Cayman) Limited",
+     "symbol": "2451.HK",
+     "value": 0.8748433873263506
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 0.2294,
+   "value_with_subject": 0.570707
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 0.5439041155061902
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 0.20248741167994258
+    },
+    {
+     "market_cap": 56272433000.0,
+     "name": "Seres Group Co.,Ltd",
+     "symbol": "9927.HK",
+     "value": 0.11050721892127428
+    },
+    {
+     "market_cap": 43499713000.0,
+     "name": "Guangzhou Automobile Group Co., Ltd.",
+     "symbol": "2238.HK",
+     "value": 0.14586653540224653
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 0.24640158605995616
+    }
+   ],
+   "peer_count": 5,
+   "subject_excluded": true,
+   "value": 0.2025,
+   "value_with_subject": 0.400774
+  },
+  "fcf_yield": {
+   "basis": "sector",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Consumer Cyclical",
+   "members_used": [
+    {
+     "market_cap": 1307221700000.0,
+     "name": "Fast Retailing Co., Ltd.",
+     "symbol": "6288.HK",
+     "value": 0.02351805771031187
+    },
+    {
+     "market_cap": 764564140000.0,
+     "name": "Midea Group",
+     "symbol": "0300.HK",
+     "value": 0.05393689156580287
+    },
+    {
+     "market_cap": 255928760000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "9618.HK",
+     "value": 0.08452155519799476
+    },
+    {
+     "market_cap": 228289170000.0,
+     "name": "ANTA Sports Products Limited",
+     "symbol": "2020.HK",
+     "value": 0.09881122382266763
+    },
+    {
+     "market_cap": 201034420000.0,
+     "name": "Haier Smart Home Co., Ltd.",
+     "symbol": "6690.HK",
+     "value": 0.05474541955613201
+    },
+    {
+     "market_cap": 187665600000.0,
+     "name": "Weichai Power Co., Ltd.",
+     "symbol": "2338.HK",
+     "value": 0.09989688595676739
+    },
+    {
+     "market_cap": 186463080000.0,
+     "name": "Pop Mart International Group Limited",
+     "symbol": "9992.HK",
+     "value": 0.04200877714541279
+    },
+    {
+     "market_cap": 145699000000.0,
+     "name": "Galaxy Entertainment Group Limited",
+     "symbol": "0027.HK",
+     "value": 0.08528090144391665
+    },
+    {
+     "market_cap": 136967274000.0,
+     "name": "Yum China Holdings, Inc.",
+     "symbol": "9987.HK",
+     "value": 0.05371030434226655
+    },
+    {
+     "market_cap": 135184720000.0,
+     "name": "Fuyao Glass Industry Group Co., Ltd.",
+     "symbol": "3606.HK",
+     "value": 0.04227307523730758
+    },
+    {
+     "market_cap": 127487100000.0,
+     "name": "H World Group Limited",
+     "symbol": "1179.HK",
+     "value": 0.07373198787757794
+    },
+    {
+     "market_cap": 99384720000.0,
+     "name": "Prada S.p.A.",
+     "symbol": "1913.HK",
+     "value": 0.05057330712604154
+    },
+    {
+     "market_cap": 99336070000.0,
+     "name": "SHEIN Global Holdings Limited",
+     "symbol": "0625.HK",
+     "value": 0.08394285597824391
+    },
+    {
+     "market_cap": 99056000000.0,
+     "name": "China Tourism Group Duty Free Corporation Limited",
+     "symbol": "1880.HK",
+     "value": 0.03104045740693648
+    },
+    {
+     "market_cap": 84980490000.0,
+     "name": "Sands China Ltd.",
+     "symbol": "1928.HK",
+     "value": 0.14148012892344558
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 0.2418566607762511
+    },
+    {
+     "market_cap": 63119110000.0,
+     "name": "Shenzhou International Group Holdings Limited",
+     "symbol": "2313.HK",
+     "value": 0.05537244429937472
+    },
+    {
+     "market_cap": 52952637000.0,
+     "name": "Guming",
+     "symbol": "1364.HK",
+     "value": 0.02028149323897435
+    },
+    {
+     "market_cap": 52773835000.0,
+     "name": "Haidilao International Holding Ltd.",
+     "symbol": "6862.HK",
+     "value": 0.07523070439172325
+    },
+    {
+     "market_cap": 51459660000.0,
+     "name": "Bosideng International Holdings Limited",
+     "symbol": "3998.HK",
+     "value": 0.12241242278285541
+    },
+    {
+     "market_cap": 40726950000.0,
+     "name": "MGM China Holdings Limited",
+     "symbol": "2282.HK",
+     "value": 0.13055878106056987
+    },
+    {
+     "market_cap": 39810753000.0,
+     "name": "Zhejiang Leapmotor Technology Co., Ltd.",
+     "symbol": "9863.HK",
+     "value": 0.20276327971538882
+    },
+    {
+     "market_cap": 32777953000.0,
+     "name": "Li Ning Company Limited",
+     "symbol": "2331.HK",
+     "value": 0.10002610008997821
+    },
+    {
+     "market_cap": 26464696000.0,
+     "name": "Hisense Home Appliances Group Co. Ltd. Class H",
+     "symbol": "0921.HK",
+     "value": 0.18030069866773096
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 0.12062120474423356
+    },
+    {
+     "market_cap": 25724674000.0,
+     "name": "Minth Group Limited",
+     "symbol": "0425.HK",
+     "value": 0.07146451715578116
+    }
+   ],
+   "peer_count": 26,
+   "value": 0.0853
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 0.24837049465816066
+    },
+    {
+     "market_cap": 143996350000.0,
+     "name": "Geely Automobile Holdings Limited",
+     "symbol": "0175.HK",
+     "value": 0.32422302481739174
+    },
+    {
+     "market_cap": 120190665000.0,
+     "name": "Chery Automobile Co., Ltd.",
+     "symbol": "9973.HK",
+     "value": 0.5014312012350052
+    },
+    {
+     "market_cap": 93976650000.0,
+     "name": "Li Auto Inc.",
+     "symbol": "2015.HK",
+     "value": 0.5710635450564127
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 0.17147728780870866
+    },
+    {
+     "market_cap": 52894826000.0,
+     "name": "NIO Inc.",
+     "symbol": "9866.HK",
+     "value": 0.20924997589791025
+    },
+    {
+     "market_cap": 43499713000.0,
+     "name": "Guangzhou Automobile Group Co., Ltd.",
+     "symbol": "2238.HK",
+     "value": -0.03913845524186033
+    },
+    {
+     "market_cap": 39810753000.0,
+     "name": "Zhejiang Leapmotor Technology Co., Ltd.",
+     "symbol": "9863.HK",
+     "value": 0.755274785829053
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 0.08071764644588166
+    },
+    {
+     "market_cap": 7921073000.0,
+     "name": "Brilliance China Automotive Holdings Limited",
+     "symbol": "1114.HK",
+     "value": 0.01835734674239964
+    },
+    {
+     "market_cap": 5068224000.0,
+     "name": "Luyuan Group Holding (Cayman) Limited",
+     "symbol": "2451.HK",
+     "value": 0.06500398801146863
+    },
+    {
+     "market_cap": 4528665600.0,
+     "name": "BAIC Motor Corporation Limited",
+     "symbol": "1958.HK",
+     "value": -0.045343787235952414
+    },
+    {
+     "market_cap": 831559900.0,
+     "name": "Qingling Motors Co., Ltd.",
+     "symbol": "1122.HK",
+     "value": 0.10425364785250262
+    }
+   ],
+   "peer_count": 13,
+   "subject_excluded": true,
+   "value": 0.1715,
+   "value_with_subject": 0.190364
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 1.834719903561374
+    },
+    {
+     "market_cap": 143996350000.0,
+     "name": "Geely Automobile Holdings Limited",
+     "symbol": "0175.HK",
+     "value": 1.2969400172095285
+    },
+    {
+     "market_cap": 120190665000.0,
+     "name": "Chery Automobile Co., Ltd.",
+     "symbol": "9973.HK",
+     "value": 1.7097509217436837
+    },
+    {
+     "market_cap": 93976650000.0,
+     "name": "Li Auto Inc.",
+     "symbol": "2015.HK",
+     "value": 1.26150604432031
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 0.7726682629365573
+    },
+    {
+     "market_cap": 56272433000.0,
+     "name": "Seres Group Co.,Ltd",
+     "symbol": "9927.HK",
+     "value": 1.0177182288504953
+    },
+    {
+     "market_cap": 52894826000.0,
+     "name": "NIO Inc.",
+     "symbol": "9866.HK",
+     "value": 11.723006242074357
+    },
+    {
+     "market_cap": 43499713000.0,
+     "name": "Guangzhou Automobile Group Co., Ltd.",
+     "symbol": "2238.HK",
+     "value": 0.37274452674037517
+    },
+    {
+     "market_cap": 39810753000.0,
+     "name": "Zhejiang Leapmotor Technology Co., Ltd.",
+     "symbol": "9863.HK",
+     "value": 2.357567655766691
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 2.1233215647784016
+    },
+    {
+     "market_cap": 7921073000.0,
+     "name": "Brilliance China Automotive Holdings Limited",
+     "symbol": "1114.HK",
+     "value": 0.32680317577533696
+    },
+    {
+     "market_cap": 5068224000.0,
+     "name": "Luyuan Group Holding (Cayman) Limited",
+     "symbol": "2451.HK",
+     "value": 2.539733259728887
+    }
+   ],
+   "peer_count": 12,
+   "subject_excluded": true,
+   "value": 1.5033,
+   "value_with_subject": 1.503345
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 14.455774083477051
+    },
+    {
+     "market_cap": 143996350000.0,
+     "name": "Geely Automobile Holdings Limited",
+     "symbol": "0175.HK",
+     "value": 7.3702402597402585
+    },
+    {
+     "market_cap": 120190665000.0,
+     "name": "Chery Automobile Co., Ltd.",
+     "symbol": "9973.HK",
+     "value": 5.311189156626505
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 13.213505640396827
+    },
+    {
+     "market_cap": 39810753000.0,
+     "name": "Zhejiang Leapmotor Technology Co., Ltd.",
+     "symbol": "9863.HK",
+     "value": 46.99091985787604
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 8.9802375
+    },
+    {
+     "market_cap": 7921073000.0,
+     "name": "Brilliance China Automotive Holdings Limited",
+     "symbol": "1114.HK",
+     "value": 6.171123439667129
+    },
+    {
+     "market_cap": 5068224000.0,
+     "name": "Luyuan Group Holding (Cayman) Limited",
+     "symbol": "2451.HK",
+     "value": 31.882499999999997
+    }
+   ],
+   "peer_count": 8,
+   "value": 14.8985
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 9.917699651261357
+    },
+    {
+     "market_cap": 143996350000.0,
+     "name": "Geely Automobile Holdings Limited",
+     "symbol": "0175.HK",
+     "value": 4.581745096621509
+    },
+    {
+     "market_cap": 120190665000.0,
+     "name": "Chery Automobile Co., Ltd.",
+     "symbol": "9973.HK",
+     "value": 3.4623438108576963
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 7.196093485501438
+    },
+    {
+     "market_cap": 39810753000.0,
+     "name": "Zhejiang Leapmotor Technology Co., Ltd.",
+     "symbol": "9863.HK",
+     "value": 7.0113562257829765
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 7.1108876496405
+    },
+    {
+     "market_cap": 7921073000.0,
+     "name": "Brilliance China Automotive Holdings Limited",
+     "symbol": "1114.HK",
+     "value": 4.406683973010012
+    }
+   ],
+   "peer_count": 7,
+   "value": 7.0114
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Auto - Manufacturers",
+   "members_used": [
+    {
+     "market_cap": 537914670000.0,
+     "name": "BYD Company Limited",
+     "symbol": "1211.HK",
+     "value": 0.05475152856265224
+    },
+    {
+     "market_cap": 143996350000.0,
+     "name": "Geely Automobile Holdings Limited",
+     "symbol": "0175.HK",
+     "value": 0.10416490183822912
+    },
+    {
+     "market_cap": 120190665000.0,
+     "name": "Chery Automobile Co., Ltd.",
+     "symbol": "9973.HK",
+     "value": 0.14233559463862544
+    },
+    {
+     "market_cap": 93976650000.0,
+     "name": "Li Auto Inc.",
+     "symbol": "2015.HK",
+     "value": -0.06126666105878512
+    },
+    {
+     "market_cap": 79798560000.0,
+     "name": "Great Wall Motor Company Limited",
+     "symbol": "2333.HK",
+     "value": 0.027363546198933424
+    },
+    {
+     "market_cap": 56272433000.0,
+     "name": "Seres Group Co.,Ltd",
+     "symbol": "9927.HK",
+     "value": -0.04067725148811351
+    },
+    {
+     "market_cap": 52894826000.0,
+     "name": "NIO Inc.",
+     "symbol": "9866.HK",
+     "value": -0.06746661622336657
+    },
+    {
+     "market_cap": 43499713000.0,
+     "name": "Guangzhou Automobile Group Co., Ltd.",
+     "symbol": "2238.HK",
+     "value": -0.100729996765941
+    },
+    {
+     "market_cap": 39810753000.0,
+     "name": "Zhejiang Leapmotor Technology Co., Ltd.",
+     "symbol": "9863.HK",
+     "value": 0.01870028938179
+    },
+    {
+     "market_cap": 25814733000.0,
+     "name": "Yadea Group Holdings Ltd.",
+     "symbol": "1585.HK",
+     "value": 0.12151718428292901
+    },
+    {
+     "market_cap": 7921073000.0,
+     "name": "Brilliance China Automotive Holdings Limited",
+     "symbol": "1114.HK",
+     "value": -0.01933384336397087
+    },
+    {
+     "market_cap": 5068224000.0,
+     "name": "Luyuan Group Holding (Cayman) Limited",
+     "symbol": "2451.HK",
+     "value": 0.016365681184300807
+    },
+    {
+     "market_cap": 4528665600.0,
+     "name": "BAIC Motor Corporation Limited",
+     "symbol": "1958.HK",
+     "value": -0.026245837549913314
+    },
+    {
+     "market_cap": 831559900.0,
+     "name": "Qingling Motors Co., Ltd.",
+     "symbol": "1122.HK",
+     "value": -0.036747645919496266
+    }
+   ],
+   "peer_count": 14,
+   "subject_excluded": true,
+   "value": -0.0015,
+   "value_with_subject": -0.019334
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"HKSE\", \"Automotive & EV\"], {\"exclude\": \"09868.HK\"}]": {}
+ }
+}

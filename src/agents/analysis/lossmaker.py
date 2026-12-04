@@ -298,8 +298,16 @@ def runway(*, cash: Optional[float], free_cash_flow: Optional[float], shares: Op
 
 
 def apply_dilution(value: Optional[float], rec: Optional[dict]) -> Optional[float]:
-    """A leg's per-share value after the priced-in raise: (v x N + raise) / (N + new shares)."""
+    """A leg's per-share value after the priced-in raise: (v x N + raise) / (N + new shares).
+
+    A leg at or below zero is returned unchanged, so the blend still drops it. Mapping it would publish the raise's
+    own cash per share as the leg's value: an IV set by the assumed issue price, which is spot less the discount.
+    LCID (2026-12-04, real-name before/after): EV/Revenue at 0.00 became 2.21 against a 2.74 spot, and a name that
+    is Unrated today became rated on the raise alone.
+    """
     if value is None or not rec or not rec.get("applied"):
+        return value
+    if float(value) <= 0:
         return value
     n = float(rec["shares"])
     return (float(value) * n + float(rec["raise"])) / (n + float(rec["new_shares"]))

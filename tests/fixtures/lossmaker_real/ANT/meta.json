@@ -1,0 +1,28 @@
+{
+  "ticker": "ANT",
+  "captured_at": "2026-12-04T15:07:25+00:00",
+  "commit": "58b7dfe7f5475b52e388aeeb758caa0ee2b93505",
+  "end_date": "2026-12-03",
+  "state_source": "prod_web_run",
+  "source_run_id": "74b0717a-ff0d-4a97-a049-efb4d614649b",
+  "source_run_at": "2026-12-03T15:40:47.961765",
+  "archive_run_id": "faf95a07-dbff-4d7e-ab7f-01d8f5b8f63f",
+  "targets_hit": {
+    "src.memory.analyst_basis.get_analyst_basis": 2,
+    "src.memory.assumption_steward.steward_enabled": 2,
+    "src.memory.assumption_store.get_analyst_reports": 4,
+    "src.memory.assumption_store.get_latest_earnings_assumptions": 2,
+    "src.memory.assumption_store.get_open_challenges": 2,
+    "src.memory.calibration.active_version": 18,
+    "src.memory.calibration.apply_profile_weights": 2,
+    "src.memory.calibration.iv_multiplier": 2,
+    "src.tools.api._fmp_get": 31
+  },
+  "recorded_calls": 65,
+  "note": "lossmaker before/after fixture: recorded with LOSSMAKER_VALUATION off then on in one Recorder; comps from a copy of the production comps store (2026-11-28 refresh); members_used kept",
+  "replay": {
+    "base_iv": 4.74,
+    "profile": "Mature SaaS",
+    "skip_reason": null
+  }
+}

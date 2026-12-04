@@ -1,0 +1,1943 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 19.871935254882228
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 103.38320703441526
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 16.498519494746255
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 34.90956412204189
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 45.62305947495733
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 44.64677261477593
+    }
+   ],
+   "peer_count": 6,
+   "value": 39.7782,
+   "value_with_subject": 40.05839
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 16.116554864537544
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 11.739104064264694
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 33.019785181741334
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 23.390099284255754
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 31.780089989111392
+    }
+   ],
+   "peer_count": 5,
+   "value": 23.3901,
+   "value_with_subject": 23.39047
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 14.350495982290653
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 47.09634433248358
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 8.462250369592608
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 59.21048054699535
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": 89.06541583506369
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 27.859759659682748
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 21.542426945704058
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 8.868212951454677
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 24.7011,
+   "value_with_subject": 28.30703
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 18.343176576746753
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 9.433047852577758
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 26.487296827958446
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 29.5848905504841
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 11.513223936193558
+    }
+   ],
+   "peer_count": 5,
+   "value": 18.3432,
+   "value_with_subject": 18.762688
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 10.371125983922411
+    },
+    {
+     "market_cap": 1239984500000.0,
+     "name": "Anthropic PBC",
+     "symbol": "ANT",
+     "value": 35.10689642656312
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 53.042005576090865
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 6.169015634752563
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 23.604928118223434
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": 38.670612827846234
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 12.391479992767323
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 9.231754897936751
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 1.626256840782659
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 12.3915,
+   "value_with_subject": 18.360342
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 8.363511832504827
+    },
+    {
+     "market_cap": 1239984500000.0,
+     "name": "Anthropic PBC",
+     "symbol": "ANT",
+     "value": 9.920370620386963
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 30.275796414596428
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 3.997035981142085
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 19.23514187666593
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": 27.608131999405014
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 10.812676722985321
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 7.7649890079498265
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 1.4442607532899308
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 9.9204,
+   "value_with_subject": 10.598615
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 0.016381704097835712
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 0.010207736013648853
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 0.014174223928029481
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 0.033483508139163676
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 0.03413265208705184
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 0.08163966409297284
+    }
+   ],
+   "peer_count": 6,
+   "subject_excluded": true,
+   "value": 0.0249,
+   "value_with_subject": 0.016382
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 0.16130268348441554
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 0.10582674470357818
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 0.18609781052257945
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": 0.30522479639165306
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 0.1550944891493906
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 0.15186753895063632
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 0.11790294072852227
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 0.1551,
+   "value_with_subject": 0.161303
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 7.778605935274352
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 4.758694961960103
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 10.478857142857143
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 2.5827277680320053
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 2.0431318152240543
+    }
+   ],
+   "peer_count": 5,
+   "value": 4.7587
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 25.669270833333336
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 112.52941176470587
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 16.50693374422188
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 44.99354838709677
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 73.69649122807019
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 102.21052631578951
+    }
+   ],
+   "peer_count": 6,
+   "value": 59.345
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 22.674743050625523
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 70.1312436713912
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 10.956359285897594
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 72.06274899044497
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": 162.20138258416037
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 36.23132772432856
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 21.495294355865884
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 14.785463966080156
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 29.453,
+   "value_with_subject": 36.231327
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 0.20397085610174953
+    },
+    {
+     "market_cap": 1239984500000.0,
+     "name": "Anthropic PBC",
+     "symbol": "ANT",
+     "value": -0.028658788298594348
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 0.07621105350806216
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 0.012145953028928536
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": -0.06165102683361544
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 0.015133272795942383
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 0.024657340932444975
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 0.0151,
+   "value_with_subject": 0.01364
+  }
+ },
+ "store_calls": {
+  "basket_multiples|[[\"US\", [\"CRM\", \"ADBE\", \"NOW\", \"INTU\", \"WDAY\", \"ADSK\"], \"Mature SaaS\"], {\"exclude\": null, \"max_age_days\": 14}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 13.988931880108991
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 43.721391240202855
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 9.723845861486486
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 10.829934219486875
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 25.56061111111111
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 33.734704921985816
+     }
+    ],
+    "peer_count": 6,
+    "value": 19.774771
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 10.716754935289558
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 27.599446332945288
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.996314514553625
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 9.618841733667017
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 23.00455
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 26.071461964677226
+     }
+    ],
+    "peer_count": 6,
+    "value": 16.860652
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 7.358642578778736
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 14.210834511861584
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 5.976881799951266
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 7.665558237228098
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 14.679306224283595
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 10.658806776755988
+     }
+    ],
+    "peer_count": 6,
+    "value": 9.162183
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 11.408751111111114
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 17.778720959880015
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.523437719785305
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 7.883649621288998
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 18.55829243697479
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 13.261877492565057
+     }
+    ],
+    "peer_count": 6,
+    "value": 12.335314
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 4.089576903819018
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 6.145531566327522
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 3.546564035425491
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.3319453594013777
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 6.818688403112263
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 4.105230201956272
+     }
+    ],
+    "peer_count": 6,
+    "value": 4.097404
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 3.590215762890858
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 4.998619204837597
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 3.169427373193477
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.0679107590833232
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 6.060787925325505
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 3.709245738799138
+     }
+    ],
+    "peer_count": 6,
+    "value": 3.649731
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.09289704213586447
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.04931545087669458
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.11591123808041359
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.126065086248092
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.05522110095716575
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.06893869427015453
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.080918
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.09824739904814174
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.2238240665721356
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.10522575013400726
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.1429115508888722
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.12965859329848975
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.15408783362632664
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.136285
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 4.235035697535046
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 7.3337368356750146
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 7.88354726283577
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.9817921579380315
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 13.784477611940298
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 6.972485370517929
+     }
+    ],
+    "peer_count": 6,
+    "value": 7.153111
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 18.002724795640322
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 66.28571428571429
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 13.080222841225627
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 15.503990877993159
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 28.46101694915254
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 36.53212851405623
+     }
+    ],
+    "peer_count": 6,
+    "value": 23.231871
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 13.093739265733669
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 19.550982032233236
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.748515458045034
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 11.690384103874884
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 18.165335979512538
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 14.667375466813033
+     }
+    ],
+    "peer_count": 6,
+    "value": 13.880557
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.08112065295701294
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.047976796806245114
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.36787257736943774
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.17558178851715756
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.1961233614873585
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.08867346464676833
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.132128
+   }
+  },
+  "profile_basket_multiples|[[\"US\", \"Cybersecurity / Mission-Critical SaaS\"], {\"exclude\": \"CRWD\"}]": {},
+  "profile_basket_multiples|[[\"US\", \"Mature SaaS\"], {}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 13.988931880108991
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 43.721391240202855
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 9.723845861486486
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 10.829934219486875
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 25.56061111111111
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 33.734704921985816
+     }
+    ],
+    "peer_count": 6,
+    "value": 19.774771
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 10.716754935289558
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 27.599446332945288
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.996314514553625
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 9.618841733667017
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 23.00455
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 26.071461964677226
+     }
+    ],
+    "peer_count": 6,
+    "value": 16.860652
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 7.358642578778736
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 14.210834511861584
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 5.976881799951266
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 7.665558237228098
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 14.679306224283595
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 10.658806776755988
+     }
+    ],
+    "peer_count": 6,
+    "value": 9.162183
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 11.408751111111114
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 17.778720959880015
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.523437719785305
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 7.883649621288998
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 18.55829243697479
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 13.261877492565057
+     }
+    ],
+    "peer_count": 6,
+    "value": 12.335314
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 4.089576903819018
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 6.145531566327522
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 3.546564035425491
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.3319453594013777
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 6.818688403112263
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 4.105230201956272
+     }
+    ],
+    "peer_count": 6,
+    "value": 4.097404
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 3.590215762890858
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 4.998619204837597
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 3.169427373193477
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.0679107590833232
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 6.060787925325505
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 3.709245738799138
+     }
+    ],
+    "peer_count": 6,
+    "value": 3.649731
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.09289704213586447
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.04931545087669458
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.11591123808041359
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.126065086248092
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.05522110095716575
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.06893869427015453
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.080918
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.09824739904814174
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.2238240665721356
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.10522575013400726
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.1429115508888722
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.12965859329848975
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.15408783362632664
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.136285
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 4.235035697535046
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 7.3337368356750146
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 7.88354726283577
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.9817921579380315
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 13.784477611940298
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 6.972485370517929
+     }
+    ],
+    "peer_count": 6,
+    "value": 7.153111
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 18.002724795640322
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 66.28571428571429
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 13.080222841225627
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 15.503990877993159
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 28.46101694915254
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 36.53212851405623
+     }
+    ],
+    "peer_count": 6,
+    "value": 23.231871
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 13.093739265733669
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 19.550982032233236
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.748515458045034
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 11.690384103874884
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 18.165335979512538
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 14.667375466813033
+     }
+    ],
+    "peer_count": 6,
+    "value": 13.880557
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.08112065295701294
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.047976796806245114
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.36787257736943774
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.17558178851715756
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.1961233614873585
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.08867346464676833
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.132128
+   }
+  }
+ }
+}

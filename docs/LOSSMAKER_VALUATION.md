@@ -61,6 +61,7 @@ It is published as `methods_not_applicable`, with its denominator and value. The
 - Under `RUNWAY_THRESHOLD_MONTHS` the company is assumed to raise enough to restore the threshold, at spot less `ISSUE_DISCOUNT`. Every leg's per-share value becomes `(v x N + raise) / (N + new shares)`.
 - The adjustment is applied to `method_values` before the blend, like the rNPV and windfall add-ons. The method table, the blend and the headline therefore carry the same figure.
 - The adjustment is affine, so it is dilutive when the leg is above the issue price and accretive below it.
+- A leg at or below zero is left as it is, so the blend still drops it. Without this rule the raise's own cash per share became the leg's value, and the IV was set by the assumed issue price, which is spot less the discount. LCID showed this (section C), and it was fixed on 2026-12-04 with a test.
 
 **Output.** `dcf_range[t]["lossmaker"]` holds the state, the path with its target derivation, the not-applicable records and the runway. `dcf_range[t]["methods_not_applicable"]` is the list. There is a gate record `GATE_LOSSMAKER_PATH`. Forward flags carry one line per element that acted. These keys are absent when the flag is off.
 
@@ -138,7 +139,95 @@ An earlier draft read the *latest* owner-earnings year as a signal. That flagged
 | U96_SI | Conglomerate / Industrial (SG) | 2.33 / 3.71 / 6.67 | same | no |
 | V | Payment Networks | 252.69 / 309.65 / 356.68 | same | no |
 
-The golden set holds no loss-maker, so Part A is the only evidence of the path's effect. Before switching the flag on, the owner should run real names through it: CRWD, SNOW, RIVN, LCID, PLTR's history, and an HK/SG pre-profit name. Use a live local run on :8004 with the flag on, or record new golden fixtures for them (`scripts/record_golden_fixtures.py`, which needs live keys).
+The golden set holds no loss-maker, so Part A is the only evidence of the path's effect. Before switching the flag on, the owner should run real names through it: CRWD, SNOW, RIVN, LCID, PLTR's history, and an HK/SG pre-profit name. Use a live local run on :8004 with the flag on, or record new golden fixtures for them (`scripts/record_golden_fixtures.py`, which needs live keys). Part C does this for eight names.
+
+### C. Real names (recorded 2026-12-04)
+
+**How these were recorded.**
+- Eight names were recorded into `tests/fixtures/lossmaker_real/`, a new directory. The 14 goldens and their tests are untouched, and no golden baseline moves.
+- Each fixture is one `run_dcf_agent` run under `golden_capture.Recorder`, using live FMP and no LLM calls. It was recorded with the flag off and then on, so that both paths' calls are in the fixture.
+- Peer baskets came from a scratch copy of the **production** comps store (refreshed 2026-11-28; read-only SELECT). The local sqlite store was 58 days old, past `MAX_AGE_DAYS = 14`.
+- ANT, 09866.HK (NIO) and 09868.HK (XPeng) freeze their LLM inputs from the latest production `web_runs` row (2026-12-03). CRWD, SNOW, RIVN, LCID and GRAB have no production run, so they are recorded from the lookup tables and carry no LLM inputs.
+- `comps.json` keeps each field's `members_used`. The golden writer (`comps_from_entry`) drops it. As a result, **a standard golden fixture can never exercise the market-derived target**: it replays with no members, so the path is never applied.
+- Every replay has 0 misses and equals its live run.
+- Reproduce with `python scripts/lossmaker_before_after.py --real`. It is offline: one subprocess per fixture per mode.
+
+**Results, base scenario. Spot is in the trading currency.** In the legs column, `w @ v` means the leg's weight and its per-share value.
+
+| name (profile) | spot | flag | rating | IV bear / base / bull | 12m base | DCF w | legs (w @ v) |
+|---|---|---|---|---|---|---|---|
+| CRWD (Cybersecurity) | 268.13 | off | rated | 21.79 / 28.60 / 35.43 | 202.95 | 0.65 | DCF (FCF+) .35 @10.88, NRR-adj .29 @10.88, EV/Rev .24 @58.23, EV/EBITDA .12 @66.81; P/E unavailable |
+| | | on | rated | 25.01 / **33.05** / 40.96 | 204.67 | 0.55 | DCF .30, NRR .25 @10.88, EV/Rev .35 @58.23, EV/EBITDA .10 @66.81; P/E not applicable |
+| SNOW (Growth SaaS) | 291.86 | off | rated | 69.45 / 92.13 / 109.15 | 245.03 | 0 | EV/NTM Rev .18 @110.26, EV/Rev .06 @79.98, Fwd P/E .40 @76.28 (shown as effective weights) |
+| | | on | rated | 31.40 / **75.04** / 102.89 | 238.43 | 0.80 | NRR-adj .35, DCF .25, Rev DCF (ARR) .20 all @68.13; EV/NTM Rev .15 @110.26, EV/Rev .05 @79.98 |
+| RIVN (Auto & EV) | 12.49 | off | rated | 3.78 / 4.03 / 5.65 | 9.17 | 0 | EV/Rev .50 @4.83, P/BV .29 @4.72, EV/EBITDA .21 @1.22 |
+| | | on | rated | 3.81 / **4.80** / 5.79 | 9.59 | 0 | EV/Rev .71 @4.83, P/BV .29 @4.72; path DCF −1.17 dropped |
+| LCID (Auto & EV) | 2.73 | off | **Unrated** (20%) | — (indicative 3.07) | — | 0 | P/BV 1.00 @3.07; EV/Rev 0.00 dropped |
+| | | on | **Unrated** (20%) | — (indicative 2.53) | — | 0 | P/BV 1.00 @2.53 (after dilution); EV/Rev 0.00 dropped |
+| ANT (Mature SaaS) | 112.53 | off | rated | −11.97 / 4.74 / 61.84 | 82.62 | 0 | Fwd P/E 1.00 @4.74 (prod 2026-12-03: same 4.74 at 119.45) |
+| | | on | rated | 19.34 / **19.34** / 50.72 | 72.82 | 0 | Fwd P/E .50 @4.74, EV/NTM Rev .50 @33.94; path DCF −10.22 dropped |
+| GRAB (routed to Mature SaaS) | 2.78 | off | rated | 2.16 / 2.73 / 3.92 | 3.03 | 0.30 | Fwd P/E .35 @2.83, DCF .30 @3.14, EV/EBITDA .20 @3.70, FCF Yield .15 @0.41 |
+| | | on | rated | 2.16 / **3.72** / 5.56 | 3.41 | 0.30 | same legs, DCF @6.41 |
+| 09866.HK NIO (Auto & EV) | 20.02 | off | rated | 17.83 / 19.89 / 22.09 | 21.95 | 0 | EV/Rev .64 @29.57, P/BV .36 @2.94 (prod: 19.31) |
+| | | on | rated | 17.63 / **25.99** / 29.20 | 24.29 | 0.30 | EV/Rev .50 @30.67, DCF .30 @33.36, P/BV .20 @3.23 |
+| 09868.HK XPeng (Auto & EV) | 32.48 | off | rated | 21.13 / 21.95 / 35.61 | 31.85 | 0.60 | DCF .60 @17.80, P/BV .40 @28.17 (prod 2026-12-03: **Unrated**, DCF −0.40 dropped) |
+| | | on | rated | 11.66 / **16.53** / 34.17 | 29.75 | 0.44 | DCF .44 @16.69, P/BV .30 @28.17, EV/NTM Rev .26 @2.96 |
+
+**Detection, target, runway (flag on).**
+
+| name | kind (signals ≤ 0) | target margin derivation | runway / dilution |
+|---|---|---|---|
+| CRWD | `other` (NI, EBIT; OE mean **+5.3%**, growth 22%) | no path (OE mean > 0) | no burn |
+| SNOW | `pre_profit_growth` (all four; OE mean −20.0%, latest −13.3%) | US *Software − Application*, 8 members: SAP 29.5, SHOP 16.7, CRM 29.2, UBER 9.0, ADP 27.1, NOW 14.1, ADBE 36.5, CDNS 32.1 → median EBIT 28.1%, tax 21% (US statutory) → FCF 22.2%; −13.3% → 22.2% over 7y | no burn |
+| RIVN | `pre_profit_growth` (all four; OE mean −185%, latest −60.2%) | US *Consumer Cyclical* **sector** basket, 3 members: TM 10.6, RACE 30.0, GM 2.1 → 10.6%, tax 21% → 8.4%; −60.2% → 8.4% over 7y | 26.5 months (cash 5.5bn, burn 2.5bn): none |
+| LCID | `other` (all four; growth 7.4% < 10%) | no path (growth) | **2.9 months** (cash 0.94bn, burn 3.83bn): raise 6.72bn at 2.46, **89.6% dilution** |
+| ANT | `pre_profit_growth` (all four; OE mean −1940%, latest −93.1%) | US *Mature SaaS*, 6: CRM 29.2, NOW 14.1, ADBE 36.5, INTU 30.8, ADSK 26.7, WDAY 12.2 → 28.0%, tax 21% → 22.1%; −93.1% → 22.1% over 7y | 572 months (cash 131.8bn): none |
+| GRAB | `pre_profit_growth` (OE only; OE mean −10.7%, latest −7.7%) | US *Mature SaaS* (same 6) → 22.1%; −7.7% → 22.1% | no burn |
+| NIO | `pre_profit_growth` (all four; OE mean −20.9%, latest −3.4%) | HKSE *Auto − Manufacturers*, 5: 1211 BYD 4.5, 0175 Geely 4.1, 2333 GWM 3.4, 1585 Yadea 7.0, 2451 1.5 → 4.1%, tax 25% (CN statutory) → 3.1%; −3.4% → 3.1% | 248 months: none |
+| XPeng | `pre_profit_growth` (OE, NI, EBIT; OE mean −20.0%, latest **+6.2%**) | same HK basket → 3.1%; start capped at the target, so **3.1% flat** (today: median of positive years 6.2%) | no burn |
+
+**Why each moved:**
+- **CRWD +16%.** P/E (0.15) is not applicable on −0.16bn net income, and its weight moves to EV/Revenue. The DCF is unchanged.
+- **SNOW −19%.** The DCF family (0.80) comes back on the path at 68.13, below the 92 multiples-only blend it replaces.
+- **RIVN +19%.** EV/EBITDA at 1.22 is not applicable, and its 0.15 moves to EV/Revenue at 4.83. The path DCF is negative, so it is dropped.
+- **LCID: no change in rating.** Dilution priced at 2.9 months of runway lowers P/BV from 3.07 to 2.53.
+- **ANT 4.74 → 19.34.** EV/EBITDA and FCF Yield are not applicable, and their weight moves to EV/NTM Revenue at 33.94. The path DCF is negative, so it is dropped. Forward P/E at 4.74 still carries half the weight.
+- **GRAB +36%.** The DCF converges to a SaaS margin, and the DCF leg moves from 3.14 to 6.41.
+- **NIO +31%.**
+  - The DCF comes back at 33.36.
+  - EV/EBITDA moves to EV/Revenue.
+  - The growth premium goes from 0.91 to 1.0, which raises the multiples (see concern 6).
+- **XPeng −25%.**
+  - The DCF margin falls from 6.2% to 3.1%.
+  - Forward P/E (negative NTM EPS) is not applicable, and its 0.175 moves to a **new** EV/NTM Revenue row at 2.96.
+
+**Concerns (flagged, not fixed unless stated):**
+1. **LCID: the dilution map resurrected a dropped leg. FIXED, behind the flag.** Before the fix, EV/Revenue at 0.00 became 2.21 (the raise's cash per share), and LCID went from Unrated to **rated at base 2.30 against a 2.74 spot**. That IV was set by the assumed issue price. `apply_dilution` now leaves a leg at or below zero unchanged, tested in `test_dilution_never_turns_a_non_positive_leg_positive`. No constant was changed.
+2. **A path that is applied but does nothing.**
+   - RIVN and ANT start the ramp deep in burn (−60%, −93%), and a linear 7-year ramp gives a negative DCF, which is dropped.
+   - The forward flag still says "Path to profitability: ... −93.1% → 22.1%" about a leg that carries no weight. That breaks the rule against display-only figures.
+3. **ANT stays absurd: IV/spot 0.17.**
+   - The engine values ANT on its FY2025 annual revenue of 4.6bn. TTM revenue (Q4-25 to Q3-26) is 35.3bn, about 7.7 times higher. Growth is capped at 22%.
+   - Forward P/E on consensus EPS of 0.31 keeps 50% of the weight at 4.74.
+   - Reported EBITDA of −41.9bn is non-operating fair-value loss (operating income is −8.1bn). The sign is the same, so the "not applicable" call still holds.
+   - Neither problem is a loss-maker-path problem. The flag does not fix ANT.
+4. **Inappropriate target baskets.**
+   - GRAB is routed to *Mature SaaS* (it has no lookup profile), so a ride-hailing, delivery and fintech business converges to a 28% SaaS EBIT margin. It is also taxed at the US 21%, though GRAB is Singapore-domiciled.
+   - RIVN's target comes from a 3-member **sector** basket that includes Ferrari (30%).
+   - SNOW's application-software basket includes UBER and SHOP.
+5. **XPeng: a start above the target is capped down to it.** `margin_path` never starts above the target. A grower whose latest owner earnings already beat the peer median is cut to that median.
+6. **The multiples do move: NIO.** "Growth premium withheld" sets the premium to 1.0. Flag off, it was 0.91, a discount produced by a positive forward ROIC on the old projection. With the flag on, P/BV rises 9.9% and EV/Revenue rises 3.7%. Section 2's statement that the multiples do not move holds only when the flag-off premium is 1.0.
+7. **Scenario spread.**
+   - SNOW's bear goes from 69 to 31.
+   - For ANT the bear equals the base (19.34), and with the flag off ANT publishes a **negative** bear IV (−11.97). That is pre-existing.
+   - For GRAB the bear is unchanged while the base and bull rise.
+8. **EV/NTM Revenue from a low-margin OEM basket.** HK auto trades at 0.20x NTM revenue, which gives XPeng 2.96 against a 32.48 spot. RIVN's EV/Revenue is 4.83 against 12.49. This bears on Q7.
+9. **Display.** A per-share denominator prints with `:,.0f`, so XPeng's NTM EPS shows as "−1".
+10. **XPeng off-mode replay does not match production.**
+    - Production on 2026-12-03 has XPeng **Unrated**, with the DCF at −0.40 dropped.
+    - This replay has it rated, with DCF 17.80 at a 6.2% median-of-positive margin.
+    - The likely cause is the flags replay pins off (FILING_FACTS, CAPM_LIVE_RF, CYCLE_LONG_HISTORY and others) or a data change since then. This has not been investigated.
+11. **CRWD.** IV/spot is 0.12 both before and after. It is on the full-SBC owner-earnings DCF (owner decision, not re-proposed). Its kind is `other`, because its OE mean is positive, so the flag only re-routes P/E.
 
 ## 4. Open questions for the owner
 

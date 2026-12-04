@@ -12,6 +12,7 @@ Two parts:
      ADSK, captured 2026-09-16) -- injected as the peer basket so the target margin has a real market derivation.
   B. The 14 golden fixtures (recorded production inputs) replayed with the flag off and on: none of them is a
      loss-maker, so none may move. Run separately with `--golden` (one subprocess per fixture per mode).
+  C. Real loss-makers (tests/fixtures/lossmaker_real, recorded 2026-12-04) replayed off and on: `--real`.
 
 No network, no database writes, no API keys.
 """
@@ -217,12 +218,31 @@ def summarise(e: dict) -> dict:
     }
 
 
-def golden(flag: str) -> dict:
-    """Replay each golden fixture in a fresh subprocess with the flag forced (the replay pins it off by default)."""
+#: Real loss-makers recorded 2026-12-04 (live FMP + the production comps store, LLM inputs from the latest production
+#: run where one exists). Kept apart from tests/fixtures/golden so no golden baseline moves; peer `members_used` is
+#: kept in comps.json because the path's market target is derived from the members.
+REAL_ROOT = ROOT / "tests" / "fixtures" / "lossmaker_real"
+
+
+def golden(flag: str, root: Path | None = None) -> dict:
+    """Replay each golden fixture in a fresh subprocess with the flag forced (the replay pins it off by default).
+    `root` replays another fixture directory (`--real`: tests/fixtures/lossmaker_real) and returns the full summary."""
     from src.memory import golden_capture as gc
     res = {}
-    for name in gc.available_tickers():
-        code = ("import sys,json; sys.path.insert(0, r'%s');"
+    names = (sorted(p.name for p in root.iterdir() if (p / "raw" / "calls.json").exists()) if root
+             else gc.available_tickers())
+    for name in names:
+        if root:
+            code = ("import sys,json; sys.path.insert(0, r'%s'); from pathlib import Path;"
+                    "from src.memory import golden_capture as gc; gc.GOLDEN_ROOT=Path(r'%s');"
+                    "gc.PINNED_ENV['LOSSMAKER_VALUATION']='%s';"
+                    "from scripts.lossmaker_before_after import summarise;"
+                    "from src.memory.golden_replay import replay_fixture; r=replay_fixture('%s'); e=r.get('entry');"
+                    "s=summarise(e) if e else {'skip': r.get('skip_reason')}; s['spot']=((e or {}).get('pt_bridge') or {}).get('spot');"
+                    "s['replay_misses']=len(r['diagnostics']['misses']); print(json.dumps(s, default=str))"
+                    ) % (ROOT, root, flag, name)
+        else:
+            code = ("import sys,json; sys.path.insert(0, r'%s');"
                 "from src.memory import golden_capture as gc; gc.PINNED_ENV['LOSSMAKER_VALUATION']='%s';"
                 "from src.memory.golden_replay import replay_fixture; r=replay_fixture('%s');"
                 "e=r.get('entry') or {}; print(json.dumps({'base_iv': r.get('base_iv'), 'profile': e.get('profile'),"
@@ -242,9 +262,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
     ap.add_argument("--golden", action="store_true")
+    ap.add_argument("--real", action="store_true", help="replay the real loss-makers in tests/fixtures/lossmaker_real")
     a = ap.parse_args()
     out: dict = {}
-    if a.golden:
+    if a.real:
+        out["real"] = {"off": golden("off", REAL_ROOT), "on": golden("on", REAL_ROOT)}
+    elif a.golden:
         out["golden"] = {"off": golden("off"), "on": golden("on")}
     else:
         out["synthetic"] = {c["ticker"]: {"label": c["label"], "before": run_case(c, "off"), "after": run_case(c, "on")}
