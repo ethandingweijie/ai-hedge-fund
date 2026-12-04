@@ -26,6 +26,7 @@ import { Delta, Search as V2Search } from '@/components/v2/shared';
 import { TabHero } from '@/components/layout/TabHero';
 import { CompanyLogo } from '@/components/CompanyLogo';
 import { useLayoutMode } from '@/contexts/layout-mode-context';
+import { useAuth } from '@/contexts/auth-context';
 import { useI18n } from '@/i18n';
 
 type T = (s: string, v?: Record<string, string | number>) => string;
@@ -364,6 +365,7 @@ export function ComparePage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useAuth();
   const { mode } = useLayoutMode();
   const isDesktop = mode === 'desktop';
   const q = new URLSearchParams(location.search).get('q') ?? '';
@@ -513,7 +515,10 @@ export function ComparePage() {
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {res.missing.map((m) => (
                     <button key={m.ticker} type="button"
-                            onClick={() => navigate('/report', { state: { runTicker: m.ticker } })}
+                            onClick={() => (user
+                              ? navigate('/report', { state: { runTicker: m.ticker } })
+                              // Signed out (owner, 2026-12-04): sign in first, then back to this comparison.
+                              : navigate('/login', { state: { from: location.pathname + location.search } }))}
                             className="h-8 px-3 rounded-full border border-border text-xs font-medium text-foreground hover:bg-muted">
                       {t('Run an analysis of {x}', { x: m.ticker })}
                     </button>
@@ -547,7 +552,7 @@ export function ComparePage() {
                     </li>
                   ))}
                 </ul>
-                {res.rows.length >= 2 && (
+                {res.rows.length >= 2 && res.narrative_enabled && user && (
                   <div className="mt-3 border-t border-border/60 pt-2.5">
                     {narr?.status === 'ok' && narr.narrative ? (
                       <div>

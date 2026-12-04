@@ -95,6 +95,8 @@ export interface CompareResult {
   insights: CompareInsight[];
   generated_at: string;
   limits: { max_tickers: number; fresh_days: number; stale_days: number };
+  /** COMPARE_NARRATIVE on the server (default off, owner 2026-12-04); the AI summary button shows only when true. */
+  narrative_enabled?: boolean;
 }
 
 export interface CompareName {

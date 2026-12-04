@@ -8,7 +8,8 @@ caller may already open.
 Pieces
   * parse_query     -- pure: raw text -> tickers (explicit list) or a peer set (market and/or sector words, "peers of X").
   * readable_index  -- the newest finished report per ticker the caller may read (system runs, user_id NULL, plus the
-                       caller's own runs) from web_runs columns only; the payload is never loaded for the index.
+                       caller's own runs; signed out, system runs only), skipping the History hide list, from
+                       web_runs columns only; the payload is never loaded for the index.
   * extract         -- pure: one stored payload -> the comparable fields, exactly as the report published them.
                        Cached per run in `compare_summaries` (a new table; no existing table is altered), keyed by
                        EXTRACT_VERSION so a change to the extractor re-reads old runs.
@@ -19,7 +20,7 @@ Pieces
                        most aggressive growth vs what the price implies, rating changes, stale or mixed-date reports).
   * narrative       -- optional, on request only: one cheap LLM call over a facts block built from the rows; every
                        figure in the reply must already be in the facts block (numeric-leak guard) or the narrative is
-                       withheld. Kill switch COMPARE_NARRATIVE=off.
+                       withheld. Off unless COMPARE_NARRATIVE=on (owner, 2026-12-04).
 
 No new valuation number is computed: upside, gap-to-consensus and the USD column are arithmetic on the stored
 figures (the same arithmetic the coverage list uses for upside), never a new target or value.
@@ -310,6 +311,45 @@ def parse_query(text: str, known: dict[str, dict]) -> dict:
 
 # ── classification (peer sets) ─────────────────────────────────────────────
 
+#: China exposure for the "China" / "中国" peer word (owner, 2026-12-04). Mainland A and B shares (.SS / .SZ) always
+#: count. Beyond those, ONLY the Hong Kong and US listings named here count: companies whose operations are mainly in
+#: mainland China. A Hong Kong listing is not China exposure by itself -- HSBC (00005.HK), Standard Chartered
+#: (02888.HK), AIA (01299.HK), HKEX (00388.HK), CK Hutchison (00001.HK), CLP, Hang Seng Bank, the HK property
+#: landlords and similar HK / international names are deliberately absent. Canonical tickers (5-digit .HK, bare US).
+#: Add a name here when the owner asks; docs/COMPARE_SEARCH.md lists the groups.
+CHINA_EXPOSURE_LISTINGS: frozenset[str] = frozenset({
+    # Internet, platforms, media
+    "09988.HK", "BABA", "00700.HK", "TCEHY", "03690.HK", "09618.HK", "JD", "09888.HK", "BIDU", "09999.HK", "NTES",
+    "PDD", "09961.HK", "TCOM", "01024.HK", "09626.HK", "BILI", "01698.HK", "TME", "02423.HK", "BEKE", "09898.HK",
+    "WB", "00020.HK", "09698.HK", "GDS", "VNET", "IQ", "ATHM", "YMM", "TAL", "EDU", "09901.HK", "01797.HK",
+    "FUTU", "02057.HK", "ZTO", "06618.HK", "00268.HK", "00772.HK",
+    # Hardware, autos, mobility
+    "01810.HK", "01211.HK", "BYDDY", "09866.HK", "NIO", "09868.HK", "XPEV", "02015.HK", "LI", "02026.HK", "PONY",
+    "00175.HK", "02238.HK", "02333.HK", "00992.HK", "00981.HK", "01347.HK", "02382.HK", "00285.HK", "09863.HK",
+    # Consumer
+    "LKNCY", "02319.HK", "00291.HK", "06862.HK", "09633.HK", "02331.HK", "02020.HK", "YUMC", "09987.HK", "00168.HK",
+    "06186.HK", "09992.HK", "00322.HK", "00151.HK", "02097.HK", "06690.HK",
+    # Healthcare
+    "02269.HK", "01177.HK", "01093.HK", "01801.HK", "06160.HK", "BGNE", "ONC", "02359.HK", "BZ",
+    # Solar, energy, materials, utilities
+    "JKS", "00968.HK", "03800.HK", "00857.HK", "00386.HK", "00883.HK", "01088.HK",
+    "00902.HK", "00836.HK", "02688.HK", "01171.HK", "02899.HK", "02600.HK", "00916.HK", "03993.HK",
+    # Property (mainland developers and managers)
+    "00688.HK", "01109.HK", "02202.HK", "00960.HK", "01209.HK", "06098.HK", "00884.HK",
+    # Banks, insurers, brokers (mainland)
+    "00939.HK", "01398.HK", "03988.HK", "01288.HK", "03968.HK", "03328.HK", "00998.HK", "01988.HK", "06818.HK",
+    "02318.HK", "02628.HK", "02601.HK", "01339.HK", "02328.HK", "06030.HK", "06837.HK", "03908.HK",
+    # Telecoms, industrials, infrastructure (SOEs)
+    "00941.HK", "00762.HK", "00728.HK", "01766.HK", "01800.HK", "00390.HK", "01186.HK", "00753.HK", "00670.HK",
+    "01055.HK", "02039.HK", "01919.HK", "00144.HK",
+})
+
+
+def china_exposed(ticker: str) -> bool:
+    """A mainland A/B share, or a listing named in CHINA_EXPOSURE_LISTINGS."""
+    t = (ticker or "").upper()
+    return listing_market(t) == "CN" or t in CHINA_EXPOSURE_LISTINGS
+
 def classify(ticker: str, web_sector: Optional[str] = None, web_profile: Optional[str] = None,
              covered_market: Optional[str] = None) -> dict:
     """{market, region_cn, text} for peer matching, from cheap sources only: the listing suffix, the covered-universe
@@ -330,7 +370,7 @@ def classify(ticker: str, web_sector: Optional[str] = None, web_profile: Optiona
         pass
     mkt = listing_market(ticker)
     text = f"{sector} | {profile} | {industry}".lower()
-    region_cn = mkt in ("HK", "CN") or (covered_market or "") == "US-China" or "china" in text
+    region_cn = china_exposed(ticker)          # the explicit list, never "every HK listing" (owner, 2026-12-04)
     return {"market": mkt, "region_cn": region_cn, "text": text, "sector": sector or None,
             "profile": profile or None, "industry": industry or None}
 
@@ -368,6 +408,10 @@ def readable_index(user_id: Optional[int]) -> dict[str, dict]:
     else:
         sql += "(user_id IS NULL OR user_id = ?) "
         params.append(user_id)
+    # The History hide list (owner, 2026-12-04): it holds archive run ids, and a CLI run's web_runs row can carry the
+    # same id as run_id, so both columns are checked. NULL archive ids need the explicit guard (NOT IN on NULL).
+    sql += ("AND run_id NOT IN (SELECT run_id FROM history_hidden_runs) "
+            "AND (archive_run_id IS NULL OR archive_run_id NOT IN (SELECT run_id FROM history_hidden_runs)) ")
     sql += "ORDER BY run_at DESC LIMIT 5000"
     rows = db.query(sql, params) or []
     try:
@@ -804,6 +848,7 @@ def compare(text: Optional[str] = None, tickers: Optional[list[str]] = None, *, 
         "insights": insights(rows, now=now),
         "generated_at": now.isoformat(timespec="seconds"),
         "limits": {"max_tickers": MAX_TICKERS, "fresh_days": FRESH_DAYS, "stale_days": STALE_DAYS},
+        "narrative_enabled": narrative_enabled(),
     }
 
 
@@ -919,7 +964,9 @@ def insights(rows: list[dict], now: Optional[datetime] = None) -> list[dict]:
 # ── optional narrative (LLM, guarded) ──────────────────────────────────────
 
 def narrative_enabled() -> bool:
-    return os.environ.get("COMPARE_NARRATIVE", "on").strip().lower() not in ("0", "off", "false", "no")
+    """Off unless COMPARE_NARRATIVE is explicitly on (owner, 2026-12-04). The compare response carries the flag so
+    the page hides the button."""
+    return os.environ.get("COMPARE_NARRATIVE", "").strip().lower() in ("1", "on", "true", "yes")
 
 
 def _fmt(v, nd: int = 1) -> str:

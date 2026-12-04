@@ -95,7 +95,8 @@ export default function App() {
           <Route path="/report/:runId" element={<ReportViewPage />} />
           <Route path="/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
           {/* Compare stored reports from the landing search (2026-12-04): reads finished reports only, never runs. */}
-          <Route path="/compare" element={<RequireAuth><ComparePage /></RequireAuth>} />
+          {/* Public (owner, 2026-12-04): signed out, the server compares system (covered) reports only. */}
+          <Route path="/compare" element={<ComparePage />} />
           <Route path="/screener" element={<RequireAuth><ScreenerPage /></RequireAuth>} />
           <Route path="/watchlist" element={<RequireAuth><WatchlistPage /></RequireAuth>} />
           <Route path="/news" element={<RequireAuth><NewsPage /></RequireAuth>} />

@@ -61,7 +61,7 @@ def rc(monkeypatch, tmp_path):
     from app.backend.services import report_compare as mod
     from app.backend.services import covered_universe as cu
     monkeypatch.delenv("DATABASE_URL", raising=False)
-    monkeypatch.delenv("COMPARE_NARRATIVE", raising=False)
+    monkeypatch.setenv("COMPARE_NARRATIVE", "on")          # default is off (owner, 2026-12-04); tests opt in
     monkeypatch.setenv("RUN_ARCHIVE_PATH", str(tmp_path / "run_archive.db"))
     db.close_all_connections()
     mod._READY["key"] = None
@@ -358,10 +358,27 @@ def test_narrative_ok_withheld_and_off(rc, monkeypatch):
     rc._N_CACHE.clear()
     monkeypatch.setenv("COMPARE_NARRATIVE", "off")
     assert rc.narrative(res, narrator=lambda s, u: "x")["status"] == "disabled"
-    monkeypatch.delenv("COMPARE_NARRATIVE")
+    monkeypatch.setenv("COMPARE_NARRATIVE", "on")
     one = {"rows": res["rows"][:1], "insights": []}
     assert rc.narrative(one, narrator=lambda s, u: "x")["status"] == "too_few"
     assert rc.narrative(res, narrator=lambda s, u: None)["status"] == "unavailable"
+
+
+@pytest.mark.parametrize("value", [None, "", "off", "0", "maybe"])
+def test_narrative_defaults_off(rc, monkeypatch, value):
+    if value is None:
+        monkeypatch.delenv("COMPARE_NARRATIVE", raising=False)
+    else:
+        monkeypatch.setenv("COMPARE_NARRATIVE", value)
+    res = _two_rows(rc)
+    assert res["narrative_enabled"] is False
+    assert rc.narrative(res, narrator=lambda s, u: "x")["status"] == "disabled"
+
+
+@pytest.mark.parametrize("value", ["on", "1", "true", "YES"])
+def test_narrative_on_only_when_explicit(rc, monkeypatch, value):
+    monkeypatch.setenv("COMPARE_NARRATIVE", value)
+    assert _two_rows(rc)["narrative_enabled"] is True
 
 
 def test_narrative_facts_hold_only_stored_numbers(rc):
@@ -379,6 +396,7 @@ def _client(user_id=7):
     app.include_router(route.router)
     if user_id is not None:
         app.dependency_overrides[deps.require_user] = lambda: SimpleNamespace(id=user_id)
+        app.dependency_overrides[route.optional_user_id] = lambda: user_id
     return TestClient(app)
 
 
@@ -401,10 +419,83 @@ def test_routes(rc, monkeypatch):
     assert c.post("/reports/compare/narrative", json={"tickers": ["NVDA"]}).status_code == 422
 
 
-def test_routes_require_sign_in(rc):
+def test_signed_out_reads_system_reports_only(rc, monkeypatch):
+    """Owner 2026-12-04: signed-out visitors compare covered names, and never see any user's own run."""
+    monkeypatch.setattr(rc, "default_fx", _fx)
+    monkeypatch.setattr(rc, "_held", lambda: {})
+    _run("sys-nvda", "NVDA", datetime.now() - timedelta(days=1), _payload("NVDA"))
+    _run("own-amd", "AMD", datetime.now() - timedelta(days=1), _payload("AMD"), user_id=7)
+    _run("own-nvda", "NVDA", datetime.now(), _payload("NVDA", target=999.0), user_id=7)   # newer, user-owned
     c = _client(user_id=None)
-    assert c.get("/reports/compare", params={"q": "NVDA vs AMD"}).status_code == 401
+    r = c.get("/reports/compare", params={"q": "NVDA vs AMD"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert [x["ticker"] for x in body["rows"]] == ["NVDA"] and body["rows"][0]["run_id"] == "sys-nvda"
+    assert [m["ticker"] for m in body["missing"]] == ["AMD"]
+    assert "own-" not in r.text and "999" not in r.text
+    u = c.get("/reports/compare/universe")
+    assert u.status_code == 200 and [(x["ticker"], x["run_id"]) for x in u.json()] == [("NVDA", "sys-nvda")]
+    # An invalid token reads as signed out, never as someone.
+    bad = c.get("/reports/compare/universe", headers={"Authorization": "Bearer not-a-token"})
+    assert bad.status_code == 200 and [x["run_id"] for x in bad.json()] == ["sys-nvda"]
+    # The narrative stays signed-in.
+    assert c.post("/reports/compare/narrative", json={"tickers": ["NVDA", "AMD"]}).status_code == 401
+
+
+def test_signed_out_service_scope_never_reads_user_runs(rc):
+    _run("sys", "MSFT", NOW, _payload("MSFT"))
+    _run("mine", "MSFT", NOW + timedelta(hours=1), _payload("MSFT"), user_id=7)
+    _run("theirs", "AAPL", NOW, _payload("AAPL"), user_id=8)
+    anon = rc.readable_index(None)
+    assert set(anon) == {"MSFT"} and anon["MSFT"]["run_id"] == "sys" and anon["MSFT"]["history"] == []
+    me = rc.readable_index(7)
+    assert me["MSFT"]["run_id"] == "mine" and "AAPL" not in me
+
+
+def test_signed_out_closed_when_free_tier_disallows(rc, monkeypatch):
+    from app.backend.services import billing
+    monkeypatch.setitem(billing.FREE_TIER, "signed_out_reads", False)
+    c = _client(user_id=None)
     assert c.get("/reports/compare/universe").status_code == 401
+    assert c.get("/reports/compare", params={"q": "NVDA vs AMD"}).status_code == 401
+
+
+def test_auth_gate_lists_compare_as_public_get_only():
+    from app.backend.auth_gate import _is_public_read
+    assert _is_public_read("GET", "/reports/compare") and _is_public_read("GET", "/reports/compare/universe")
+    assert not _is_public_read("POST", "/reports/compare/narrative")
+    assert not _is_public_read("GET", "/reports/compare/narrative")
+    assert not _is_public_read("POST", "/reports/compare")
+
+
+def test_hidden_runs_are_skipped(rc):
+    """Owner 2026-12-04: a run on the History hide list is not compared (by run_id or archive_run_id)."""
+    _run("keep", "NVDA", NOW - timedelta(days=2), _payload("NVDA"))
+    _run("gone", "NVDA", NOW, _payload("NVDA"))
+    _run("amd-web", "AMD", NOW, _payload("AMD"))
+    db.execute("UPDATE web_runs SET archive_run_id = ? WHERE run_id = ?", ["arch-amd", "amd-web"])
+    db.execute("INSERT INTO history_hidden_runs (run_id, hidden_at) VALUES (?, ?)", ["gone", _ts(NOW)])
+    db.execute("INSERT INTO history_hidden_runs (run_id, hidden_at) VALUES (?, ?)", ["arch-amd", _ts(NOW)])
+    idx = rc.readable_index(None)
+    assert idx["NVDA"]["run_id"] == "keep" and "AMD" not in idx
+    assert all(h["run_id"] != "gone" for h in idx["NVDA"]["history"])
+
+
+def test_china_is_an_explicit_list():
+    from app.backend.services.report_compare import CHINA_EXPOSURE_LISTINGS, china_exposed, classify, matches_peer
+    for t in ("00005.HK", "02888.HK", "01299.HK", "00388.HK", "00001.HK", "D05.SI", "NVDA"):
+        assert not china_exposed(t), t
+    for t in ("00700.HK", "BABA", "PDD", "00939.HK", "600519.SS", "000002.SZ", "900905.SS"):
+        assert china_exposed(t), t
+    assert not matches_peer(classify("00005.HK"), ["CN"], [])
+    assert matches_peer(classify("00005.HK"), ["HK"], [])
+    assert matches_peer(classify("PDD", covered_market="US-China"), ["CN"], [])
+    assert not matches_peer(classify("PDD"), ["US"], [])
+    # Every covered China name is on the list.
+    from src.data.covered_universe import load
+    for e in load():
+        if e["market"] in ("HK", "US-China"):
+            assert e["ticker"] in CHINA_EXPOSURE_LISTINGS, e["ticker"]
 
 
 def test_old_buy_and_new_overweight_are_the_same_rating():

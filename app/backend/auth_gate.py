@@ -102,6 +102,9 @@ PUBLIC_READ_PATTERNS: tuple[re.Pattern, ...] = (
     re.compile(r"^/analysis/company/[^/]{1,24}$"),
     re.compile(r"^/market/logo/[^/]{1,24}$"),                 # a company logo URL
     re.compile(r"^/market/logos$"),
+    # Compare stored reports (owner, 2026-12-04): signed out sees system reports only (routes/compare.py).
+    re.compile(r"^/reports/compare$"),
+    re.compile(r"^/reports/compare/universe$"),
 )
 
 
