@@ -10,6 +10,8 @@ import { useAuth } from '@/contexts/auth-context';
 import { Button } from '@/components/ui/button';
 import { cancelAnalysisRun, getPopularTickers, getRunResult, getStockData, searchCompanies, type CompanySearchResult, type PopularTicker } from '@/lib/api';
 import { useCoverage, readyCovered } from '@/lib/coverage';
+import { getCompareUniverse, type CompareName } from '@/lib/compareApi';
+import { looksLikeCompare, lastToken } from '@/lib/compareQuery';
 import { API_BASE_URL } from '@/config';
 import { extractLatestFinancials, isBiopharmaSector, isTechSector, classifyTechSubtype } from '@/lib/utils';
 import { cnCanonical } from '@/lib/markets/china';
@@ -302,6 +304,12 @@ export function ReportPage() {
   const [matched, setMatched]             = useState<CompanySearchResult | null>(null);  // company the input resolved to
   // Covered universe (owner, 2026-12-03): names with a finished system report open instantly instead of running.
   const coverage                          = useCoverage();
+  // Compare (2026-12-04): names with a stored report the user can open; feeds compare-mode autocomplete and the
+  // "is this a list of tickers?" test. Loaded once (module-cached); empty until loaded, never throws.
+  const [compareNames, setCompareNames]   = useState<CompareName[]>([]);
+  useEffect(() => { void getCompareUniverse().then(setCompareNames); }, []);
+  const compareKnown = useRef<Set<string>>(new Set());
+  compareKnown.current = new Set([...compareNames.map(n => n.ticker), ...coverage.map(c => c.ticker.toUpperCase())]);
   const pickSuggestion = (s: CompanySearchResult) => {
     setTicker(s.ticker);
     setMatched(s);
@@ -573,6 +581,12 @@ export function ReportPage() {
     e.preventDefault();
     const raw = ticker.trim();
     if (!raw) return;
+    // Several names, "X vs Y" or a peer set: compare the stored reports (never starts a run, never uses credits).
+    if (looksLikeCompare(raw, compareKnown.current)) {
+      setShowSugg(false);
+      navigate(`/compare?q=${encodeURIComponent(raw)}`);
+      return;
+    }
     if (looksLikeQuestion(raw)) {           // a question is answered, never run as a ticker
       setShowSugg(false);
       setAsk(a => ({ q: raw, nonce: (a?.nonce ?? 0) + 1 }));
@@ -964,7 +978,16 @@ export function ReportPage() {
 
     // Pulse "Run full analysis" — same path as the form submit button.
     const runFullFromPulse = () => startRun(ticker);
-    const isQuestion = looksLikeQuestion(ticker);
+    // Compare mode wins over question mode: "NVDA vs AMD vs AVGO" has 4+ words but is a comparison, not a question.
+    const isCompare = looksLikeCompare(ticker, compareKnown.current);
+    const isQuestion = !isCompare && looksLikeQuestion(ticker);
+    // Compare-mode autocomplete: the name being typed after the last separator, from names with a stored report.
+    const { head: cmpHead, token: cmpToken } = lastToken(ticker);
+    const cmpTok = cmpToken.trim().toUpperCase();
+    const compareSugg = isCompare && cmpTok.length >= 1
+      ? compareNames.filter(n => n.ticker !== cmpTok
+          && (n.ticker.startsWith(cmpTok) || (n.name ?? '').toUpperCase().startsWith(cmpTok))).slice(0, 6)
+      : [];
     // One token of letters/digits (AAPL, 9988, D05.SI, brk-b): displayed in capitals. Anything with a space reads as
     // written, so a company name or a question keeps its own case.
     const tickerLike = /^[A-Za-z0-9.\-]{1,12}$/.test(ticker.trim());
@@ -1064,8 +1087,10 @@ export function ReportPage() {
                   // Owner, 2026-11-28: keep exactly what was typed. Upper-casing every keystroke turned a question's
                   // first words into "WHAT IS THE" before it had enough words to count as a question. Tickers are
                   // shown in capitals by CSS (tickerLike) and upper-cased where they are used.
-                  const typedQ = looksLikeQuestion(e.target.value);
                   const raw = e.target.value;
+                  // A comparison skips the company search: its own dropdown completes names we hold a report on.
+                  const typedCmp = looksLikeCompare(raw, compareKnown.current);
+                  const typedQ = typedCmp || looksLikeQuestion(raw);
                   setTicker(raw);
                   setMatched(null);
                   if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
@@ -1140,8 +1165,28 @@ export function ReportPage() {
                   {matched.exchange && <span className="hidden sm:inline shrink-0 text-muted-foreground/70">· {matched.exchange}</span>}
                 </span>
               )}
+              {/* Compare-mode dropdown: only names with a stored report, so every pick can be compared. */}
+              {isCompare && compareSugg.length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-border bg-card shadow-lg max-h-80 overflow-y-auto z-20">
+                  {compareSugg.map((n) => (
+                    <button
+                      key={n.ticker}
+                      type="button"
+                      onMouseDown={(e) => { e.preventDefault(); setTicker(`${cmpHead}${n.ticker} `); }}
+                      className="w-full text-left px-3 py-2 text-[13px] border-b border-border/60 last:border-b-0 flex items-center gap-3 hover:bg-muted/60"
+                    >
+                      <CompanyLogo ticker={n.ticker} name={n.name ?? n.ticker} size={26} />
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold tabular-nums text-foreground">{n.ticker}</div>
+                        {n.name && <div className="text-xs truncate text-muted-foreground">{n.name}</div>}
+                      </div>
+                      <span className="text-xs text-muted-foreground/70 shrink-0">{tr('Report on file')}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               {/* Autocomplete dropdown */}
-              {showSugg && suggestions.length > 0 && (
+              {!isCompare && showSugg && suggestions.length > 0 && (
                 <div className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-border bg-card shadow-lg max-h-80 overflow-y-auto z-20">
                   {suggestions.map((s, i) => {
                     const market   = suggestionMarket(s);
@@ -1191,9 +1236,15 @@ export function ReportPage() {
               disabled={!canSubmit}
               className="h-11 px-4 rounded-full bg-primary active:bg-primary/80 text-primary-foreground text-[13px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center shadow-sm transition-colors"
             >
-              {isQuestion ? tr('Ask') : tr('Analyse')}
+              {isCompare ? tr('Compare') : isQuestion ? tr('Ask') : tr('Analyse')}
             </button>
           </form>
+          {/* Compare mode cue: says what Enter will do, and that it costs nothing. */}
+          {isCompare && compareSugg.length === 0 && (
+            <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
+              {tr('Compares our latest stored reports side by side. No new analysis, no credits.')}
+            </p>
+          )}
 
           {/* Pulse — instant recall of past research on this ticker (M2 C2).
               Fires on debounced ticker input, never auto-runs the pipeline.
@@ -1205,7 +1256,7 @@ export function ReportPage() {
                      onUpdate={(t, askId) => startRun(t, askId)}
                      onClose={() => setAsk(null)} />
           ) : (
-            <PulseCard ticker={isQuestion ? '' : ticker.trim().toUpperCase()} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
+            <PulseCard ticker={isQuestion || isCompare ? '' : ticker.trim().toUpperCase()} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
           )}
 
           {/* Popular marquee tape: each chip carries the company logo (P0-3, 2026-12-03) */}
