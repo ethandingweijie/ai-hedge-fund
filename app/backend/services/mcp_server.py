@@ -56,7 +56,7 @@ DISCLAIMER = ("Not investment advice. AI-generated equity research for informati
               "reader's objectives, financial situation or needs.")
 
 INSTRUCTIONS = (
-    "Equity research from AI Hedge Fund: for companies we cover, the latest report's rating (Overweight / Neutral / "
+    "Equity research from Equitable Research: for companies we cover, the latest report's rating (Overweight / Neutral / "
     "Underweight vs the market benchmark), 12-month target, intrinsic value, valuation methods, scenarios, risks, "
     "filing alerts and sources. Start with search_coverage to see what is covered, then get_report for a company's "
     "summary and get_valuation for the model detail. Quote the report date and link the report when you cite a "
