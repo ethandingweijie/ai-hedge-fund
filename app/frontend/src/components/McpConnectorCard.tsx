@@ -127,7 +127,7 @@ export function McpConnectorCard() {
         <CodeLine value={url} label="Copy server URL" />
         <p className="text-xs text-muted-foreground leading-relaxed">
           {t('Add this URL as a custom connector in Claude or ChatGPT, then sign in and choose Allow.')}{' '}
-          <button type="button" onClick={() => setTab('readme')} className="font-semibold text-foreground underline underline-offset-2">
+          <button type="button" onClick={() => setTab('readme')} className="tap-compact inline p-0 h-auto leading-[inherit] align-baseline font-semibold text-foreground underline underline-offset-2">
             {t('Step by step')}
           </button>
         </p>
