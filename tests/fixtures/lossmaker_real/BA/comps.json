@@ -1,0 +1,754 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 29.816597987134106
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 23.809944603506516
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 17.59871184451532
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 16.97820691141799
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 33.640255724227764
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 15.351947399864223
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 20.18032817435038
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 19.216168340837847
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 19.6982,
+   "value_with_subject": 19.216167
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 26.874155287493192
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 17.61066273273452
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 14.763410538270426
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 14.636555261324043
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 30.020380980073067
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 12.19709736785329
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 18.4589852497604
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 17.383226271719515
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 17.4969,
+   "value_with_subject": 17.383226
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 29.493934610570182
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 23.534646494142947
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 14.91591340806592
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 13.09942760439949
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 13.235270586415504
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 23.920261729384507
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 12.386549703022077
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 16.946459231492245
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 16.2860481792983
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 16.286,
+   "value_with_subject": 16.616255
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 36.53645342175431
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 23.808029851226376
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 15.27878671706883
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 13.799150375034218
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 37.678769125052106
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 17.176922537030006
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 44.03316234476451
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 23.618050685814364
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 23.713,
+   "value_with_subject": 23.80803
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 53.33235593234092
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 6.567749948436549
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 3.0843015324991927
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 1.9525951504960506
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 1.783733061571125
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 9.289011112013153
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 2.075053889105549
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 9.121959462726153
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 3.677038646962591
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 3.677,
+   "value_with_subject": 3.38067
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 10.991066635585524
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 6.153966636895639
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 2.826138003489487
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 1.778059036982847
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 1.6922793341564353
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 7.794805443321919
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 1.9356544209410904
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 7.889246055850026
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 3.4223811386930536
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 3.4224,
+   "value_with_subject": 3.12426
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 0.023952630936095762
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 0.03407671483258537
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 0.05988092778623523
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 0.05885612416493436
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 0.02232365744367959
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 0.048003706454811106
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 0.029815840327880722
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 0.04319224799110666
+    }
+   ],
+   "peer_count": 8,
+   "value": 0.0386
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 0.22723743235719274
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 0.1642632518082435
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 0.09880329055663974
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 0.0439784224203005
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 0.10093185603255234
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 0.1340439572554805
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 0.046748797322226844
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 0.17114192007794474
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 0.0822838891313403
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 0.1009,
+   "value_with_subject": 0.11179
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 9.025003281136858
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 19.133590138674883
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 3.875590700361011
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 13.8781019576667
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 3.5977592730470467
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 15.01721277334259
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 4.27045372798801
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 9.025,
+   "value_with_subject": 11.451553
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 37.208707669900704
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 31.858747993579453
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 21.43190661478599
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 21.07656612529002
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 42.38011695906433
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 17.67852644836272
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 33.09828217403548
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 27.979966611018362
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 29.9194,
+   "value_with_subject": 27.979967
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 8.276088807536633
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 35.60965682444721
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 24.874549513700938
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 18.305062814000436
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 19.373340668585943
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 33.41461796952753
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 18.84730354786857
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 24.526550381994266
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 19.526260966664154
+    }
+   ],
+   "peer_count": 9,
+   "value": 19.5263
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": -0.002545660212838556
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 0.10044121086238211
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 0.07698926854235096
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 0.1983038814055022
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 0.11349181621338612
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 0.20135823743907763
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 0.10304954486064881
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 0.13862922256554674
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 0.15549554612054614
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 0.1135,
+   "value_with_subject": 0.126061
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"Commercial Aerospace & Engines\"], {\"exclude\": \"BA\"}]": {}
+ }
+}

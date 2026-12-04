@@ -1,0 +1,1392 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 18.816873444865607
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 72.41799944453817
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 13.988931880108991
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 23.54007431500099
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 21.25072317005944
+    },
+    {
+     "market_cap": 120265200000.0,
+     "name": "AppLovin Corporation",
+     "symbol": "APP",
+     "value": 19.558082895401498
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 43.721391240202855
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 9.723845861486486
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 42.93705406426722
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 10.829934219486875
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 25.56061111111111
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 16.417143677031554
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 29.31569309597635
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 33.734704921985816
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 34.92430628885495
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 3.9520480476394786
+    }
+   ],
+   "peer_count": 16,
+   "value": 22.3954,
+   "value_with_subject": 23.45752
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 16.94934949546054
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 71.57277060566902
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 10.716754935289558
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 20.36473345839018
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 19.342371745254503
+    },
+    {
+     "market_cap": 120265200000.0,
+     "name": "AppLovin Corporation",
+     "symbol": "APP",
+     "value": 19.1428696532408
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 27.599446332945288
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 8.996314514553625
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 35.8284900316216
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 9.618841733667017
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 23.00455
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 12.94841682545471
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 28.330409450993066
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 26.071461964677226
+    },
+    {
+     "market_cap": 36757942000.0,
+     "name": "Atlassian Corporation",
+     "symbol": "TEAM",
+     "value": 79.29482104312437
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 25.495272834271624
+    }
+   ],
+   "peer_count": 16,
+   "value": 21.6846,
+   "value_with_subject": 23.097883
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 13.741323186346529
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 47.04903054721136
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 7.358642578778736
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 10.441648789191207
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 16.578107047088267
+    },
+    {
+     "market_cap": 120265200000.0,
+     "name": "AppLovin Corporation",
+     "symbol": "APP",
+     "value": 13.805119412369697
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 14.210834511861584
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 5.976881799951266
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 23.107905018067566
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 7.665558237228098
+    },
+    {
+     "market_cap": 59842806000.0,
+     "name": "Datadog, Inc.",
+     "symbol": "DDOG",
+     "value": 39.42732961005532
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 14.679306224283595
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 14.653011277804492
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 18.253691458406127
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 10.658806776755988
+    },
+    {
+     "market_cap": 36757942000.0,
+     "name": "Atlassian Corporation",
+     "symbol": "TEAM",
+     "value": 17.30523479317939
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 14.041725594025015
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 5.39436343760552
+    }
+   ],
+   "peer_count": 18,
+   "value": 14.1263,
+   "value_with_subject": 14.282747
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 22.128078912774793
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 11.408751111111114
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 11.124247508150908
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 23.483844724490357
+    },
+    {
+     "market_cap": 120265200000.0,
+     "name": "AppLovin Corporation",
+     "symbol": "APP",
+     "value": 24.488019128661602
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 17.778720959880015
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 8.523437719785305
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 42.89922100419171
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 7.883649621288998
+    },
+    {
+     "market_cap": 59842806000.0,
+     "name": "Datadog, Inc.",
+     "symbol": "DDOG",
+     "value": 43.86208934970344
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 18.55829243697479
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 21.68150674757652
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 22.05490342302032
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 13.261877492565057
+    },
+    {
+     "market_cap": 36757942000.0,
+     "name": "Atlassian Corporation",
+     "symbol": "TEAM",
+     "value": 21.521474849818365
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 59.320329223422284
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 7.637225459179167
+    }
+   ],
+   "peer_count": 17,
+   "value": 21.5215,
+   "value_with_subject": 21.635302
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 5.545643662832914
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 12.119932002752877
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 4.089576903819018
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 2.1126348406043243
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 5.748758269954633
+    },
+    {
+     "market_cap": 120265200000.0,
+     "name": "AppLovin Corporation",
+     "symbol": "APP",
+     "value": 15.779557210285752
+    },
+    {
+     "market_cap": 97475110000.0,
+     "name": "Snowflake Inc.",
+     "symbol": "SNOW",
+     "value": 17.559543425727558
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 6.145531566327522
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 3.546564035425491
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 13.76734918859718
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 3.3319453594013777
+    },
+    {
+     "market_cap": 59842806000.0,
+     "name": "Datadog, Inc.",
+     "symbol": "DDOG",
+     "value": 12.995250373758465
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 6.818688403112263
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 6.735338247219786
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 10.621890241398596
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 4.105230201956272
+    },
+    {
+     "market_cap": 36757942000.0,
+     "name": "Atlassian Corporation",
+     "symbol": "TEAM",
+     "value": 5.271308104929104
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 8.59581639849847
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 2.9600277651526463
+    }
+   ],
+   "peer_count": 19,
+   "value": 6.1455,
+   "value_with_subject": 6.574409
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 4.868347045786658
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 9.14127868586521
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 3.590215762890858
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 1.8049134624127563
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 5.370932411194883
+    },
+    {
+     "market_cap": 120265200000.0,
+     "name": "AppLovin Corporation",
+     "symbol": "APP",
+     "value": 11.6216286447102
+    },
+    {
+     "market_cap": 97475110000.0,
+     "name": "Snowflake Inc.",
+     "symbol": "SNOW",
+     "value": 12.144547425597631
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 4.998619204837597
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 3.169427373193477
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 11.642644891343583
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 3.0679107590833232
+    },
+    {
+     "market_cap": 59842806000.0,
+     "name": "Datadog, Inc.",
+     "symbol": "DDOG",
+     "value": 10.19043162606827
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 6.060787925325505
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 6.279827360419338
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 9.035702657696485
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 3.709245738799138
+    },
+    {
+     "market_cap": 36757942000.0,
+     "name": "Atlassian Corporation",
+     "symbol": "TEAM",
+     "value": 4.577592237578725
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 8.016220452958125
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 2.825756373577106
+    }
+   ],
+   "peer_count": 19,
+   "value": 5.3709,
+   "value_with_subject": 5.370932
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 0.040609628744523084
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 0.014588569712695015
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 0.09289704213586447
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 0.07659582769053759
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 0.04161287075757396
+    },
+    {
+     "market_cap": 120265200000.0,
+     "name": "AppLovin Corporation",
+     "symbol": "APP",
+     "value": 0.04053284532439156
+    },
+    {
+     "market_cap": 97475110000.0,
+     "name": "Snowflake Inc.",
+     "symbol": "SNOW",
+     "value": 0.01224398695740919
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 0.04931545087669458
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 0.11591123808041359
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 0.021150132647653953
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 0.126065086248092
+    },
+    {
+     "market_cap": 59842806000.0,
+     "name": "Datadog, Inc.",
+     "symbol": "DDOG",
+     "value": 0.019564240234121434
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 0.05522110095716575
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 0.05333882585190754
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 0.03734788531141937
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 0.06893869427015453
+    },
+    {
+     "market_cap": 36757942000.0,
+     "name": "Atlassian Corporation",
+     "symbol": "TEAM",
+     "value": 0.04535145103985343
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 0.018810704826317966
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 0.07163391635141493
+    }
+   ],
+   "peer_count": 19,
+   "value": 0.0454
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 0.07636714876180455
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 0.27328533511253056
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 0.09824739904814174
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 0.17731943358287658
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 0.06808747836277732
+    },
+    {
+     "market_cap": 120265200000.0,
+     "name": "AppLovin Corporation",
+     "symbol": "APP",
+     "value": 0.3680873174040948
+    },
+    {
+     "market_cap": 97475110000.0,
+     "name": "Snowflake Inc.",
+     "symbol": "SNOW",
+     "value": 0.314137832874043
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 0.2238240665721356
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 0.10522575013400726
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 0.1414458568632749
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 0.1429115508888722
+    },
+    {
+     "market_cap": 59842806000.0,
+     "name": "Datadog, Inc.",
+     "symbol": "DDOG",
+     "value": 0.2695115256520898
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 0.12965859329848975
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 0.13737311463255555
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 0.14072538608261376
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 0.15408783362632664
+    },
+    {
+     "market_cap": 36757942000.0,
+     "name": "Atlassian Corporation",
+     "symbol": "TEAM",
+     "value": 0.22995299638674438
+    },
+    {
+     "market_cap": 32869517000.0,
+     "name": "Strategy Inc",
+     "symbol": "MSTR",
+     "value": -0.014130839912396997
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 0.03489179651113775
+    }
+   ],
+   "peer_count": 19,
+   "value": 0.1414,
+   "value_with_subject": 0.141446
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 4.896535213719857
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 14.311073235596519
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 4.235035697535046
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 4.91037974330236
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 24.8726448812867
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 7.3337368356750146
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 7.88354726283577
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 12.100613443785544
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 3.9817921579380315
+    },
+    {
+     "market_cap": 59842806000.0,
+     "name": "Datadog, Inc.",
+     "symbol": "DDOG",
+     "value": 12.60456688052874
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 13.784477611940298
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 2.4989884001126605
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 5.933248065081252
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 6.972485370517929
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 12.31405326260484
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 2.2964024289395564
+    }
+   ],
+   "peer_count": 16,
+   "value": 7.1531,
+   "value_with_subject": 7.153111
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 27.593794076163608
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 85.92727272727274
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 18.002724795640322
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 39.19411764705882
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 28.243147656940764
+    },
+    {
+     "market_cap": 120265200000.0,
+     "name": "AppLovin Corporation",
+     "symbol": "APP",
+     "value": 26.774647887323944
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 66.28571428571429
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 13.080222841225627
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 60.06126482213438
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 15.503990877993159
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 28.46101694915254
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 19.057828481510622
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 43.73590982286634
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 36.53212851405623
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 95.80851063829788
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 8.908366533864541
+    }
+   ],
+   "peer_count": 16,
+   "value": 28.3521
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 23.469138852184745
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 60.33903178456465
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 13.093739265733669
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 15.551430062354338
+    },
+    {
+     "market_cap": 126098010000.0,
+     "name": "Automatic Data Processing, Inc.",
+     "symbol": "ADP",
+     "value": 25.098289360573755
+    },
+    {
+     "market_cap": 120265200000.0,
+     "name": "AppLovin Corporation",
+     "symbol": "APP",
+     "value": 19.747649839561657
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 19.550982032233236
+    },
+    {
+     "market_cap": 91380270000.0,
+     "name": "Adobe Inc.",
+     "symbol": "ADBE",
+     "value": 8.748515458045034
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 31.154381837686106
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 11.690384103874884
+    },
+    {
+     "market_cap": 59842806000.0,
+     "name": "Datadog, Inc.",
+     "symbol": "DDOG",
+     "value": 52.665932994255215
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 18.165335979512538
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 20.447689923622086
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 27.07661995480321
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 14.667375466813033
+    },
+    {
+     "market_cap": 36757942000.0,
+     "name": "Atlassian Corporation",
+     "symbol": "TEAM",
+     "value": 24.39229755581992
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 16.991558880341202
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 14.126658958579771
+    }
+   ],
+   "peer_count": 18,
+   "value": 19.6493,
+   "value_with_subject": 19.649317
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Application",
+   "members_used": [
+    {
+     "market_cap": 248952490000.0,
+     "name": "SAP SE",
+     "symbol": "SAP",
+     "value": 0.13134972729920902
+    },
+    {
+     "market_cap": 182403070000.0,
+     "name": "Shopify Inc.",
+     "symbol": "SHOP",
+     "value": 0.13292837372956784
+    },
+    {
+     "market_cap": 163126840000.0,
+     "name": "Salesforce, Inc.",
+     "symbol": "CRM",
+     "value": 0.08112065295701294
+    },
+    {
+     "market_cap": 136051790000.0,
+     "name": "Uber Technologies, Inc.",
+     "symbol": "UBER",
+     "value": 0.09255655694776861
+    },
+    {
+     "market_cap": 96318700000.0,
+     "name": "ServiceNow, Inc.",
+     "symbol": "NOW",
+     "value": 0.047976796806245114
+    },
+    {
+     "market_cap": 83386520000.0,
+     "name": "Cadence Design Systems, Inc.",
+     "symbol": "CDNS",
+     "value": 0.12801764529390033
+    },
+    {
+     "market_cap": 71796244000.0,
+     "name": "Intuit Inc.",
+     "symbol": "INTU",
+     "value": 0.17558178851715756
+    },
+    {
+     "market_cap": 59842806000.0,
+     "name": "Datadog, Inc.",
+     "symbol": "DDOG",
+     "value": 0.014387101170091237
+    },
+    {
+     "market_cap": 52642920000.0,
+     "name": "Autodesk, Inc.",
+     "symbol": "ADSK",
+     "value": 0.1961233614873585
+    },
+    {
+     "market_cap": 47978185000.0,
+     "name": "Roper Technologies, Inc.",
+     "symbol": "ROP",
+     "value": 0.0644462648235915
+    },
+    {
+     "market_cap": 43974484000.0,
+     "name": "Veeva Systems Inc.",
+     "symbol": "VEEV",
+     "value": 0.10383904273448177
+    },
+    {
+     "market_cap": 43299340000.0,
+     "name": "Workday, Inc.",
+     "symbol": "WDAY",
+     "value": 0.08867346464676833
+    },
+    {
+     "market_cap": 36757942000.0,
+     "name": "Atlassian Corporation",
+     "symbol": "TEAM",
+     "value": 0.0433852992972839
+    },
+    {
+     "market_cap": 32869517000.0,
+     "name": "Strategy Inc",
+     "symbol": "MSTR",
+     "value": 0.11650986040202378
+    },
+    {
+     "market_cap": 28603927000.0,
+     "name": "Bending Spoons S.p.A.",
+     "symbol": "BSP",
+     "value": 0.09778106343181531
+    },
+    {
+     "market_cap": 26097136000.0,
+     "name": "Zoom Communications, Inc.",
+     "symbol": "ZM",
+     "value": 0.08074904921531706
+    }
+   ],
+   "peer_count": 16,
+   "value": 0.0952,
+   "value_with_subject": 0.095169
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"AI Infrastructure / Neocloud\"], {\"exclude\": \"NBIS\"}]": {}
+ }
+}

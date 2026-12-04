@@ -1,0 +1,731 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 12.889280934420244
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 18.265285819378583
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 35.02213036673167
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 3.530665759000577
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 6.665703447050534
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 83.10210401256951
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 29.112494924582908
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 30.249519670999653
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 20.99797820201507
+    }
+   ],
+   "peer_count": 9,
+   "value": 20.998,
+   "value_with_subject": 21.578453
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 12.693192504456876
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 14.548491173351003
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 29.158905653097477
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 6.08372592109736
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 60.74088415194347
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 27.293907104622868
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 24.001375912741878
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 20.029649535131643
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 22.0155,
+   "value_with_subject": 22.471766
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 8.43934979706611
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 9.743758121975338
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 12.691956263507196
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 20.718221384191736
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 15.999604267343186
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 16.678101711396703
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 12.302062234424332
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 12.692,
+   "value_with_subject": 12.982838
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 22.006024096385545
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 16.612159129110925
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 37.54801741652523
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 7.384120216671313
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 19.695585257817243
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 26.572258943007277
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 27.96652238881371
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 22.006,
+   "value_with_subject": 21.450706
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 9.662391827687136
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 10.790495954248662
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 17.130987969496317
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 4.971701507868578
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 15.133084087507704
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 11.339000930193674
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 12.662962270056825
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 7.199881569529118
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 11.0647,
+   "value_with_subject": 10.474522
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 5.1509883488127075
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 7.215355484399935
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 8.399671200851845
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 2.301377496686828
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 7.378070688275376
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 7.9676198993147915
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 10.085573276481863
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 5.066815887354624
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 7.2967,
+   "value_with_subject": 7.299156
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 0.041006295065441824
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 0.026433733483344626
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 0.026427308885158547
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 0.08045909782130767
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 0.010133798765459329
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 0.045789672558409496
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 0.028414333296312773
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 0.024243835651880406
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 0.0274,
+   "value_with_subject": 0.027492
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 0.20326922224361288
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 0.25246091620184863
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 0.4073734127165513
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 0.14708630821075366
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 0.16098643779094843
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": -0.03399404570288369
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 0.09432323742738814
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 0.161,
+   "value_with_subject": 0.154036
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 13.603953784884462
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 8.077172298211664
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 14.932414886147054
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 5.283018254346789
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 10.155835587594497
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 20.801118569246597
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 13.427724784988273
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 9.782338159810006
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 11.7918,
+   "value_with_subject": 9.969087
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 16.095187165775403
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 22.186037044575617
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 38.75186104218362
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 4.182343547194017
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 8.590492630460762
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 91.1030042918455
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 34.20902341519132
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 36.461836998706346
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 25.337529504327303
+    }
+   ],
+   "peer_count": 9,
+   "value": 25.3375
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 9.752966028234678
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 15.219595956273654
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 15.48250154175497
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 2.076255396861754
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 3.532188564936057
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 24.88201941334721
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 21.66593651450153
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 24.84120836336899
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 16.24351410939546
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 15.4825,
+   "value_with_subject": 16.243513
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 0.6284636452482232
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 0.28798272205068237
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 0.23874622807049953
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 0.46870021306958265
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 0.5011144292328232
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 0.09547088032103436
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 0.37202763018577517
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 0.2148701893329998
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 0.276047671031829
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 0.288,
+   "value_with_subject": 0.282015
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"IDM / Foundry\"], {\"exclude\": \"INTC\"}]": {}
+ }
+}

@@ -1,0 +1,1391 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 26.712461902167348
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 23.809944603506516
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 17.59871184451532
+    },
+    {
+     "market_cap": 132529320000.0,
+     "name": "The Boeing Company",
+     "symbol": "BA",
+     "value": 15.212550020960702
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 16.97820691141799
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 33.640255724227764
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 15.351947399864223
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 20.18032817435038
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 19.216168340837847
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 19.511948470149257
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 40.077940796603684
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 36.346733869195255
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 26.858300147831347
+    },
+    {
+     "market_cap": 16933564000.0,
+     "name": "FTAI Aviation Ltd.",
+     "symbol": "FTAI",
+     "value": 22.31053622482427
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 22.85646841763839
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 12.069866348448686
+    }
+   ],
+   "peer_count": 16,
+   "value": 21.2454,
+   "value_with_subject": 21.473562
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 24.07635001081796
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 17.61066273273452
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 14.763410538270426
+    },
+    {
+     "market_cap": 132529320000.0,
+     "name": "The Boeing Company",
+     "symbol": "BA",
+     "value": 13.05289991390508
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 14.636555261324043
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 30.020380980073067
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 12.19709736785329
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 18.4589852497604
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 17.383226271719515
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 14.043267600097655
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 34.13318257522772
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 29.883116101127534
+    },
+    {
+     "market_cap": 29599158000.0,
+     "name": "Axon Enterprise, Inc.",
+     "symbol": "AXON",
+     "value": 60.56715680894269
+    },
+    {
+     "market_cap": 22609730000.0,
+     "name": "Arxis, Inc. Class A Common Stock",
+     "symbol": "ARXS",
+     "value": 61.530507392283674
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 24.105123747137807
+    },
+    {
+     "market_cap": 16933564000.0,
+     "name": "FTAI Aviation Ltd.",
+     "symbol": "FTAI",
+     "value": 18.188726492300496
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 20.44823598637238
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 9.139651807228915
+    }
+   ],
+   "peer_count": 18,
+   "value": 18.3239,
+   "value_with_subject": 18.458984
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 29.493934610570182
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 21.084509645501505
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 14.91591340806592
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 13.09942760439949
+    },
+    {
+     "market_cap": 132529320000.0,
+     "name": "The Boeing Company",
+     "symbol": "BA",
+     "value": 26.126696236983452
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 13.235270586415504
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 23.920261729384507
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 12.386549703022077
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 16.946459231492245
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 16.2860481792983
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 12.943091594802114
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 30.184776116025514
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 23.005399592141465
+    },
+    {
+     "market_cap": 29599158000.0,
+     "name": "Axon Enterprise, Inc.",
+     "symbol": "AXON",
+     "value": 26.903106487059173
+    },
+    {
+     "market_cap": 22609730000.0,
+     "name": "Arxis, Inc. Class A Common Stock",
+     "symbol": "ARXS",
+     "value": 28.74155206507595
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 21.496275882892853
+    },
+    {
+     "market_cap": 16933564000.0,
+     "name": "FTAI Aviation Ltd.",
+     "symbol": "FTAI",
+     "value": 6.518567569544249
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 17.111806856110917
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 7.5584308610955455
+    }
+   ],
+   "peer_count": 19,
+   "value": 17.1118,
+   "value_with_subject": 17.111807
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 32.73272894815363
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 23.808029851226376
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 15.27878671706883
+    },
+    {
+     "market_cap": 132529320000.0,
+     "name": "The Boeing Company",
+     "symbol": "BA",
+     "value": 39.07410966251246
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 13.799150375034218
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 37.678769125052106
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 17.176922537030006
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 44.03316234476451
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 23.618050685814364
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 13.744617464755079
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 45.05947961001843
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 25.94564416961183
+    },
+    {
+     "market_cap": 22609730000.0,
+     "name": "Arxis, Inc. Class A Common Stock",
+     "symbol": "ARXS",
+     "value": 53.05973710360822
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 33.15124266912023
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 24.162605773219735
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 11.563888719512194
+    }
+   ],
+   "peer_count": 16,
+   "value": 25.0541,
+   "value_with_subject": 25.625816
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 53.33235593234092
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 5.883996905222915
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 3.0843015324991927
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 1.9525951504960506
+    },
+    {
+     "market_cap": 132529320000.0,
+     "name": "The Boeing Company",
+     "symbol": "BA",
+     "value": 1.651673932611971
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 1.783733061571125
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 9.289011112013153
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 2.075053889105549
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 9.121959462726153
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 3.677038646962591
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 2.465230535721939
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 9.672376995554744
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 3.5005052735585225
+    },
+    {
+     "market_cap": 29599158000.0,
+     "name": "Axon Enterprise, Inc.",
+     "symbol": "AXON",
+     "value": 8.746561556119792
+    },
+    {
+     "market_cap": 22609730000.0,
+     "name": "Arxis, Inc. Class A Common Stock",
+     "symbol": "ARXS",
+     "value": 12.332547022244981
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 4.91221306448929
+    },
+    {
+     "market_cap": 16933564000.0,
+     "name": "FTAI Aviation Ltd.",
+     "symbol": "FTAI",
+     "value": 5.725941736841628
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 4.581878955097122
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 0.9821220870015535
+    }
+   ],
+   "peer_count": 19,
+   "subject_excluded": true,
+   "value": 4.5819,
+   "value_with_subject": 4.750411
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 10.991066635585524
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 5.5132916037643565
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 2.826138003489487
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 1.778059036982847
+    },
+    {
+     "market_cap": 132529320000.0,
+     "name": "The Boeing Company",
+     "symbol": "BA",
+     "value": 1.4511753280980428
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 1.6922793341564353
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 7.794805443321919
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 1.9356544209410904
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 7.889246055850026
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 3.4223811386930536
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 2.2905578736245866
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 8.281324456002444
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 2.9574424906860477
+    },
+    {
+     "market_cap": 29599158000.0,
+     "name": "Axon Enterprise, Inc.",
+     "symbol": "AXON",
+     "value": 6.618428051123862
+    },
+    {
+     "market_cap": 22609730000.0,
+     "name": "Arxis, Inc. Class A Common Stock",
+     "symbol": "ARXS",
+     "value": 9.78259591695888
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 4.443813954921659
+    },
+    {
+     "market_cap": 16933564000.0,
+     "name": "FTAI Aviation Ltd.",
+     "symbol": "FTAI",
+     "value": 3.1104525868173547
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 4.15338139069173
+    }
+   ],
+   "peer_count": 18,
+   "subject_excluded": true,
+   "value": 3.7879,
+   "value_with_subject": 4.153381
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 0.023952630936095762
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 0.03407671483258537
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 0.05988092778623523
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 0.05885612416493436
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 0.02232365744367959
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 0.048003706454811106
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 0.029815840327880722
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 0.04319224799110666
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 0.07348693198872584
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 0.021566914301318428
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 0.026925483701379115
+    },
+    {
+     "market_cap": 22609730000.0,
+     "name": "Arxis, Inc. Class A Common Stock",
+     "symbol": "ARXS",
+     "value": 0.01744377286051372
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 0.01590610729946156
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 0.035855403286987546
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 0.05814780064030144
+    }
+   ],
+   "peer_count": 15,
+   "value": 0.0341
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 0.22723743235719274
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 0.1642632518082435
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 0.09880329055663974
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 0.0439784224203005
+    },
+    {
+     "market_cap": 132529320000.0,
+     "name": "The Boeing Company",
+     "symbol": "BA",
+     "value": 0.12264748829861055
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 0.10093185603255234
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 0.1340439572554805
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 0.046748797322226844
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 0.17114192007794474
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 0.0822838891313403
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 0.08720564299178335
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 0.268797588230695
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 0.12983646025946427
+    },
+    {
+     "market_cap": 22609730000.0,
+     "name": "Arxis, Inc. Class A Common Stock",
+     "symbol": "ARXS",
+     "value": 0.0
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 0.14501307797271937
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 0.11018261255141172
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 0.04823422242912987
+    }
+   ],
+   "peer_count": 17,
+   "subject_excluded": true,
+   "value": 0.1102,
+   "value_with_subject": 0.110183
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 9.025003281136858
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 19.133590138674883
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 3.875590700361011
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 13.8781019576667
+    },
+    {
+     "market_cap": 132529320000.0,
+     "name": "The Boeing Company",
+     "symbol": "BA",
+     "value": 20.249144340919507
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 3.5977592730470467
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 15.01721277334259
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 4.27045372798801
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 2.446608152173913
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 9.681776437443824
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 7.027753691663826
+    },
+    {
+     "market_cap": 29599158000.0,
+     "name": "Axon Enterprise, Inc.",
+     "symbol": "AXON",
+     "value": 7.828444530429495
+    },
+    {
+     "market_cap": 22609730000.0,
+     "name": "Arxis, Inc. Class A Common Stock",
+     "symbol": "ARXS",
+     "value": 4.087068997164105
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 8.513549694194301
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 6.499647828719892
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 1.7331595576638739
+    }
+   ],
+   "peer_count": 16,
+   "subject_excluded": true,
+   "value": 7.4281,
+   "value_with_subject": 7.027754
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 37.208707669900704
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 31.858747993579453
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 21.43190661478599
+    },
+    {
+     "market_cap": 132529320000.0,
+     "name": "The Boeing Company",
+     "symbol": "BA",
+     "value": 17.512041884816753
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 21.07656612529002
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 42.38011695906433
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 17.67852644836272
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 33.09828217403548
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 27.979966611018362
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 24.683673469387756
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 56.39638157894737
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 46.94327477966102
+    },
+    {
+     "market_cap": 29599158000.0,
+     "name": "Axon Enterprise, Inc.",
+     "symbol": "AXON",
+     "value": 113.5875
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 36.068647540983605
+    },
+    {
+     "market_cap": 16933564000.0,
+     "name": "FTAI Aviation Ltd.",
+     "symbol": "FTAI",
+     "value": 33.118
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 30.109561752988053
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 14.745062836624776
+    }
+   ],
+   "peer_count": 17,
+   "value": 31.8587,
+   "value_with_subject": 31.858747
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": 8.276088807536633
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 35.60965682444721
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 24.874549513700938
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 18.305062814000436
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 19.373340668585943
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 33.41461796952753
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 18.84730354786857
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 24.526550381994266
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 19.526260966664154
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 20.09110877549402
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 47.224121919844265
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 35.79047126851653
+    },
+    {
+     "market_cap": 29599158000.0,
+     "name": "Axon Enterprise, Inc.",
+     "symbol": "AXON",
+     "value": 39.22162360698669
+    },
+    {
+     "market_cap": 22609730000.0,
+     "name": "Arxis, Inc. Class A Common Stock",
+     "symbol": "ARXS",
+     "value": 55.38156294507851
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 32.02481145828238
+    },
+    {
+     "market_cap": 16933564000.0,
+     "name": "FTAI Aviation Ltd.",
+     "symbol": "FTAI",
+     "value": 13.917499354852698
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 26.30901594044237
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 11.866945375964878
+    }
+   ],
+   "peer_count": 18,
+   "value": 24.7005
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Aerospace & Defense",
+   "members_used": [
+    {
+     "market_cap": 1759939700000.0,
+     "name": "Space Exploration Technologies Corp.",
+     "symbol": "SPCX",
+     "value": -0.002545660212838556
+    },
+    {
+     "market_cap": 334744030000.0,
+     "name": "GE Aerospace",
+     "symbol": "GE",
+     "value": 0.10044121086238211
+    },
+    {
+     "market_cap": 267836850000.0,
+     "name": "RTX Corporation",
+     "symbol": "RTX",
+     "value": 0.07698926854235096
+    },
+    {
+     "market_cap": 139961090000.0,
+     "name": "Lockheed Martin Corporation",
+     "symbol": "LMT",
+     "value": 0.1983038814055022
+    },
+    {
+     "market_cap": 132529320000.0,
+     "name": "The Boeing Company",
+     "symbol": "BA",
+     "value": 0.15489043905644487
+    },
+    {
+     "market_cap": 98188590000.0,
+     "name": "General Dynamics Corporation",
+     "symbol": "GD",
+     "value": 0.11349181621338612
+    },
+    {
+     "market_cap": 86455370000.0,
+     "name": "Howmet Aerospace Inc.",
+     "symbol": "HWM",
+     "value": 0.20135823743907763
+    },
+    {
+     "market_cap": 79764680000.0,
+     "name": "Northrop Grumman Corporation",
+     "symbol": "NOC",
+     "value": 0.10304954486064881
+    },
+    {
+     "market_cap": 64160526000.0,
+     "name": "TransDigm Group Incorporated",
+     "symbol": "TDG",
+     "value": 0.13862922256554674
+    },
+    {
+     "market_cap": 53134537000.0,
+     "name": "Honeywell Aerospace Inc",
+     "symbol": "HONA",
+     "value": 0.15549554612054614
+    },
+    {
+     "market_cap": 49546224000.0,
+     "name": "L3Harris Technologies, Inc.",
+     "symbol": "LHX",
+     "value": 0.056353180179355616
+    },
+    {
+     "market_cap": 47771320000.0,
+     "name": "HEICO Corporation",
+     "symbol": "HEI",
+     "value": 0.11374908009552044
+    },
+    {
+     "market_cap": 32132170000.0,
+     "name": "Elbit Systems Ltd.",
+     "symbol": "ESLT",
+     "value": 0.09118347265526021
+    },
+    {
+     "market_cap": 29599158000.0,
+     "name": "Axon Enterprise, Inc.",
+     "symbol": "AXON",
+     "value": 0.009179604030583826
+    },
+    {
+     "market_cap": 22609730000.0,
+     "name": "Arxis, Inc. Class A Common Stock",
+     "symbol": "ARXS",
+     "value": 0.021363706990647546
+    },
+    {
+     "market_cap": 20536703000.0,
+     "name": "Woodward, Inc.",
+     "symbol": "WWD",
+     "value": 0.12451505384362958
+    },
+    {
+     "market_cap": 16933564000.0,
+     "name": "FTAI Aviation Ltd.",
+     "symbol": "FTAI",
+     "value": 0.17651823082067647
+    },
+    {
+     "market_cap": 16447674000.0,
+     "name": "Curtiss-Wright Corporation",
+     "symbol": "CW",
+     "value": 0.13772445329701538
+    },
+    {
+     "market_cap": 13912822000.0,
+     "name": "Textron Inc.",
+     "symbol": "TXT",
+     "value": 0.09133874066065893
+    }
+   ],
+   "peer_count": 19,
+   "subject_excluded": true,
+   "value": 0.1135,
+   "value_with_subject": 0.108271
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"Defense Tech & Space\"], {\"exclude\": \"RKLB\"}]": {}
+ }
+}

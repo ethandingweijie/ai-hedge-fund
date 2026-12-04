@@ -1,0 +1,1204 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 28.59307113472599
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 17.171209613347262
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 41.79521740520336
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 28.751116292285953
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 32.35415925123016
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 15.739053368102288
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 26.47486695786331
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 16.11133530392151
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 67.23033170260327
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 15.349073610660975
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 18.518487161066048
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 41.073603929587684
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": 92.04694162729311
+    }
+   ],
+   "peer_count": 13,
+   "value": 28.5931,
+   "value_with_subject": 28.751116
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 27.6010184499484
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 15.71863363559895
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 41.28894318260853
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 27.780460074010747
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 28.36194581329721
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 14.783965426675094
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 24.222329595189752
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 15.39581062155718
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 62.49003867506138
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 14.952644519827317
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 16.883006993450245
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 15.836041762152659
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": 37.27636949218014
+    }
+   ],
+   "peer_count": 13,
+   "value": 24.2223,
+   "value_with_subject": 24.885355
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 17.0284488812555
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 10.333440974833692
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 18.51756832165141
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 26.525135429375233
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 21.500294231985876
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 11.52167047446835
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 8.392639969259497
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 9.864551107982862
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 16.48290922057165
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 11.467875908055149
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 9.06987561340511
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 6.394145933156567
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": 10.830996458520495
+    }
+   ],
+   "peer_count": 13,
+   "value": 11.4679,
+   "value_with_subject": 11.88611
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 36.19524018567639
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 19.666456375567478
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 58.68180462169999
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 43.79375965012314
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 25.7266552094833
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 16.35998412493005
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 28.37795058201967
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 29.547984696309467
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 30.425046587744408
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 13.726612740898354
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 14.994796791142802
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 10.942013056877386
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": 24.53123136245267
+    }
+   ],
+   "peer_count": 13,
+   "value": 25.7267,
+   "value_with_subject": 25.128942
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 10.325128508446832
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 5.640537375031071
+    },
+    {
+     "market_cap": 92512540000.0,
+     "name": "Moderna, Inc.",
+     "symbol": "MRNA",
+     "value": 35.9962533560396
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 12.769666350388432
+    },
+    {
+     "market_cap": 37391127000.0,
+     "name": "Insmed Incorporated",
+     "symbol": "INSM",
+     "value": 24.310926939879096
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 8.926121885623902
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 6.196576196125562
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 7.337484958431372
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 3.5172536024598577
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 3.8332489464901154
+    },
+    {
+     "market_cap": 21711450000.0,
+     "name": "BioNTech SE",
+     "symbol": "BNTX",
+     "value": 4.2577521222009755
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 13.444022363533573
+    },
+    {
+     "market_cap": 17750268000.0,
+     "name": "BridgeBio Pharma, Inc.",
+     "symbol": "BBIO",
+     "value": 19.76519828838909
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 6.448936950034463
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 4.3173283680471135
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 3.9251927682728276
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": 4.541093292244018
+    }
+   ],
+   "peer_count": 17,
+   "value": 6.4489,
+   "value_with_subject": 6.68413
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 9.160950583344215
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 4.7430598466207465
+    },
+    {
+     "market_cap": 92512540000.0,
+     "name": "Moderna, Inc.",
+     "symbol": "MRNA",
+     "value": 34.652908834951134
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 7.127680218485635
+    },
+    {
+     "market_cap": 37630480000.0,
+     "name": "Revolution Medicines, Inc.",
+     "symbol": "RVMD",
+     "value": 17.39876735152202
+    },
+    {
+     "market_cap": 37391127000.0,
+     "name": "Insmed Incorporated",
+     "symbol": "INSM",
+     "value": 12.678105807908423
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 7.186189477818659
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 5.175604809811194
+    },
+    {
+     "market_cap": 31337263000.0,
+     "name": "Roivant Sciences Ltd.",
+     "symbol": "ROIV",
+     "value": 58.23044531509914
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 6.5185254742025185
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 3.3797085910563336
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 3.0389992956955894
+    },
+    {
+     "market_cap": 21711450000.0,
+     "name": "BioNTech SE",
+     "symbol": "BNTX",
+     "value": 5.564775553101068
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 8.440157989044069
+    },
+    {
+     "market_cap": 17750268000.0,
+     "name": "BridgeBio Pharma, Inc.",
+     "symbol": "BBIO",
+     "value": 11.617905369175467
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 5.649460137324466
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 3.539905068078578
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 3.6803126949671863
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": 3.778680864863504
+    }
+   ],
+   "peer_count": 19,
+   "value": 6.5185,
+   "value_with_subject": 6.309504
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 0.023627345451279903
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 0.03728692248307687
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 0.015563714907921893
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 0.023949982477326746
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 0.03134690129047649
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 0.034066446369121886
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 0.02739931358456648
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 0.022978028130715648
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 0.030840095123482632
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 0.06779175340606022
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 0.062185415410315824
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 0.09950233267335636
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": 0.04238898522185577
+    }
+   ],
+   "peer_count": 13,
+   "value": 0.0313
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 0.10357986011005745
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 0.05673188982389838
+    },
+    {
+     "market_cap": 92512540000.0,
+     "name": "Moderna, Inc.",
+     "symbol": "MRNA",
+     "value": -0.5207861527655434
+    },
+    {
+     "market_cap": 37630480000.0,
+     "name": "Revolution Medicines, Inc.",
+     "symbol": "RVMD",
+     "value": -0.5575654795553043
+    },
+    {
+     "market_cap": 37391127000.0,
+     "name": "Insmed Incorporated",
+     "symbol": "INSM",
+     "value": 0.3676459786690427
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": -0.12821269740289065
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 0.5628175015764375
+    },
+    {
+     "market_cap": 31337263000.0,
+     "name": "Roivant Sciences Ltd.",
+     "symbol": "ROIV",
+     "value": -0.2633514383774793
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 0.18146654135642945
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 0.14950233239299715
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 0.5479909629181484
+    },
+    {
+     "market_cap": 21711450000.0,
+     "name": "BioNTech SE",
+     "symbol": "BNTX",
+     "value": -0.3523335968838622
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 0.13026551196121083
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 0.2434055228095677
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 0.052605873452855056
+    },
+    {
+     "market_cap": 14985242000.0,
+     "name": "Kymera Therapeutics, Inc.",
+     "symbol": "KYMR",
+     "value": 0.036697332412246673
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": 0.1541947127585376
+    }
+   ],
+   "peer_count": 17,
+   "value": 0.1036,
+   "value_with_subject": 0.10358
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 6.481604360178693
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 3.0120942131737243
+    },
+    {
+     "market_cap": 92512540000.0,
+     "name": "Moderna, Inc.",
+     "symbol": "MRNA",
+     "value": 13.410068743600995
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 7.3898038065428775
+    },
+    {
+     "market_cap": 37630480000.0,
+     "name": "Revolution Medicines, Inc.",
+     "symbol": "RVMD",
+     "value": 15.572042661516557
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 5.537229858131516
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 11.129043388335328
+    },
+    {
+     "market_cap": 31337263000.0,
+     "name": "Roivant Sciences Ltd.",
+     "symbol": "ROIV",
+     "value": 7.775263240629155
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 4.066705544933079
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 4.416858983185529
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 6.0418173665289245
+    },
+    {
+     "market_cap": 21711450000.0,
+     "name": "BioNTech SE",
+     "symbol": "BNTX",
+     "value": 1.1423335361710056
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 11.19500306815328
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 9.097438129556034
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 4.32678165364684
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 3.800843313135169
+    },
+    {
+     "market_cap": 14985242000.0,
+     "name": "Kymera Therapeutics, Inc.",
+     "symbol": "KYMR",
+     "value": 10.882486875883773
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": 2.1025264177037455
+    }
+   ],
+   "peer_count": 18,
+   "value": 6.2617
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 34.1360153256705
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 21.11834823329076
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 46.613335213916315
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 48.160799663299656
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 69.87275653698978
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 20.92857142857143
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 58.39523809523809
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 7.98331697742885
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 17.98033891625616
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 19.597101449275364
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 23.6987087517934
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 68.78491620111733
+    }
+   ],
+   "peer_count": 12,
+   "value": 28.9174
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 27.052609283367627
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 13.945458237333092
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 26.716193803047645
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 36.429781741595825
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 53.95382241283835
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 20.578948934034432
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 15.125451076904154
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 17.600187977093878
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 23.661328888449777
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 16.888684329048385
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 17.276964213317385
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 8.497524965246981
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": 12.353837225560216
+    }
+   ],
+   "peer_count": 13,
+   "value": 17.6002
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 0.12513822356861437
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 0.1058706401984837
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 0.13955834774700066
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 0.1027094409607958
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 0.12084636866684326
+    },
+    {
+     "market_cap": 31337263000.0,
+     "name": "Roivant Sciences Ltd.",
+     "symbol": "ROIV",
+     "value": -0.11846955564600735
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 0.16834408924280705
+    },
+    {
+     "market_cap": 24995918000.0,
+     "name": "Incyte Corporation",
+     "symbol": "INCY",
+     "value": 0.06033010457182076
+    },
+    {
+     "market_cap": 21791644000.0,
+     "name": "Alnylam Pharmaceuticals, Inc.",
+     "symbol": "ALNY",
+     "value": 0.15421204118197687
+    },
+    {
+     "market_cap": 21711450000.0,
+     "name": "BioNTech SE",
+     "symbol": "BNTX",
+     "value": -0.08260525507714661
+    },
+    {
+     "market_cap": 18332550000.0,
+     "name": "Ascendis Pharma A/S",
+     "symbol": "ASND",
+     "value": 0.11409712019365012
+    },
+    {
+     "market_cap": 17750268000.0,
+     "name": "BridgeBio Pharma, Inc.",
+     "symbol": "BBIO",
+     "value": -0.23626514871184795
+    },
+    {
+     "market_cap": 16994118000.0,
+     "name": "Exelixis, Inc.",
+     "symbol": "EXEL",
+     "value": 0.3964968372793739
+    },
+    {
+     "market_cap": 16719355000.0,
+     "name": "Neurocrine Biosciences, Inc.",
+     "symbol": "NBIX",
+     "value": 0.14304686138304074
+    },
+    {
+     "market_cap": 15806554000.0,
+     "name": "Jazz Pharmaceuticals plc",
+     "symbol": "JAZZ",
+     "value": 0.07241407474543332
+    },
+    {
+     "market_cap": 14985242000.0,
+     "name": "Kymera Therapeutics, Inc.",
+     "symbol": "KYMR",
+     "value": -0.23941977120569372
+    },
+    {
+     "market_cap": 13160588000.0,
+     "name": "BioMarin Pharmaceutical Inc.",
+     "symbol": "BMRN",
+     "value": -0.009787045939136858
+    }
+   ],
+   "peer_count": 17,
+   "value": 0.1059,
+   "value_with_subject": 0.105871
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"Pre-approval Biotech\"], {\"exclude\": \"SMMT\"}]": {}
+ }
+}
