@@ -1,9 +1,9 @@
 {
  "_meta": {
-  "generated_at": "2026-12-02T03:57:58+00:00",
+  "generated_at": "2026-12-04T15:25:41+00:00",
   "commit": "30b26702d3c786e1835dd8e5cc629191e3d75c95",
-  "regenerated_at_commit": "9f346c07",
-  "reason": "2026-12-02 Japan recs 1-4: new Trading House (Sogo Shosha) profile moves the profile-weights digest (param_version only; no valuation figure changes)",
+  "regenerated_at_commit": "4ca2010d",
+  "reason": "Connector sweep 2026-12-04 issue 2: the regime WACC overlay is retired with the firm CAPM (owner CFA decision 2026-11-25; FIRM_CAPM=off restores it). Valuation moves only where the table rate is the rate (capm.FINANCIAL_PROFILES): BN4_SI (holdco, fixture regime risk-on) WACC 5.75% -> 6.25%, DDM leg base 6.61 -> 6.04 (bear 5.50 -> 5.09, bull 8.25 -> 7.38), IV bear/base/bull 7.91/10.44/13.05 -> 7.85/10.36/12.92, 12m targets 10.35/11.26/12.21 -> 10.32/11.24/12.16; D05_SI (risk-on) WACC 5.75% -> 6.25%, IV unchanged 45.08 (bank legs price on the bank cost of equity); 02888_HK (risk-off, overlay capped at the +1.0pt bank leverage cap) WACC 6.05% -> 5.05% and tv_pct +9%, IV unchanged 302.43. Disclosure-only on firm-CAPM names (the replaced table rate's flag text loses the overlay; WACC and every value unchanged): 09988_HK, BABA, COST (+0.5pt in the text), MU, MELI, U96_SI (-1.5pt in the text). Issues 1 and 3 move no golden: the frozen comps carry neither the XMKT hardware basket nor the new NCI / operating-earnings member shares.",
   "tolerance": 0.05,
   "tickers": 14,
   "note": "Written by --update-snapshots. Do not edit by hand."
@@ -185,7 +185,7 @@
     "Growth reinvestment NOT leviable on this profile: 'Money Center Bank' is not a capital-turnover profile, so revenue \u00f7 invested capital (0.50) is not a sales-to-capital ratio here and no deduction is computed. Measured for reference only.",
     "Insider activity: net_12m=$0 (+0.00% mkt cap), gross $0 buy / $0 sell, cluster_buy -> WACC -10bp (tightening)",
     "SBC drag: FCF margin 26.7% \u2192 25.9% (\u221283 bps, 5/5 yr SBC data)",
-    "WACC 7.40% = base 7.50% + credit overlay -10bps (rd_live 7.16% vs baseline 7.64% for B \u00d7 D/V 28.7% \u00d7 0.75) [fred:BAMLH0A2HYB]"
+    "WACC 6.40% = base 6.50% + credit overlay -10bps (rd_live 7.16% vs baseline 7.64% for B \u00d7 D/V 28.7% \u00d7 0.75) [fred:BAMLH0A2HYB]"
    ],
    "scenarios.base.forward_roic": 0.1024,
    "scenarios.base.growth_premium": 0.85,
@@ -216,7 +216,7 @@
    "scenarios.base.sector_g_avg_basis.key": "Banks - Diversified",
    "scenarios.base.sector_g_avg_basis.peer_count": 7,
    "scenarios.base.tgr": 0.02,
-   "scenarios.base.tv_pct": 0.5938,
+   "scenarios.base.tv_pct": 0.6474,
    "scenarios.base.weight_dcf": 0.0,
    "scenarios.base.weight_multi": 1.0,
    "scenarios.base.yr1_ebitda_est": 60433955645.0,
@@ -258,9 +258,9 @@
     "GGM (P/B): target P/B 1.86x \u2192 $338.27/sh [ROE 18.0% (research), CoE 10.5% (research), g 4.0% (research)]",
     "Growth reinvestment NOT leviable on this profile: 'Money Center Bank' is not a capital-turnover profile, so revenue \u00f7 invested capital (0.50) is not a sales-to-capital ratio here and no deduction is computed. Measured for reference only.",
     "Insider activity: net_12m=$0 (+0.00% mkt cap), gross $0 buy / $0 sell, cluster_buy -> WACC -10bp (tightening)",
-    "Reverse DCF: the price 231.00 implies a 10-year revenue CAGR of -7.7% against the model's +2.5% (-1,017bp a year on every year, margins and discount rate held)",
+    "Reverse DCF: the price 231.00 implies a 10-year revenue CAGR of -9.5% against the model's +2.5% (-1,203bp a year on every year, margins and discount rate held)",
     "SBC drag: FCF margin 26.7% \u2192 25.9% (\u221283 bps, 5/5 yr SBC data)",
-    "WACC 7.40% = base 7.50% + credit overlay -10bps (rd_live 7.16% vs baseline 7.64% for B \u00d7 D/V 28.7% \u00d7 0.75) [fred:BAMLH0A2HYB]"
+    "WACC 6.40% = base 6.50% + credit overlay -10bps (rd_live 7.16% vs baseline 7.64% for B \u00d7 D/V 28.7% \u00d7 0.75) [fred:BAMLH0A2HYB]"
    ],
    "scenarios.bear.forward_roic": 0.0819,
    "scenarios.bear.growth_premium": 0.85,
@@ -291,7 +291,7 @@
    "scenarios.bear.sector_g_avg_basis.key": "Banks - Diversified",
    "scenarios.bear.sector_g_avg_basis.peer_count": 7,
    "scenarios.bear.tgr": 0.01,
-   "scenarios.bear.tv_pct": 0.5814,
+   "scenarios.bear.tv_pct": 0.6358,
    "scenarios.bear.weight_dcf": 0.0,
    "scenarios.bear.weight_multi": 1.0,
    "scenarios.bear.yr1_ebitda_est": 59963372996.0,
@@ -333,9 +333,9 @@
     "GGM (P/B): target P/B 1.86x \u2192 $338.27/sh [ROE 18.0% (research), CoE 10.5% (research), g 4.0% (research)]",
     "Growth reinvestment NOT leviable on this profile: 'Money Center Bank' is not a capital-turnover profile, so revenue \u00f7 invested capital (0.50) is not a sales-to-capital ratio here and no deduction is computed. Measured for reference only.",
     "Insider activity: net_12m=$0 (+0.00% mkt cap), gross $0 buy / $0 sell, cluster_buy -> WACC -10bp (tightening)",
-    "Reverse DCF: the price 231.00 implies a 10-year revenue CAGR of -7.7% against the model's +2.5% (-1,017bp a year on every year, margins and discount rate held)",
+    "Reverse DCF: the price 231.00 implies a 10-year revenue CAGR of -9.5% against the model's +2.5% (-1,203bp a year on every year, margins and discount rate held)",
     "SBC drag: FCF margin 26.7% \u2192 25.9% (\u221283 bps, 5/5 yr SBC data)",
-    "WACC 7.40% = base 7.50% + credit overlay -10bps (rd_live 7.16% vs baseline 7.64% for B \u00d7 D/V 28.7% \u00d7 0.75) [fred:BAMLH0A2HYB]"
+    "WACC 6.40% = base 6.50% + credit overlay -10bps (rd_live 7.16% vs baseline 7.64% for B \u00d7 D/V 28.7% \u00d7 0.75) [fred:BAMLH0A2HYB]"
    ],
    "scenarios.bull.forward_roic": 0.1228,
    "scenarios.bull.growth_premium": 0.85,
@@ -366,7 +366,7 @@
    "scenarios.bull.sector_g_avg_basis.key": "Banks - Diversified",
    "scenarios.bull.sector_g_avg_basis.peer_count": 7,
    "scenarios.bull.tgr": 0.03,
-   "scenarios.bull.tv_pct": 0.6053,
+   "scenarios.bull.tv_pct": 0.6581,
    "scenarios.bull.weight_dcf": 0.0,
    "scenarios.bull.weight_multi": 1.0,
    "scenarios.bull.yr1_ebitda_est": 60845564557.0,
@@ -375,7 +375,7 @@
    "shares_outstanding": 2404000000.0,
    "shares_source": "line_items",
    "source_currency": "USD",
-   "wacc": 0.0605
+   "wacc": 0.0505
   }
  },
  "09988_HK": {
@@ -902,7 +902,7 @@
     "R1 house vs street FY+1 revenue: currency basis differs (Goldman Sachs 21 August 2026 vs FMP) \u2014 not compared",
     "SaaS research metrics: Rule of 40 -2",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 8.4% vs 9.4% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 10.50% (sector base; net-cash position, no debt weight to overlay)",
+    "WACC 11.00% (sector base; net-cash position, no debt weight to overlay)",
     "WACC 9.91% (firm CAPM): Ke 9.91% = rf 4.94% + beta 1.13 = average of industry 1.59 (Software (Internet), unlevered 1.59 relevered at D/E 0%) and own adjusted 0.66 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays",
     "\u26a0 Method divergence: analyst used sotp, profile 'China Internet Platform' anchors on DCF \u2014 profile routing retained, flagged for review"
    ],
@@ -997,7 +997,7 @@
     "Reverse DCF: the price 109.30 implies a 10-year revenue CAGR of +11.3% against the model's +7.8% (+357bp a year on every year, margins and discount rate held)",
     "SaaS research metrics: Rule of 40 -2",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 8.4% vs 9.4% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 10.50% (sector base; net-cash position, no debt weight to overlay)",
+    "WACC 11.00% (sector base; net-cash position, no debt weight to overlay)",
     "WACC 9.91% (firm CAPM): Ke 9.91% = rf 4.94% + beta 1.13 = average of industry 1.59 (Software (Internet), unlevered 1.59 relevered at D/E 0%) and own adjusted 0.66 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays",
     "\u26a0 Method divergence: analyst used sotp, profile 'China Internet Platform' anchors on DCF \u2014 profile routing retained, flagged for review"
    ],
@@ -1093,7 +1093,7 @@
     "Reverse DCF: the price 109.30 implies a 10-year revenue CAGR of +11.3% against the model's +7.8% (+357bp a year on every year, margins and discount rate held)",
     "SaaS research metrics: Rule of 40 -2",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 8.4% vs 9.4% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 10.50% (sector base; net-cash position, no debt weight to overlay)",
+    "WACC 11.00% (sector base; net-cash position, no debt weight to overlay)",
     "WACC 9.91% (firm CAPM): Ke 9.91% = rf 4.94% + beta 1.13 = average of industry 1.59 (Software (Internet), unlevered 1.59 relevered at D/E 0%) and own adjusted 0.66 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays",
     "\u26a0 Method divergence: analyst used sotp, profile 'China Internet Platform' anchors on DCF \u2014 profile routing retained, flagged for review"
    ],
@@ -2392,7 +2392,7 @@
     "SaaS research metrics: Rule of 40 -2",
     "Segment scenarios (2 segments, conf=medium): Cloud/AI IaaS [+18%\u2192+55%], China E-Commerce [-2%\u2192+11%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 9.1% vs 9.4% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 9.00% (sector base; net-cash position, no debt weight to overlay)",
+    "WACC 9.50% (sector base; net-cash position, no debt weight to overlay)",
     "WACC 9.91% (firm CAPM): Ke 9.91% = rf 4.94% + beta 1.13 = average of industry 1.59 (Software (Internet), unlevered 1.59 relevered at D/E 0%) and own adjusted 0.67 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays",
     "\u26a0 Method divergence: analyst used sotp, profile 'China Internet Platform' anchors on DCF \u2014 profile routing retained, flagged for review"
    ],
@@ -2481,7 +2481,7 @@
     "SaaS research metrics: Rule of 40 -2",
     "Segment scenarios (2 segments, conf=medium): Cloud/AI IaaS [+18%\u2192+55%], China E-Commerce [-2%\u2192+11%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 9.1% vs 9.4% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 9.00% (sector base; net-cash position, no debt weight to overlay)",
+    "WACC 9.50% (sector base; net-cash position, no debt weight to overlay)",
     "WACC 9.91% (firm CAPM): Ke 9.91% = rf 4.94% + beta 1.13 = average of industry 1.59 (Software (Internet), unlevered 1.59 relevered at D/E 0%) and own adjusted 0.67 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays",
     "\u26a0 Method divergence: analyst used sotp, profile 'China Internet Platform' anchors on DCF \u2014 profile routing retained, flagged for review"
    ],
@@ -2572,7 +2572,7 @@
     "SaaS research metrics: Rule of 40 -2",
     "Segment scenarios (2 segments, conf=medium): Cloud/AI IaaS [+18%\u2192+55%], China E-Commerce [-2%\u2192+11%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 9.1% vs 9.4% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 9.00% (sector base; net-cash position, no debt weight to overlay)",
+    "WACC 9.50% (sector base; net-cash position, no debt weight to overlay)",
     "WACC 9.91% (firm CAPM): Ke 9.91% = rf 4.94% + beta 1.13 = average of industry 1.59 (Software (Internet), unlevered 1.59 relevered at D/E 0%) and own adjusted 0.67 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays",
     "\u26a0 Method divergence: analyst used sotp, profile 'China Internet Platform' anchors on DCF \u2014 profile routing retained, flagged for review"
    ],
@@ -2638,25 +2638,25 @@
  },
  "BN4_SI": {
   "ticker": "BN4.SI",
-  "base_iv": 10.44,
+  "base_iv": 10.36,
   "recorded_commit": "c5a7dbd6fd90eac9e190455fdde01233f7bff1d1",
   "captured_at": "2026-09-27T13:08:10+00:00",
   "state_source": "prod_web_run",
   "projection": {
    "12m_pt_method": "convergence toward intrinsic value: 35% of the spot-to-IV gap, carried at Ke - dividend yield (+3.64%)",
-   "12m_targets.base": 11.26,
-   "12m_targets.bear": 10.35,
-   "12m_targets.bull": 12.21,
+   "12m_targets.base": 11.24,
+   "12m_targets.bear": 10.32,
+   "12m_targets.bull": 12.16,
    "anchor_method": "SOTP (analyst)",
    "c_macro": 0.15,
    "calibration_record.benchmark_basis": "fiscal_period_end",
-   "calibration_record.error_pct": 0.433925,
+   "calibration_record.error_pct": 0.403003,
    "calibration_record.fcf_margin_basis": "fcf_owner_earnings",
    "calibration_record.fcf_margin_t1": -0.100228,
-   "calibration_record.forward.delta_error_pct": -0.286768,
+   "calibration_record.forward.delta_error_pct": -0.266333,
    "calibration_record.forward.horizon_days": 365,
    "calibration_record.forward.market_error_pct": 0.33913,
-   "calibration_record.forward.model_error_pct": 0.052363,
+   "calibration_record.forward.model_error_pct": 0.072798,
    "calibration_record.forward.price": 10.35,
    "calibration_record.forward.price_date": "2025-12-31",
    "calibration_record.forward.verdict": "MODEL_CLOSER",
@@ -2665,7 +2665,7 @@
    "calibration_record.method": "blended",
    "calibration_record.status": "passed",
    "calibration_record.status_basis": "forward_outcome",
-   "calibration_record.t1_iv": 9.808046,
+   "calibration_record.t1_iv": 9.596544,
    "calibration_record.t1_period": "2024-12-31",
    "calibration_record.t1_price": 6.84,
    "calibration_record.t1_price_date": "2024-12-31",
@@ -2768,18 +2768,18 @@
    "pt_bridge.cross_checks.targets.bull": 7.22,
    "pt_bridge.dividend_yield": 0.03065,
    "pt_bridge.rule": "target = [spot + capture x (IV - spot)] x (1 + Ke - dividend yield)",
-   "pt_bridge.scenarios.base.intrinsic_value": 10.44,
-   "pt_bridge.scenarios.base.target": 11.26,
-   "pt_bridge.scenarios.base.target_before_carry": 10.87,
-   "pt_bridge.scenarios.base.total_return": 0.045065,
-   "pt_bridge.scenarios.bear.intrinsic_value": 7.91,
-   "pt_bridge.scenarios.bear.target": 10.35,
-   "pt_bridge.scenarios.bear.target_before_carry": 9.98,
-   "pt_bridge.scenarios.bear.total_return": -0.036917,
-   "pt_bridge.scenarios.bull.intrinsic_value": 13.05,
-   "pt_bridge.scenarios.bull.target": 12.21,
-   "pt_bridge.scenarios.bull.target_before_carry": 11.78,
-   "pt_bridge.scenarios.bull.total_return": 0.13065,
+   "pt_bridge.scenarios.base.intrinsic_value": 10.36,
+   "pt_bridge.scenarios.base.target": 11.24,
+   "pt_bridge.scenarios.base.target_before_carry": 10.84,
+   "pt_bridge.scenarios.base.total_return": 0.043263,
+   "pt_bridge.scenarios.bear.intrinsic_value": 7.85,
+   "pt_bridge.scenarios.bear.target": 10.32,
+   "pt_bridge.scenarios.bear.target_before_carry": 9.96,
+   "pt_bridge.scenarios.bear.total_return": -0.03962,
+   "pt_bridge.scenarios.bull.intrinsic_value": 12.92,
+   "pt_bridge.scenarios.bull.target": 12.16,
+   "pt_bridge.scenarios.bull.target_before_carry": 11.74,
+   "pt_bridge.scenarios.bull.total_return": 0.126146,
    "pt_bridge.spot": 11.1,
    "reported_currency": "SGD",
    "revenue_base": 5982987000.0,
@@ -2823,7 +2823,7 @@
     "Consensus sets DCF years 1-2 above the revenue-scale tier: +5.0%, +9.1% (from +5.0%); the capped rate governs year 3 onward",
     "DEGRADED: anchor leg SOTP (analyst) had no input this run; its weight rolled into P/BV (profile leg_fallback)",
     "FCF margin below the terminal FCF-margin floor (2%) in projection year(s) 1, 2, 3 (base): projected as modelled, not lifted; the floor binds the terminal year only",
-    "Forward ROIC 2.3% (Y10 projected) is below the cost of capital 5.8%: terminal growth earns no excess return (RONIC = WACC), so it adds no value",
+    "Forward ROIC 2.3% (Y10 projected) is below the cost of capital 6.2%: terminal growth earns no excess return (RONIC = WACC), so it adds no value",
     "Forward legs on the next twelve months: 71% of FY+1 (2026-12-31) has elapsed, so each forward metric weights FY+2 71%",
     "Growth reinvestment NOT leviable on this profile: 'Asian Holding Company (Look-Through)' is not a capital-turnover profile, so revenue \u00f7 invested capital (0.30) is not a sales-to-capital ratio here and no deduction is computed. Measured for reference only.",
     "Normalised earnings exclude windfall year(s) 2023: a margin above 2x the other years' median is not normal earnings for a non-cyclical profile (Asian Holding Company (Look-Through))",
@@ -2831,17 +2831,17 @@
     "R1 house vs street FY+1 revenue: currency basis differs (Phillip Securities Research 2025-08-12 vs FMP) \u2014 not compared",
     "SBC drag: FCF margin -9.4% \u2192 -10.0% (\u221264 bps, 5/5 yr SBC data)",
     "SOTP (analyst): no input this run; its weight (w=0.60) rolls into P/BV (profile leg_fallback); the blend uses the rolled rows",
-    "WACC 6.00% = base 6.00% + credit overlay +0bps (rd_live 4.41% vs baseline 4.41% for AAA \u00d7 D/V 31.5% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
+    "WACC 6.50% = base 6.50% + credit overlay +0bps (rd_live 4.41% vs baseline 4.41% for AAA \u00d7 D/V 31.5% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
    ],
    "scenarios.base.forward_roic": 0.023,
    "scenarios.base.growth_premium": 1.0,
    "scenarios.base.growth_rate": 0.05,
-   "scenarios.base.intrinsic_value": 10.44,
+   "scenarios.base.intrinsic_value": 10.36,
    "scenarios.base.iv_dcf": null,
-   "scenarios.base.iv_multi": 10.4413,
+   "scenarios.base.iv_multi": 10.3551,
    "scenarios.base.margin_delta_absolute": 0.0,
    "scenarios.base.margin_delta_per_year": 0.0,
-   "scenarios.base.method_iv_table.DDM": 6.61,
+   "scenarios.base.method_iv_table.DDM": 6.04,
    "scenarios.base.method_iv_table.Forward EV/EBITDA": 2.99,
    "scenarios.base.method_iv_table.Forward P/E": 8.88,
    "scenarios.base.method_iv_table.P/BV": 11.12,
@@ -2858,7 +2858,7 @@
    "scenarios.base.sector_g_avg_basis.key": "Industrials",
    "scenarios.base.sector_g_avg_basis.peer_count": 10,
    "scenarios.base.tgr": 0.02,
-   "scenarios.base.tv_pct": 0.7188,
+   "scenarios.base.tv_pct": 0.6986,
    "scenarios.base.weight_dcf": 0.0,
    "scenarios.base.weight_multi": 1.0,
    "scenarios.base.yr1_ebitda_est": 1523623500.0,
@@ -2889,19 +2889,19 @@
     "Normalised earnings exclude windfall year(s) 2023: a margin above 2x the other years' median is not normal earnings for a non-cyclical profile (Asian Holding Company (Look-Through))",
     "OE\u22640 cascade: trailing owner-earnings margin -10.0% \u2264 0 \u2192 DCF basis = median of positive years 9.8%",
     "R1 house vs street FY+1 revenue: currency basis differs (Phillip Securities Research 2025-08-12 vs FMP) \u2014 not compared",
-    "Reverse DCF: the price 11.10 implies a 10-year revenue CAGR of +13.9% against the model's +4.5% (+943bp a year on every year, margins and discount rate held)",
+    "Reverse DCF: the price 11.10 implies a 10-year revenue CAGR of +15.2% against the model's +4.5% (+1,069bp a year on every year, margins and discount rate held)",
     "SBC drag: FCF margin -9.4% \u2192 -10.0% (\u221264 bps, 5/5 yr SBC data)",
-    "WACC 6.00% = base 6.00% + credit overlay +0bps (rd_live 4.41% vs baseline 4.41% for AAA \u00d7 D/V 31.5% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
+    "WACC 6.50% = base 6.50% + credit overlay +0bps (rd_live 4.41% vs baseline 4.41% for AAA \u00d7 D/V 31.5% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
    ],
    "scenarios.bear.forward_roic": 0.0184,
    "scenarios.bear.growth_premium": 1.0,
    "scenarios.bear.growth_rate": 0.0094,
-   "scenarios.bear.intrinsic_value": 7.91,
+   "scenarios.bear.intrinsic_value": 7.85,
    "scenarios.bear.iv_dcf": null,
-   "scenarios.bear.iv_multi": 7.9121,
+   "scenarios.bear.iv_multi": 7.851,
    "scenarios.bear.margin_delta_absolute": -0.0196,
    "scenarios.bear.margin_delta_per_year": -0.0196,
-   "scenarios.bear.method_iv_table.DDM": 5.5,
+   "scenarios.bear.method_iv_table.DDM": 5.09,
    "scenarios.bear.method_iv_table.Forward EV/EBITDA": 1.44,
    "scenarios.bear.method_iv_table.Forward P/E": 6.69,
    "scenarios.bear.method_iv_table.P/BV": 8.34,
@@ -2918,7 +2918,7 @@
    "scenarios.bear.sector_g_avg_basis.key": "Industrials",
    "scenarios.bear.sector_g_avg_basis.peer_count": 10,
    "scenarios.bear.tgr": 0.01,
-   "scenarios.bear.tv_pct": 0.7436,
+   "scenarios.bear.tv_pct": 0.7255,
    "scenarios.bear.weight_dcf": 0.0,
    "scenarios.bear.weight_multi": 1.0,
    "scenarios.bear.yr1_ebitda_est": 1464780775.0,
@@ -2949,19 +2949,19 @@
     "Normalised earnings exclude windfall year(s) 2023: a margin above 2x the other years' median is not normal earnings for a non-cyclical profile (Asian Holding Company (Look-Through))",
     "OE\u22640 cascade: trailing owner-earnings margin -10.0% \u2264 0 \u2192 DCF basis = median of positive years 9.8%",
     "R1 house vs street FY+1 revenue: currency basis differs (Phillip Securities Research 2025-08-12 vs FMP) \u2014 not compared",
-    "Reverse DCF: the price 11.10 implies a 10-year revenue CAGR of +13.9% against the model's +4.5% (+943bp a year on every year, margins and discount rate held)",
+    "Reverse DCF: the price 11.10 implies a 10-year revenue CAGR of +15.2% against the model's +4.5% (+1,069bp a year on every year, margins and discount rate held)",
     "SBC drag: FCF margin -9.4% \u2192 -10.0% (\u221264 bps, 5/5 yr SBC data)",
-    "WACC 6.00% = base 6.00% + credit overlay +0bps (rd_live 4.41% vs baseline 4.41% for AAA \u00d7 D/V 31.5% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
+    "WACC 6.50% = base 6.50% + credit overlay +0bps (rd_live 4.41% vs baseline 4.41% for AAA \u00d7 D/V 31.5% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
    ],
    "scenarios.bull.forward_roic": 0.0276,
    "scenarios.bull.growth_premium": 1.0,
    "scenarios.bull.growth_rate": 0.0921,
-   "scenarios.bull.intrinsic_value": 13.05,
+   "scenarios.bull.intrinsic_value": 12.92,
    "scenarios.bull.iv_dcf": null,
-   "scenarios.bull.iv_multi": 13.0491,
+   "scenarios.bull.iv_multi": 12.9189,
    "scenarios.bull.margin_delta_absolute": 0.0196,
    "scenarios.bull.margin_delta_per_year": 0.0196,
-   "scenarios.bull.method_iv_table.DDM": 8.25,
+   "scenarios.bull.method_iv_table.DDM": 7.38,
    "scenarios.bull.method_iv_table.Forward EV/EBITDA": 3.59,
    "scenarios.bull.method_iv_table.Forward P/E": 10.53,
    "scenarios.bull.method_iv_table.P/BV": 13.9,
@@ -2978,7 +2978,7 @@
    "scenarios.bull.sector_g_avg_basis.key": "Industrials",
    "scenarios.bull.sector_g_avg_basis.peer_count": 10,
    "scenarios.bull.tgr": 0.03,
-   "scenarios.bull.tv_pct": 0.7147,
+   "scenarios.bull.tv_pct": 0.694,
    "scenarios.bull.weight_dcf": 0.0,
    "scenarios.bull.weight_multi": 1.0,
    "scenarios.bull.yr1_ebitda_est": 1584744318.0,
@@ -2987,7 +2987,7 @@
    "shares_outstanding": 1828944000.0,
    "shares_source": "line_items",
    "source_currency": "SGD",
-   "wacc": 0.0575
+   "wacc": 0.0625
   }
  },
  "C38U_SI": {
@@ -3523,7 +3523,7 @@
     "Product segments (2025-08-31): Food and Sundries 40%, Non-Foods 26%, Other 19%, Fresh Food 14%, Membership 2%",
     "Segment scenarios (3 segments, conf=medium): Membership Fees [+7%\u2192+14%], Merchandise [+3%\u2192+10%], Digitally-Enabled Sales [+11%\u2192+25%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 2.2% vs 2.3% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 7.00% (sector base; net-cash position, no debt weight to overlay)",
+    "WACC 7.50% (sector base; net-cash position, no debt weight to overlay)",
     "WACC 8.65% (firm CAPM): Ke 8.65% = rf 4.94% + beta 0.84 = average of industry 0.78 (Retail (General), unlevered 0.78 relevered at D/E 0%) and own adjusted 0.90 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays"
    ],
    "scenarios.base.forward_roic": 0.2573,
@@ -3592,7 +3592,7 @@
     "Reverse DCF: the price 921.78 implies a 10-year revenue CAGR of +21.9% against the model's +6.4% (+1,550bp a year on every year, margins and discount rate held)",
     "Segment scenarios (3 segments, conf=medium): Membership Fees [+7%\u2192+14%], Merchandise [+3%\u2192+10%], Digitally-Enabled Sales [+11%\u2192+25%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 2.2% vs 2.3% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 7.00% (sector base; net-cash position, no debt weight to overlay)",
+    "WACC 7.50% (sector base; net-cash position, no debt weight to overlay)",
     "WACC 8.65% (firm CAPM): Ke 8.65% = rf 4.94% + beta 0.84 = average of industry 0.78 (Retail (General), unlevered 0.78 relevered at D/E 0%) and own adjusted 0.90 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays"
    ],
    "scenarios.bear.forward_roic": 0.2364,
@@ -3660,7 +3660,7 @@
     "Reverse DCF: the price 921.78 implies a 10-year revenue CAGR of +21.9% against the model's +6.4% (+1,550bp a year on every year, margins and discount rate held)",
     "Segment scenarios (3 segments, conf=medium): Membership Fees [+7%\u2192+14%], Merchandise [+3%\u2192+10%], Digitally-Enabled Sales [+11%\u2192+25%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 2.2% vs 2.3% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 7.00% (sector base; net-cash position, no debt weight to overlay)",
+    "WACC 7.50% (sector base; net-cash position, no debt weight to overlay)",
     "WACC 8.65% (firm CAPM): Ke 8.65% = rf 4.94% + beta 0.84 = average of industry 0.78 (Retail (General), unlevered 0.78 relevered at D/E 0%) and own adjusted 0.90 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays"
    ],
    "scenarios.bull.forward_roic": 0.3125,
@@ -3785,7 +3785,7 @@
    "multiples_used.fields.pe.value": 12.8361,
    "multiples_used.no_peer_multiples": false,
    "net_debt": -66163000000.0,
-   "normalized_net_income": 12586886663.799952,
+   "normalized_net_income": 12574600489.15966,
    "param_version": "constants-ec0810e0c367",
    "profile": "Money Center Bank (SG)",
    "profile_fallback_used": false,
@@ -3868,10 +3868,10 @@
     "Normalized NI: TTM S$10.93B \u2192 5y-cycle S$12.75B (+17%) \u2014 P/E (norm) will use normalized figure",
     "R1 house vs street FY+1 revenue: currency basis differs (PHILLIP SECURITIES RESEARCH (SINGAPORE) 4 May 2026 vs FMP) \u2014 not compared",
     "R3 Assumption Steward: 1 open challenge(s) on tracked guidance fields (margin.Net interest margin) \u2014 treat Year-1 guidance inputs with caution (IV-haircut flag; engine stays deterministic)",
-    "Recovery-discounted normalisation (ebitda): the 5-year normalised 15.73bn exceeds forward consensus 14.29bn; the excess is reached in year 3 and discounted at 5.75% -> 15.51bn",
-    "Recovery-discounted normalisation (net income): the 5-year normalised 12.75bn exceeds forward consensus 11.71bn; the excess is reached in year 3 and discounted at 5.75% -> 12.59bn",
+    "Recovery-discounted normalisation (ebitda): the 5-year normalised 15.73bn exceeds forward consensus 14.29bn; the excess is reached in year 3 and discounted at 6.25% -> 15.49bn",
+    "Recovery-discounted normalisation (net income): the 5-year normalised 12.75bn exceeds forward consensus 11.71bn; the excess is reached in year 3 and discounted at 6.25% -> 12.57bn",
     "SBC drag: FCF margin 27.6% \u2192 27.1% (\u221249 bps, 5/5 yr SBC data)",
-    "WACC 6.00% (sector base; net-cash position, no debt weight to overlay)"
+    "WACC 6.50% (sector base; net-cash position, no debt weight to overlay)"
    ],
    "scenarios.base.forward_roic": null,
    "scenarios.base.growth_premium": 0.85,
@@ -3900,7 +3900,7 @@
    "scenarios.base.sector_g_avg_basis.key": "Financial Services",
    "scenarios.base.sector_g_avg_basis.peer_count": 9,
    "scenarios.base.tgr": 0.02,
-   "scenarios.base.tv_pct": 0.5987,
+   "scenarios.base.tv_pct": 0.5726,
    "scenarios.base.weight_dcf": 0.0,
    "scenarios.base.weight_multi": 1.0,
    "scenarios.base.yr1_ebitda_est": 13854549242.0,
@@ -3939,11 +3939,11 @@
     "Normalized NI: TTM S$10.93B \u2192 5y-cycle S$12.75B (+17%) \u2014 P/E (norm) will use normalized figure",
     "R1 house vs street FY+1 revenue: currency basis differs (PHILLIP SECURITIES RESEARCH (SINGAPORE) 4 May 2026 vs FMP) \u2014 not compared",
     "R3 Assumption Steward: 1 open challenge(s) on tracked guidance fields (margin.Net interest margin) \u2014 treat Year-1 guidance inputs with caution (IV-haircut flag; engine stays deterministic)",
-    "Recovery-discounted normalisation (ebitda): the 5-year normalised 15.73bn exceeds forward consensus 14.29bn; the excess is reached in year 3 and discounted at 5.75% -> 15.51bn",
-    "Recovery-discounted normalisation (net income): the 5-year normalised 12.75bn exceeds forward consensus 11.71bn; the excess is reached in year 3 and discounted at 5.75% -> 12.59bn",
-    "Reverse DCF: the price 75.65 implies a 10-year revenue CAGR of -2.7% against the model's +1.4% (-403bp a year on every year, margins and discount rate held)",
+    "Recovery-discounted normalisation (ebitda): the 5-year normalised 15.73bn exceeds forward consensus 14.29bn; the excess is reached in year 3 and discounted at 6.25% -> 15.49bn",
+    "Recovery-discounted normalisation (net income): the 5-year normalised 12.75bn exceeds forward consensus 11.71bn; the excess is reached in year 3 and discounted at 6.25% -> 12.57bn",
+    "Reverse DCF: the price 75.65 implies a 10-year revenue CAGR of -1.7% against the model's +1.4% (-304bp a year on every year, margins and discount rate held)",
     "SBC drag: FCF margin 27.6% \u2192 27.1% (\u221249 bps, 5/5 yr SBC data)",
-    "WACC 6.00% (sector base; net-cash position, no debt weight to overlay)"
+    "WACC 6.50% (sector base; net-cash position, no debt weight to overlay)"
    ],
    "scenarios.bear.forward_roic": null,
    "scenarios.bear.growth_premium": 0.85,
@@ -3972,7 +3972,7 @@
    "scenarios.bear.sector_g_avg_basis.key": "Financial Services",
    "scenarios.bear.sector_g_avg_basis.peer_count": 9,
    "scenarios.bear.tgr": 0.01,
-   "scenarios.bear.tv_pct": 0.5704,
+   "scenarios.bear.tv_pct": 0.5436,
    "scenarios.bear.weight_dcf": 0.0,
    "scenarios.bear.weight_multi": 1.0,
    "scenarios.bear.yr1_ebitda_est": 13356129689.0,
@@ -4011,11 +4011,11 @@
     "Normalized NI: TTM S$10.93B \u2192 5y-cycle S$12.75B (+17%) \u2014 P/E (norm) will use normalized figure",
     "R1 house vs street FY+1 revenue: currency basis differs (PHILLIP SECURITIES RESEARCH (SINGAPORE) 4 May 2026 vs FMP) \u2014 not compared",
     "R3 Assumption Steward: 1 open challenge(s) on tracked guidance fields (margin.Net interest margin) \u2014 treat Year-1 guidance inputs with caution (IV-haircut flag; engine stays deterministic)",
-    "Recovery-discounted normalisation (ebitda): the 5-year normalised 15.73bn exceeds forward consensus 14.29bn; the excess is reached in year 3 and discounted at 5.75% -> 15.51bn",
-    "Recovery-discounted normalisation (net income): the 5-year normalised 12.75bn exceeds forward consensus 11.71bn; the excess is reached in year 3 and discounted at 5.75% -> 12.59bn",
-    "Reverse DCF: the price 75.65 implies a 10-year revenue CAGR of -2.7% against the model's +1.4% (-403bp a year on every year, margins and discount rate held)",
+    "Recovery-discounted normalisation (ebitda): the 5-year normalised 15.73bn exceeds forward consensus 14.29bn; the excess is reached in year 3 and discounted at 6.25% -> 15.49bn",
+    "Recovery-discounted normalisation (net income): the 5-year normalised 12.75bn exceeds forward consensus 11.71bn; the excess is reached in year 3 and discounted at 6.25% -> 12.57bn",
+    "Reverse DCF: the price 75.65 implies a 10-year revenue CAGR of -1.7% against the model's +1.4% (-304bp a year on every year, margins and discount rate held)",
     "SBC drag: FCF margin 27.6% \u2192 27.1% (\u221249 bps, 5/5 yr SBC data)",
-    "WACC 6.00% (sector base; net-cash position, no debt weight to overlay)"
+    "WACC 6.50% (sector base; net-cash position, no debt weight to overlay)"
    ],
    "scenarios.bull.forward_roic": null,
    "scenarios.bull.growth_premium": 0.85,
@@ -4044,7 +4044,7 @@
    "scenarios.bull.sector_g_avg_basis.key": "Financial Services",
    "scenarios.bull.sector_g_avg_basis.peer_count": 9,
    "scenarios.bull.tgr": 0.03,
-   "scenarios.bull.tv_pct": 0.6177,
+   "scenarios.bull.tv_pct": 0.5921,
    "scenarios.bull.weight_dcf": 0.0,
    "scenarios.bull.weight_multi": 1.0,
    "scenarios.bull.yr1_ebitda_est": 14150390528.0,
@@ -4053,7 +4053,7 @@
    "shares_outstanding": 2850000000.0,
    "shares_source": "line_items",
    "source_currency": "SGD",
-   "wacc": 0.0575
+   "wacc": 0.0625
   }
  },
  "FCX": {
@@ -4584,7 +4584,7 @@
     "Segment scenarios (3 segments, conf=medium): Commerce [+22%\u2192+52%], Fintech [+30%\u2192+75%], Retail Media [+25%\u2192+65%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 30.3% vs 30.2% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
     "WACC 10.77% (firm CAPM): Ke 11.32% = rf 4.94% + beta 1.45 = average of industry 1.68 (Software (Internet), unlevered 1.59 relevered at D/E 8%) and own adjusted 1.21 x ERP 4.41%; Kd 4.38% pre-tax at D/V 7% -- replaces the sector table and its regime / research / insider overlays",
-    "WACC 11.00% = base 11.00% + credit overlay +0bps (rd_live 4.38% vs baseline 4.35% for AAA \u00d7 D/V 7.0% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
+    "WACC 9.50% = base 9.50% + credit overlay +0bps (rd_live 4.38% vs baseline 4.35% for AAA \u00d7 D/V 7.0% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
    ],
    "scenarios.base.forward_roic": 0.251,
    "scenarios.base.growth_premium": 1.075,
@@ -4661,7 +4661,7 @@
     "Segment scenarios (3 segments, conf=medium): Commerce [+22%\u2192+52%], Fintech [+30%\u2192+75%], Retail Media [+25%\u2192+65%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 30.3% vs 30.2% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
     "WACC 10.77% (firm CAPM): Ke 11.32% = rf 4.94% + beta 1.45 = average of industry 1.68 (Software (Internet), unlevered 1.59 relevered at D/E 8%) and own adjusted 1.21 x ERP 4.41%; Kd 4.38% pre-tax at D/V 7% -- replaces the sector table and its regime / research / insider overlays",
-    "WACC 11.00% = base 11.00% + credit overlay +0bps (rd_live 4.38% vs baseline 4.35% for AAA \u00d7 D/V 7.0% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
+    "WACC 9.50% = base 9.50% + credit overlay +0bps (rd_live 4.38% vs baseline 4.35% for AAA \u00d7 D/V 7.0% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
    ],
    "scenarios.bear.forward_roic": 0.0736,
    "scenarios.bear.growth_premium": 1.0,
@@ -4738,7 +4738,7 @@
     "Segment scenarios (3 segments, conf=medium): Commerce [+22%\u2192+52%], Fintech [+30%\u2192+75%], Retail Media [+25%\u2192+65%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 30.3% vs 30.2% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
     "WACC 10.77% (firm CAPM): Ke 11.32% = rf 4.94% + beta 1.45 = average of industry 1.68 (Software (Internet), unlevered 1.59 relevered at D/E 8%) and own adjusted 1.21 x ERP 4.41%; Kd 4.38% pre-tax at D/V 7% -- replaces the sector table and its regime / research / insider overlays",
-    "WACC 11.00% = base 11.00% + credit overlay +0bps (rd_live 4.38% vs baseline 4.35% for AAA \u00d7 D/V 7.0% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
+    "WACC 9.50% = base 9.50% + credit overlay +0bps (rd_live 4.38% vs baseline 4.35% for AAA \u00d7 D/V 7.0% \u00d7 0.75) [fred:BAMLC0A1CAAA]"
    ],
    "scenarios.bull.forward_roic": 0.4283,
    "scenarios.bull.growth_premium": 1.086,
@@ -4961,8 +4961,8 @@
     "Product segments (2025-08-28): DRAM Products 77%, NAND Products 23%",
     "Segment scenarios (2 segments, conf=medium): DRAM [-5%\u2192+55%], NAND [-5%\u2192+35%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 3.9% vs 3.7% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 10.30% (sector base; net-cash position, no debt weight to overlay)",
-    "WACC 12.26% (firm CAPM): Ke 12.26% = rf 4.94% + beta 1.66 = average of industry 1.50 (Semiconductor, unlevered 1.50 relevered at D/E 0%) and own adjusted 1.82 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays"
+    "WACC 12.26% (firm CAPM): Ke 12.26% = rf 4.94% + beta 1.66 = average of industry 1.50 (Semiconductor, unlevered 1.50 relevered at D/E 0%) and own adjusted 1.82 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays",
+    "WACC 8.80% (sector base; net-cash position, no debt weight to overlay)"
    ],
    "scenarios.base.forward_roic": 0.0194,
    "scenarios.base.growth_premium": 1.0,
@@ -5034,8 +5034,8 @@
     "Product segments (2025-08-28): DRAM Products 77%, NAND Products 23%",
     "Segment scenarios (2 segments, conf=medium): DRAM [-5%\u2192+55%], NAND [-5%\u2192+35%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 3.9% vs 3.7% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 10.30% (sector base; net-cash position, no debt weight to overlay)",
-    "WACC 12.26% (firm CAPM): Ke 12.26% = rf 4.94% + beta 1.66 = average of industry 1.50 (Semiconductor, unlevered 1.50 relevered at D/E 0%) and own adjusted 1.82 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays"
+    "WACC 12.26% (firm CAPM): Ke 12.26% = rf 4.94% + beta 1.66 = average of industry 1.50 (Semiconductor, unlevered 1.50 relevered at D/E 0%) and own adjusted 1.82 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays",
+    "WACC 8.80% (sector base; net-cash position, no debt weight to overlay)"
    ],
    "scenarios.bear.forward_roic": 0.0,
    "scenarios.bear.growth_premium": 1.0,
@@ -5106,8 +5106,8 @@
     "Product segments (2025-08-28): DRAM Products 77%, NAND Products 23%",
     "Segment scenarios (2 segments, conf=medium): DRAM [-5%\u2192+55%], NAND [-5%\u2192+35%]",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 3.9% vs 3.7% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
-    "WACC 10.30% (sector base; net-cash position, no debt weight to overlay)",
-    "WACC 12.26% (firm CAPM): Ke 12.26% = rf 4.94% + beta 1.66 = average of industry 1.50 (Semiconductor, unlevered 1.50 relevered at D/E 0%) and own adjusted 1.82 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays"
+    "WACC 12.26% (firm CAPM): Ke 12.26% = rf 4.94% + beta 1.66 = average of industry 1.50 (Semiconductor, unlevered 1.50 relevered at D/E 0%) and own adjusted 1.82 x ERP 4.41%; Kd 6.54% pre-tax at D/V 0% -- replaces the sector table and its regime / research / insider overlays",
+    "WACC 8.80% (sector base; net-cash position, no debt weight to overlay)"
    ],
    "scenarios.bull.forward_roic": 0.0388,
    "scenarios.bull.growth_premium": 1.0,
@@ -5602,7 +5602,7 @@
     "UNVALUED ACQUISITION? Net debt rose 5.4bn (92% of revenue) since the 2025-12-31 year end. The debt is deducted, but anything it bought (an acquired pipeline, an in-process R&D write-off, a new business) is not in the statements the operating legs price: add it as a pipeline input or bridge item, or treat the debt as unexplained.",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 11.2% vs 7.0% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
     "WACC 5.42% (firm CAPM): Ke 9.97% = rf 2.29% + beta 1.74 (industry: Diversified, unlevered 0.84 relevered at D/E 129%; own beta unavailable or outside 0.4-2.5) x ERP 4.41%; Kd 2.29% pre-tax at D/V 56% -- replaces the sector table and its regime / research / insider overlays",
-    "WACC 9.96% = base 10.00% + credit overlay -4bps (rd_live 4.63% vs baseline 4.73% for A \u00d7 D/V 56.4% \u00d7 0.75) [fred:BAMLC0A3CA]"
+    "WACC 8.46% = base 8.50% + credit overlay -4bps (rd_live 4.63% vs baseline 4.73% for A \u00d7 D/V 56.4% \u00d7 0.75) [fred:BAMLC0A3CA]"
    ],
    "scenarios.base.forward_roic": 0.0362,
    "scenarios.base.growth_premium": 1.0,
@@ -5658,7 +5658,7 @@
     "UNVALUED ACQUISITION? Net debt rose 5.4bn (92% of revenue) since the 2025-12-31 year end. The debt is deducted, but anything it bought (an acquired pipeline, an in-process R&D write-off, a new business) is not in the statements the operating legs price: add it as a pipeline input or bridge item, or treat the debt as unexplained.",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 11.2% vs 7.0% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
     "WACC 5.42% (firm CAPM): Ke 9.97% = rf 2.29% + beta 1.74 (industry: Diversified, unlevered 0.84 relevered at D/E 129%; own beta unavailable or outside 0.4-2.5) x ERP 4.41%; Kd 2.29% pre-tax at D/V 56% -- replaces the sector table and its regime / research / insider overlays",
-    "WACC 9.96% = base 10.00% + credit overlay -4bps (rd_live 4.63% vs baseline 4.73% for A \u00d7 D/V 56.4% \u00d7 0.75) [fred:BAMLC0A3CA]"
+    "WACC 8.46% = base 8.50% + credit overlay -4bps (rd_live 4.63% vs baseline 4.73% for A \u00d7 D/V 56.4% \u00d7 0.75) [fred:BAMLC0A3CA]"
    ],
    "scenarios.bear.forward_roic": 0.0289,
    "scenarios.bear.growth_premium": 1.0,
@@ -5716,7 +5716,7 @@
     "UNVALUED ACQUISITION? Net debt rose 5.4bn (92% of revenue) since the 2025-12-31 year end. The debt is deducted, but anything it bought (an acquired pipeline, an in-process R&D write-off, a new business) is not in the statements the operating legs price: add it as a pipeline input or bridge item, or treat the debt as unexplained.",
     "Unlevered basis: DCF cash flow is owner-earnings FCF + after-tax interest (effective rate per year, bounded), margin 11.2% vs 7.0% on the after-interest FCF (5/5 yr); interest is no longer counted against both the cash flow and net debt",
     "WACC 5.42% (firm CAPM): Ke 9.97% = rf 2.29% + beta 1.74 (industry: Diversified, unlevered 0.84 relevered at D/E 129%; own beta unavailable or outside 0.4-2.5) x ERP 4.41%; Kd 2.29% pre-tax at D/V 56% -- replaces the sector table and its regime / research / insider overlays",
-    "WACC 9.96% = base 10.00% + credit overlay -4bps (rd_live 4.63% vs baseline 4.73% for A \u00d7 D/V 56.4% \u00d7 0.75) [fred:BAMLC0A3CA]"
+    "WACC 8.46% = base 8.50% + credit overlay -4bps (rd_live 4.63% vs baseline 4.73% for A \u00d7 D/V 56.4% \u00d7 0.75) [fred:BAMLC0A3CA]"
    ],
    "scenarios.bull.forward_roic": 0.0434,
    "scenarios.bull.growth_premium": 1.0,

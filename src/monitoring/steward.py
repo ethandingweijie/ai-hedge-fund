@@ -461,17 +461,20 @@ def _xmkt_needs_tc() -> bool:
 
 
 def _xmkt_missing_baskets() -> list[str]:
-    """Cross-market baskets defined in code that have no member rows in the store (a new basket, before any fetch)."""
+    """Cross-market baskets defined in code with a member that has no row in the store under that basket: a new
+    basket before any fetch, or (connector sweep 2026-12-04) a basket whose membership changed in code -- its new
+    members are otherwise unpriced until the weekly refresh, and a basket under its floor falls back silently."""
     from src.data import db
     from src.data import regional_comps as rc
     try:
         rc._ensure_table()
-        rows = db.query("SELECT DISTINCT key FROM regional_comps_members WHERE exchange = ? AND level = 'profile'",
+        rows = db.query("SELECT DISTINCT key, symbol FROM regional_comps_members WHERE exchange = ? AND level = 'profile'",
                         [rc.CROSS_MARKET_EXCHANGE]) or []
     except Exception:                                      # noqa: BLE001
         return []
-    have = {str(_row_get(r, "key", 0)) for r in rows}
-    return sorted(b for b, spec in rc.CROSS_MARKET_BASKETS.items() if (spec or {}).get("symbols") and b not in have)
+    have = {(str(_row_get(r, "key", 0)), str(_row_get(r, "symbol", 1)).upper()) for r in rows}
+    return sorted(b for b, spec in rc.CROSS_MARKET_BASKETS.items() if (spec or {}).get("symbols")
+                  and any((b, str(s).upper()) not in have for s in spec["symbols"]))
 
 
 def hygiene_comps(*, refresh_market=None, refresh_xmkt=None, age_fn=None, xmkt_age_fn=None,
