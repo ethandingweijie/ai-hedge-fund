@@ -302,7 +302,7 @@ function Matrix({ rows, isDesktop, onOpen }: { rows: CompareRow[]; isDesktop: bo
   const labelW = isDesktop ? 'w-[200px] min-w-[200px]' : 'w-[112px] min-w-[112px]';
   const colW = isDesktop ? 'min-w-[170px]' : 'min-w-[140px]';
   const cell = isDesktop ? 'px-3 py-2 text-[13px]' : 'px-2.5 py-2 text-[12.5px]';
-  const sticky = `sticky left-0 z-[1] bg-card ${labelW}`;
+  const sticky = `sticky left-0 z-[1] bg-background ${labelW}`; // bg-card is transparent under ui-flat; a sticky cell needs an opaque fill
   return (
     <div className="rounded-lg border border-border bg-card shadow-sm overflow-x-auto">
       <table className="w-full border-collapse text-left align-top">
