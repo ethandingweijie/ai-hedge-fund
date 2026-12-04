@@ -474,6 +474,9 @@ def test_gate_vocabulary_is_closed_and_has_eleven_members():
         # each of the three long-cycle eligibility rules with its reading and
         # threshold. `applied` is the verdict, so it is an expression, not a literal.
         # GATE_LONG_CYCLE_ELIGIBILITY removed 2026-09-27 with the Backlog-Gated Long Cycle profile
+        # 2026-12-04 (LOSSMAKER_VALUATION, default off): a pre-profit grower's DCF converges to a market-derived
+        # steady-state margin instead of the OE<=0 cascade; `applied` True when it fires.
+        "GATE_LOSSMAKER_PATH",
         "GATE_MARGIN_PEAK",
         "GATE_MARGIN_TURNAROUND",
         # Twenty-fifth (2026-10-04, self-learning loop 6): the OE<=0 cascade, live since

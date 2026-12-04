@@ -316,6 +316,16 @@ def data_limitations(data: dict, ticker: str) -> list[str]:
     if mu:
         names = ", ".join(_plain(str((m or {}).get("method") if isinstance(m, dict) else m)) for m in mu[:6])
         out.append(f"Valuation methods that could not be computed and carry no weight: {names}.")
+    # LOSSMAKER_VALUATION (default OFF; the keys are absent otherwise): a multiple of a loss is not applicable.
+    na = dcf_t.get("methods_not_applicable") or []
+    if na:
+        names = ", ".join(f"{_plain(str(r.get('method')))} ({r.get('denominator')} is not positive)"
+                          for r in na[:6] if isinstance(r, dict))
+        out.append(f"Valuation methods that do not apply to a loss-making company and carry no weight: {names}.")
+    _rw = ((dcf_t.get("lossmaker") or {}).get("runway") or {})
+    if _rw.get("applied"):
+        out.append(f"Cash runway is about {_rw.get('runway_months'):.0f} months at the latest cash burn; the valuation "
+                   f"assumes an equity raise that dilutes existing holders by about {float(_rw.get('dilution') or 0):.0%}.")
     # Owner, 2026-11-25 (CFA review item 5): a key input that fails its accounting identity is a stated limitation.
     for c in ((dcf_t.get("input_checks") or {}).get("checks") or []):
         if isinstance(c, dict) and c.get("status") == "fail":
