@@ -864,12 +864,12 @@
    "sotp": {
     "anchors": {
      "reported_currency": "CNY",
-     "revenue_latest_usd_bn": 112.0,
+     "revenue_latest_usd_bn": 112.79,
      "revenue_next_fy_period": "2026-12-31",
-     "revenue_next_fy_usd_bn": 122.85
+     "revenue_next_fy_usd_bn": 123.39
     },
     "basis": "estimate",
-    "built_at": "2026-09-26T06:01:33+00:00",
+    "built_at": "2026-12-04T04:27:07+00:00",
     "checks": [
      {
       "check": "guidance period",
@@ -880,13 +880,13 @@
       "check": "sotp / revenue",
       "detail": "1.09x (plausible 0.6x to 1.6x)",
       "ok": true,
-      "ratio": 1.0894
+      "ratio": 1.0869
      },
      {
       "check": "segment revenue vs group revenue",
-      "detail": "segments sum to 122.0bn USD vs FMP FY+1 consensus revenue 122.8bn (-0.7%; may not exceed by more than 5%)",
+      "detail": "segments sum to 122.6bn USD vs FMP FY+1 consensus revenue 123.4bn (-0.7%; may not exceed by more than 5%)",
       "ok": true,
-      "ratio": 0.9932
+      "ratio": 0.9935
      },
      {
       "check": "segment revenue periods",
@@ -895,12 +895,17 @@
      },
      {
       "check": "segments with a cited multiple range",
-      "detail": "4 usable; dropped none",
+      "detail": "3 usable; dropped none",
       "ok": true
      },
      {
       "check": "sources resolve to canonical URLs",
-      "detail": "6 of 6 grounding wrapper(s) resolved",
+      "detail": "5 of 5 grounding wrapper(s) resolved",
+      "ok": true
+     },
+     {
+      "check": "segments price in the engine",
+      "detail": "all 3 segment(s) price (EV/Rev, EV/Rev, EV/Rev)",
       "ok": true
      }
     ],
@@ -908,24 +913,33 @@
     "data": {
      "associates_investments": {
       "currency": "CNY",
-      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEtre-pWQ7ecl1Lzr1D2kHekePELH86ZpuQmgTRQf6Y3UYHDLxVqwI0zXOXCa7wmMkdItDkQ72lDwORQNoAN2gHaD0s-KZoKKU98KIH6m3kL00PHhOtwG2ukSTDTEQd_emY1Ry3OEe32_0BjJ0-ZfE15s7Dc7Pk4CHNovOs3SkgQZqQaA==",
-      "period": "2026-08-11",
-      "quote": "Listed investments (current value). 487,963. Unlisted investments (book value). 449,870. Total investment value. 937,833. Holdco discount. 30%. Valuation of strategic investments. 656,483.",
-      "scale": "mn",
-      "source_url": "https://hk-official.cmbi.info/upload/81b48cd1-59ee-4b05-9b1f-5226ba4daa3e.pdf",
-      "value": 937833.0
+      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEavccLN89umUxFx0tc4wT8lhgxF_7-C77GjvLkeOn7nl4m5CUOvzQ7lMaNz-r4wGR07mQziQX3ibxiTytZkVam77_uTxAwWxm8sfyGSVYYP_0cu8nJidp7Ax7Z9Mlo_m1ygjQgX2gi0Rgd1sKM-spa2B9dOGVDgvGuVQx6mErxdaPp4VVGKMFEi3CCDZex0e7g_OhFvd5cpTf-g3HeSalF7Knr_qs=",
+      "period": "2026-09-30",
+      "quote": "The carrying book value of our shareholdings in unlisted investee companies (excluding subsidiaries) was RMB397.2 billion as at 30 September 2026, compared with RMB387.9 billion as at 30 June 2026.",
+      "scale": "bn",
+      "source_url": "https://static.www.tencent.com/website-2026-upload/Tencent-Announces-2026-Third-Quarter-Results-1800-6d9a2a.pdf",
+      "value": 397.2
      },
      "fiscal_year": "FY2026E",
-     "holdco_basis": "CMB International applies a 30% holding company discount to the total fair value of Tencent's equity investments (current market value of listed investments and book value of unlisted investments).",
+     "holdco_basis": "CMB International applies a 30% holding company discount to the market value of Tencent's listed investments and the carrying value of its unlisted investments in its SOTP valuation framework to reflect liquidity haircuts and holding structure costs.",
      "holdco_discount_pct": 0.3,
+     "listed_investments_at_market": {
+      "currency": "CNY",
+      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEavccLN89umUxFx0tc4wT8lhgxF_7-C77GjvLkeOn7nl4m5CUOvzQ7lMaNz-r4wGR07mQziQX3ibxiTytZkVam77_uTxAwWxm8sfyGSVYYP_0cu8nJidp7Ax7Z9Mlo_m1ygjQgX2gi0Rgd1sKM-spa2B9dOGVDgvGuVQx6mErxdaPp4VVGKMFEi3CCDZex0e7g_OhFvd5cpTf-g3HeSalF7Knr_qs=",
+      "period": "2026-09-30",
+      "quote": "The fair value of our shareholdings2 in listed investee companies (excluding subsidiaries) was RMB505.4 billion as at 30 September 2026, compared with RMB487.2 billion as at 30 June 2026.",
+      "scale": "bn",
+      "source_url": "https://static.www.tencent.com/website-2026-upload/Tencent-Announces-2026-Third-Quarter-Results-1800-6d9a2a.pdf",
+      "value": 505.4
+     },
      "net_cash": {
       "currency": "CNY",
-      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHuOHQjznqTnzI8oKE6O6X-Gb_djtoh90NXSJABn3KoqjC4mR5Fltdt0k4krXltdW-KEdhFaTvrFJJ3vu9CujzwlNtWz4a89leqCAktgb8tczQg0VQp_E3D0nKwdRlkhjIaDCaXPLlVMaVzmYOJxTyIZZTs3O-XzqIkEaL33NW-cd-9Qw==",
-      "period": "2026-06-30",
-      "quote": "7) HK$5.1 for net cash. Figure 4: Tencent: SOTP valuation... Net cash. 39,839. 0.7. 5.1.",
-      "scale": "mn",
-      "source_url": "https://hk-official.cmbi.info/upload/81b48cd1-59ee-4b05-9b1f-5226ba4daa3e.pdf",
-      "value": 39839.0
+      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEUHyyG2RWkogwKXrd5DVPQqhMur9AT3gZMVGe2ZX__ChasPhHa4V-8bDDPRYaB2VBJ7hFkV9g7s-nGXqzMdWu6UyB491nWNFIjISWiEF9sVjk08bPDtSStXOX34epjDvBoXpcSeWZawvb89k3T-b787kf2pV2EYB7HtS8=",
+      "period": "2026-09-30",
+      "quote": "As at 30 September 2026, the Group had net debt of RMB13.7 billion, compared with net cash of RMB58.2 billion as at 30 June 2026",
+      "scale": "bn",
+      "source_url": "https://www.tencent.com/wp-content/uploads/2026/11/E700_3Qresults.pdf",
+      "value": -13.7
      },
      "segments": [
       {
@@ -933,43 +947,21 @@
        "ev_sales_high": null,
        "ev_sales_low": null,
        "ev_sales_source_url": null,
-       "multiple_basis": "CMB International applies a 22x to 24x forward P/E multiple (22x in August 2026 SOTP, 24x in May 2026 SOTP), at a premium to global gaming peers (17x average), driven by Tencent's domestic leadership and diversified evergreen game portfolio.",
-       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHB1NjkMRpUSfeXlsMJAhYidmxlviNN8F2FIrnjrd0aZ2BSu4nU8V0DLOgg2vOQfsm0i3vEQYVdbyMVQ5-0bQwGU02yOodQtriCIIJzBJLwYTumQ06qbscePqoCtnjqkb8MEk0ZgscXD5pl4d7EtRoDZKN-BsAC9edsHLO5lp9mSnNI",
-       "multiple_high": 24.0,
-       "multiple_low": 22.0,
-       "multiple_metric": "pe",
-       "multiple_source_url": "https://hk-official.cmbi.info/upload/81b48cd1-59ee-4b05-9b1f-5226ba4daa3e.pdf",
-       "name": "Online Games",
-       "revenue_fwd": {
-        "currency": "CNY",
-        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFS0XkqqMEy20Vx9l4czp6STDcKrzBofvAczYabhXpE0ydf05N62C-6jpym_yISIZOFVX72GOSEx0F355VgVCvK169SBBZ7MO17GkQyv-WmbLwlBwTkJQzcYt0__ZsFak81wUFuk5uxWmrSGgujRIe4ShnxsLsqVjRyPTZ3DB_R2R72bmmaQOY5DvP5-iOvHyfFu-BJjgu6",
-        "period": "FY2026E",
-        "quote": "Online games 264,093 261,919 -1% 266,613 -2%",
-        "scale": "mn",
-        "source_url": "https://www.scribd.com/document/1073391351/J-P-Morgan-Tencent-0700-HK-Funding-the-AI-Trough-260813",
-        "value": 266613.0
-       }
-      },
-      {
-       "ebit_margin": null,
-       "ev_sales_high": null,
-       "ev_sales_low": null,
-       "ev_sales_source_url": null,
-       "multiple_basis": "CMB International values unlisted social networks and digital content services (such as Tencent Video subscriptions and other membership services) using a 2.0x to 3.5x P/S range, with 3.5x reflecting a premium to peers (1.2x-1.4x) due to content and user traffic leadership.",
-       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHB1NjkMRpUSfeXlsMJAhYidmxlviNN8F2FIrnjrd0aZ2BSu4nU8V0DLOgg2vOQfsm0i3vEQYVdbyMVQ5-0bQwGU02yOodQtriCIIJzBJLwYTumQ06qbscePqoCtnjqkb8MEk0ZgscXD5pl4d7EtRoDZKN-BsAC9edsHLO5lp9mSnNI",
-       "multiple_high": 3.5,
-       "multiple_low": 2.0,
+       "multiple_basis": "Brokers value VAS components on SOTP using 3.5x EV/Sales (or P/S) for Social Network Services and subscription content (CMBIGM applies 3.5x P/S) and 4.0x to 5.5x EV/Sales for gaming operations benchmarked against global gaming peers.",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHKC-JVIPKONGPyjj01_Sh0AwAlmUwZTfVcGWcToHz8VX_Jh5lFJv7wQvJ2Z-sa1yjfU1u5OA2IGeeAucPDwOwbeeNmPRwzetgMGHIigYSX43ZfTw7Ddk7MC1wAAyRJNmkcPVi9P9dqHperUe2tXA9Xm2b7nz2G9USvJ_oH5iVia-Mr5A==",
+       "multiple_high": 5.5,
+       "multiple_low": 3.5,
        "multiple_metric": "ev_rev",
        "multiple_source_url": "https://hk-official.cmbi.info/upload/81b48cd1-59ee-4b05-9b1f-5226ba4daa3e.pdf",
-       "name": "Social Networks (SNS)",
+       "name": "Value-added Services (VAS)",
        "revenue_fwd": {
         "currency": "CNY",
-        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHNZl9eUxENyJcZ9M48ZMnbH8yTiXxrE0XOjJZvAAUY8mukHN95NsAdzzkiyE3B7WLxSSwW-FAgtWaVH33X--WL70_TUp1UvGjhjfksWylz-LKcPeYsyYldlgzNGdo0lrIxgElcgWUnYlG0lE1r0O1i3yIrhzsZ4wUMvseXp5cJN0ccuMO_boGavcM35X7GKw6_4552EIBPOQ==",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGvFCVm6VokweDKrEsP7fr5t5h1Jkr1DJbDdGjPo2GRvZGgUvoJ4KVJOGFpgILH6qQZKvAGeFidZ15zDuzhvnX7EDL-vWn40GY1xWVYT_Sb5fWvetweYyw9_B3V1X4l0nnY5PTP5I4uLN__b2cbXDv-sOa9h4FG7b15cUaVd1XOklLN4748KTha7AQDNQgy141EJm9KmxJ0mA==",
         "period": "FY2026E",
-        "quote": "SNS 130,665 129,051 -1% 130,493 -1%",
+        "quote": "Table 1: Tencent estimate changes summary. YE 31 Dec 2026E RMBm ... VAS ... Consensus 395,221",
         "scale": "mn",
         "source_url": "https://www.scribd.com/document/1073391351/J-P-Morgan-Tencent-0700-HK-Funding-the-AI-Trough-260813",
-        "value": 130493.0
+        "value": 395221.0
        }
       },
       {
@@ -977,18 +969,18 @@
        "ev_sales_high": null,
        "ev_sales_low": null,
        "ev_sales_source_url": null,
-       "multiple_basis": "CMB International applies a 20x to 22x forward P/E multiple (20x in August 2026 report, 22x in May 2026 report), priced at a premium to the 16x-19x industry average given resilient ad revenue growth supported by Weixin Video Accounts and Mini Programs.",
-       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHB1NjkMRpUSfeXlsMJAhYidmxlviNN8F2FIrnjrd0aZ2BSu4nU8V0DLOgg2vOQfsm0i3vEQYVdbyMVQ5-0bQwGU02yOodQtriCIIJzBJLwYTumQ06qbscePqoCtnjqkb8MEk0ZgscXD5pl4d7EtRoDZKN-BsAC9edsHLO5lp9mSnNI",
-       "multiple_high": 22.0,
-       "multiple_low": 20.0,
-       "multiple_metric": "pe",
-       "multiple_source_url": "https://hk-official.cmbi.info/upload/81b48cd1-59ee-4b05-9b1f-5226ba4daa3e.pdf",
+       "multiple_basis": "Tiger Securities SOTP derives an advertising enterprise value of RMB1.33tn on RMB175bn to RMB223bn forward revenue (~6.0x EV/Sales); China and global digital marketing peers trade in a 3.5x to 6.0x forward EV/Sales band.",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGKNoVtYhQFsEpvYiswn3iQouXiiG4SpgqON83QG12FWn6ZC3XnwrFhRTdiqRxauvIQWNR0GQnRHM5uoSZN6vrAA926S92KOaUuOAgqZGRT03D5tceIvXZs9pBMtAv0xY_fIID7KPlV9jlguMBipj9cy1c5RVNZ",
+       "multiple_high": 6.0,
+       "multiple_low": 3.5,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://www.tigerheadline.com/research/US_Tiger_TENCENT_3Q26.pdf",
        "name": "Marketing Services (Online Advertising)",
        "revenue_fwd": {
         "currency": "CNY",
-        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFS0XkqqMEy20Vx9l4czp6STDcKrzBofvAczYabhXpE0ydf05N62C-6jpym_yISIZOFVX72GOSEx0F355VgVCvK169SBBZ7MO17GkQyv-WmbLwlBwTkJQzcYt0__ZsFak81wUFuk5uxWmrSGgujRIe4ShnxsLsqVjRyPTZ3DB_R2R72bmmaQOY5DvP5-iOvHyfFu-BJjgu6",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGvFCVm6VokweDKrEsP7fr5t5h1Jkr1DJbDdGjPo2GRvZGgUvoJ4KVJOGFpgILH6qQZKvAGeFidZ15zDuzhvnX7EDL-vWn40GY1xWVYT_Sb5fWvetweYyw9_B3V1X4l0nnY5PTP5I4uLN__b2cbXDv-sOa9h4FG7b15cUaVd1XOklLN4748KTha7AQDNQgy141EJm9KmxJ0mA==",
         "period": "FY2026E",
-        "quote": "Advertising 171,372 175,129 2% 171,471 2%",
+        "quote": "Table 1: Tencent estimate changes summary. YE 31 Dec 2026E RMBm ... Advertising ... Consensus 171,471",
         "scale": "mn",
         "source_url": "https://www.scribd.com/document/1073391351/J-P-Morgan-Tencent-0700-HK-Funding-the-AI-Trough-260813",
         "value": 171471.0
@@ -999,18 +991,18 @@
        "ev_sales_high": null,
        "ev_sales_low": null,
        "ev_sales_source_url": null,
-       "multiple_basis": "CMB International applies a 4.0x to 4.5x P/S range across the segment (4.5x for FinTech at a premium to peer average 1.6x reflecting digital payment leadership; 4.5x for Cloud at a discount to peer average 5.7x reflecting IaaS revenue composition).",
-       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHB1NjkMRpUSfeXlsMJAhYidmxlviNN8F2FIrnjrd0aZ2BSu4nU8V0DLOgg2vOQfsm0i3vEQYVdbyMVQ5-0bQwGU02yOodQtriCIIJzBJLwYTumQ06qbscePqoCtnjqkb8MEk0ZgscXD5pl4d7EtRoDZKN-BsAC9edsHLO5lp9mSnNI",
+       "multiple_basis": "Tiger Securities applies 4.0x EV/sales to payments and 4.0x EV/sales to cloud in its Tencent SOTP. CMB International applies 4.0x to 4.5x forward P/S across its fintech and cloud valuation lines.",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGKNoVtYhQFsEpvYiswn3iQouXiiG4SpgqON83QG12FWn6ZC3XnwrFhRTdiqRxauvIQWNR0GQnRHM5uoSZN6vrAA926S92KOaUuOAgqZGRT03D5tceIvXZs9pBMtAv0xY_fIID7KPlV9jlguMBipj9cy1c5RVNZ",
        "multiple_high": 4.5,
        "multiple_low": 4.0,
        "multiple_metric": "ev_rev",
-       "multiple_source_url": "https://hk-official.cmbi.info/upload/81b48cd1-59ee-4b05-9b1f-5226ba4daa3e.pdf",
-       "name": "FinTech and Business Services",
+       "multiple_source_url": "https://www.tigerheadline.com/research/US_Tiger_TENCENT_3Q26.pdf",
+       "name": "FinTech and Business Services (FBS)",
        "revenue_fwd": {
         "currency": "CNY",
-        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGWNjzpFmoeReS-I9KmO-wz9cvp5EuH_yADGnhS-bdkUqE3enbxXDyVAuk5Q-LmDXOxPsWTeSg7yElYOOTE5xiJeTd62_Y_BrGmsCVcCfUj-BG6Q5lcr4BddRtK_0hPd-0VSmhdeD4gEJjOelcVp1q0ZEYfMSs1dqB2Mz9wv8mhQVa_hJHuBUtvvhl8lXcOGefYcei8LvO-bg==",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGvFCVm6VokweDKrEsP7fr5t5h1Jkr1DJbDdGjPo2GRvZGgUvoJ4KVJOGFpgILH6qQZKvAGeFidZ15zDuzhvnX7EDL-vWn40GY1xWVYT_Sb5fWvetweYyw9_B3V1X4l0nnY5PTP5I4uLN__b2cbXDv-sOa9h4FG7b15cUaVd1XOklLN4748KTha7AQDNQgy141EJm9KmxJ0mA==",
         "period": "FY2026E",
-        "quote": "Fintech and business services 242,812 247,901 2% 250,395 -1%",
+        "quote": "Table 1: Tencent estimate changes summary. YE 31 Dec 2026E RMBm ... Fintech and business services ... Consensus 250,395",
         "scale": "mn",
         "source_url": "https://www.scribd.com/document/1073391351/J-P-Morgan-Tencent-0700-HK-Funding-the-AI-Trough-260813",
         "value": 250395.0
@@ -1025,7 +1017,6 @@
       "currencies": [
        "CNY mn",
        "CNY mn",
-       "CNY mn",
        "CNY mn"
       ],
       "dropped_fields": [],
@@ -1033,57 +1024,49 @@
      },
      "segments": [
       {
-       "ev_rev_multiple": null,
-       "name": "Online Games",
-       "pe_multiple": 23.0,
-       "period_label": "FY2026E",
-       "rationale": "pe 22.0-24.0x: CMB International applies a 22x to 24x forward P/E multiple (22x in August 2026 SOTP, 24x in May 2026 SOTP), at a premium to global gaming peers (17x average), driven by Tencent's domestic leadership and diversified evergreen game portfolio.",
-       "revenue_fwd": 39720004740.0,
-       "source": "gemini_grounded"
-      },
-      {
-       "ev_rev_multiple": 2.75,
-       "name": "Social Networks (SNS)",
+       "ev_rev_multiple": 4.5,
+       "name": "Value-added Services (VAS)",
        "pe_multiple": null,
        "period_label": "FY2026E",
-       "rationale": "ev_rev 2.0-3.5x: CMB International values unlisted social networks and digital content services (such as Tencent Video subscriptions and other membership services) using a 2.0x to 3.5x P/S range, with 3.5x reflecting a premium to peers (1.2x-1.4x) due to content and user traffic leadership.",
-       "revenue_fwd": 19440847140.0,
+       "rationale": "ev_rev 3.5-5.5x: Brokers value VAS components on SOTP using 3.5x EV/Sales (or P/S) for Social Network Services and subscription content (CMBIGM applies 3.5x P/S) and 4.0x to 5.5x EV/Sales for gaming operations benchmarked against global gaming peers.",
+       "revenue_fwd": 59295006630.0,
        "source": "gemini_grounded"
       },
       {
-       "ev_rev_multiple": null,
+       "ev_rev_multiple": 4.75,
        "name": "Marketing Services (Online Advertising)",
-       "pe_multiple": 21.0,
+       "pe_multiple": null,
        "period_label": "FY2026E",
-       "rationale": "pe 20.0-22.0x: CMB International applies a 20x to 22x forward P/E multiple (20x in August 2026 report, 22x in May 2026 report), priced at a premium to the 16x-19x industry average given resilient ad revenue growth supported by Weixin Video Accounts and Mini Programs.",
-       "revenue_fwd": 25545749580.0,
+       "rationale": "ev_rev 3.5-6.0x: Tiger Securities SOTP derives an advertising enterprise value of RMB1.33tn on RMB175bn to RMB223bn forward revenue (~6.0x EV/Sales); China and global digital marketing peers trade in a 3.5x to 6.0x forward EV/Sales band.",
+       "revenue_fwd": 25725794130.0,
        "source": "gemini_grounded"
       },
       {
        "ev_rev_multiple": 4.25,
-       "name": "FinTech and Business Services",
+       "name": "FinTech and Business Services (FBS)",
        "pe_multiple": null,
        "period_label": "FY2026E",
-       "rationale": "ev_rev 4.0-4.5x: CMB International applies a 4.0x to 4.5x P/S range across the segment (4.5x for FinTech at a premium to peer average 1.6x reflecting digital payment leadership; 4.5x for Cloud at a discount to peer average 5.7x reflecting IaaS revenue composition).",
-       "revenue_fwd": 37303847100.0,
+       "rationale": "ev_rev 4.0-4.5x: Tiger Securities applies 4.0x EV/sales to payments and 4.0x EV/sales to cloud in its Tencent SOTP. CMB International applies 4.0x to 4.5x forward P/S across its fintech and cloud valuation lines.",
+       "revenue_fwd": 37566761850.0,
        "source": "gemini_grounded"
       }
      ]
     },
     "fmp_context_usd": {
      "company": "Tencent Holdings Limited",
-     "depreciation_and_amortization": 9836851440.0,
-     "market_cap": 501634622582.82,
-     "net_ppe": 26372096946.0,
-     "operating_cash_flow": 45148686960.0,
+     "depreciation_and_amortization": 9906180840.0,
+     "market_cap": 390251817668.7858,
+     "net_ppe": 26557965531.0,
+     "operating_cash_flow": 45466891560.0,
      "period": "2025-12-31",
-     "revenue": 111998098680.0
+     "revenue": 112787452980.0,
+     "shares": 9008371772.00059
     },
     "grounding_urls": [],
     "model": "gemini-3.8-flash",
     "ok": true,
-    "secs": 103.8,
-    "value_usd": 122010448560.0
+    "secs": 283.5,
+    "value_usd": 122587562610.0
    }
   },
   "00823.HK": {
@@ -2264,6 +2247,176 @@
    }
   },
   "01339.HK": {},
+  "01698.HK": {
+   "sotp": {
+    "anchors": {
+     "reported_currency": "CNY",
+     "revenue_latest_usd_bn": 4.81,
+     "revenue_next_fy_period": "2026-12-31",
+     "revenue_next_fy_usd_bn": 5.31
+    },
+    "basis": "estimate",
+    "built_at": "2026-12-04T04:15:07+00:00",
+    "checks": [
+     {
+      "check": "guidance period",
+      "detail": "guidance is for 2026; FMP's latest reported year is 2025",
+      "ok": true
+     },
+     {
+      "check": "sotp / revenue",
+      "detail": "1.03x (plausible 0.6x to 1.6x)",
+      "ok": true,
+      "ratio": 1.0265
+     },
+     {
+      "check": "segment revenue vs group revenue",
+      "detail": "segments sum to 4.9bn USD vs FMP FY+1 consensus revenue 5.3bn (-7.0%; may not exceed by more than 5%)",
+      "ok": true,
+      "ratio": 0.9298
+     },
+     {
+      "check": "segment revenue periods",
+      "detail": "FY2025A (fiscal_year FY2026E); latest reported year is 2025; not forward: FY2025A",
+      "ok": false
+     },
+     {
+      "check": "segments with a cited multiple range",
+      "detail": "2 usable; dropped none",
+      "ok": true
+     },
+     {
+      "check": "sources resolve to canonical URLs",
+      "detail": "no grounding wrappers",
+      "ok": true
+     },
+     {
+      "check": "segments price in the engine",
+      "detail": "all 2 segment(s) price (EV/Rev, EV/Rev)",
+      "ok": true
+     }
+    ],
+    "company": "Tencent Music Entertainment Group",
+    "data": {
+     "associates_investments": {
+      "currency": "CNY",
+      "period": "2026-09-30",
+      "quote": "Investments accounted for using equity method. 1,659. 2,759.",
+      "scale": "mn",
+      "source_url": "https://ir.tencentmusic.com/2026-11-17-Tencent-Music-Entertainment-Group-Announces-Third-Quarter-2026-Unaudited-Financial-Results",
+      "value": 2759.0
+     },
+     "fiscal_year": "FY2026E",
+     "holdco_basis": "Standard 10% holding company discount applied across broker SOTP methodologies in Chinese tech platforms to account for minority investment liquidity constraints, tax friction upon realization, and holding company structure.",
+     "holdco_discount_pct": 0.1,
+     "listed_investments_at_market": {
+      "currency": "CNY",
+      "period": "2026-09-30",
+      "quote": "Financial assets at fair value through other comprehensive income. 26,231. 18,608. [Reflects listed strategic minority equity stakes in Spotify, Universal Music Group, and SM Entertainment].",
+      "scale": "mn",
+      "source_url": "https://ir.tencentmusic.com/2026-11-17-Tencent-Music-Entertainment-Group-Announces-Third-Quarter-2026-Unaudited-Financial-Results",
+      "value": 18608.0
+     },
+     "net_cash": {
+      "currency": "CNY",
+      "period": "2026-09-30",
+      "quote": "cash, deposits and short term investments RMB 51.49bn ($7.68bn as filed)... net cash before equity investments RMB 29.73bn ($4.43bn) [derived as RMB51.49bn cash, term deposits and short-term investments less RMB5.855bn current borrowings, RMB5.878bn non-current borrowings, and RMB10.034bn notes payable].",
+      "scale": "bn",
+      "source_url": "https://ir.tencentmusic.com/2026-11-17-Tencent-Music-Entertainment-Group-Announces-Third-Quarter-2026-Unaudited-Financial-Results",
+      "value": 29.73
+     },
+     "segments": [
+      {
+       "ebit_margin": null,
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "Valued on EV/Sales (ev_rev) because TME operates as a single reportable operating segment under IFRS and does not disclose segment EBIT or operating profit. Peer comparisons benchmark online music streaming: NetEase Cloud Music trades around 3.0x EV/Sales, TME trades around 3.5x-4.0x EV/Sales, and Spotify trades around 4.7x-5.0x EV/Sales.",
+       "multiple_high": 4.5,
+       "multiple_low": 3.0,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://seekingalpha.com/article/4781489-tencent-music-the-ximalaya-acquisition-conundrum",
+       "name": "Online Music Services",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "period": "FY2025A",
+        "quote": "No standalone forward dollar estimate is explicitly broken out for the segment; full-year actual: 'Revenues from online music services delivered a strong year-over-year increase of 22.9% to RMB26.73 billion (US$3.82 billion) from RMB21.74 billion in 2024.' (Goldman Sachs projects FY2026E total revenue of RMB35,172 million, up 6.9%).",
+        "scale": "bn",
+        "source_url": "https://ir.tencentmusic.com/2026-03-17-Tencent-Music-Entertainment-Group-Announces-Fourth-Quarter-and-Full-Year-2025-Unaudited-Financial-Results",
+        "value": 26.73
+       }
+      },
+      {
+       "ebit_margin": null,
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "Valued on EV/Sales (ev_rev) because segment EBIT is not reported. Multiple range reflects a steep discount (0.5x to 1.0x EV/Sales) due to structural double-digit year-over-year revenue contraction from live-streaming compliance adjustments and user shifts toward core music streaming.",
+       "multiple_high": 1.0,
+       "multiple_low": 0.5,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://seekingalpha.com/article/4781489-tencent-music-the-ximalaya-acquisition-conundrum",
+       "name": "Social Entertainment Services and Others",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "period": "FY2025A",
+        "quote": "No standalone forward dollar estimate is explicitly broken out for the segment; full-year actual was approximately RMB6.17 billion (total revenue RMB32.90 billion less online music services RMB26.73 billion). In FY2026E, Goldman Sachs estimates: 'Social entertainment revenue continues to decline, falling 14.0% in 2026E.'",
+        "scale": "bn",
+        "source_url": "https://ir.tencentmusic.com/2026-03-17-Tencent-Music-Entertainment-Group-Announces-Fourth-Quarter-and-Full-Year-2025-Unaudited-Financial-Results",
+        "value": 6.17
+       }
+      }
+     ]
+    },
+    "engine_preview": {
+     "checks": {
+      "citation_coverage": 1.0,
+      "clamped": [],
+      "currencies": [
+       "CNY bn",
+       "CNY bn"
+      ],
+      "dropped_fields": [],
+      "dropped_segments": []
+     },
+     "segments": [
+      {
+       "ev_rev_multiple": 3.75,
+       "name": "Online Music Services",
+       "pe_multiple": null,
+       "period_label": "FY2025A",
+       "rationale": "ev_rev 3.0-4.5x: Valued on EV/Sales (ev_rev) because TME operates as a single reportable operating segment under IFRS and does not disclose segment EBIT or operating profit. Peer comparisons benchmark online music streaming: NetEase Cloud Music trades around 3.0x EV/Sales, TME trades around 3.5x-4.0",
+       "revenue_fwd": 4011103800.0,
+       "source": "gemini_grounded"
+      },
+      {
+       "ev_rev_multiple": 0.75,
+       "name": "Social Entertainment Services and Others",
+       "pe_multiple": null,
+       "period_label": "FY2025A",
+       "rationale": "ev_rev 0.5-1.0x: Valued on EV/Sales (ev_rev) because segment EBIT is not reported. Multiple range reflects a steep discount (0.5x to 1.0x EV/Sales) due to structural double-digit year-over-year revenue contraction from live-streaming compliance adjustments and user shifts toward core music streaming",
+       "revenue_fwd": 925870200.0,
+       "source": "gemini_grounded"
+      }
+     ]
+    },
+    "fmp_context_usd": {
+     "company": "Tencent Music Entertainment Group",
+     "depreciation_and_amortization": 206332500.0,
+     "market_cap": 14431391570.68,
+     "net_ppe": 223384868.22,
+     "operating_cash_flow": 1526665077.16212,
+     "period": "2025-12-31",
+     "revenue": 4809492027.6,
+     "shares": 2884266250.0
+    },
+    "grounding_urls": [],
+    "model": "gemini-3.8-flash",
+    "ok": false,
+    "secs": 231.5,
+    "value_usd": 4936974000.0
+   }
+  },
   "01801.HK": {
    "pipeline": {
     "anchors": {
@@ -3992,38 +4145,38 @@
    "sotp": {
     "anchors": {
      "reported_currency": "CNY",
-     "revenue_latest_usd_bn": 189.98,
+     "revenue_latest_usd_bn": 191.34,
      "revenue_next_fy_period": "2026-12-31",
-     "revenue_next_fy_usd_bn": 200.58
+     "revenue_next_fy_usd_bn": 204.65
     },
     "basis": "estimate",
-    "built_at": "2026-09-26T06:55:37+00:00",
+    "built_at": "2026-12-04T04:05:48+00:00",
     "checks": [
      {
       "check": "guidance period",
-      "detail": "guidance is for 2027; FMP's latest reported year is 2025",
+      "detail": "guidance is for 2026; FMP's latest reported year is 2025",
       "ok": true
      },
      {
       "check": "sotp / revenue",
-      "detail": "1.14x (plausible 0.6x to 1.6x)",
+      "detail": "1.05x (plausible 0.6x to 1.6x)",
       "ok": true,
-      "ratio": 1.1405
+      "ratio": 1.0537
      },
      {
       "check": "segment revenue vs group revenue",
-      "detail": "segments sum to 216.7bn USD vs FMP FY+1 consensus revenue 200.6bn (+8.0%; may not exceed by more than 5%)",
-      "ok": false,
-      "ratio": 1.0802
+      "detail": "segments sum to 201.6bn USD vs FMP FY+1 consensus revenue 204.7bn (-1.5%; may not exceed by more than 5%)",
+      "ok": true,
+      "ratio": 0.9852
      },
      {
       "check": "segment revenue periods",
-      "detail": "FY2025, FY2027F (fiscal_year FY2027F); latest reported year is 2025; not forward: FY2025",
+      "detail": "FY2025A, FY2026E (fiscal_year FY2026E); latest reported year is 2025; not forward: FY2025A",
       "ok": false
      },
      {
       "check": "segments with a cited multiple range",
-      "detail": "3 usable; dropped none",
+      "detail": "2 usable; dropped ['New Businesses']",
       "ok": true
      },
      {
@@ -4033,7 +4186,7 @@
      },
      {
       "check": "segments price in the engine",
-      "detail": "all 3 segment(s) price (P/E, EV/Rev, EV/Rev)",
+      "detail": "all 2 segment(s) price (P/E, P/E)",
       "ok": true
      }
     ],
@@ -4041,97 +4194,332 @@
     "data": {
      "associates_investments": {
       "currency": "CNY",
-      "period": "2026-06-30",
-      "quote": "Investment in equity investees, 51,978, 58,040",
+      "period": "2026-09-30",
+      "quote": "Investment in equity investees was RMB60,022 million (US$8,953 million) as of September 30, 2026, compared to RMB51,978 million as of December 31, 2025.",
       "scale": "mn",
-      "source_url": "https://www.globenewswire.com/news-release/2026/08/13/2929555/0/en/JD-com-Announces-Second-Quarter-and-Interim-2026-Results.html",
-      "value": 58040.0
+      "source_url": "https://www.globenewswire.com/news-release/2026/11/17/2982264/0/en/JD-com-Announces-Third-Quarter-2026-Results.html",
+      "value": 60022.0
      },
-     "fiscal_year": "FY2027F",
-     "holdco_basis": "UOB Kay Hian applies a 20% holding company discount to the gross asset value of subsidiaries and net cash ('To JD(20% discount)') to calculate the SOTP target price of HK$148.00.",
-     "holdco_discount_pct": 0.2,
+     "fiscal_year": "FY2026E",
+     "holdco_basis": "Standard 10-15% conglomerate holding-company discount applied by major brokers (Nomura, Goldman Sachs, DBS) to reflect JD's multi-entity holding structure, listed subsidiaries (JD Health, JD Logistics), capital allocation friction, and new venture drag.",
+     "holdco_discount_pct": 0.15,
+     "listed_investments_at_market": {
+      "currency": "CNY",
+      "period": "2026-09-30",
+      "quote": "Marketable securities and other investments was RMB37,110 million (US$5,535 million) as of September 30, 2026, compared to RMB51,840 million as of December 31, 2025.",
+      "scale": "mn",
+      "source_url": "https://www.globenewswire.com/news-release/2026/11/17/2982264/0/en/JD-com-Announces-Third-Quarter-2026-Results.html",
+      "value": 37110.0
+     },
      "net_cash": {
       "currency": "CNY",
-      "period": "FY2027F",
-      "quote": "Net cash. 101,656. 81,325. 34. 23%.",
+      "period": "2026-09-30",
+      "quote": "As of September 30, 2026, cash and cash equivalents (RMB82,637 million), restricted cash (RMB10,166 million) and short-term investments (RMB121,860 million) totaled RMB214,663 million, against total debt of RMB73,667 million (short-term debts RMB7,226 million, current unsecured senior notes RMB13,422 million, non-current unsecured senior notes RMB16,535 million, and long-term debts RMB36,484 million), yielding net cash of RMB140,996 million.",
       "scale": "mn",
-      "source_url": "https://research.uobkayhian.com",
-      "value": 101656.0
+      "source_url": "https://www.globenewswire.com/news-release/2026/11/17/2982264/0/en/JD-com-Announces-Third-Quarter-2026-Results.html",
+      "value": 140996.0
      },
      "segments": [
       {
        "ebit_margin": {
         "period": "FY2026E",
-        "quote": "JD Retail/JD Logistics/New Businesses operating margins came in at 4.6%/3.5%/-135.7%",
-        "source_url": "https://research.uobkayhian.com",
-        "value": 0.046
+        "quote": "Retail margin holds near record at around 4.8% blended, which is deliberately below the 5.6% Q1 peak, expanding to 5.5% by FY28 as the general merchandise mix and high-margin marketplace/marketing keep compounding.",
+        "source_url": "https://seekingalpha.com/article/4699566-jd-com-the-biggest-chinese-bargain",
+        "value": 0.048
        },
        "ev_sales_high": null,
        "ev_sales_low": null,
        "ev_sales_source_url": null,
-       "multiple_basis": "Core retail peers trade at 8x-13x forward earnings; UOB Kay Hian target price implies 12x 2026F PE while JD trades at 9x 2026F PE.",
-       "multiple_high": 13.0,
-       "multiple_low": 9.0,
+       "multiple_basis": "Core e-commerce retail peers (Alibaba Taobao-Tmall, PDD, Vipshop) and broker SOTP conventions (UOB Kay Hian: 12x 2026F P/E; DBS: 9x-12x forward P/E; Nomura: 5x EV/EBIT), reflecting dominant market position in electronics/appliances, expanding 3P marketplace take-rates, and low-single-digit growth.",
+       "multiple_high": 12.0,
+       "multiple_low": 8.0,
        "multiple_metric": "pe",
-       "multiple_source_url": "https://research.uobkayhian.com",
+       "multiple_source_url": "https://www.uobkayhian.com.hk",
        "name": "JD Retail",
        "revenue_fwd": {
         "currency": "CNY",
-        "period": "FY2027F",
-        "quote": "SOTP-Based Valuation. 2027F. Revenue. (Rmbm) ... JD Retail. 1,199,186.",
-        "scale": "mn",
-        "source_url": "https://research.uobkayhian.com",
-        "value": 1199186.0
+        "period": "FY2025A",
+        "quote": "No single full-year consensus figure is given in isolation; per Admiral Markets citing company filings: 'JD Retail alone generated about 86% of 2025 group revenue, RMB1,126.4bn out of RMB1,309.1bn, as shown in the full-year 2025 release', while DBS notes 'JD Retail anticipates mid-single-digit % growth in both revenue and profit, coupled with stable margins in 2026'.",
+        "scale": "bn",
+        "source_url": "https://admiralmarkets.com/analytics/traders-blog/jd-com-stock",
+        "value": 1126.4
        }
       },
       {
        "ebit_margin": {
-        "period": "FY2025",
-        "quote": "Operating margin: ... JD Logistics ... 2.4%",
-        "source_url": "https://www.globenewswire.com/news-release/2026/03/05/2919888/0/en/JD-com-Announces-Fourth-Quarter-and-Full-Year-2025-Results-and-Annual-Dividend.html",
-        "value": 0.024
+        "period": "FY2026E",
+        "quote": "JD Logistics operating margin achieved 2.8% for the nine months ended September 30, 2026 (expanding to 3.0% in Q3 2026 from 2.3% in Q3 2025 per SEC Form 6-K).",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1549802/000119312526464688/g53690dex991.htm",
+        "value": 0.028
        },
        "ev_sales_high": null,
-       "ev_sales_low": null,
-       "ev_sales_source_url": null,
-       "multiple_basis": "Valued at listed market capitalization of RMB 80,677m in UOB Kay Hian SOTP, implying ~0.35x-0.40x forward EV/Sales, in line with 3PL and contract logistics peers trading at 0.3x-0.6x EV/Sales.",
-       "multiple_high": 0.55,
-       "multiple_low": 0.35,
-       "multiple_metric": "ev_rev",
-       "multiple_source_url": "https://research.uobkayhian.com",
+       "ev_sales_low": 0.3,
+       "ev_sales_source_url": "https://news.futunn.com",
+       "multiple_basis": "Logistics peers (ZTO Express, SF Express, Kerry Logistics) and broker SOTP valuations (Nomura targets HK$18 based on 10x FY27F P/E; DBS/CICC cite 10x-15x forward P/E, or 0.3x-0.6x EV/Sales), reflecting integration of on-demand delivery services and increasing 3P customer mix.",
+       "multiple_high": 15.0,
+       "multiple_low": 10.0,
+       "multiple_metric": "pe",
+       "multiple_source_url": "https://news.futunn.com",
        "name": "JD Logistics",
        "revenue_fwd": {
         "currency": "CNY",
-        "period": "FY2025",
-        "quote": "No separate forward segment revenue estimate exists in broker SOTP tables which value the listed subsidiary at market cap; FY2025 actual net revenue was RMB 217,146 million: 'JD Logistics, 182,837, 217,146'",
+        "period": "FY2025A",
+        "quote": "No full-year FY2026E standalone figure is explicitly guided by the company; KrASIA reports: 'For the full year, JD Logistics revenue increased 18.8% to RMB 217.1 billion (USD 30.4 billion) while operating margin narrowed to 2.4% from 3.5%', with external customer revenue continuing double-digit expansion into 2026.",
+        "scale": "bn",
+        "source_url": "https://kr-asia.com/jd-com-beats-q4-revenue-estimates-but-new-businesses-deepen-losses",
+        "value": 217.1
+       }
+      },
+      {
+       "ebit_margin": null,
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "Segment is loss-making due to JD Food Delivery and international investments (CMBI forecasts full-year FY2026E new businesses operating loss of RMB 39.4bn); valued between 0.0x and 0.5x EV/Sales, reflecting cash burn in food delivery partially offset by positive asset value in JD Property.",
+       "multiple_high": 0.5,
+       "multiple_low": 0.0,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://www.cmbi.com.hk",
+       "name": "New Businesses",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "period": "FY2026E",
+        "quote": "Full-year revenue estimates are not separately guided following on-demand delivery reclassification to JD Logistics; latest run-rate shows 'New Businesses generated RMB 7.8 billion in revenue in Q3 2026, with operating losses narrowing 38.7% YoY to RMB 9.6 billion'.",
+        "scale": "bn",
+        "source_url": "https://www.globenewswire.com/news-release/2026/11/17/2982264/0/en/JD-com-Announces-Third-Quarter-2026-Results.html",
+        "value": 7.8
+       }
+      }
+     ]
+    },
+    "engine_preview": {
+     "checks": {
+      "citation_coverage": 1.0,
+      "clamped": [],
+      "currencies": [
+       "CNY bn",
+       "CNY bn",
+       "CNY bn"
+      ],
+      "dropped_fields": [],
+      "dropped_segments": [
+       "New Businesses"
+      ]
+     },
+     "segments": [
+      {
+       "ebit_margin": 0.048,
+       "ev_rev_multiple": null,
+       "name": "JD Retail",
+       "pe_multiple": 10.0,
+       "period_label": "FY2025A",
+       "rationale": "pe 8.0-12.0x: Core e-commerce retail peers (Alibaba Taobao-Tmall, PDD, Vipshop) and broker SOTP conventions (UOB Kay Hian: 12x 2026F P/E; DBS: 9x-12x forward P/E; Nomura: 5x EV/EBIT), reflecting dominant market position in electronics/appliances, expanding 3P marketplace take-rates, and low-single-d",
+       "revenue_fwd": 169038848000.0,
+       "source": "gemini_grounded"
+      },
+      {
+       "ebit_margin": 0.028,
+       "ev_rev_multiple": null,
+       "name": "JD Logistics",
+       "pe_multiple": 12.5,
+       "period_label": "FY2025A",
+       "rationale": "pe 10.0-15.0x: Logistics peers (ZTO Express, SF Express, Kerry Logistics) and broker SOTP valuations (Nomura targets HK$18 based on 10x FY27F P/E; DBS/CICC cite 10x-15x forward P/E, or 0.3x-0.6x EV/Sales), reflecting integration of on-demand delivery services and increasing 3P customer mix.",
+       "revenue_fwd": 32580197000.000004,
+       "source": "gemini_grounded"
+      }
+     ]
+    },
+    "fmp_context_usd": {
+     "company": "JD.com, Inc.",
+     "depreciation_and_amortization": 1462537350.0,
+     "market_cap": 30208342197.29415,
+     "net_ppe": 19361728909.05,
+     "operating_cash_flow": 2849599550.0,
+     "period": "2025-12-31",
+     "revenue": 191344424571.44998,
+     "shares": 2409875383.004073
+    },
+    "grounding_urls": [],
+    "model": "gemini-3.8-flash",
+    "ok": false,
+    "secs": 178.9,
+    "value_usd": 201619045000.0
+   }
+  },
+  "09626.HK": {
+   "sotp": {
+    "anchors": {
+     "reported_currency": "CNY",
+     "revenue_latest_usd_bn": 4.55,
+     "revenue_next_fy_period": "2026-12-31",
+     "revenue_next_fy_usd_bn": 4.9
+    },
+    "basis": "estimate",
+    "built_at": "2026-12-04T04:43:47+00:00",
+    "checks": [
+     {
+      "check": "guidance period",
+      "detail": "guidance is for 2026; FMP's latest reported year is 2025",
+      "ok": true
+     },
+     {
+      "check": "sotp / revenue",
+      "detail": "1.08x (plausible 0.6x to 1.6x)",
+      "ok": true,
+      "ratio": 1.0817
+     },
+     {
+      "check": "segment revenue vs group revenue",
+      "detail": "segments sum to 4.9bn USD vs FMP FY+1 consensus revenue 4.9bn (+0.5%; may not exceed by more than 5%)",
+      "ok": true,
+      "ratio": 1.005
+     },
+     {
+      "check": "segment revenue periods",
+      "detail": "FY2026E (fiscal_year FY2026E); all forward of the latest reported year",
+      "ok": true
+     },
+     {
+      "check": "segments with a cited multiple range",
+      "detail": "4 usable; dropped none",
+      "ok": true
+     },
+     {
+      "check": "sources resolve to canonical URLs",
+      "detail": "4 of 4 grounding wrapper(s) resolved",
+      "ok": true
+     },
+     {
+      "check": "segments price in the engine",
+      "detail": "all 4 segment(s) price (EV/Rev, P/E, P/E, EV/Rev)",
+      "ok": true
+     }
+    ],
+    "company": "Bilibili Inc.",
+    "data": {
+     "associates_investments": {
+      "currency": "CNY",
+      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEJH_WHuleTSSScyXh_ypC7FTmII7cm3uJfEhs6ul_-d51BbXbTAMqwKw_QlQhm_4FFSIVcKRp0HN2ZpuJgsEue6Pg0K9jqxa7FPr8nDr5qLnCXvrSZnYiihjO9a_YaMoTxOrek4nl--l6tQpdNGkUfGgsmci6TP287CEIWQXQfnXe9q17bhPrqhwvtSep7WVHrTE2ac6Ly5N1k_0ZYvw6rtyRi8OZhBmio",
+      "period": "2026-09-30",
+      "quote": "Long-term investments, net, 4,761,653, 4,657,537.",
+      "scale": "thousands",
+      "source_url": "https://www.morningstar.com/news/globe-newswire/9884041/bilibili-inc-announces-third-quarter-2026-financial-results",
+      "value": 4657537.0
+     },
+     "fiscal_year": "FY2026E",
+     "holdco_basis": "Standard 10% holding-company discount applied in Chinese internet conglomerate SOTP valuations to reflect corporate overhead, structural capital complexity, and cross-subsidies across video, gaming, and commerce units.",
+     "holdco_discount_pct": 0.1,
+     "listed_investments_at_market": null,
+     "net_cash": {
+      "currency": "CNY",
+      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFWXCxRff19dhWnBfqoqEOE_2VBKmryp4oUo6u-gvZAjX5bOj6wLKVAGdyvwZ-QMr9LXxT54fNgtVVHhPGL78PG1BWAdoyQA56Vt4gin95Qd8gJMINJ6u_F0w1xYd_YuF-NSWg=",
+      "period": "2026-09-30",
+      "quote": "The latest net cash was RMB 11.6 billion, accounting for 37% of the market value.",
+      "scale": "bn",
+      "source_url": "https://www.webull.com/news/15988601932456960",
+      "value": 11.6
+     },
+     "segments": [
+      {
+       "ebit_margin": null,
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "Broker SOTP convention valuing the live streaming and premium membership VAS business at 1.0x to 1.7x forward EV/Sales (P/S), benchmarked against peer video and live-streaming platforms with a regulatory discount.",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFNaBQumSr54rR2Av0TBkolG8hP123XOgb_fafPzWq3HaR_1WUoY9lBWWe2Ahy8svx-WEnQOVmj48QpvmZweYbCFaydopfDZrT3qVME1Pdr95G0K5vIKx9X48L3zjPmu96B2isf4ZeFab1wwxMGqtd9siRsBj9AMTLnj5cNuCM4pujKOA==",
+       "multiple_high": 1.7,
+       "multiple_low": 1.0,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://hk-official.cmbi.info/upload/9f259cf1-6e23-4cfa-a14a-84f222f8530c.pdf",
+       "name": "Value-added services (VAS)",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGwnVJuq3i37RHoeqAhZFvmA7kIXGP0L2PhcGAeIJq4MHx_oxH4mLM1VHk3su1yQ1nc_8NGZWCfkstq71in5anpmdY6v-Tn_que8tFl5JqOFuG_VvwqLTFaXmqpXIfoJFlhDlEbUwQmIcQRGcVXWGg4tDY0JGVGXWwzNuYoJonbc99Q",
+        "period": "FY2026E",
+        "quote": "Figure 4: Bili: SOTP Valuation. (RMBmn). 2026E revenue Net margin (%) Target PS (x) Target PE (x). Target valuation. As of total valuation. VAS (Live streaming + Membership). 12,551. 1.0. 12,551. 14.5%.",
         "scale": "mn",
-        "source_url": "https://www.globenewswire.com/news-release/2026/03/05/2919888/0/en/JD-com-Announces-Fourth-Quarter-and-Full-Year-2025-Results-and-Annual-Dividend.html",
-        "value": 217146.0
+        "source_url": "https://hk-official.cmbi.info/upload/f5e16a0c-850a-4e1f-880f-267873f9b7b5.pdf",
+        "value": 12551.0
        }
       },
       {
        "ebit_margin": {
-        "period": "FY2025",
-        "quote": "Operating margin: ... New Businesses ... (94.6)%",
-        "source_url": "https://www.globenewswire.com/news-release/2026/03/05/2919888/0/en/JD-com-Announces-Fourth-Quarter-and-Full-Year-2025-Results-and-Annual-Dividend.html",
-        "value": -0.946
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGwnVJuq3i37RHoeqAhZFvmA7kIXGP0L2PhcGAeIJq4MHx_oxH4mLM1VHk3su1yQ1nc_8NGZWCfkstq71in5anpmdY6v-Tn_que8tFl5JqOFuG_VvwqLTFaXmqpXIfoJFlhDlEbUwQmIcQRGcVXWGg4tDY0JGVGXWwzNuYoJonbc99Q",
+        "period": "FY2026E",
+        "quote": "Advertising. 12,424. 20%. 21. 52,183. 60.3%.",
+        "source_url": "https://hk-official.cmbi.info/upload/f5e16a0c-850a-4e1f-880f-267873f9b7b5.pdf",
+        "value": 0.2
        },
+       "ev_sales_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFNaBQumSr54rR2Av0TBkolG8hP123XOgb_fafPzWq3HaR_1WUoY9lBWWe2Ahy8svx-WEnQOVmj48QpvmZweYbCFaydopfDZrT3qVME1Pdr95G0K5vIKx9X48L3zjPmu96B2isf4ZeFab1wwxMGqtd9siRsBj9AMTLnj5cNuCM4pujKOA==",
+       "ev_sales_high": 4.2,
+       "ev_sales_low": 2.55,
+       "ev_sales_source_url": "https://hk-official.cmbi.info/upload/9f259cf1-6e23-4cfa-a14a-84f222f8530c.pdf",
+       "multiple_basis": "Broker SOTP target P/E multiple of 17x to 21x forward segment earnings, reflecting superior advertising revenue growth driven by AI-powered ad targeting and multi-screen monetization.",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFNaBQumSr54rR2Av0TBkolG8hP123XOgb_fafPzWq3HaR_1WUoY9lBWWe2Ahy8svx-WEnQOVmj48QpvmZweYbCFaydopfDZrT3qVME1Pdr95G0K5vIKx9X48L3zjPmu96B2isf4ZeFab1wwxMGqtd9siRsBj9AMTLnj5cNuCM4pujKOA==",
+       "multiple_high": 21.0,
+       "multiple_low": 17.0,
+       "multiple_metric": "pe",
+       "multiple_source_url": "https://hk-official.cmbi.info/upload/9f259cf1-6e23-4cfa-a14a-84f222f8530c.pdf",
+       "name": "Advertising",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGwnVJuq3i37RHoeqAhZFvmA7kIXGP0L2PhcGAeIJq4MHx_oxH4mLM1VHk3su1yQ1nc_8NGZWCfkstq71in5anpmdY6v-Tn_que8tFl5JqOFuG_VvwqLTFaXmqpXIfoJFlhDlEbUwQmIcQRGcVXWGg4tDY0JGVGXWwzNuYoJonbc99Q",
+        "period": "FY2026E",
+        "quote": "Advertising. 12,424. 20%. 21. 52,183. 60.3%.",
+        "scale": "mn",
+        "source_url": "https://hk-official.cmbi.info/upload/f5e16a0c-850a-4e1f-880f-267873f9b7b5.pdf",
+        "value": 12424.0
+       }
+      },
+      {
+       "ebit_margin": {
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGwnVJuq3i37RHoeqAhZFvmA7kIXGP0L2PhcGAeIJq4MHx_oxH4mLM1VHk3su1yQ1nc_8NGZWCfkstq71in5anpmdY6v-Tn_que8tFl5JqOFuG_VvwqLTFaXmqpXIfoJFlhDlEbUwQmIcQRGcVXWGg4tDY0JGVGXWwzNuYoJonbc99Q",
+        "period": "FY2026E",
+        "quote": "Mobile games. 5,878. 20%. 18. 21,160. 24.5%.",
+        "source_url": "https://hk-official.cmbi.info/upload/f5e16a0c-850a-4e1f-880f-267873f9b7b5.pdf",
+        "value": 0.2
+       },
+       "ev_sales_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFNaBQumSr54rR2Av0TBkolG8hP123XOgb_fafPzWq3HaR_1WUoY9lBWWe2Ahy8svx-WEnQOVmj48QpvmZweYbCFaydopfDZrT3qVME1Pdr95G0K5vIKx9X48L3zjPmu96B2isf4ZeFab1wwxMGqtd9siRsBj9AMTLnj5cNuCM4pujKOA==",
+       "ev_sales_high": 3.6,
+       "ev_sales_low": 2.25,
+       "ev_sales_source_url": "https://hk-official.cmbi.info/upload/9f259cf1-6e23-4cfa-a14a-84f222f8530c.pdf",
+       "multiple_basis": "Broker SOTP target P/E multiple of 15x to 18x forward earnings, reflecting steady monetization of flagship title SanMou and legacy titles with a discount to industry leaders given reliance on licensed titles.",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFNaBQumSr54rR2Av0TBkolG8hP123XOgb_fafPzWq3HaR_1WUoY9lBWWe2Ahy8svx-WEnQOVmj48QpvmZweYbCFaydopfDZrT3qVME1Pdr95G0K5vIKx9X48L3zjPmu96B2isf4ZeFab1wwxMGqtd9siRsBj9AMTLnj5cNuCM4pujKOA==",
+       "multiple_high": 18.0,
+       "multiple_low": 15.0,
+       "multiple_metric": "pe",
+       "multiple_source_url": "https://hk-official.cmbi.info/upload/9f259cf1-6e23-4cfa-a14a-84f222f8530c.pdf",
+       "name": "Mobile games",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGwnVJuq3i37RHoeqAhZFvmA7kIXGP0L2PhcGAeIJq4MHx_oxH4mLM1VHk3su1yQ1nc_8NGZWCfkstq71in5anpmdY6v-Tn_que8tFl5JqOFuG_VvwqLTFaXmqpXIfoJFlhDlEbUwQmIcQRGcVXWGg4tDY0JGVGXWwzNuYoJonbc99Q",
+        "period": "FY2026E",
+        "quote": "Mobile games. 5,878. 20%. 18. 21,160. 24.5%.",
+        "scale": "mn",
+        "source_url": "https://hk-official.cmbi.info/upload/f5e16a0c-850a-4e1f-880f-267873f9b7b5.pdf",
+        "value": 5878.0
+       }
+      },
+      {
+       "ebit_margin": null,
        "ev_sales_high": null,
        "ev_sales_low": null,
        "ev_sales_source_url": null,
-       "multiple_basis": "UOB Kay Hian SOTP values New Business and others at 1.0x EV/Sales (RMB 38,054m revenue pegged to 1x multiple) reflecting early-stage food delivery and European overseas retail initiatives.",
-       "multiple_high": 1.0,
-       "multiple_low": 0.5,
+       "multiple_basis": "Broker SOTP target multiple of 0.3x to 0.5x forward EV/Sales (P/S), in line with average valuation multiples for comparable Chinese e-commerce merchandise platforms.",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFNaBQumSr54rR2Av0TBkolG8hP123XOgb_fafPzWq3HaR_1WUoY9lBWWe2Ahy8svx-WEnQOVmj48QpvmZweYbCFaydopfDZrT3qVME1Pdr95G0K5vIKx9X48L3zjPmu96B2isf4ZeFab1wwxMGqtd9siRsBj9AMTLnj5cNuCM4pujKOA==",
+       "multiple_high": 0.5,
+       "multiple_low": 0.3,
        "multiple_metric": "ev_rev",
-       "multiple_source_url": "https://research.uobkayhian.com",
-       "name": "New Businesses",
+       "multiple_source_url": "https://hk-official.cmbi.info/upload/9f259cf1-6e23-4cfa-a14a-84f222f8530c.pdf",
+       "name": "IP derivatives and others",
        "revenue_fwd": {
         "currency": "CNY",
-        "period": "FY2027F",
-        "quote": "New Business and others. 38,054. 1. 38,054.",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGwnVJuq3i37RHoeqAhZFvmA7kIXGP0L2PhcGAeIJq4MHx_oxH4mLM1VHk3su1yQ1nc_8NGZWCfkstq71in5anpmdY6v-Tn_que8tFl5JqOFuG_VvwqLTFaXmqpXIfoJFlhDlEbUwQmIcQRGcVXWGg4tDY0JGVGXWwzNuYoJonbc99Q",
+        "period": "FY2026E",
+        "quote": "IP derivatives and others. 1,973. 0.3. 592. 0.7%.",
         "scale": "mn",
-        "source_url": "https://research.uobkayhian.com",
-        "value": 38054.0
+        "source_url": "https://hk-official.cmbi.info/upload/f5e16a0c-850a-4e1f-880f-267873f9b7b5.pdf",
+        "value": 1973.0
        }
       }
      ]
@@ -4143,6 +4531,7 @@
       "currencies": [
        "CNY mn",
        "CNY mn",
+       "CNY mn",
        "CNY mn"
       ],
       "dropped_fields": [],
@@ -4150,51 +4539,62 @@
      },
      "segments": [
       {
-       "ebit_margin": 0.046,
+       "ev_rev_multiple": 1.35,
+       "name": "Value-added services (VAS)",
+       "pe_multiple": null,
+       "period_label": "FY2026E",
+       "rationale": "ev_rev 1.0-1.7x: Broker SOTP convention valuing the live streaming and premium membership VAS business at 1.0x to 1.7x forward EV/Sales (P/S), benchmarked against peer video and live-streaming platforms with a regulatory discount.",
+       "revenue_fwd": 1882901019.9999998,
+       "source": "gemini_grounded"
+      },
+      {
+       "ebit_margin": 0.2,
+       "ev_rev_fallback_multiple": 3.375,
        "ev_rev_multiple": null,
-       "name": "JD Retail",
-       "pe_multiple": 11.0,
-       "period_label": "FY2027F",
-       "rationale": "pe 9.0-13.0x: Core retail peers trade at 8x-13x forward earnings; UOB Kay Hian target price implies 12x 2026F PE while JD trades at 9x 2026F PE.",
-       "revenue_fwd": 178654730280.0,
+       "name": "Advertising",
+       "pe_multiple": 19.0,
+       "period_label": "FY2026E",
+       "rationale": "pe 17.0-21.0x: Broker SOTP target P/E multiple of 17x to 21x forward segment earnings, reflecting superior advertising revenue growth driven by AI-powered ad targeting and multi-screen monetization.",
+       "revenue_fwd": 1863848479.9999998,
        "source": "gemini_grounded"
       },
       {
-       "ebit_margin": 0.024,
-       "ev_rev_multiple": 0.45,
-       "name": "JD Logistics",
-       "pe_multiple": null,
-       "period_label": "FY2025",
-       "rationale": "ev_rev 0.35-0.55x: Valued at listed market capitalization of RMB 80,677m in UOB Kay Hian SOTP, implying ~0.35x-0.40x forward EV/Sales, in line with 3PL and contract logistics peers trading at 0.3x-0.6x EV/Sales.",
-       "revenue_fwd": 32350411080.0,
+       "ebit_margin": 0.2,
+       "ev_rev_fallback_multiple": 2.925,
+       "ev_rev_multiple": null,
+       "name": "Mobile games",
+       "pe_multiple": 16.5,
+       "period_label": "FY2026E",
+       "rationale": "pe 15.0-18.0x: Broker SOTP target P/E multiple of 15x to 18x forward earnings, reflecting steady monetization of flagship title SanMou and legacy titles with a discount to industry leaders given reliance on licensed titles.",
+       "revenue_fwd": 881817559.9999999,
        "source": "gemini_grounded"
       },
       {
-       "ebit_margin": -0.946,
-       "ev_rev_multiple": 0.75,
-       "name": "New Businesses",
+       "ev_rev_multiple": 0.4,
+       "name": "IP derivatives and others",
        "pe_multiple": null,
-       "period_label": "FY2027F",
-       "rationale": "ev_rev 0.5-1.0x: UOB Kay Hian SOTP values New Business and others at 1.0x EV/Sales (RMB 38,054m revenue pegged to 1x multiple) reflecting early-stage food delivery and European overseas retail initiatives.",
-       "revenue_fwd": 5669284920.0,
+       "period_label": "FY2026E",
+       "rationale": "ev_rev 0.3-0.5x: Broker SOTP target multiple of 0.3x to 0.5x forward EV/Sales (P/S), in line with average valuation multiples for comparable Chinese e-commerce merchandise platforms.",
+       "revenue_fwd": 295989460.0,
        "source": "gemini_grounded"
       }
      ]
     },
     "fmp_context_usd": {
-     "company": "JD.com, Inc.",
-     "depreciation_and_amortization": 1452108060.0,
-     "market_cap": 36117078411.1875,
-     "net_ppe": 19223661265.38,
-     "operating_cash_flow": 2829279180.0,
+     "company": "Bilibili Inc.",
+     "depreciation_and_amortization": 328168299.94,
+     "market_cap": 4727765872.2405,
+     "net_ppe": 104324208.03999999,
+     "operating_cash_flow": 1072209142.1599998,
      "period": "2025-12-31",
-     "revenue": 189979955832.42
+     "revenue": 4552771855.32,
+     "shares": 399751147.00485694
     },
     "grounding_urls": [],
     "model": "gemini-3.8-flash",
-    "ok": false,
-    "secs": 107.0,
-    "value_usd": 216674426280.0
+    "ok": true,
+    "secs": 233.3,
+    "value_usd": 4924556519.999999
    }
   },
   "09688.HK": {
@@ -4777,6 +5177,208 @@
     "ok": true,
     "secs": null,
     "value_usd": 3027000000.0
+   }
+  },
+  "09888.HK": {
+   "sotp": {
+    "anchors": {
+     "reported_currency": "CNY",
+     "revenue_latest_usd_bn": 19.37,
+     "revenue_next_fy_period": "2026-12-31",
+     "revenue_next_fy_usd_bn": 19.12
+    },
+    "basis": "estimate",
+    "built_at": "2026-12-04T04:34:42+00:00",
+    "checks": [
+     {
+      "check": "guidance period",
+      "detail": "guidance is for 2026; FMP's latest reported year is 2025",
+      "ok": true
+     },
+     {
+      "check": "sotp / revenue",
+      "detail": "0.93x (plausible 0.6x to 1.6x)",
+      "ok": true,
+      "ratio": 0.9269
+     },
+     {
+      "check": "segment revenue vs group revenue",
+      "detail": "segments sum to 18.0bn USD vs FMP FY+1 consensus revenue 19.1bn (-6.1%; may not exceed by more than 5%)",
+      "ok": true,
+      "ratio": 0.9388
+     },
+     {
+      "check": "segment revenue periods",
+      "detail": "FY2026E (fiscal_year FY2026E); all forward of the latest reported year",
+      "ok": true
+     },
+     {
+      "check": "segments with a cited multiple range",
+      "detail": "3 usable; dropped none",
+      "ok": true
+     },
+     {
+      "check": "sources resolve to canonical URLs",
+      "detail": "2 of 2 grounding wrapper(s) resolved",
+      "ok": true
+     },
+     {
+      "check": "segments price in the engine",
+      "detail": "all 3 segment(s) price (EV/Rev, EV/Rev, EV/Rev)",
+      "ok": true
+     }
+    ],
+    "company": "Baidu, Inc.",
+    "data": {
+     "associates_investments": {
+      "currency": "CNY",
+      "period": "2026-06-30",
+      "quote": "Equity method investments. 19,988. 19,849.",
+      "scale": "mn",
+      "source_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0916/2026091600293.pdf",
+      "value": 19849.0
+     },
+     "fiscal_year": "FY2026E",
+     "holdco_basis": "DBS SOTP lifts conglomerate holding discount to 25% (previously 20%) to account for ad-related cash flow drag and reduced shareholder return flexibility; broker holding-company discounts for Baidu range from 15% to 30%",
+     "holdco_discount_pct": 0.25,
+     "listed_investments_at_market": {
+      "currency": "CNY",
+      "period": "2026-06-30",
+      "quote": "Equity investments at fair value with readily determinable fair value. 10,774. 7,747.",
+      "scale": "mn",
+      "source_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0916/2026091600293.pdf",
+      "value": 7747.0
+     },
+     "net_cash": {
+      "currency": "CNY",
+      "period": "2026-09-30",
+      "quote": "Management reported approximately RMB 133 billion in net cash and RMB 43 billion in long-term investments at quarter-end.",
+      "scale": "bn",
+      "source_url": "https://www.alphasense.com/blog/earnings/baidu-bidu-q3-2026/",
+      "value": 133.0
+     },
+     "segments": [
+      {
+       "ebit_margin": null,
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "Valued at 0.4x to 1.0x forward sales reflecting structural search transition headwinds and advertising drag; BOCOM International applies 1.0x 2026 P/S to traditional advertising, while other broker SOTP frameworks apply 0.4x to Legacy/Ads or 0.0x terminal standalone value in conservative scenarios",
+       "multiple_high": 1.0,
+       "multiple_low": 0.4,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://www.scribd.com/document/1060464502/Kuaishou-and-TME-Growth-Outlook-2025",
+       "name": "Baidu Core - Online Marketing Services",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "period": "FY2026E",
+        "quote": "Baidu Core 2025E 2026E 2027E Search Revenue (RMB millions) Old 67,939 70,524 75,089 YoY growth -7% 4% 6% New 63,488 62,995 67,106",
+        "scale": "mn",
+        "source_url": "https://www.scribd.com/document/1060464502/Kuaishou-and-TME-Growth-Outlook-2025",
+        "value": 62995.0
+       }
+      },
+      {
+       "ebit_margin": null,
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "Freedom24 forward EV/Sales peer range: Bear multiple of 1.17x (Kingsoft Cloud), Base peer median of 3.02x, and Bull multiple of 4.34x (Nebius GPU pure play); DBS and CMBIGM apply 4.6x to 5.0x forward P/S",
+       "multiple_high": 4.34,
+       "multiple_low": 1.17,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://freedom24.com/en-cy/ideas/investment-analysis-of-baidu-inc",
+       "name": "Baidu Core - AI Cloud Infrastructure",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "period": "FY2026E",
+        "quote": "Our model assumes AI Cloud Infra revenue grows 60% in 2026E to RMB31.7bn, then 55%, 39% and 28% in 2027E‑29E, reaching RMB87.4bn in 2029E.",
+        "scale": "bn",
+        "source_url": "https://freedom24.com/en-cy/ideas/investment-analysis-of-baidu-inc",
+        "value": 31.7
+       }
+      },
+      {
+       "ebit_margin": null,
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "Online video streaming peers trade between 0.5x and 1.0x forward sales; UOB Kay Hian SOTP applies 1.0x multiple to iQIYI",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFeA52bp7O7IH8bve6EFiGQ_xCvOaE96lr-c4lyaOHUu3OYkPoXpivSDNuDO_w0Q5CvaVSKoTVxCuV-HrAP5reUFSp4cMuThqA0yTz4_kRZ9TbsAFcZhbM_ra_wP_yp0bePvD6KxsEw_nSDE-0pG6KF3FgEPABHdOz3kQk6UzHYC-jSEuRPWSJJX6atQqcbDtNukqJ3bVBtyPEqkHLA4tT-H4_KQDLZLtYHbs7ZZFMqCNcrzJ15fgucqfVPUIFIyEwjHUznbg==",
+       "multiple_high": 1.0,
+       "multiple_low": 0.5,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://uobkh.com.hk/strapi-uploads/China_Economic_Activity_China_Property_Baidu_Inc_KE_Holdings_New_World_Development_17112026_a8a2dd6efa.pdf",
+       "name": "iQIYI",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEL1PDcSi9jDcdy4ngcJrgTCAebOmGDS_xtRgn0YpmZzdOCqyd5JyATdb7KHypfLJWO3CrmKN6qe_vlELRvf0h97KPi5Ww4YEiieLIVsJF9CxG5qkdS5ZBPZPrPwLjG3Sj_KQ1xvCFK1DNWor2vr8FbgCikLPOD8J6gN0RaP4aeHy0FHBqFS1j74Q9lX_IHwlc0VOE76qThOm5klI_SmFKmk7UoJAy8",
+        "period": "FY2026E",
+        "quote": "2026E Revenue: RMB 24.951 billion.",
+        "scale": "bn",
+        "source_url": "https://www.futunn.com/403",
+        "value": 24.951
+       }
+      }
+     ]
+    },
+    "engine_preview": {
+     "checks": {
+      "citation_coverage": 1.0,
+      "clamped": [],
+      "currencies": [
+       "CNY mn",
+       "CNY bn",
+       "CNY bn"
+      ],
+      "dropped_fields": [],
+      "dropped_segments": []
+     },
+     "segments": [
+      {
+       "ev_rev_multiple": 0.7,
+       "name": "Baidu Core - Online Marketing Services",
+       "pe_multiple": null,
+       "period_label": "FY2026E",
+       "rationale": "ev_rev 0.4-1.0x: Valued at 0.4x to 1.0x forward sales reflecting structural search transition headwinds and advertising drag; BOCOM International applies 1.0x 2026 P/S to traditional advertising, while other broker SOTP frameworks apply 0.4x to Legacy/Ads or 0.0x terminal standalone value in conserv",
+       "revenue_fwd": 9451139850.0,
+       "source": "gemini_grounded"
+      },
+      {
+       "ev_rev_multiple": 2.755,
+       "name": "Baidu Core - AI Cloud Infrastructure",
+       "pe_multiple": null,
+       "period_label": "FY2026E",
+       "rationale": "ev_rev 1.17-4.34x: Freedom24 forward EV/Sales peer range: Bear multiple of 1.17x (Kingsoft Cloud), Base peer median of 3.02x, and Bull multiple of 4.34x (Nebius GPU pure play); DBS and CMBIGM apply 4.6x to 5.0x forward P/S",
+       "revenue_fwd": 4755951000.0,
+       "source": "gemini_grounded"
+      },
+      {
+       "ev_rev_multiple": 0.75,
+       "name": "iQIYI",
+       "pe_multiple": null,
+       "period_label": "FY2026E",
+       "rationale": "ev_rev 0.5-1.0x: Online video streaming peers trade between 0.5x and 1.0x forward sales; UOB Kay Hian SOTP applies 1.0x multiple to iQIYI",
+       "revenue_fwd": 3743398530.0,
+       "source": "gemini_grounded"
+      }
+     ]
+    },
+    "fmp_context_usd": {
+     "company": "Baidu, Inc.",
+     "depreciation_and_amortization": 3203290530.0,
+     "market_cap": 21875734915.501953,
+     "net_ppe": 5236936227.809999,
+     "operating_cash_flow": -440341050.59999996,
+     "period": "2025-12-31",
+     "revenue": 19365722370.0,
+     "shares": 2720202801.0
+    },
+    "grounding_urls": [],
+    "model": "gemini-3.8-flash",
+    "ok": true,
+    "secs": 222.2,
+    "value_usd": 17950489380.0
    }
   },
   "09926.HK": {
@@ -5423,6 +6025,254 @@
     "ok": true,
     "secs": 63.1,
     "value_usd": 167407500000.0
+   }
+  },
+  "09999.HK": {
+   "sotp": {
+    "anchors": {
+     "reported_currency": "CNY",
+     "revenue_latest_usd_bn": 16.9,
+     "revenue_next_fy_period": "2026-12-31",
+     "revenue_next_fy_usd_bn": 17.58
+    },
+    "basis": "estimate",
+    "built_at": "2026-12-04T04:11:11+00:00",
+    "checks": [
+     {
+      "check": "guidance period",
+      "detail": "guidance is for 2026; FMP's latest reported year is 2025",
+      "ok": true
+     },
+     {
+      "check": "sotp / revenue",
+      "detail": "1.07x (plausible 0.6x to 1.6x)",
+      "ok": true,
+      "ratio": 1.07
+     },
+     {
+      "check": "segment revenue vs group revenue",
+      "detail": "segments sum to 18.1bn USD vs FMP FY+1 consensus revenue 17.6bn (+2.9%; may not exceed by more than 5%)",
+      "ok": true,
+      "ratio": 1.0288
+     },
+     {
+      "check": "segment revenue periods",
+      "detail": "FY2026E (fiscal_year FY2026E); all forward of the latest reported year",
+      "ok": true
+     },
+     {
+      "check": "segments with a cited multiple range",
+      "detail": "4 usable; dropped none",
+      "ok": true
+     },
+     {
+      "check": "sources resolve to canonical URLs",
+      "detail": "3 of 3 grounding wrapper(s) resolved",
+      "ok": true
+     },
+     {
+      "check": "segments price in the engine",
+      "detail": "all 4 segment(s) price (P/E, EV/Rev, EV/Rev, EV/Rev)",
+      "ok": true
+     }
+    ],
+    "company": "NetEase, Inc.",
+    "data": {
+     "associates_investments": {
+      "currency": "CNY",
+      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG7D4QvjUrmQxoiewjCuHzG12W9LllzS3AaWm6esJVQ6pauRUSgqT-V8xZi8cWpHiAy1KzPVCtfKpqyJrLPsteDKo3vh8oDmXf9Orj5knUk3XqPXxug7QbDrPYn1cbTkpgsvjCjJD_jCXA-2EeAVaEei43LE45wNBulRpb85eGpeIZSGuYIg5j_O04TCX2JOqYYRLAVymnytFOf_p4YELA418HJXfu37KpYI34mfX2vccNR4ivH11PKU76rNEKs3pzz9MO2RRRc",
+      "period": "2026-06-30",
+      "quote": "Investments in equity method investees: 6,850,454 [in thousands RMB as of June 30, 2026]",
+      "scale": "thousands",
+      "source_url": "https://docs.publicnow.com/viewDoc.aspx?filename=45262%5CEXT%5C9C351118B456AF5F05DD02A1A7A09A92788BFE32_2363B4ED423FC301966EAF52B35C939F47B84EEA.PDF",
+      "value": 6850454.0
+     },
+     "fiscal_year": "FY2026E",
+     "holdco_basis": "Broker sum-of-the-parts frameworks (e.g., CMB International, UOB Kay Hian) apply a 0% holding company discount to NetEase at the corporate level as it operates primarily as an integrated operating company where core gaming operations and treasury are centrally held, though some brokers apply a 20-30% minority/holding discount specifically to listed subsidiaries Youdao and Cloud Music.",
+     "holdco_discount_pct": 0.0,
+     "listed_investments_at_market": {
+      "currency": "CNY",
+      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG7D4QvjUrmQxoiewjCuHzG12W9LllzS3AaWm6esJVQ6pauRUSgqT-V8xZi8cWpHiAy1KzPVCtfKpqyJrLPsteDKo3vh8oDmXf9Orj5knUk3XqPXxug7QbDrPYn1cbTkpgsvjCjJD_jCXA-2EeAVaEei43LE45wNBulRpb85eGpeIZSGuYIg5j_O04TCX2JOqYYRLAVymnytFOf_p4YELA418HJXfu37KpYI34mfX2vccNR4ivH11PKU76rNEKs3pzz9MO2RRRc",
+      "period": "2026-06-30",
+      "quote": "Equity investments with readily determinable fair values: 6,875,808 [in thousands RMB as of June 30, 2026]",
+      "scale": "thousands",
+      "source_url": "https://docs.publicnow.com/viewDoc.aspx?filename=45262%5CEXT%5C9C351118B456AF5F05DD02A1A7A09A92788BFE32_2363B4ED423FC301966EAF52B35C939F47B84EEA.PDF",
+      "value": 6875808.0
+     },
+     "net_cash": {
+      "currency": "CNY",
+      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFp_Z7_pYSK3zvCp9oxqHFa0tSBLwuY7EXGVDBT-ya_h0YoyLst7r_z7EYUJ7m5L6wV-2MOq8HAz_Z7z6PfNrHQa6c9HgiSftUpKO9Xh1GG0Yt8HTxjni7956g4FnDJg4HzH_1YvkAFODQ087lBhXLuIs07VQ28gQ3rfYHsmqDcGTutIdyBQS5HG-Hx48VQKWA_gGTKfiQ25CiKMG-tX3QK87VmUCav6D9LGLit97Y=",
+      "period": "2026-09-30",
+      "quote": "As of September 30, 2026, the Company's net cash (total cash and cash equivalents, current and non-current time deposits and restricted cash, as well as short-term investments balance, minus loans) totaled RMB175.2 billion (US$26.1 billion)",
+      "scale": "bn",
+      "source_url": "https://www.prnewswire.com/news-releases/netease-announces-third-quarter-2026-unaudited-financial-results-302945011.html",
+      "value": 175.2
+     },
+     "segments": [
+      {
+       "ebit_margin": {
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYp3Ha09O6dXHNWPJ6g51ySli9oG_CWeu4zOQZQwlZ20VFssgq7Z17Pr6nX7wil27zw7MPapxBsDGCXqDvIP3gNi0Ca760OLX7A_2Ni5PsX7aX3eW2TVw_bbBwHgsJf1QMb5LHqbGK9M0tciB6IyBl8W2QFmug1Evpt0wty61DbSph-Q==",
+        "period": "FY2026E",
+        "quote": "Online games. EV/EBIT. 15.0. 99,445. 39,778.",
+        "source_url": "https://hk-official.cmbi.info/upload/c4bac8b6-47ca-484b-a077-8171baea14e5.pdf",
+        "value": 0.4
+       },
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "CMBIGM applies 15.0x EV/EBIT (at a premium to the 14x industry average reflecting NetEase's strong game pipeline); Nomura values online games at 17x forward earnings; DBS and UOB Kay Hian apply 15x-22x P/E.",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYp3Ha09O6dXHNWPJ6g51ySli9oG_CWeu4zOQZQwlZ20VFssgq7Z17Pr6nX7wil27zw7MPapxBsDGCXqDvIP3gNi0Ca760OLX7A_2Ni5PsX7aX3eW2TVw_bbBwHgsJf1QMb5LHqbGK9M0tciB6IyBl8W2QFmug1Evpt0wty61DbSph-Q==",
+       "multiple_high": 20.0,
+       "multiple_low": 14.0,
+       "multiple_metric": "pe",
+       "multiple_source_url": "https://hk-official.cmbi.info/upload/c4bac8b6-47ca-484b-a077-8171baea14e5.pdf",
+       "name": "Online Games (Games and Related VAS)",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYp3Ha09O6dXHNWPJ6g51ySli9oG_CWeu4zOQZQwlZ20VFssgq7Z17Pr6nX7wil27zw7MPapxBsDGCXqDvIP3gNi0Ca760OLX7A_2Ni5PsX7aX3eW2TVw_bbBwHgsJf1QMb5LHqbGK9M0tciB6IyBl8W2QFmug1Evpt0wty61DbSph-Q==",
+        "period": "FY2026E",
+        "quote": "Online games. EV/EBIT. 15.0. 99,445. 39,778.",
+        "scale": "mn",
+        "source_url": "https://hk-official.cmbi.info/upload/c4bac8b6-47ca-484b-a077-8171baea14e5.pdf",
+        "value": 99445.0
+       }
+      },
+      {
+       "ebit_margin": null,
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "CMBIGM applies 0.7x 2026E EV/revenue on par with industry peers (ranging up to 1.2x-1.5x EV/revenue in previous broker research notes).",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYp3Ha09O6dXHNWPJ6g51ySli9oG_CWeu4zOQZQwlZ20VFssgq7Z17Pr6nX7wil27zw7MPapxBsDGCXqDvIP3gNi0Ca760OLX7A_2Ni5PsX7aX3eW2TVw_bbBwHgsJf1QMb5LHqbGK9M0tciB6IyBl8W2QFmug1Evpt0wty61DbSph-Q==",
+       "multiple_high": 1.5,
+       "multiple_low": 0.7,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://hk-official.cmbi.info/upload/c4bac8b6-47ca-484b-a077-8171baea14e5.pdf",
+       "name": "Youdao",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYp3Ha09O6dXHNWPJ6g51ySli9oG_CWeu4zOQZQwlZ20VFssgq7Z17Pr6nX7wil27zw7MPapxBsDGCXqDvIP3gNi0Ca760OLX7A_2Ni5PsX7aX3eW2TVw_bbBwHgsJf1QMb5LHqbGK9M0tciB6IyBl8W2QFmug1Evpt0wty61DbSph-Q==",
+        "period": "FY2026E",
+        "quote": "Youdao. EV/revenue. 0.7. 6,204. 4,343.",
+        "scale": "mn",
+        "source_url": "https://hk-official.cmbi.info/upload/c4bac8b6-47ca-484b-a077-8171baea14e5.pdf",
+        "value": 6204.0
+       }
+      },
+      {
+       "ebit_margin": null,
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "CMBIGM values Cloud Music at 1.9x 2026E EV/revenue on par with industry average; UOB Kay Hian applies 3.0x EV/revenue reflecting improving subscriber growth and gross margins.",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYp3Ha09O6dXHNWPJ6g51ySli9oG_CWeu4zOQZQwlZ20VFssgq7Z17Pr6nX7wil27zw7MPapxBsDGCXqDvIP3gNi0Ca760OLX7A_2Ni5PsX7aX3eW2TVw_bbBwHgsJf1QMb5LHqbGK9M0tciB6IyBl8W2QFmug1Evpt0wty61DbSph-Q==",
+       "multiple_high": 3.0,
+       "multiple_low": 1.9,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://hk-official.cmbi.info/upload/c4bac8b6-47ca-484b-a077-8171baea14e5.pdf",
+       "name": "Cloud Music",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYp3Ha09O6dXHNWPJ6g51ySli9oG_CWeu4zOQZQwlZ20VFssgq7Z17Pr6nX7wil27zw7MPapxBsDGCXqDvIP3gNi0Ca760OLX7A_2Ni5PsX7aX3eW2TVw_bbBwHgsJf1QMb5LHqbGK9M0tciB6IyBl8W2QFmug1Evpt0wty61DbSph-Q==",
+        "period": "FY2026E",
+        "quote": "Cloud Music. EV/revenue. 1.9. 8,303. 15,775.",
+        "scale": "mn",
+        "source_url": "https://hk-official.cmbi.info/upload/c4bac8b6-47ca-484b-a077-8171baea14e5.pdf",
+        "value": 8303.0
+       }
+      },
+      {
+       "ebit_margin": null,
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "CMBIGM uses 0.4x to 0.8x 2026E EV/revenue on par with industry peers; DBS applies 1.0x P/S reflecting mature e-commerce and portal operations.",
+       "multiple_grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYp3Ha09O6dXHNWPJ6g51ySli9oG_CWeu4zOQZQwlZ20VFssgq7Z17Pr6nX7wil27zw7MPapxBsDGCXqDvIP3gNi0Ca760OLX7A_2Ni5PsX7aX3eW2TVw_bbBwHgsJf1QMb5LHqbGK9M0tciB6IyBl8W2QFmug1Evpt0wty61DbSph-Q==",
+       "multiple_high": 1.1,
+       "multiple_low": 0.4,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "https://hk-official.cmbi.info/upload/c4bac8b6-47ca-484b-a077-8171baea14e5.pdf",
+       "name": "Innovative Businesses and Others",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYp3Ha09O6dXHNWPJ6g51ySli9oG_CWeu4zOQZQwlZ20VFssgq7Z17Pr6nX7wil27zw7MPapxBsDGCXqDvIP3gNi0Ca760OLX7A_2Ni5PsX7aX3eW2TVw_bbBwHgsJf1QMb5LHqbGK9M0tciB6IyBl8W2QFmug1Evpt0wty61DbSph-Q==",
+        "period": "FY2026E",
+        "quote": "Innovative businesses EV/revenue. 0.8. 6,570. 5,256.",
+        "scale": "mn",
+        "source_url": "https://hk-official.cmbi.info/upload/c4bac8b6-47ca-484b-a077-8171baea14e5.pdf",
+        "value": 6570.0
+       }
+      }
+     ]
+    },
+    "engine_preview": {
+     "checks": {
+      "citation_coverage": 1.0,
+      "clamped": [],
+      "currencies": [
+       "CNY mn",
+       "CNY mn",
+       "CNY mn",
+       "CNY mn"
+      ],
+      "dropped_fields": [],
+      "dropped_segments": []
+     },
+     "segments": [
+      {
+       "ebit_margin": 0.4,
+       "ev_rev_multiple": null,
+       "name": "Online Games (Games and Related VAS)",
+       "pe_multiple": 17.0,
+       "period_label": "FY2026E",
+       "rationale": "pe 14.0-20.0x: CMBIGM applies 15.0x EV/EBIT (at a premium to the 14x industry average reflecting NetEase's strong game pipeline); Nomura values online games at 17x forward earnings; DBS and UOB Kay Hian apply 15x-22x P/E.",
+       "revenue_fwd": 14922716700.0,
+       "source": "gemini_grounded"
+      },
+      {
+       "ev_rev_multiple": 1.1,
+       "name": "Youdao",
+       "pe_multiple": null,
+       "period_label": "FY2026E",
+       "rationale": "ev_rev 0.7-1.5x: CMBIGM applies 0.7x 2026E EV/revenue on par with industry peers (ranging up to 1.2x-1.5x EV/revenue in previous broker research notes).",
+       "revenue_fwd": 930972240.0,
+       "source": "gemini_grounded"
+      },
+      {
+       "ev_rev_multiple": 2.45,
+       "name": "Cloud Music",
+       "pe_multiple": null,
+       "period_label": "FY2026E",
+       "rationale": "ev_rev 1.9-3.0x: CMBIGM values Cloud Music at 1.9x 2026E EV/revenue on par with industry average; UOB Kay Hian applies 3.0x EV/revenue reflecting improving subscriber growth and gross margins.",
+       "revenue_fwd": 1245948180.0,
+       "source": "gemini_grounded"
+      },
+      {
+       "ev_rev_multiple": 0.75,
+       "name": "Innovative Businesses and Others",
+       "pe_multiple": null,
+       "period_label": "FY2026E",
+       "rationale": "ev_rev 0.4-1.1x: CMBIGM uses 0.4x to 0.8x 2026E EV/revenue on par with industry peers; DBS applies 1.0x P/S reflecting mature e-commerce and portal operations.",
+       "revenue_fwd": 985894200.0,
+       "source": "gemini_grounded"
+      }
+     ]
+    },
+    "fmp_context_usd": {
+     "company": "NetEase, Inc.",
+     "depreciation_and_amortization": 337271369.89000005,
+     "market_cap": 66737498867.05201,
+     "net_ppe": 1264929825.24,
+     "operating_cash_flow": 7417449561.860001,
+     "period": "2025-12-31",
+     "revenue": 16901754856.490002,
+     "shares": 3193746400.0
+    },
+    "grounding_urls": [],
+    "model": "gemini-3.8-flash",
+    "ok": true,
+    "secs": 97.3,
+    "value_usd": 18085531320.0
    }
   },
   "5WH.SI": {},
@@ -12397,19 +13247,12 @@
    "sotp": {
     "anchors": {
      "reported_currency": "CNY",
-     "revenue_latest_usd_bn": 64.32,
+     "revenue_latest_usd_bn": 64.79,
      "revenue_next_fy_period": "2026-12-31",
-     "revenue_next_fy_usd_bn": 69.49
+     "revenue_next_fy_usd_bn": 67.95
     },
     "basis": "estimate",
-    "built_at": "2026-09-24T02:55:43+00:00",
-    "canonical_urls": {
-     "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF06bJPAgluogQ2vjnPsPGEPyzQt-ErCq3EAnyUL6jDwDwWQsYhwwCv6oFLrQCRjRXGmsgKHD53Yi0r0XpuO8L4mb9qcv3ioQIqfnGv4NfyOHQD-Zv4VeLqF2NGRm2cYilBu3NkWqa2eFAq0PERYp4Q2QJoQ6sPcUdwYvcLHPLBof_-lkqpKsLrgIN5FFSPNdGco9IV4vGFIEP_OPzPcSDOhgy1PbJbM_PfbPxt0DU1": "https://reportify-1252068037.cos.ap-beijing.myqcloud.com/media/production/s_ab6effb9_ab6effb940f7b2d9cec324fcc62311f0.pdf",
-     "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFCJErS60gJpaKOcLpAmX2DipMXgRfJzcivkbdu0kubZ-OBqpMEIOhxHt-yW9GG-eHNT4GJOmvggSxGWvXq8MaDMk1Pvpp5iNBKx_rkGLT2poOMqmszgF7aOR7PjdInGTcTDU0tPHLdtX1RH7fqATZLGq4c1gb_0qd11y-GUJInsrtYCjri8PAwtew_kVNP8gcQ-jTDW5768buvr_b5kJBjVoUv": "https://www.futunn.com/403",
-     "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHA7S4rTqSRrinP9D3qzNpi1CxiVPLqRne4NZsLJr_btSADcie2KtwJd7lv7YZK4wck8s_uaHTVCJHed5v21Ksz5XEfSkgqxa9w2NadOLSzfRsgq7eA6FyUh3AChbFyH7BF-Jx5Tcdz6mFC5XFwbOeyOygJDoDZi4MfTD6bpAH70he8_OpvrziSQP67SzZsn5CsiIsv0xYFgOexWQpdUpDxJgdLu3ciTFmAwaOop_SYub_irocUgpGevbQeVBGOMw==": "https://www.futunn.com/403",
-     "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHDX2wDB-IzH25dJFFooW6aAkLHtQVzTgX6zFkJYCHJ7iJY01eWsAGQxtv2iGpE6BkmbxpBOYEtwQUMf18NlqkyzrknNbqcW4pG8jIA142dObSATr2uAOG9QeuMG6UmQKNBd19jjcsjAJSGADBMdaCZ9NA7vbZP2j2TI35TloYLEuxT6uZpMDIX3II25AG7hlHqFVuyhk5V3cHXohBdROVZ92loJv7sOq5QJcTobZwA9GAM4cjRjEQfc2A=": "https://investor.pddholdings.com/news-releases/news-release-details/pdd-holdings-announces-fourth-quarter-2025-and-fiscal-year-2025/",
-     "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHVFjNAJmh5evttTCU9KM_1Rz4-PcijSYzuIUQMI2mmPH4R-SIZrOI_BGkr-t0c2feycz1caB0PnqUoRGh_vKA0ZXiSz2Lros1Jg8qyt9IiL9TrW2vlug7xBCkgkZ1pL41_1z4D2w4qz_D1vConQEUnIFDPoRRswGNiJ1RCbx4427WQBw==": "https://hk-official.cmbi.info/upload/b287c13c-d2ee-4442-a439-76241a94f274.pdf"
-    },
+    "built_at": "2026-12-04T04:47:35+00:00",
     "checks": [
      {
       "check": "guidance period",
@@ -12418,24 +13261,34 @@
      },
      {
       "check": "sotp / revenue",
-      "detail": "1.11x (plausible 0.6x to 1.6x)",
+      "detail": "1.16x (plausible 0.6x to 1.6x)",
       "ok": true,
-      "ratio": 1.1104
+      "ratio": 1.1637
      },
      {
       "check": "segment revenue vs group revenue",
-      "detail": "segments sum to 71.4bn USD vs FMP FY+1 consensus revenue 69.5bn (+2.8%; may not exceed by more than 5%)",
-      "ok": true,
-      "ratio": 1.0278
+      "detail": "segments sum to 75.4bn USD vs FMP FY+1 consensus revenue 68.0bn (+11.0%; may not exceed by more than 5%)",
+      "ok": false,
+      "ratio": 1.1095
      },
      {
       "check": "segment revenue periods",
-      "detail": "FY2025, FY2026E (fiscal_year FY2026E); latest reported year is 2025; not forward: FY2025",
-      "ok": false
+      "detail": "FY2026E (fiscal_year FY2026E); all forward of the latest reported year",
+      "ok": true
      },
      {
       "check": "segments with a cited multiple range",
-      "detail": "2 usable; dropped none",
+      "detail": "3 usable; dropped none",
+      "ok": true
+     },
+     {
+      "check": "sources resolve to canonical URLs",
+      "detail": "no grounding wrappers",
+      "ok": true
+     },
+     {
+      "check": "segments price in the engine",
+      "detail": "all 3 segment(s) price (P/E, EV/Rev, EV/Rev)",
       "ok": true
      }
     ],
@@ -12443,55 +13296,81 @@
     "data": {
      "associates_investments": null,
      "fiscal_year": "FY2026E",
-     "holdco_basis": "Goldman Sachs explicitly applies a 10% holding-company discount in its SOTP valuation for PDD Holdings to reflect multi-business holding structure, corporate overhead, and cross-border regulatory overhang.",
-     "holdco_discount_pct": 0.1,
+     "holdco_basis": "CMB International applies no holding company discount (0%) in its SOTP target price framework, summing segment valuations and net cash directly at full value; earlier broker reports applied up to a 30% discount solely to net cash.",
+     "holdco_discount_pct": 0.0,
+     "listed_investments_at_market": null,
      "net_cash": {
       "currency": "CNY",
-      "period": "2026-06-30",
-      "quote": "As of June 30, 2026, cash, cash equivalents, and short-term investments totaled RMB 456.4 billion (USD 67.3 billion), compared with RMB 422.3 billion as of December 31, 2025.",
+      "period": "2026-09-30",
+      "quote": "Cash, cash equivalents and short-term investments were RMB455.4 billion (US$67.9 billion) as of September 30, 2026, compared with RMB422.3 billion as of December 31, 2025.",
       "scale": "bn",
-      "source_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHA7S4rTqSRrinP9D3qzNpi1CxiVPLqRne4NZsLJr_btSADcie2KtwJd7lv7YZK4wck8s_uaHTVCJHed5v21Ksz5XEfSkgqxa9w2NadOLSzfRsgq7eA6FyUh3AChbFyH7BF-Jx5Tcdz6mFC5XFwbOeyOygJDoDZi4MfTD6bpAH70he8_OpvrziSQP67SzZsn5CsiIsv0xYFgOexWQpdUpDxJgdLu3ciTFmAwaOop_SYub_irocUgpGevbQeVBGOMw==",
-      "value": 456.4
+      "source_url": "https://investor.pddholdings.com",
+      "value": 455.4
      },
      "segments": [
+      {
+       "ebit_margin": {
+        "period": "FY2026E",
+        "quote": "with 2026E main app OP raised by 1% to RMB116.3bn [over segment revenue of RMB288,620mn yielding 40.3% operating margin]",
+        "source_url": "http://www.cmbi.com.hk",
+        "value": 0.403
+       },
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "CMB International applies an unchanged 10x 2026E P/E (with OP of RMB116.3bn and 20% tax rate); core e-commerce peers Alibaba and JD trade at 7x-9x forward P/E, while UOB Kay Hian cites up to 12x P/E on the core domestic business.",
+       "multiple_high": 12.0,
+       "multiple_low": 8.0,
+       "multiple_metric": "pe",
+       "multiple_source_url": "http://www.cmbi.com.hk",
+       "name": "PDD Main App (Core Domestic Marketplace)",
+       "revenue_fwd": {
+        "currency": "CNY",
+        "period": "FY2026E",
+        "quote": "1. PDD main app. 288,620 116,314. 93,051. 10.0. 930,512. 135,841. 92.2. 60.6%. 10x 2026E PE; tax rate @20%.",
+        "scale": "mn",
+        "source_url": "http://www.cmbi.com.hk",
+        "value": 288620.0
+       }
+      },
       {
        "ebit_margin": null,
        "ev_sales_high": null,
        "ev_sales_low": null,
        "ev_sales_source_url": null,
-       "multiple_basis": "Goldman Sachs and broker consensus value the domestic core platform at 9.0x to 13.0x forward P/E (e.g., 9x 2026E P/E in August 2026 research, 12x in 2025 research, and CMBI at 13x), benchmarking against domestic e-commerce peers Alibaba and JD.com amid domestic competition and merchant support investments.",
-       "multiple_high": 13.0,
-       "multiple_low": 9.0,
-       "multiple_metric": "pe",
-       "multiple_source_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFCJErS60gJpaKOcLpAmX2DipMXgRfJzcivkbdu0kubZ-OBqpMEIOhxHt-yW9GG-eHNT4GJOmvggSxGWvXq8MaDMk1Pvpp5iNBKx_rkGLT2poOMqmszgF7aOR7PjdInGTcTDU0tPHLdtX1RH7fqATZLGq4c1gb_0qd11y-GUJInsrtYCjri8PAwtew_kVNP8gcQ-jTDW5768buvr_b5kJBjVoUv",
-       "name": "Pinduoduo Domestic Core Platform (including Duo Duo Grocery)",
+       "multiple_basis": "CMB International applies 1.0x 2026E P/S (EV/Sales) in line with grocery and community group-buying peers.",
+       "multiple_high": 1.0,
+       "multiple_low": 0.8,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "http://www.cmbi.com.hk",
+       "name": "Duoduo Grocery",
        "revenue_fwd": {
         "currency": "CNY",
-        "period": "FY2025",
-        "quote": "No forward consensus estimate is published separately by segment as PDD does not provide segment guidance; latest reported actual: 'Revenues from online marketing services and others were RMB217,783.0 million (US$31,142.6 million), an increase of 10% from RMB197,934.2 million in 2024.'",
+        "period": "FY2026E",
+        "quote": "2. Duoduo Grocery. 36,501. 1.0. 36,501. 5,329. 3.6. 2.4%. 1.0x 2026E PS.",
         "scale": "mn",
-        "source_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHDX2wDB-IzH25dJFFooW6aAkLHtQVzTgX6zFkJYCHJ7iJY01eWsAGQxtv2iGpE6BkmbxpBOYEtwQUMf18NlqkyzrknNbqcW4pG8jIA142dObSATr2uAOG9QeuMG6UmQKNBd19jjcsjAJSGADBMdaCZ9NA7vbZP2j2TI35TloYLEuxT6uZpMDIX3II25AG7hlHqFVuyhk5V3cHXohBdROVZ92loJv7sOq5QJcTobZwA9GAM4cjRjEQfc2A=",
-        "value": 217783.0
+        "source_url": "http://www.cmbi.com.hk",
+        "value": 36501.0
        }
       },
       {
        "ebit_margin": null,
-       "ev_sales_high": 1.5,
-       "ev_sales_low": 1.0,
-       "ev_sales_source_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHVFjNAJmh5evttTCU9KM_1Rz4-PcijSYzuIUQMI2mmPH4R-SIZrOI_BGkr-t0c2feycz1caB0PnqUoRGh_vKA0ZXiSz2Lros1Jg8qyt9IiL9TrW2vlug7xBCkgkZ1pL41_1z4D2w4qz_D1vConQEUnIFDPoRRswGNiJ1RCbx4427WQBw==",
-       "multiple_basis": "Goldman Sachs SOTP methodology applies a 15x to 25x P/E ratio on Temu (ex-US) given high international GMV expansion and expected profitability inflection, with broker notes also citing 1.0x to 1.5x EV/Sales.",
-       "multiple_high": 25.0,
-       "multiple_low": 15.0,
-       "multiple_metric": "pe",
-       "multiple_source_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFCJErS60gJpaKOcLpAmX2DipMXgRfJzcivkbdu0kubZ-OBqpMEIOhxHt-yW9GG-eHNT4GJOmvggSxGWvXq8MaDMk1Pvpp5iNBKx_rkGLT2poOMqmszgF7aOR7PjdInGTcTDU0tPHLdtX1RH7fqATZLGq4c1gb_0qd11y-GUJInsrtYCjri8PAwtew_kVNP8gcQ-jTDW5768buvr_b5kJBjVoUv",
-       "name": "Temu (Cross-Border / International E-Commerce)",
+       "ev_sales_high": null,
+       "ev_sales_low": null,
+       "ev_sales_source_url": null,
+       "multiple_basis": "CMB International and UOB Kay Hian apply 1.0x forward EV/Sales (historically 1.0x-1.2x P/S across broker SOTPs) reflecting rapid top-line scaling balanced against rising tariff and regulatory compliance costs, while conservative research models assign near zero due to operating losses.",
+       "multiple_high": 1.2,
+       "multiple_low": 0.8,
+       "multiple_metric": "ev_rev",
+       "multiple_source_url": "http://www.cmbi.com.hk",
+       "name": "Temu (Global Cross-Border Marketplace)",
        "revenue_fwd": {
         "currency": "CNY",
         "period": "FY2026E",
-        "quote": "Temu transaction services revenue (Rmb mn) ... 2026E: 261,717",
+        "quote": "3. Temu. (2026E). 177,419. 1.0. 177,419. 25,901. 17.6. 11.6%. 1.0x 2026E PS.",
         "scale": "mn",
-        "source_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF06bJPAgluogQ2vjnPsPGEPyzQt-ErCq3EAnyUL6jDwDwWQsYhwwCv6oFLrQCRjRXGmsgKHD53Yi0r0XpuO8L4mb9qcv3ioQIqfnGv4NfyOHQD-Zv4VeLqF2NGRm2cYilBu3NkWqa2eFAq0PERYp4Q2QJoQ6sPcUdwYvcLHPLBof_-lkqpKsLrgIN5FFSPNdGco9IV4vGFIEP_OPzPcSDOhgy1PbJbM_PfbPxt0DU1",
-        "value": 261717.0
+        "source_url": "http://www.cmbi.com.hk",
+        "value": 177419.0
        }
       }
      ]
@@ -12502,6 +13381,7 @@
       "clamped": [],
       "currencies": [
        "CNY mn",
+       "CNY mn",
        "CNY mn"
       ],
       "dropped_fields": [],
@@ -12509,40 +13389,50 @@
      },
      "segments": [
       {
+       "ebit_margin": 0.403,
        "ev_rev_multiple": null,
-       "name": "Pinduoduo Domestic Core Platform (including Duo Duo Grocery)",
-       "pe_multiple": 11.0,
-       "period_label": "FY2025",
-       "rationale": "pe 9.0-13.0x: Goldman Sachs and broker consensus value the domestic core platform at 9.0x to 13.0x forward P/E (e.g., 9x 2026E P/E in August 2026 research, 12x in 2025 research, and CMBI at 13x), benchmarking against domestic e-commerce peers Alibaba and JD.com amid domestic competition and merchant",
-       "revenue_fwd": 32438777850.0,
+       "name": "PDD Main App (Core Domestic Marketplace)",
+       "pe_multiple": 10.0,
+       "period_label": "FY2026E",
+       "rationale": "pe 8.0-12.0x: CMB International applies an unchanged 10x 2026E P/E (with OP of RMB116.3bn and 20% tax rate); core e-commerce peers Alibaba and JD trade at 7x-9x forward P/E, while UOB Kay Hian cites up to 12x P/E on the core domestic business.",
+       "revenue_fwd": 43298772399.99999,
        "source": "gemini_grounded"
       },
       {
-       "ev_rev_fallback_multiple": 1.25,
-       "ev_rev_multiple": null,
-       "name": "Temu (Cross-Border / International E-Commerce)",
-       "pe_multiple": 20.0,
+       "ev_rev_multiple": 0.9,
+       "name": "Duoduo Grocery",
+       "pe_multiple": null,
        "period_label": "FY2026E",
-       "rationale": "pe 15.0-25.0x: Goldman Sachs SOTP methodology applies a 15x to 25x P/E ratio on Temu (ex-US) given high international GMV expansion and expected profitability inflection, with broker notes also citing 1.0x to 1.5x EV/Sales.",
-       "revenue_fwd": 38982747150.0,
+       "rationale": "ev_rev 0.8-1.0x: CMB International applies 1.0x 2026E P/S (EV/Sales) in line with grocery and community group-buying peers.",
+       "revenue_fwd": 5475880019.999999,
+       "source": "gemini_grounded"
+      },
+      {
+       "ev_rev_multiple": 1.0,
+       "name": "Temu (Global Cross-Border Marketplace)",
+       "pe_multiple": null,
+       "period_label": "FY2026E",
+       "rationale": "ev_rev 0.8-1.2x: CMB International and UOB Kay Hian apply 1.0x forward EV/Sales (historically 1.0x-1.2x P/S across broker SOTPs) reflecting rapid top-line scaling balanced against rising tariff and regulatory compliance costs, while conservative research models assign near zero due to operating loss",
+       "revenue_fwd": 26616398379.999996,
        "source": "gemini_grounded"
       }
      ]
     },
     "fmp_context_usd": {
      "company": "PDD Holdings Inc.",
-     "depreciation_and_amortization": 446904217.8,
-     "market_cap": 112732998761.0,
-     "net_ppe": 919513779.75,
-     "operating_cash_flow": 15928517875.5,
+     "depreciation_and_amortization": 450114607.28,
+     "market_cap": 120725799164.0,
+     "net_ppe": 926119216.0999999,
+     "operating_cash_flow": 16042942273.8,
      "period": "2025-12-31",
-     "revenue": 64323418951.35
+     "revenue": 64785493864.259995,
+     "shares": 1414810724.9970703
     },
     "grounding_urls": [],
     "model": "gemini-3.8-flash",
     "ok": false,
-    "secs": 77.5,
-    "value_usd": 71421525000.0
+    "secs": 223.5,
+    "value_usd": 75391050799.99998
    }
   },
   "PFE": {
