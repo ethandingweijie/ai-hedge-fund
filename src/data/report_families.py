@@ -128,7 +128,7 @@ REPORT_FAMILIES: dict[str, dict] = {
     },
     "Industrials, materials and transport": {
         "profiles": ["Aerospace & Engineering (SG)", "Aviation & Marine (SG)", "Defense Primes", "Commercial Aerospace & Engines",
-                     "Niche Aerospace Components", "Defense Tech & Space", "General Aviation (HK)", "GA Engines & Aftermarket (HK)",
+                     "Niche Aerospace Components", "Defense Tech & Space", "Pre-revenue Aerospace / eVTOL", "General Aviation (HK)", "GA Engines & Aftermarket (HK)",
                      "Automotive (OEM)", "Capital Goods", "Airlines", "Rail / Logistics",
                      "Steel / Metals", "Specialty Chemicals", "Electronic Materials & Industrial Diversified",
                      # Wave 9 (2026-09-27)
@@ -144,7 +144,7 @@ REPORT_FAMILIES: dict[str, dict] = {
         "signals": ["orders", "book-to-bill"],
     },
     "Technology, telecom and media": {
-        "profiles": ["AI Infrastructure / Neocloud", "Consumer Electronics / Hardware Ecosystem", "China Internet Platform",
+        "profiles": ["AI Infrastructure / Neocloud", "Quantum Computing / Pre-revenue Hardware", "Consumer Electronics / Hardware Ecosystem", "China Internet Platform",
                      "Tech Manufacturing / EMS (SG)", "Growth SaaS", "Hyperscaler / Tech Conglomerate", "Consumer Technology Ecosystem",
                      "Cybersecurity / Mission-Critical SaaS", "Mature SaaS", "Hyper-Growth Platform",
                      "Mature Platform", "Fabless", "IDM / Foundry", "Memory / DRAM-NAND", "Memory-led Tech Conglomerate (SOTP)",

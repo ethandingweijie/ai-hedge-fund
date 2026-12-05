@@ -4498,6 +4498,76 @@ def _non_operating_gap(row: dict) -> Optional[float]:
 _INTEREST_HEAVY_SHARE = 0.20
 
 
+_PRE_REVENUE_ROW_FIELDS = ("revenue", "free_cash_flow", "operating_cash_flow", "shares_outstanding", "total_debt",
+                           "cash_and_equivalents", "short_term_investments", "research_and_development",
+                           "operating_expense", "minority_interest", "preferred_equity", "capital_expenditure")
+
+
+def _prerevenue_entry(ticker: str, line_items: list, series: list, sector: Optional[str], end_date: str,
+                      api_key: Optional[str]) -> Optional[dict]:
+    """Loss-maker gap 1 (2026-12-05, LOSSMAKER_VALUATION): the entry for a name the history check would skip because
+    it has no (or one) revenue year and its latest revenue is under the pre-revenue floor. None otherwise."""
+    from src.agents.analysis import lossmaker as _lmk_pr
+    from src.agents.analysis import prerevenue as _pr
+    li0 = line_items[0]
+    rev0 = _safe(getattr(li0, "revenue", None)) or 0.0
+    if rev0 >= _lmk_pr.PRE_REVENUE_FLOOR:
+        return None
+    row = {k: _safe(getattr(li0, k, None)) for k in _PRE_REVENUE_ROW_FIELDS}
+    row["report_period"] = getattr(li0, "report_period", None)
+    ccy = (getattr(li0, "currency", None) or "USD").upper()
+    try:                                                   # today's cash, debt and shares (flows stay annual)
+        _refresh_balance_sheet_from_latest_quarter(ticker, row, end_date, api_key, sector)
+    except Exception:                                      # noqa: BLE001
+        pass
+    try:
+        industry = str(_company_industry(ticker) or "")
+    except Exception:                                      # noqa: BLE001
+        industry = ""
+    is_bio = bool(is_biopharma_sector(sector) or is_biopharma_sector(industry)
+                  or any(w in industry.lower() for w in ("drug", "biotech")))
+    spot = None
+    if ccy == "USD" and not (_is_hk_ticker(ticker) or _is_sg_ticker(ticker)):
+        try:                                               # the issue price of the raise (same quote the engine reads)
+            from src.tools.api import _fmp_get as _fq, _STABLE as _fs
+            _q = (_fq(f"{_fs}/quote", {"symbol": _fmp_quote_symbol(ticker)}, api_key) or [{}])[0]
+            spot = _safe(_q.get("price"))
+            spot = spot if spot and spot > 0 else None
+        except Exception:                                  # noqa: BLE001
+            spot = None
+    from src.data import industry_inputs as _ii
+    from src.agents.industry import gemini_params as _gp
+
+    def _status(kind: str) -> dict:
+        try:
+            acc = _ii.accepted_entry(ticker, kind)
+            e = acc or _ii.entry(ticker, kind)
+        except Exception:                                  # noqa: BLE001
+            return {}
+        if not e:
+            return {}
+        st = "accepted" if acc else ((_ii.review_for(ticker, kind, e) or {}).get("status") or "pending")
+        return {"status": st, "built_at": e.get("built_at"), "model": e.get("model"), "ok": e.get("ok"),
+                "failed_checks": [c.get("check") for c in (e.get("checks") or []) if c.get("ok") is False]}
+    proj = None
+    rnpv_fn = None
+    acc_nav = _ii.accepted_entry(ticker, "project_nav") if not is_bio else None
+    if acc_nav:
+        proj = _gp.project_nav_to_engine(_ii.canonical_data(acc_nav), _ii._fx(ccy))
+    acc_pipe = _ii.accepted_entry(ticker, "pipeline") if is_bio else None
+    if acc_pipe and row.get("shares_outstanding"):
+        _assets, _ = _gp.pipeline_to_engine_assets(_ii.canonical_data(acc_pipe))
+        _nd = (row.get("total_debt") or 0.0) - (row.get("cash_and_equivalents") or 0.0) - (row.get("short_term_investments") or 0.0)
+
+        def rnpv_fn(sc):
+            return _compute_rnpv(pipeline_assets=_assets, most_recent=dict(row), shares=float(row["shares_outstanding"]),
+                                 net_debt=_nd, wacc=PRE_APPROVAL_BIOTECH_WACC, profile_name="Pre-approval Biotech",
+                                 scenario=sc)
+    return _pr.entry(ticker=ticker, sector=sector, industry=industry, is_biopharma=is_bio, row=row, spot=spot,
+                     currency=ccy, revenue=rev0, years_with_revenue=len(series), input_status=_status,
+                     project_inputs=proj, rnpv_fn=rnpv_fn)
+
+
 def _accepted_inputs_used(ticker: str) -> list[dict]:
     """[{kind, period, source_url}] for every owner-accepted industry input on file for this ticker."""
     out: list[dict] = []
@@ -5103,6 +5173,93 @@ _EPS_BASIS_MIN_ANALYSTS = 5
 #: consensus on EV/NTM Revenue, MMM guidance EBIT -33% on its Fwd EV/EBIT anchor).
 _STREET_BASIS_LEGS = {"eps": "Forward P/E", "ebitda": "Forward EV/EBITDA",
                       "revenue": "EV/NTM Revenue", "ebit": "Forward EV/EBIT"}
+
+
+#: Gap 9 (owner, 2026-12-05: full SBC is always a cost). PROPOSED: a consensus metric is read as adjusted (SBC added
+#: back) when its FY+1 margin exceeds the trailing GAAP margin by at least this share of the SBC margin (after tax for
+#: EPS). Half: a GAAP consensus would have to expand its margin by half the SBC load in one year to be misread, and an
+#: adjusted one shows the full add-back. SBC under SBC_MATERIAL_MARGIN of revenue is not restated (immaterial).
+SBC_ADJUSTED_SHARE = 0.5
+SBC_MATERIAL_MARGIN = 0.005
+_SBC_GAAP_FIELD = {"eps": "net_income", "ebitda": "ebitda", "ebit": "ebit"}
+
+
+def _sbc_restate_enabled() -> bool:
+    """Owner 2026-12-05: gap 9 is accepted but ships on its own, after a before/after over the covered list. Default
+    OFF until that commit flips it; CONSENSUS_SBC_RESTATE=on turns it on."""
+    return os.environ.get("CONSENSUS_SBC_RESTATE", "off").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _consensus_sbc_restatement(fc: dict, most_recent: dict, *, shares: Optional[float], tax_rate: float,
+                               tax_source: str = "") -> Optional[dict]:
+    """The SBC restatement of provider consensus, decided per metric on the FY+1 basis (gap 9), or None.
+
+    {sbc_margin, tax_rate, metrics: {metric: {adjusted, consensus_margin, gaap_margin, gap, threshold,
+    amount: {scenario: value to subtract, in the consensus' units (per share for EPS)}}}}."""
+    if not _sbc_restate_enabled() or not isinstance(fc, dict):
+        return None
+    sbc, rev = most_recent.get("stock_based_compensation"), most_recent.get("revenue")
+    if not isinstance(sbc, (int, float)) or not isinstance(rev, (int, float)) or rev <= 0:
+        return None
+    s = abs(float(sbc)) / float(rev)
+    if not math.isfinite(s) or s < SBC_MATERIAL_MARGIN:
+        return None
+    t = min(max(float(tax_rate), 0.0), 0.5)
+    f12 = fc.get("_fy1_fy2") or {}
+    rev_fy1 = ((f12.get("revenue") or {}).get("base") or (None, None))[0] or (fc.get("revenue") or {}).get("base")
+    out = {"sbc": abs(float(sbc)), "revenue": float(rev), "sbc_margin": round(s, 6), "tax_rate": round(t, 4),
+           "tax_source": tax_source, "adjusted_share": SBC_ADJUSTED_SHARE, "status": "PROPOSED", "metrics": {}}
+    for m, gaap_f in _SBC_GAAP_FIELD.items():
+        g = most_recent.get(gaap_f)
+        c1 = ((f12.get(m) or {}).get("base") or (None, None))[0] or (fc.get(m) or {}).get("base")
+        if not isinstance(g, (int, float)) or not isinstance(c1, (int, float)) or not rev_fy1 or rev_fy1 <= 0:
+            continue
+        if m == "eps":
+            if not shares or shares <= 0:
+                continue
+            c1 = float(c1) * float(shares)
+        gm, cm = float(g) / float(rev), float(c1) / float(rev_fy1)
+        thr = SBC_ADJUSTED_SHARE * s * ((1.0 - t) if m == "eps" else 1.0)
+        rec = {"consensus_margin": round(cm, 6), "gaap_margin": round(gm, 6), "gap": round(cm - gm, 6),
+               "threshold": round(thr, 6), "adjusted": bool(cm - gm >= thr)}
+        if rec["adjusted"]:
+            amt = {}
+            for sc in ("bear", "base", "bull"):
+                r_ntm = (fc.get("revenue") or {}).get(sc)
+                if isinstance(r_ntm, (int, float)) and r_ntm > 0:
+                    a = s * float(r_ntm)
+                    amt[sc] = a * (1.0 - t) / float(shares) if m == "eps" else a
+            rec["amount"] = amt
+        out["metrics"][m] = rec
+    return out if out["metrics"] else None
+
+
+def _sbc_restated_forward(fc: Optional[dict], metric: str, scenario: str, value):
+    """A consensus forward figure less the SBC it adds back (gap 9), with the record for the leg trace, or the value
+    unchanged. A figure the guidance channel supplied (its `_source`) is not consensus and is left alone."""
+    if not isinstance(value, (int, float)) or not isinstance(fc, dict):
+        return value, None
+    rs = ((fc.get("_sbc_restate") or {}).get("metrics") or {}).get(metric) or {}
+    amt = (rs.get("amount") or {}).get(scenario)
+    if not rs.get("adjusted") or not isinstance(amt, (int, float)):
+        return value, None
+    src = ((fc.get("_source") or {}).get(metric) or {}).get(scenario)
+    if src and "consensus" not in str(src):
+        return value, None
+    new = float(value) - float(amt)
+    return new, {"metric": metric, "consensus": float(value), "sbc_subtracted": float(amt), "restated": new,
+                 "sbc_margin": (fc.get("_sbc_restate") or {}).get("sbc_margin"),
+                 "consensus_margin": rs.get("consensus_margin"), "gaap_margin": rs.get("gaap_margin"),
+                 "status": "PROPOSED"}
+
+
+def _sbc_restate_flag(method: str, rec: dict) -> str:
+    unit = (lambda v: f"{v:,.2f}") if rec["metric"] == "eps" else (lambda v: f"{v / 1e9:,.2f}bn")
+    lab = {"eps": "EPS", "ebitda": "EBITDA", "ebit": "EBIT"}[rec["metric"]]
+    return (f"{method}: consensus {lab} {unit(rec['consensus'])} adds back stock-based compensation (FY+1 consensus "
+            f"margin {rec['consensus_margin']:.1%} vs GAAP {rec['gaap_margin']:.1%}); priced at "
+            f"{unit(rec['restated'])} after SBC of {unit(rec['sbc_subtracted'])} ({rec['sbc_margin']:.1%} of NTM revenue"
+            f"{', after tax' if rec['metric'] == 'eps' else ''}) -- full SBC is a cost (owner, 2026-12-05; PROPOSED test)")
 
 
 def _street_basis_guard(fwd_sc: Optional[dict], scenario: str, decided: Optional[bool],
@@ -9862,6 +10019,11 @@ def _compute_method_value(
             mult *= peer.get("cn_adr_haircut", 1.0)
         mult *= _own_disc
         metric = ebit if method_name in _EV_EBIT_METHODS else ebitda
+        if method_name not in _EV_EBIT_METHODS and "EBITDAR" not in method_name:
+            # Gap 13 (2026-12-05): the subject's EBITDA on the basket's operating basis.
+            metric, _cv = _ebitda_on_basket_basis(peer, ebitda, ebit, "trailing")
+            if _cv:
+                _leg_trace(ebitda_conversion=_cv)
         if metric and metric > 0 and shares > 0:
             ev = metric * mult
             _leg_trace(kind="ev_multiple",
@@ -10377,7 +10539,9 @@ def _compute_method_value(
         if forward_consensus is None:
             return None
         _ebit_dict = forward_consensus.get("ebit") or {}
-        ebit_fwd = _ebit_dict.get(scenario)
+        ebit_fwd, _sbc_r = _sbc_restated_forward(forward_consensus, "ebit", scenario, _ebit_dict.get(scenario))
+        if _sbc_r:
+            _leg_trace(sbc_restated=_sbc_r)
         if ebit_fwd is None or ebit_fwd <= 0 or shares <= 0:
             return None
         # Cross-sector audit E6 (owner, 2026-10-10): the comps store has no EV / NTM EBIT, so the forward multiple is
@@ -10414,7 +10578,7 @@ def _compute_method_value(
             mult = base_mult * sm * growth_premium * _own_disc
             if reported_currency == "CNY":
                 mult *= peer.get("cn_adr_haircut", 1.0)
-            _leg_trace(kind="ev_multiple", metric="EBIT (TTM; relabelled trailing -- no forward peer EV/EBIT)",
+            _leg_trace(sbc_restated=None, kind="ev_multiple", metric="EBIT (TTM; relabelled trailing -- no forward peer EV/EBIT)",
                        metric_value=float(ebit), multiple=float(mult),
                        consensus_value=_fwd_consensus_value(forward_consensus, "ebit", scenario), basis="trailing (relabelled)",
                        multiple_parts={"peer_multiple": float(base_mult), "peer_source": _src, "scenario_band": sm,
@@ -10573,7 +10737,9 @@ def _compute_method_value(
         if not _g_peg or _g_peg <= 0:
             return None
         _fair_pe = float(_peg) * float(_g_peg) * 100.0
-        _eps_src = forward_consensus.get("eps", {}).get(scenario) if forward_consensus else None
+        _eps_src, _sbc_r = _sbc_restated_forward(forward_consensus, "eps", scenario, forward_consensus.get("eps", {}).get(scenario) if forward_consensus else None)
+        if _sbc_r:
+            _leg_trace(sbc_restated=_sbc_r)
         if isinstance(_eps_src, (int, float)) and _eps_src > 0:
             _eps_peg, _eps_label, _sm_peg = float(_eps_src), f"EPS (NTM consensus, {scenario})", 1.0
         elif net_income is not None and shares > 0 and net_income / shares > 0:
@@ -10603,7 +10769,9 @@ def _compute_method_value(
     if method_name in {"Forward P/E", "Fwd P/E", "NTM P/E"}:
         if forward_consensus is None:
             return None
-        eps_fwd = forward_consensus.get("eps", {}).get(scenario)
+        eps_fwd, _sbc_r = _sbc_restated_forward(forward_consensus, "eps", scenario, forward_consensus.get("eps", {}).get(scenario))
+        if _sbc_r:
+            _leg_trace(sbc_restated=_sbc_r)
         if eps_fwd is None or eps_fwd <= 0:
             return None
         _fwd_pe, _fwd_pe_src = _forward_peer_multiple(peer, "pe", 18.0)
@@ -10617,7 +10785,7 @@ def _compute_method_value(
             mult = _fwd_pe * sm * growth_premium * sbc_pe_discount * _own_disc
             if reported_currency == "CNY":
                 mult *= peer.get("cn_adr_haircut", 1.0)
-            _leg_trace(kind="equity_multiple", metric="EPS (TTM; relabelled trailing -- no forward peer P/E)",
+            _leg_trace(sbc_restated=None, kind="equity_multiple", metric="EPS (TTM; relabelled trailing -- no forward peer P/E)",
                        metric_value=float(net_income), shares=float(shares), per_share_metric=float(_eps_ttm),
                        multiple=float(mult), consensus_value=_fwd_consensus_value(forward_consensus, "eps", scenario),
                        basis="trailing (relabelled)",
@@ -10650,18 +10818,24 @@ def _compute_method_value(
     if method_name in {"Forward EV/EBITDA", "Fwd EV/EBITDA", "NTM EV/EBITDA"}:
         if forward_consensus is None:
             return None
-        ebitda_fwd = forward_consensus.get("ebitda", {}).get(scenario)
+        ebitda_fwd, _sbc_r = _sbc_restated_forward(forward_consensus, "ebitda", scenario, forward_consensus.get("ebitda", {}).get(scenario))
+        if _sbc_r:
+            _leg_trace(sbc_restated=_sbc_r)
         if ebitda_fwd is None or ebitda_fwd <= 0 or shares <= 0:
             return None
         _fwd_ev, _fwd_ev_src = _forward_peer_multiple(peer, "ev_ebitda", 12.0)
         # Cross-sector audit E6: no forward peer EV/EBITDA -> relabelled trailing, TTM EBITDA on the trailing multiple.
         if _ntm_forward_enabled() and "forward basis" not in _fwd_ev_src:
+            # Gap 13 (2026-12-05): the subject's EBITDA on the basket's operating basis.
+            ebitda, _cv = _ebitda_on_basket_basis(peer, ebitda, ebit, "trailing")
+            if _cv:
+                _leg_trace(ebitda_conversion=_cv)
             if not (ebitda and ebitda > 0):
                 return None
             mult = _fwd_ev * sm * growth_premium * _own_disc
             if reported_currency == "CNY":
                 mult *= peer.get("cn_adr_haircut", 1.0)
-            _leg_trace(kind="ev_multiple", metric="EBITDA (TTM; relabelled trailing -- no forward peer EV/EBITDA)",
+            _leg_trace(sbc_restated=None, kind="ev_multiple", metric="EBITDA (TTM; relabelled trailing -- no forward peer EV/EBITDA)",
                        metric_value=float(ebitda), multiple=float(mult),
                        consensus_value=_fwd_consensus_value(forward_consensus, "ebitda", scenario),
                        basis="trailing (relabelled)",
@@ -10670,6 +10844,23 @@ def _compute_method_value(
                                        "cn_adr_haircut": (peer.get("cn_adr_haircut", 1.0) if reported_currency == "CNY" else 1.0),
                                        **({"owner_multiple_discount": _own_disc} if _own_disc != 1.0 else {})})
             return _ev_to_equity_ps(float(ebitda) * mult, net_debt, most_recent, shares)
+        # Gap 13 (2026-12-05, CRWV): the consensus EBITDA on the basket's operating basis. The conversion is the
+        # base-case consensus EBIT / EBITDA (a structural ratio: the low EBIT and the low EBITDA are different analysts'
+        # figures), carried to this scenario's EBITDA; without a consensus EBIT, the trailing conversion.
+        _eb_b = (forward_consensus.get("ebit") or {}).get("base")
+        _ed_b = (forward_consensus.get("ebitda") or {}).get("base")
+        if isinstance(_eb_b, (int, float)) and isinstance(_ed_b, (int, float)) and _ed_b > 0:
+            ebitda_fwd, _cv = _ebitda_on_basket_basis(peer, ebitda_fwd, float(ebitda_fwd) * float(_eb_b) / float(_ed_b),
+                                                      "NTM consensus")
+        elif isinstance(ebit, (int, float)) and isinstance(ebitda, (int, float)) and ebitda > 0:
+            ebitda_fwd, _cv = _ebitda_on_basket_basis(peer, ebitda_fwd, float(ebitda_fwd) * float(ebit) / float(ebitda),
+                                                      "NTM consensus (trailing conversion)")
+        else:
+            _cv = None
+        if _cv:
+            _leg_trace(ebitda_conversion=_cv)
+        if not (ebitda_fwd and ebitda_fwd > 0):
+            return None
         _fga, _fga_note = _forward_growth_adjustment(forward_consensus, peer, most_recent.get("_forecast_cagr5"))
         _gp_used = _fga if _fga is not None else growth_premium
         mult = _fwd_ev * _gp_used
@@ -12248,6 +12439,114 @@ def _forward_peer_multiple(peer: dict, field: str, default: float) -> tuple[floa
     return float(peer.get(field, default)), f"peer median {field}"
 
 
+#: PROPOSED (2026-12-05, gap 11: WBA). A last trade further than this before the valuation date, with no close in the
+#: week to it, is a listing that no longer trades (a month covers any market holiday and a short suspension).
+LISTING_STALE_DAYS = 30
+
+
+def _listing_inactive(end_date: Optional[str], quote_ts: Optional[float], eod_prices,
+                      is_actively_trading: Optional[bool]) -> Optional[str]:
+    """Why the listing cannot be valued (delisted, taken private, long suspended), or None.
+
+    `is_actively_trading` is the provider profile's own flag; `quote_ts` the quote's last-trade time (epoch seconds);
+    `eod_prices` the closes the run fetched for the week to `end_date`. Any one positive sign of trading wins: a close
+    in that week means the listing trades whatever the other fields say."""
+    from datetime import datetime as _dt, timezone as _tz
+    if eod_prices:
+        return None
+    last = None
+    if isinstance(quote_ts, (int, float)) and quote_ts > 0:
+        try:
+            last = _dt.fromtimestamp(float(quote_ts), tz=_tz.utc).date()
+        except (OverflowError, OSError, ValueError):
+            last = None
+    try:
+        end = _dt.strptime(str(end_date or "")[:10], "%Y-%m-%d").date()
+    except ValueError:
+        end = None
+    age = (end - last).days if (end and last) else None
+    last_txt = f"its last trade was on {last} ({age} days before {end})" if age is not None else ""
+    if is_actively_trading is False:
+        return ("the data provider lists it as no longer actively trading (delisted or taken private)"
+                + (f"; {last_txt}" if last_txt else "") + "; statements and a last price may still be served, but there "
+                "is no market price to value against")
+    if age is not None and age > LISTING_STALE_DAYS:
+        return (f"{last_txt}, with no closing price in the week to the valuation date (more than {LISTING_STALE_DAYS} "
+                "days without a trade: delisted, taken private or suspended)")
+    return None
+
+
+#: PROPOSED (2026-12-05, gap 13: CRWV). An EV/EBITDA multiple read off a basket prices EBITDA as that basket converts
+#: it to operating profit (EBIT / EBITDA, measured per member as EV/EBITDA over EV/EBIT on one EV). When the subject
+#: converts less than this share of the basket's rate, its EBITDA is not on the basket's basis: D&A that the peers do
+#: not carry would be priced as profit. CoreWeave's EBITDA (GPU fleet depreciation 48% of revenue) on the US
+#: "Software - Infrastructure" basket (median conversion ~0.7) priced the forward leg at 463 per share against a
+#: 47.94 spot.
+EBITDA_CONVERSION_MIN_RATIO = 0.5
+#: Members carrying both trailing EV/EBITDA and EV/EBIT needed to measure a basket's conversion.
+_EBITDA_CONVERSION_MIN_MEMBERS = 3
+
+
+def _basket_ebit_conversion(peer: Optional[dict]) -> Optional[dict]:
+    """The peer basket's median EBIT / EBITDA conversion, or None when it cannot be measured.
+
+    Each member's conversion is its EV/EBITDA divided by its EV/EBIT (one EV, so the ratio is EBIT / EBITDA). Both
+    readings must come from the same basket (basis, key, exchange) and at least _EBITDA_CONVERSION_MIN_MEMBERS members
+    must carry both with a conversion in (0, 1]."""
+    cb = (peer or {}).get("_comp_basis") or {}
+    a, b = cb.get("ev_ebitda") or {}, cb.get("ev_ebit") or {}
+    if not a or not b or (a.get("basis"), a.get("key"), a.get("exchange")) != (b.get("basis"), b.get("key"), b.get("exchange")):
+        return None
+    ma = {m.get("symbol"): m.get("value") for m in (a.get("members_used") or []) if isinstance(m, dict)}
+    rows = []
+    for m in (b.get("members_used") or []):
+        if not isinstance(m, dict):
+            continue
+        ea, eb = ma.get(m.get("symbol")), m.get("value")
+        if isinstance(ea, (int, float)) and isinstance(eb, (int, float)) and ea > 0 and eb > 0 and 0 < ea / eb <= 1.0:
+            rows.append({"symbol": m.get("symbol"), "ev_ebitda": round(float(ea), 4), "ev_ebit": round(float(eb), 4),
+                         "conversion": round(float(ea) / float(eb), 4)})
+    if len(rows) < _EBITDA_CONVERSION_MIN_MEMBERS:
+        return None
+    import statistics as _st
+    return {"conversion": float(_st.median(r["conversion"] for r in rows)), "key": b.get("key"),
+            "basis": b.get("basis"), "exchange": b.get("exchange"), "members": rows}
+
+
+def _ebitda_on_basket_basis(peer: Optional[dict], ebitda: Optional[float], ebit: Optional[float],
+                            period: str) -> tuple[Optional[float], Optional[dict]]:
+    """(EBITDA to price, record) for an EV/EBITDA leg (gap 13, bug fix that applies regardless of any flag).
+
+    Unchanged (record None) unless the subject's EBIT / EBITDA is below EBITDA_CONVERSION_MIN_RATIO of the basket's
+    median conversion (`_basket_ebit_conversion`). Then the EBITDA is restated onto the basket's basis, EBIT over the
+    basket's conversion; with EBIT <= 0 there is no EBITDA on that basis and the leg is not computed (None)."""
+    if not (isinstance(ebitda, (int, float)) and ebitda > 0 and isinstance(ebit, (int, float))):
+        return ebitda, None
+    bc = _basket_ebit_conversion(peer)
+    if not bc or bc["conversion"] <= 0:
+        return ebitda, None
+    cs = float(ebit) / float(ebitda)
+    if cs >= bc["conversion"] * EBITDA_CONVERSION_MIN_RATIO:
+        return ebitda, None
+    restated = (float(ebit) / bc["conversion"]) if ebit > 0 else None
+    return restated, {"period": period, "ebitda": float(ebitda), "ebit": float(ebit), "subject_conversion": round(cs, 4),
+                      "basket_conversion": round(bc["conversion"], 4), "min_ratio": EBITDA_CONVERSION_MIN_RATIO,
+                      "basket_key": bc.get("key"), "basket_exchange": bc.get("exchange"),
+                      "basket_members": bc["members"], "restated_ebitda": restated, "status": "PROPOSED"}
+
+
+def _ebitda_conversion_flag(method: str, rec: dict) -> str:
+    """One forward-flag line for an EV/EBITDA leg `_ebitda_on_basket_basis` restated or stood down."""
+    head = (f"{method}: the {rec['period']} EBITDA {rec['ebitda'] / 1e9:,.2f}bn converts {rec['subject_conversion']:.1%} "
+            f"to EBIT ({rec['ebit'] / 1e9:,.2f}bn), against {rec['basket_conversion']:.1%} for the {rec.get('basket_key')} "
+            f"basket ({len(rec.get('basket_members') or [])} members, EV/EBITDA over EV/EBIT); below "
+            f"{rec['min_ratio']:.0%} of the basket's rate the basket's multiple would price depreciation as profit")
+    if rec.get("restated_ebitda") is None:
+        return head + ", and EBIT is not positive, so the leg is not computed (PROPOSED)"
+    return (head + f", so the EBITDA priced is EBIT on the basket's basis, {rec['restated_ebitda'] / 1e9:,.2f}bn "
+                   "(PROPOSED)")
+
+
 def _basket_rank(peer: dict, field: str) -> int:
     """How specific the basket behind one field is: curated profile basket 4,
     industry 3, a same-market family 2, sector 1, static table or unknown 0.
@@ -13428,10 +13727,13 @@ def _param_version() -> str:
     snap: dict = {n: globals().get(n) for n in _LEARNABLE_PARAM_NAMES}
     try:
         from src.data.sector_profiles import INDUSTRY_VALUATION_PROFILES
+        from src.agents.analysis import lossmaker as _lmk_pv
+        # Profiles reachable only under LOSSMAKER_VALUATION (gap 7) are in force only with the flag on.
+        _pv_skip = frozenset() if _lmk_pv.enabled() else _lmk_pv.DEEP_TECH_PROFILES
         snap["profile_weights"] = {
             s: {p: [(m.get("name"), m.get("weight"))
                     for m in (d.get("methods") or []) if isinstance(m, dict)]
-                for p, d in profiles.items() if isinstance(d, dict)}
+                for p, d in profiles.items() if isinstance(d, dict) and p not in _pv_skip}
             for s, profiles in INDUSTRY_VALUATION_PROFILES.items()
             if isinstance(profiles, dict)}
     except Exception:                                      # noqa: BLE001
@@ -13464,15 +13766,31 @@ def _consensus_at_run(ticker: str, consensus_pt: Optional[dict]) -> dict:
     }
 
 
+def _lm_blend_on() -> bool:
+    from src.agents.analysis import lossmaker as _lmk_b
+    return _lmk_b.enabled()
+
+
 def _blend_methods(
     profile_methods: list[dict],
     method_values: dict[str, Optional[float]],
     c_macro: float,
     forward_flags: list[str],
     dcf_tv_fraction: float,
+    keep_nonpositive: frozenset = frozenset(),
+    uncounted: frozenset = frozenset(),
 ) -> tuple[Optional[float], dict]:
     """
     Apply the Master Map weights with the C_macro modifier.
+
+    `keep_nonpositive` (LOSSMAKER_VALUATION review F1, 2026-12-05): legs named here vote at their own value even when
+    it is not positive. The path-to-profitability DCF is the loss-maker's own valuation: dropping it when deeper burn
+    pushes it below zero handed its weight to the revenue multiple, so more burn RAISED the IV (FCF -65% -> 47.77,
+    -70% -> 83.38).
+
+    `uncounted` (review F7): legs whose surviving weight does not count toward `weight_surviving` -- a row the
+    loss-maker path ADDED to carry moved weight (Horizon Robotics: 0% of its profile computable, rated at 100% on an
+    added EV/NTM Revenue row). The coverage gate reads the profile's own legs.
 
     Formula:
       IV_DCF   = weighted-mean(values from DCF-family methods)
@@ -13532,6 +13850,7 @@ def _blend_methods(
     #: pre-Gate-A terms as `intended_w` so the ratio between them is exact.
     #: `parts` stores post-Gate-A weights, so it cannot be summed for this.
     surviving_w = 0.0
+    uncounted_w = 0.0
     asset_floor_reweight = 0.0
 
     for m in profile_methods:
@@ -13550,7 +13869,15 @@ def _blend_methods(
             value, value_key = method_values.get(raw_name), raw_name
         w = m["weight"]
         intended_w += float(w or 0.0)
-        if value is None or value <= 0:
+        if value is not None and not math.isfinite(float(value)) and _lm_blend_on():
+            value = None                                   # review F9: a non-finite leg prices nothing
+        _keep_np = bool(value is not None and value <= 0 and raw_name in keep_nonpositive and float(w or 0.0) > 0)
+        if _keep_np:
+            _flag = (f"{raw_name} is not positive ({float(w or 0.0):.0%} weight): the path-to-profitability DCF "
+                     f"votes at its own value, never renormalised away (LOSSMAKER_VALUATION)")
+            if _flag not in forward_flags:
+                forward_flags.append(_flag)
+        if (value is None or value <= 0) and not _keep_np:
             # TWO DIFFERENT EVENTS, previously indistinguishable from outside
             # this function because both took the same bare `continue`.
             #
@@ -13626,6 +13953,8 @@ def _blend_methods(
         else:
             multi_bucket.append((value, w))
         surviving_w += float(w or 0.0)
+        if raw_name in uncounted:
+            uncounted_w += float(w or 0.0)
         parts.append((raw_name, value_key, w, "dcf" if is_dcf else "multi"))
 
     # ── A failed anchor degrades the run (owner, 2026-10-04, decision D7) ──────────
@@ -13769,7 +14098,7 @@ def _blend_methods(
         # anything below it means weight left the blend — either a leg was
         # dropped, or Gate A de-weighted a DCF into a P/BV floor that turned out
         # to be unavailable and the share went nowhere. Both were silent before.
-        "weight_surviving": (round(surviving_w / intended_w, 6)
+        "weight_surviving": (round((surviving_w - uncounted_w) / intended_w, 6)
                              if intended_w > 0 else None),
         "weight_intended":  round(intended_w, 6),
         # Counts the P/BV asset-floor leg when Gate A added it, because it is a
@@ -14735,6 +15064,12 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _ttm_ind = ""
                 _ttm_ok = not (is_biopharma_sector(sector) or is_biopharma_sector(_ttm_ind)
                                or "drug" in _ttm_ind.lower())
+                # Owner 2026-12-05: banks, insurers, lenders and managed care keep the fiscal-year base (a quarter's
+                # reserve releases and float swing it: LMND 13.50 -> 11.29, OSCR 38.06 -> 49.04 on the roll).
+                if _ttm_ok and _lmk_ttm.financial_reason(None, _ttm_ind):
+                    _ttm_ok = False
+            if _ttm_ok and ticker in (state["data"].get("_lossmaker_suppress_ttm") or ()):
+                _ttm_ok = False                            # review F4: a cyclical is never rolled (re-run)
             if _lmk_ttm.enabled() and line_items and _ttm_ok:
                 # The same fields the annual request named (a LineItem carries every requested field).
                 _fy_fields = [k_ for k_ in (line_items[0].model_dump() if hasattr(line_items[0], "model_dump")
@@ -14773,6 +15108,20 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             except Exception:                              # noqa: BLE001
                 pass
         if len(series) < _MIN_HISTORY_YEARS:
+            # Loss-maker gap 1 (2026-12-05, LOSSMAKER_VALUATION): a pre-revenue name is not skipped silently; it gets
+            # an Unrated entry naming the method that applies and the state of its review-gated input. Off: unchanged.
+            _pre_e = None
+            try:
+                from src.agents.analysis import lossmaker as _lmk_pre
+                if _lmk_pre.enabled() and line_items:
+                    _pre_e = _prerevenue_entry(ticker, line_items, series, sector, end_date, api_key)
+            except Exception as _pre_exc:                  # noqa: BLE001
+                _log.warning("[dcf] %s: pre-revenue entry failed: %s", ticker, _pre_exc)
+                _pre_e = None
+            if _pre_e:
+                progress.update_status(agent_id, ticker, "Pre-revenue — Unrated")
+                dcf_range[ticker] = _pre_e
+                continue
             progress.update_status(agent_id, ticker,
                                    f"Insufficient history ({len(series)} yr) — skipping")
             state["data"].setdefault("dcf_skip_reasons", {})[ticker] = (
@@ -14836,6 +15185,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         _price_avg_50:  float | None = None
         _price_avg_200: float | None = None
         _quote_mcap:    float | None = None
+        _quote_ts:      float | None = None
         # Cross-sector audit E17 (owner, 2026-10-10): FMP now quotes Hong Kong and Singapore, so the quote -- and with
         # it the share-count cross-check and the recency rebasing below -- runs there too (it was skipped, leaving
         # HK / SG names on the trailing weighted-average count: Tencent and HSBC buy back stock every year).
@@ -14855,6 +15205,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         except (TypeError, ValueError):
                             return None
                     _spot_price    = _safe_float(_q.get("price"))
+                    _quote_ts      = _safe_float(_q.get("timestamp"))     # gap 11: the last trade's time
                     _year_high     = _safe_float(_q.get("yearHigh"))
                     _year_low      = _safe_float(_q.get("yearLow"))
                     _price_avg_50  = _safe_float(_q.get("priceAvg50"))
@@ -14888,6 +15239,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # fallback for the rare cases where quote was skipped/empty.
         _trailing_pe: float | None = None
         _market_cap:  float | None = _quote_mcap
+        _latest_prices = None
         try:
             _latest_prices = get_prices(ticker, end_date, end_date, api_key=api_key)
             if not _latest_prices:
@@ -14910,6 +15262,24 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _spot_price = _close
         except Exception:
             pass
+
+        # ── Listing guard (gap 11, 2026-12-05: WBA; a bug fix, not behind any flag) ──────────────────────
+        # Walgreens was taken private in August 2025, and FMP still serves its statements and a last quote of 11.98,
+        # so the engine valued a share nobody can buy. A listing is refused when the provider says it is not actively
+        # trading, or when its last trade is more than LISTING_STALE_DAYS before the valuation date with no close in
+        # the week to it. Both read data the run already fetched (the profile behind the peer baskets, the quote and
+        # the EOD probe above).
+        try:
+            from src.data.regional_comps import get_fmp_classification as _gfc_lg
+            _lg_active = (_gfc_lg(ticker) or {}).get("is_actively_trading")
+        except Exception:                                  # noqa: BLE001
+            _lg_active = None
+        _lg_reason = _listing_inactive(end_date, _quote_ts, _latest_prices, _lg_active)
+        if _lg_reason:
+            progress.update_status(agent_id, ticker, f"Not valued: {_lg_reason}")
+            state["data"].setdefault("dcf_skip_reasons", {})[ticker] = f"not_listed: {_lg_reason}"
+            dcf_range[ticker] = {}
+            continue
 
         if not shares or shares <= 0:
             if len(series) >= 2 and series[-2]["shares_outstanding"]:
@@ -15452,6 +15822,25 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                  and r["total_equity"] > 0]
         most_recent["_roe_mean_5y"] = (sum(_roes) / len(_roes)) if len(_roes) >= 3 else None
         most_recent["_roe_mean_5y_n"] = len(_roes)
+        # Loss-maker gaps item 3 (2026-12-05, gap 7: JOBY, behind LOSSMAKER_VALUATION): a year whose revenue is under
+        # the pre-revenue floor has no margin worth averaging -- JOBY's FY2023 (1.0m) and FY2024 (0.1m) net margins of
+        # -497x and -4,471x, times 148.8m of TTM revenue, gave a normalised net income of -246.7bn. Those years stay in
+        # the window but carry no margin; with fewer than two years left the normalised figure is not computed.
+        _nf_series = series
+        try:
+            from src.agents.analysis import lossmaker as _lmk_nf
+            if _lmk_nf.enabled():
+                _nf_drop = _lmk_nf.sub_floor_periods(series[-5:])
+                if _nf_drop:
+                    _nf_series = _lmk_nf.drop_sub_floor_revenue(series)
+                    _norm_series = _lmk_nf.drop_sub_floor_revenue(_norm_series)
+                    _norm_series_reported = _lmk_nf.drop_sub_floor_revenue(_norm_series_reported)
+                    ticker_forward_flags.append(
+                        f"Normalised earnings leave out {', '.join('FY' + p for p in _nf_drop)}: revenue under the "
+                        f"{_lmk_nf.PRE_REVENUE_FLOOR / 1e6:,.0f}m pre-revenue floor, so the year's margin is not a "
+                        f"margin (LOSSMAKER_VALUATION)")
+        except Exception:                                  # noqa: BLE001
+            _nf_series = series
         _norm_ni     = _normalized_earnings(_norm_series, "net_income", window=5)
         _norm_ebitda = _normalized_earnings(_norm_series, "ebitda",     window=5, outlier_series=_norm_series_reported)
         _norm_ebit   = _normalized_earnings(_norm_series, "ebit",       window=5, outlier_series=_norm_series_reported)
@@ -15467,8 +15856,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # trough number carrying 20% of the weight: Phillips 66's FCF leg
         # priced $64.31 against a $273.13 quote on $2.73bn of TTM owner
         # earnings, while its own five-year median is $4.16bn.
-        _norm_fcf = (_normalized_earnings(series, "fcf_owner_earnings", window=5)
-                     or _normalized_earnings(series, "free_cash_flow", window=5))
+        _norm_fcf = (_normalized_earnings(_nf_series, "fcf_owner_earnings", window=5)
+                     or _normalized_earnings(_nf_series, "free_cash_flow", window=5))
         # Owner, 2026-10-04 (plan 1E.2): the five-year net margin carries each year's OWN financing cost --
         # Birkenstock's post-buyout interest (FY23 net income $84m on $1.68bn) took 28% off the normalised
         # earnings of a company that has since refinanced. Each year's after-tax interest burden (as a
@@ -15510,8 +15899,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                            outlier_series=_norm_series_reported),
             "ebit": _normalized_earnings(_norm_series, "ebit", window=5, exclude_windfalls=True,
                                          outlier_series=_norm_series_reported),
-            "fcf_owner_earnings": (_normalized_earnings(series, "fcf_owner_earnings", window=5, exclude_windfalls=True)
-                                   or _normalized_earnings(series, "free_cash_flow", window=5, exclude_windfalls=True)),
+            "fcf_owner_earnings": (_normalized_earnings(_nf_series, "fcf_owner_earnings", window=5, exclude_windfalls=True)
+                                   or _normalized_earnings(_nf_series, "free_cash_flow", window=5, exclude_windfalls=True)),
         }
         most_recent["normalized_net_income"] = _norm_ni
         most_recent["normalized_ebitda"]     = _norm_ebitda
@@ -15520,7 +15909,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         most_recent["_normalized_net_income_ex_ramp"] = _normalized_ex_ramp(_norm_series, "net_income")
         most_recent["normalized_fcf_owner_earnings"] = _norm_fcf
         # audit E13 / E15: the cyclical FCF Yield leg's normalised figure on the peers' basis (OCF less all capex)
-        most_recent["normalized_free_cash_flow"] = _normalized_earnings(series, "free_cash_flow", window=5)
+        most_recent["normalized_free_cash_flow"] = _normalized_earnings(_nf_series, "free_cash_flow", window=5)
         # Cross-sector audit I4 (2026-10-10): up to seven years of EBIT for the cycle-median bridge
         most_recent["_ebit_history"] = [r.get("ebit") for r in series[-7:] if isinstance(r.get("ebit"), (int, float))]
         # Owner, 2026-10-10 (Shareholder Yield leg): the median annual decline in the share count, 0-5%
@@ -16689,6 +17078,21 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 if _e1 and _e1 > 0 and _e2 and _e2 > 0:
                     most_recent["_eps_growth_fy2"] = _e2 / _e1 - 1.0
 
+        # ── Gap 9 (owner, 2026-12-05: full SBC is always a cost; general, not behind the flag) ────────────
+        # Provider consensus EPS / EBITDA / EBIT is mostly the street's ADJUSTED figure, which adds stock-based
+        # compensation back. Each metric whose FY+1 consensus margin sits above the trailing GAAP margin by at least
+        # SBC_ADJUSTED_SHARE of the SBC margin is read as adjusted, and the forward legs price it less SBC scaled to
+        # the forward year (the latest SBC / revenue x that scenario's NTM consensus revenue; after tax, per share,
+        # for EPS). The record is consumed by _sbc_restated_forward (Forward P/E, PEG, Forward EV/EBITDA and Forward
+        # EV/EBIT). Default OFF until its own release; CONSENSUS_SBC_RESTATE=on turns it on.
+        if forward_consensus:
+            try:
+                _sbc_tx, _sbc_tx_src = _company_tax_rate(series, ticker, reported_currency)
+            except Exception:                              # noqa: BLE001
+                _sbc_tx, _sbc_tx_src = _UFCF_TAX_DEFAULT, "default 21%"
+            forward_consensus["_sbc_restate"] = _consensus_sbc_restatement(
+                forward_consensus, most_recent, shares=shares, tax_rate=_sbc_tx, tax_source=_sbc_tx_src)
+
         # ── R1: licensed analyst-report estimates vs street consensus ─────
         # Deposited sell-side reports (analyst_reports table) are the ONLY
         # estimate source for HK/SG names (FMP returns nothing there); where
@@ -17190,6 +17594,38 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     + (f" Gates: {' | '.join(_bio_sel['trace'])}" if _bio_sel.get("trace") else ""))
         except Exception as _bpm_exc:                      # noqa: BLE001 -- routing must never block a run
             _log.warning("[dcf] %s: biopharma method selection failed (kept %s): %s", ticker, profile_name, _bpm_exc)
+
+        # ── Loss-maker gaps item 3 (2026-12-05, gap 7; LOSSMAKER_VALUATION only) ──────────────────────────────
+        # A deep-tech name (revenue under 10x the pre-revenue floor, or a window-mean owner-earnings margin below
+        # -100%) is not the business its FMP label pools: JOBY routed to Airlines, IONQ to Mature Platform. A GPU
+        # cloud read off its statements (capex >= revenue, D&A >= 20% of it) routes to AI Infrastructure / Neocloud.
+        # A curated profile (ticker override, biopharma method) is never moved. Off, nothing here runs.
+        _lm_deep: Optional[dict] = None
+        try:
+            from src.agents.analysis import lossmaker as _lmk_rt
+            if _lmk_rt.enabled():
+                from src.data.sector_profiles import INDUSTRY_VALUATION_PROFILES as _IVP_rt
+                _lm_deep = _lmk_rt.deep_tech_route(
+                    winner=_routing_trace.get("winner"), profile=profile_name,
+                    industry=_company_industry(ticker),
+                    revenue_usd=lambda: _ladder_revenue_usd(revenue_base, _target_ccy, api_key),
+                    mean_oe_margin=_fcf_margin_for_classify, revenue=most_recent.get("revenue"),
+                    capex=most_recent.get("capital_expenditure"), da=most_recent.get("depreciation_and_amortization"))
+                if _lm_deep and _lm_deep.get("profile"):
+                    _rt_data = (_IVP_rt.get(_lm_deep["sector"]) or {}).get(_lm_deep["profile"])
+                    if _rt_data and _lm_deep["profile"] != profile_name:
+                        _routing_trace["steps"].append({"layer": "lossmaker_deep_tech", "sector": _lm_deep["sector"],
+                                                        "profile": _lm_deep["profile"], "from": profile_name})
+                        _routing_trace["winner"] = "lossmaker_deep_tech"
+                        _lm_deep["from"] = profile_name
+                        profile_name, profile_data, sector = _lm_deep["profile"], _rt_data, _lm_deep["sector"]
+                        ticker_forward_flags.append(
+                            f"Profile {profile_name} (from {_lm_deep['from']}): {_lm_deep['reason']} (LOSSMAKER_VALUATION)")
+                if _lm_deep:
+                    _routing_trace["lossmaker_deep_tech"] = dict(_lm_deep)
+        except Exception as _rt_exc:                       # noqa: BLE001 -- routing must never block a run
+            _log.warning("[dcf] %s: deep-tech routing failed (kept %s): %s", ticker, profile_name, _rt_exc)
+            _lm_deep = None
 
         # ── Plan E1 (owner, 2026-10-06): windfall years out of normalised earnings, non-cyclicals only ──
         try:
@@ -18594,6 +19030,13 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 _cyc["history_source"] = (f"income statements, {len(_cyc_hist)} years" if _cyc_long
                                           else "the valuation series")
             most_recent["_cycle"] = _cyc
+            # Review F4 (LOSSMAKER_VALUATION, 2026-12-05): a cyclical's loss-making trough year is never rolled to a
+            # recovering TTM (SYN_CHEM base 28.72 -> 51.46): the normalisation reads the cycle, not the latest quarters.
+            # The name is valued again without the roll (the end-of-run re-run), and the record says why.
+            if (_lm_ttm and _lm_ttm.get("applied")
+                    and (profile_name in _CYCLICAL_PROFILES or (_cyc or {}).get("cyclical") or (_cyc or {}).get("data_cyclical"))):
+                _lm_ttm["withdrawn"] = (f"the {profile_name} profile is cyclical" if profile_name in _CYCLICAL_PROFILES
+                                        else "the company's own history is cyclical")
             _cyc_note = _cycm.describe(_cyc)
             if _cyc_note:
                 ticker_forward_flags.append(_cyc_note)
@@ -19023,6 +19466,16 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # applicable and their weight moves to a revenue multiple (a cyclical's to its normalised leg); a short
         # cash runway prices the raise into every leg (applied to method_values beside the other add-ons).
         _lossmaker: Optional[dict] = None
+        _lm_today_state: Optional[dict] = None             # review F2: today's DCF treatment, for the phase-in
+        _lm_added_rows: frozenset = frozenset()            # review F7: rows the not-applicable move added
+        _lm_na_rows: frozenset = frozenset()               # review F6: rows kept in place but not applicable
+        # Review F10: a failure part-way leaves nothing half-applied -- the state the block may change is restored.
+        _lm_snap = {"fcf_margin_base": fcf_margin_base, "_cascade_fade": _cascade_fade, "_capex_fade": _capex_fade,
+                    "_dcf_family_disabled": _dcf_family_disabled, "fcf_floor": fcf_floor,
+                    "_pe_norm_methods": _pe_norm_methods, "flags": list(ticker_forward_flags),
+                    "gates": [dict(g_) if isinstance(g_, dict) else g_ for g_ in gate_evaluations],
+                    "normalized_ebit": most_recent.get("normalized_ebit"),
+                    "normalized_net_income": most_recent.get("normalized_net_income")}
         try:
             from src.agents.analysis import lossmaker as _lmk
             if _lmk.enabled() and _lm_ttm and _lm_ttm.get("applied"):
@@ -19033,6 +19486,9 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                               if isinstance(_lm_last.get(_oe_basis_field), (int, float)) and _lm_last.get("revenue")
                               else None)
                 _lm_growth = growth_base if isinstance(growth_base, (int, float)) else revenue_cagr
+                # Review F5 (owner, 2026-12-05): on a TTM base the growth is measured on the same basis.
+                if _lm_ttm and _lm_ttm.get("applied") and isinstance(_lm_ttm.get("growth"), (int, float)):
+                    _lm_growth = float(_lm_ttm["growth"])
                 from src.data import valuation_constants as _vc_ta
                 _lm_ta = _vc_ta.turnaround_margin(ticker, profile_name)
                 _lm_state = _lmk.detect(
@@ -19040,9 +19496,22 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     net_income=most_recent.get("net_income"), ebit=most_recent.get("ebit"),
                     ebitda=most_recent.get("ebitda"), growth=_lm_growth, cycle=_cyc,
                     biopharma=bool(is_biopharma_sector(sector) or (profile_name or "") in _PIPELINE_ADDON_PROFILES),
-                    profitable_years=sum(1 for r_ in (series or []) if isinstance(r_.get("ebit"), (int, float)) and r_["ebit"] > 0),
-                    turnaround_margin=_lm_ta)
-                if _lm_state["is_lossmaker"] and _lm_state["kind"] != "biopharma":
+                    # Review F10: a profitable year is a MATERIAL operating margin (lossmaker.PROFIT_HISTORY_MARGIN).
+                    profitable_years=sum(1 for r_ in (series or []) if isinstance(r_.get("ebit"), (int, float))
+                                         and isinstance(r_.get("revenue"), (int, float)) and r_["revenue"] > 0
+                                         and r_["ebit"] / r_["revenue"] >= _lmk.PROFIT_HISTORY_MARGIN),
+                    turnaround_margin=_lm_ta,
+                    financial=_lmk.financial_reason(profile_name, _company_industry(ticker)))
+                if _lm_state["is_lossmaker"] and _lm_state["kind"] == "financial":
+                    # Review F3 (2026-12-05): a bank, insurer, lender or managed-care loss-maker keeps its own profile's
+                    # legs exactly as today: no path, no weight moved to a revenue / gross-profit multiple, no runway.
+                    _lossmaker = {"state": _lm_state, "path": None, "not_applicable": [], "runway": None,
+                                  "flag": _lmk.FLAG, "out_of_scope": _lm_state["financial"]}
+                    ticker_forward_flags.append(
+                        f"Loss-maker path not applied: {_lm_state['financial']} is valued on its own profile's legs; "
+                        f"no path to a peer margin, no moved weight and no equity-raise runway (LOSSMAKER_VALUATION)")
+                    most_recent["_lossmaker"] = _lossmaker
+                elif _lm_state["is_lossmaker"] and _lm_state["kind"] != "biopharma":
                     _lossmaker = {"state": _lm_state, "path": None, "not_applicable": [], "runway": None,
                                   "flag": _lmk.FLAG, **({"ttm_base": _lm_ttm} if _lm_ttm else {})}
                     _lm_cb = (_peer_for_gf or {}).get("_comp_basis") or {}
@@ -19050,6 +19519,15 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     # The profile basket is the subject's own only when the profile was assigned (router, lookup,
                     # override), not picked by the classifier ladder from financial shape (GRAB -> Mature SaaS).
                     _lm_profile_own = (_routing_trace.get("winner") != "ladder")
+                    # Gap 7 (2026-12-05): a deep-tech or GPU-cloud name prices only on its own profile basket -- never
+                    # the label's industry basket (JOBY's airlines, CRWV's software houses) nor the static table.
+                    from src.data.regional_comps import LOSSMAKER_PROFILE_BASKETS as _LPB_lm
+                    # The subject's own basket keys: its loss-maker basket, else a curated basket under its profile name.
+                    _lm_own_only = (tuple(k_ for k_ in (_LPB_lm.get(profile_name), profile_name) if k_)
+                                    if (bool((_lm_deep or {}).get("deep_tech")) or profile_name in _LPB_lm) else ())
+                    if _lm_own_only:
+                        _lossmaker["own_basket_only"] = {"basket": _LPB_lm.get(profile_name), "profile": profile_name,
+                                                         "deep_tech": (_lm_deep or {}).get("reason")}
                     # 1b. Turnaround (owner, 2026-12-05: BA): normalised EBIT at the owner-set through-cycle margin of
                     # current revenue prices the normalised earnings legs (EV/EBIT (norm)); never a peer margin.
                     if _lm_state["kind"] == _lmk.TURNAROUND and _lm_ta:
@@ -19081,8 +19559,25 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         _lm_tgt = _lmk.peer_target_margin(
                             _lm_cb, tax_rate=_lm_tax, tax_source=_lm_tax_src,
                             owner=_vc_lm.target_margin(ticker, profile_name), market=_lm_mkt,
-                            profile_is_own=_lm_profile_own, why=_lm_why)
-                        if _lm_tgt is None:
+                            profile_is_own=_lm_profile_own, why=_lm_why, own_profile_only=_lm_own_only)
+                        # Review F8 (2026-12-05): one path decision per issuer, on the primary listing's basket.
+                        _lm_sec = (_lmk.secondary_listing_problem(ticker, _lm_mkt)
+                                   if (_lm_tgt and _lm_tgt.get("source") != "owner-set") else None)
+                        if _lm_sec:
+                            _lm_why.append(_lm_sec)
+                            _lm_tgt = None
+                        # Review F2 / F5 (owner, 2026-12-05): the path's weight phases in with growth and the gap
+                        # between the start margin and the target (lossmaker.phase_in); no sign or growth cliff.
+                        _lm_phase = (_lmk.phase_in(growth=_lm_growth,
+                                                   start=(_lm_latest if _lm_latest is not None
+                                                          else float(_fcf_margin_for_classify)),
+                                                   target=_lm_tgt["fcf_margin"]) if _lm_tgt is not None else None)
+                        if _lm_tgt is not None and _lm_phase["weight"] <= 0:
+                            _lossmaker["path"] = {"phase_in": _lm_phase, "reason": (
+                                f"the path's phase-in weight is 0 (growth {(_lm_growth or 0.0):+.1%}; start margin "
+                                f"{(_lm_phase.get('gap') or 0.0):+.1%} from the {_lm_tgt['fcf_margin']:.1%} target); "
+                                f"the DCF keeps today's treatment"), "applied": False}
+                        elif _lm_tgt is None:
                             _lossmaker["path"] = {"applied": _lm_tgt is not None, "reason": (
                                 f"no market-derived steady-state margin ({'; '.join(_lm_why) or 'no peer basket'}; an "
                                 f"industry or profile basket of at least {_lmk.MIN_TARGET_PEERS} profitable members from "
@@ -19095,11 +19590,18 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                             _lm_sramps = _lmk.scenario_ramps(_lm_ramp, horizon=_PROJECTION_YEARS)
                             _lm_paths = {sc: _lmk.margin_path(_lm_start, _lm_tgt["fcf_margin"], ramp_years=r_,
                                                               years=_PROJECTION_YEARS) for sc, r_ in _lm_sramps.items()}
+                            _lm_today_state = {"fcf_margin_base": float(fcf_margin_base), "cascade": _cascade_fade,
+                                               "capex": _capex_fade, "disabled": bool(_dcf_family_disabled)}
                             _lossmaker["path"] = {"applied": bool(_lm_tgt), "start": round(_lm_start, 6),
+                                                  "phase_in": _lm_phase,
                                                   "target": _lm_tgt, "ramp_years": _lm_ramp,
                                                   "scenario_ramps": _lm_sramps,
                                                   "fcf_margin_path": [round(x, 6) for x in _lm_paths["base"]],
                                                   "fcf_margin_paths": {sc: [round(x, 6) for x in v] for sc, v in _lm_paths.items()},
+                                                  # CFA round 2, D7: the ramp's reinvestment, measured once and
+                                                  # deducted per scenario in the loop (its own growth schedule).
+                                                  **({"reinvestment": {"sales_to_capital": _lmk.sales_to_capital(series)}}
+                                                     if _lmk.ramp_reinvest_on() else {}),
                                                   "replaced": {"fcf_margin_base": round(float(fcf_margin_base), 6),
                                                                "dcf_family_disabled": bool(_dcf_family_disabled),
                                                                "fcf_floor": float(fcf_floor)}}
@@ -19126,6 +19628,23 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     # 3. Not-applicable legs. The weight moves only onto a revenue (or, for a low-gross-margin
                     # business, a gross-profit) multiple whose basket qualifies; otherwise today's treatment.
                     _lm_den = _lmk.denominators(most_recent, forward_consensus)
+                    # Review F6 (2026-12-05): the test reads the denominator the leg PRICES. Plan E23 prices a trailing
+                    # EV/EBITDA leg on NTM consensus EBITDA whenever consensus (3+ analysts) and the peers' forward
+                    # multiple both exist (_method_value); the trailing EBITDA is then not its denominator.
+                    _lm_fe = ((forward_consensus or {}).get("ebitda") or {}).get("base")
+                    if (_ntm_forward_enabled() and forward_consensus and isinstance(_lm_fe, (int, float)) and _lm_fe > 0
+                            and ((forward_consensus.get("analyst_count_revenue") or forward_consensus.get("analyst_count_eps")
+                                  or 0) >= 3)
+                            and isinstance((_peer_for_gf or {}).get("ev_ebitda_ntm"), (int, float))
+                            and _peer_for_gf["ev_ebitda_ntm"] > 0):
+                        _lm_den["ebitda"] = float(_lm_fe)
+                    # ... and the consensus figure the forward legs price is net of SBC where gap 9 restated it
+                    # (RIVN: consensus EBITDA +0.01bn, priced at -1.43bn after SBC).
+                    for _k_dn, _m_dn in (("ntm_eps", "eps"), ("ntm_ebitda", "ebitda"), ("ntm_ebit", "ebit")):
+                        if isinstance(_lm_den.get(_k_dn), (int, float)):
+                            _lm_den[_k_dn] = _sbc_restated_forward(forward_consensus, _m_dn, "base", _lm_den[_k_dn])[0]
+                    if isinstance(_lm_fe, (int, float)) and _lm_den.get("ebitda") == float(_lm_fe):
+                        _lm_den["ebitda"] = _lm_den.get("ntm_ebitda")
                     # P/E (norm) divides by what the leg itself prices: the memory through-cycle EPS when set, else
                     # the normalised NI without pre-profit ramp years on a non-cyclical, non-bank profile (Meituan's
                     # 5y-mean normalised NI was negative while the leg priced a positive ex-ramp figure).
@@ -19141,7 +19660,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _lm_gp_pos = isinstance(most_recent.get("gross_profit"), (int, float)) and most_recent["gross_profit"] > 0
                     if _lm_gp and _lm_gp_pos:
                         _lm_rev_block = _lmk.basket_problem(_lm_cb.get("ev_gross_profit"), market=_lm_mkt,
-                                                           profile_is_own=_lm_profile_own)
+                                                           profile_is_own=_lm_profile_own, own_profile_only=_lm_own_only)
                         if not _lm_rev_block:
                             # Owner-approved guard (2026-12-05): the median must not hang on one member.
                             _lm_gpc = _lm_cb.get("ev_gross_profit")
@@ -19161,7 +19680,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                          f"multiple prices this low-gross-margin business")
                     else:
                         _lm_rev_cells = [(_lm_cb.get(k), k) for k in ("ev_revenue_ntm", "ev_revenue") if _lm_cb.get(k)]
-                        _lm_probs = [_lmk.basket_problem(c_, market=_lm_mkt, profile_is_own=_lm_profile_own)
+                        _lm_probs = [_lmk.basket_problem(c_, market=_lm_mkt, profile_is_own=_lm_profile_own,
+                                                       own_profile_only=_lm_own_only)
                                      for c_, _k in _lm_rev_cells]
                         _lm_rev_block = (None if any(p_ is None for p_ in _lm_probs) else
                                          f"no qualifying revenue-multiple basket ({'; '.join(p_ for p_ in _lm_probs if p_) or 'no live basket'})")
@@ -19173,9 +19693,35 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                     next((n_ for n_ in _lmk.REVENUE_LEGS if n_ in _lm_names), _lmk.REVENUE_LEG))
                         if _lm_dest in set((profile_data or {}).get("excluded") or []):
                             _lm_rev_block = f"the {profile_name} profile excludes {_lm_dest}"
+                    _lm_names_before = {m_.get("name") for m_ in (_pe_norm_methods or []) if isinstance(m_, dict)}
                     _pe_norm_methods, _lossmaker["not_applicable"] = _lmk.not_applicable_legs(
                         _pe_norm_methods, _lm_den, kind=_lm_state["kind"], revenue_block=_lm_rev_block,
                         gross_profit=bool(_lm_gp and _lm_gp_pos))
+                    # Review F7: rows the move ADDED (the profile lacked them) do not count toward the coverage gate.
+                    _lm_added_rows = frozenset(m_.get("name") for m_ in (_pe_norm_methods or [])
+                                               if isinstance(m_, dict) and m_.get("name") not in _lm_names_before)
+                    # Review F6: a leg published as not applicable carries no weight. One kept in place (no qualifying
+                    # destination) is marked, and the scenario loop prices it at nothing, so it is renormalised away
+                    # rather than voting on a figure the payload calls not applicable (CVNA EV/EBITDA, SOFI P/E (norm)).
+                    _lm_na_rows = frozenset(r_.get("method") for r_ in (_lossmaker["not_applicable"] or [])
+                                            if not r_.get("moved_to"))
+                    # Gap 8 (2026-12-05, WOLF): gross profit <= 0 -> no revenue or gross-profit multiple prices it.
+                    _pe_norm_methods, _lm_nge = _lmk.negative_gross_margin_legs(
+                        _pe_norm_methods, gross_profit=most_recent.get("gross_profit"),
+                        revenue=most_recent.get("revenue"))
+                    if _lm_nge:
+                        _lossmaker["not_applicable"] = list(_lossmaker["not_applicable"]) + _lm_nge
+                        _lossmaker["unit_economics_bridge"] = _lmk.UNIT_ECONOMICS_BRIDGE_STATUS
+                    if _lm_own_only:
+                        _pe_norm_methods, _lm_nob = _lmk.foreign_basket_legs(
+                            _pe_norm_methods, _lm_cb, basket=_LPB_lm.get(profile_name) or f"the {profile_name} profile",
+                            market=_lm_mkt, own_keys=_lm_own_only)
+                        _lossmaker["own_basket_only"]["refused"] = _lm_nob
+                        for _r_nob in _lm_nob:
+                            ticker_forward_flags.append(
+                                f"{_r_nob['method']} not priced ({_r_nob['weight']:.0%} weight renormalised): "
+                                f"{_r_nob['detail']}; a deep-tech / GPU-cloud name prices only on its own profile "
+                                f"basket (LOSSMAKER_VALUATION)")
                     # 4. Runway and dilution (undrawn committed credit counts where the filing states it).
                     _lm_cash = (float(most_recent.get("cash_and_equivalents") or 0.0)
                                 + float(most_recent.get("short_term_investments") or 0.0))
@@ -19207,6 +19753,21 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         except Exception as _lm_exc:                       # noqa: BLE001
             _log.warning("[dcf] %s: loss-maker path failed: %s", ticker, _lm_exc)
             _lossmaker = None
+            fcf_margin_base, _cascade_fade, _capex_fade = (_lm_snap["fcf_margin_base"], _lm_snap["_cascade_fade"],
+                                                           _lm_snap["_capex_fade"])
+            _dcf_family_disabled, fcf_floor = _lm_snap["_dcf_family_disabled"], _lm_snap["fcf_floor"]
+            _pe_norm_methods = _lm_snap["_pe_norm_methods"]
+            ticker_forward_flags[:] = _lm_snap["flags"]
+            gate_evaluations[:] = _lm_snap["gates"]
+            for _k_sn in ("normalized_ebit", "normalized_net_income"):
+                if _lm_snap[_k_sn] is None:
+                    most_recent.pop(_k_sn, None)
+                else:
+                    most_recent[_k_sn] = _lm_snap[_k_sn]
+            most_recent.pop("_lossmaker", None)
+            _lm_today_state, _lm_added_rows, _lm_na_rows = None, frozenset(), frozenset()
+            ticker_forward_flags.append("Loss-maker path not applied: it failed part-way and every change it made was "
+                                        "undone; today's treatment stands (LOSSMAKER_VALUATION)")
         if _eo_rates.get("wacc") is not None:
             ticker_forward_flags.append(f"WACC {wacc:.2%} replaced by the user's {float(_eo_rates['wacc']):.2%} (carried estimate override)")
             _wacc_build["owner_override_delta"] = float(_eo_rates["wacc"]) - float(wacc)   # plan E27: shown on the WACC tab
@@ -19663,11 +20224,53 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             # LOSSMAKER_VALUATION (default OFF): the path to profitability runs this scenario's own ramp. A guidance
             # forecast that holds the margin at history (no guided margin) gives way to it; a guided margin governs.
             _lm_pth = ((_lossmaker or {}).get("path") or {})
+            _lm_tnr = None                                 # D7: the path's terminal NOPAT / FCF ratio, this scenario
             if _lm_pth.get("applied") and (_lm_pth.get("fcf_margin_paths") or {}).get(scenario):
                 if _gf_margin_sched is None or (_gf and str(_gf.get("margin_source") or "").startswith("held at history")):
                     if _gf_margin_sched is not None:
                         _lm_pth.setdefault("replaced_forecast_margin", _gf.get("margin_source"))
                     _gf_margin_sched = list(_lm_pth["fcf_margin_paths"][scenario])
+                    _lm_nopat_sched = list(_gf_margin_sched)
+                    # CFA round 2, D7 (owner, 2026-12-05): FCF is NOPAT less the reinvestment growth needs -- the path
+                    # no longer credits a still-growing company with zero reinvestment through the ramp.
+                    _lm_rv = _lm_pth.get("reinvestment")
+                    if isinstance(_lm_rv, dict) and _growth_schedule:
+                        from src.agents.analysis import lossmaker as _lmk_rv
+                        _lm_ronic = float(wacc) + float(most_recent.get("_terminal_ronic_spread") or 0.0)
+                        _gf_margin_sched, _lm_rvr = _lmk_rv.ramp_reinvestment(
+                            _gf_margin_sched, list(_growth_schedule),
+                            ramp_years=int((_lm_pth.get("scenario_ramps") or {}).get(scenario) or _lm_pth.get("ramp_years") or 1),
+                            s2c_ratio=(_lm_rv.get("sales_to_capital") or {}).get("value"),
+                            nopat_margin=float((_lm_pth.get("target") or {}).get("fcf_margin") or 0.0), ronic=_lm_ronic)
+                        _lm_rv.setdefault("by_scenario", {})[scenario] = _lm_rvr
+                        if scenario == "base" and _lm_rvr.get("applied"):
+                            _lm_sc_rec = _lm_rv.get("sales_to_capital") or {}
+                            ticker_forward_flags.append(
+                                f"Loss-maker path: FCF is the NOPAT margin less the reinvestment growth needs, at "
+                                f"sales-to-capital {_lm_rvr['sales_to_capital']:.2f} ({_lm_rvr['source']}"
+                                + (f"; measured {_lm_sc_rec['value']:.2f} over {_lm_sc_rec.get('years')} years"
+                                   if isinstance(_lm_sc_rec.get("value"), (int, float)) else
+                                   (f"; {_lm_sc_rec.get('reason')}" if _lm_sc_rec.get("reason") else ""))
+                                + f"): year 1 {_lm_rvr['deduction'][0]:.1%}, year 5 {_lm_rvr['deduction'][min(4, len(_lm_rvr['deduction']) - 1)]:.1%}"
+                                f" of revenue; the terminal value prices its own reinvestment at RONIC {_lm_rvr['ronic']:.1%} "
+                                f"(CFA round 2 D7, accepted 2026-12-05; LOSSMAKER_VALUATION)")
+                    # Review F2 / F5 (owner, 2026-12-05): below a full phase-in weight the schedule is today's plus
+                    # weight x (path - today's), so the value moves continuously from today's treatment to the path.
+                    # Where today's treatment has no DCF (the OE<=0 cascade disabled it), the DCF legs carry the
+                    # weight's share of their profile weight instead (the blend call below).
+                    _lm_phw = float(((_lm_pth.get("phase_in") or {}).get("weight")) or 0.0)
+                    if 0.0 < _lm_phw < 1.0 and _lm_today_state and not _lm_today_state.get("disabled"):
+                        _lm_md_t = float(_lm_today_state["fcf_margin_base"]) * (_m_mult[scenario] - 1.0)
+                        _lm_tsrc = _lm_today_state.get("cascade") or _lm_today_state.get("capex")
+                        _lm_tsch = ([m_ + _lm_md_t for m_ in _lm_tsrc] if _lm_tsrc else
+                                    [float(_lm_today_state["fcf_margin_base"]) + _lm_md_t] * len(_gf_margin_sched))
+                        _gf_margin_sched = [t_ + _lm_phw * (p_ - t_) for t_, p_ in zip(_lm_tsch, _gf_margin_sched)]
+                        _lm_nopat_sched = [t_ + _lm_phw * (p_ - t_) for t_, p_ in zip(_lm_tsch, _lm_nopat_sched)]
+                    # D7: the terminal value rests on the final year's NOPAT-basis margin; its own (1 - g / RONIC)
+                    # prices the perpetuity's reinvestment, so the ramp's deduction is not charged twice.
+                    if (_gf_margin_sched and _lm_nopat_sched and _gf_margin_sched[-1] > 0
+                            and _lm_nopat_sched[-1] > 0 and _lm_nopat_sched[-1] != _gf_margin_sched[-1]):
+                        _lm_tnr = _lm_nopat_sched[-1] / _gf_margin_sched[-1]
                 else:
                     _lm_pth.setdefault("guided_margin_governs", {})[scenario] = _gf.get("margin_source")
             # Owner, 2026-10-04 (D6): with no guidance forecast, a cascaded loss-maker runs the fade path.
@@ -20061,7 +20664,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 "timing": _dcf_timing_ctx,                # D2: dated, mid-year (None = whole years)
                 "terminal_multiplier": _loe_tv_mult,      # audit E12: every DCF-family leg carries it, not only "DCF"
                 # Owner, 2026-11-25: the guidance path's terminal year on NOPAT (value-driver TV)
-                "terminal_nopat_ratio": (((_gf or {}).get("terminal") or {}).get("nopat_to_ufcf")) if _gf else None,
+                "terminal_nopat_ratio": (_lm_tnr if _lm_tnr is not None else
+                                         ((((_gf or {}).get("terminal") or {}).get("nopat_to_ufcf")) if _gf else None)),
                 "terminal_ronic_spread": float(most_recent.get("_terminal_ronic_spread") or 0.0),   # owner, 2026-11-25 (moat)
                 "guided_years": (int((_gf or {}).get("horizon_years") or 0) if _gf else 0),   # audit I3: overlays start after
             }
@@ -20684,17 +21288,61 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                             end_date=end_date,
                         )
 
+                # Gap 13 (2026-12-05): an EV/EBITDA leg whose EBITDA was restated onto the basket's operating basis, or
+                # stood down, says so (in each scenario's own flags; one line per leg). In leg-name order: leg_inputs fills in
+                # completion order, so the lines swapped between identical runs.
+                for _cv_m, _cv_t in sorted((leg_inputs or {}).items(), key=lambda kv: str(kv[0])):
+                    _cv_r = (_cv_t or {}).get("ebitda_conversion") if isinstance(_cv_t, dict) else None
+                    if _cv_r and _cv_m not in profile_data.get("excluded", []):
+                        forward_flags.append(_ebitda_conversion_flag(_cv_m, _cv_r))
+                    _sb_r = (_cv_t or {}).get("sbc_restated") if isinstance(_cv_t, dict) else None
+                    # Only for a leg that carries weight (no display-only lines: a cross-check leg is not the valuation).
+                    if _sb_r and _cv_m not in profile_data.get("excluded", []) and any(
+                            isinstance(m_, dict) and m_.get("name") == _cv_m and (m_.get("weight") or 0) > 0
+                            for m_ in (_pe_norm_methods or [])):
+                        forward_flags.append(_sbc_restate_flag(_cv_m, _sb_r))
+
                 # Check excluded methods are not used
                 excluded = profile_data.get("excluded", [])
                 for ex in excluded:
                     method_values.pop(ex, None)
+                # Review F6 (LOSSMAKER_VALUATION): a row the loss-maker path called not applicable prices nothing.
+                for _m_na in (_pe_norm_methods or []):
+                    if isinstance(_m_na, dict) and _m_na.get("name") in _lm_na_rows:
+                        for _k_na in {_m_na.get("name"), _m_na.get("proxy")} - {None}:
+                            if _k_na in method_values:
+                                method_values[_k_na] = None
+
+                # Owner 2026-12-05 (loss-maker open question 1): the slower bear ramp may drive a path DCF to zero, but a
+                # company holding net cash is not worth less than that cash -- it can stop burning. A path DCF leg is
+                # floored at net cash per share when net cash is positive; a net-debt name keeps its own value (F1).
+                _lm_pth_f = (_lossmaker or {}).get("path") or {}
+                if (_lm_pth_f.get("applied") and scenario in (_lm_pth_f.get("fcf_margin_paths") or {})
+                        and isinstance(net_debt, (int, float)) and net_debt < 0
+                        and isinstance(shares, (int, float)) and shares > 0):
+                    _ncps_f = -float(net_debt) / float(shares)
+                    for _mn_f in _DCF_FAMILY_NAMES:
+                        _v_f = method_values.get(_mn_f)
+                        if isinstance(_v_f, (int, float)) and math.isfinite(_v_f) and _v_f < _ncps_f:
+                            method_values[_mn_f] = _ncps_f
+                            _ncf_rec = _lm_pth_f.setdefault("net_cash_floor", {}).setdefault(scenario, {
+                                "net_cash_per_share": round(_ncps_f, 4), "dcf_value": round(float(_v_f), 4),
+                                "legs": []})
+                            _ncf_rec["legs"].append(_mn_f)
+                            forward_flags.append(
+                                f"{scenario}: {_mn_f} {_v_f:.2f} floored at net cash per share {_ncps_f:.2f} "
+                                f"(a loss-maker holding net cash is not valued below that cash; LOSSMAKER_VALUATION)")
 
                 # ── Structural availability gate (see pre-loop note) ─────
                 # Base fixes the method set; bear/bull are restricted to it.
                 if scenario == "base":
+                    # Review F1 (LOSSMAKER_VALUATION): a path DCF below zero still votes (at its own value), so it is
+                    # not structurally unavailable; only one that did not compute is.
+                    _np_votes = (_DCF_FAMILY_NAMES if ((_lossmaker or {}).get("path") or {}).get("applied")
+                                 else frozenset())
                     for _mn in methods_to_compute:
                         _v = method_values.get(_mn)
-                        if _v is None or _v <= 0:
+                        if _v is None or (_v <= 0 and _mn not in _np_votes):
                             _structurally_unavailable.add(_mn)
                 elif _structurally_unavailable:
                     for _mn in _structurally_unavailable:
@@ -21063,8 +21711,12 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             _lm_rw = (_lossmaker or {}).get("runway") or {}
             if _lm_rw.get("applied"):
                 from src.agents.analysis import lossmaker as _lmk_d
+                # A leg floored at net cash assumes the company stops burning, so no raise is made on it: diluting it
+                # at an issue price above its value would make deeper burn RAISE the IV (owner Q1, 2026-12-05).
+                _ncf_legs = set(((((_lossmaker or {}).get("path") or {}).get("net_cash_floor") or {})
+                                 .get(scenario) or {}).get("legs") or [])
                 for _k in list(method_values):
-                    if isinstance(method_values.get(_k), (int, float)):
+                    if isinstance(method_values.get(_k), (int, float)) and _k not in _ncf_legs:
                         method_values[_k] = _lmk_d.apply_dilution(float(method_values[_k]), _lm_rw)
             # Owner, 2026-10-06 (LLY review): a dividend model prices the dividend. Below a 2% trailing yield
             # (Lilly <1%, non-payers) the DDM weight rolls into the DCF legs (else the other legs).
@@ -21123,12 +21775,28 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                             f"{', '.join(_lf_into or []) or 'no named leg'} (profile leg_fallback); the blend uses the rolled rows")
             blend_breakdown: dict = {}
             if profile_data and profile_data.get("methods"):
+                _lm_phs = (((_lossmaker or {}).get("path") or {}).get("phase_in") or {})
+                _lm_phw_b = float(_lm_phs.get("weight") or 0.0)
+                _lm_scale_dcf = bool(((_lossmaker or {}).get("path") or {}).get("applied") and 0.0 < _lm_phw_b < 1.0
+                                     and _lm_today_state and _lm_today_state.get("disabled"))
+                if _lm_scale_dcf:
+                    _eff_profile_methods = [({**m_, "weight": round(float(m_.get("weight") or 0.0) * _lm_phw_b, 6)}
+                                             if isinstance(m_, dict) and m_.get("name") in _DCF_FAMILY_NAMES else m_)
+                                            for m_ in _eff_profile_methods]
                 blended_iv, blend_breakdown = _blend_methods(
                     profile_methods=_eff_profile_methods,
                     method_values=method_values,
                     c_macro=c_macro,
                     forward_flags=forward_flags,
                     dcf_tv_fraction=tv_fraction,
+                    # Review F1 (2026-12-05): the path DCF votes at its own value, never renormalised away.
+                    keep_nonpositive=(_DCF_FAMILY_NAMES if (((_lossmaker or {}).get("path") or {}).get("applied")
+                                                            and scenario in ((((_lossmaker or {}).get("path") or {})
+                                                                              .get("fcf_margin_paths")) or {})
+                                                            and scenario not in ((((_lossmaker or {}).get("path") or {})
+                                                                                  .get("guided_margin_governs")) or {}))
+                                      else frozenset()),
+                    uncounted=_lm_added_rows,
                 )
                 # ── Phase 1.2B path-B blend (observation-only) ────────────
                 # The plan asks that an item changing a method or target carry
@@ -21171,6 +21839,17 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 # falls back to the floored projection — the degradation is
                 # loud via the OE≤0 forward flags + methods_unavailable.)
                 final_iv = blended_iv if blended_iv is not None else iv_dcf
+                # Review F1 (LOSSMAKER_VALUATION): with the path DCF voting below zero the blend itself can fall below
+                # zero. Equity is floored at zero (limited liability); the legs keep their own values and the line
+                # says so. A base at zero leaves the name Unrated (the rating gate reads a non-positive base).
+                if (blended_iv is not None and blended_iv < 0
+                        and any(float(w_.get("weight") or 0) > 0 and (w_.get("value_key") or w_.get("method")) in _DCF_FAMILY_NAMES
+                                and isinstance(method_values.get(w_.get("value_key") or w_.get("method")), (int, float))
+                                and method_values.get(w_.get("value_key") or w_.get("method")) <= 0
+                                for w_ in (blend_breakdown.get("effective_weights") or []))):
+                    forward_flags.append(f"{scenario.capitalize()}: the blend is {blended_iv:,.2f} with the path DCF "
+                                         f"voting below zero; equity is floored at 0.00 (limited liability)")
+                    blended_iv = final_iv = 0.0
                 #: `_eff_profile_methods`, NOT `profile_data["methods"]`, and the
                 #: distinction is the whole of the disclosure. This list is built
                 #: by filtering rows against `method_values`, and after a
@@ -21212,6 +21891,13 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 k: round(v, 2) for k, v in method_values.items()
                 if v is not None and v > 0
             }
+            # Review F1 (LOSSMAKER_VALUATION): a path DCF that votes below zero is shown at the value it votes with.
+            for _w_np in (blend_breakdown.get("effective_weights") or []):
+                _k_np = _w_np.get("value_key") or _w_np.get("method")
+                _v_np = method_values.get(_k_np)
+                if (_k_np not in method_iv_table and isinstance(_v_np, (int, float)) and math.isfinite(_v_np)
+                        and _v_np <= 0 and float(_w_np.get("weight") or 0) > 0):
+                    method_iv_table[_k_np] = round(float(_v_np), 2)
             # Profile weights list for method-weight column in PDF
             profile_weights: list[dict] = (
                 [{"name": m["name"], "weight": m["weight"]}
@@ -21411,10 +22097,17 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _lm_gov = _lm_pth.get("guided_margin_governs") or {}
                     if not any(_lm_w.values()) or len(_lm_gov) == 3:
                         _lm_withdraw = True
+                        # Review F10: the reason names what happened. Since F1 a path DCF votes at its own value, so
+                        # "carries no weight" now means the profile prices no DCF leg, or none computed at all.
+                        _lm_has_dcf = any(isinstance(m_, dict) and m_.get("name") in _DCF_FAMILY_NAMES
+                                          and float(m_.get("weight") or 0) > 0
+                                          for m_ in ((profile_data or {}).get("methods") or []))
                         _lm_reason = ("the guidance forecast's guided margin governs the DCF in every scenario"
                                       if len(_lm_gov) == 3 else
-                                      "the DCF on the path is not positive in any scenario, so it carries no weight and "
-                                      "the other legs stand")
+                                      (f"the {profile_name} profile has no weighted DCF leg, so the path prices nothing"
+                                       if not _lm_has_dcf else
+                                       "the DCF on the path could not be computed in any scenario, so it carries no "
+                                       "weight and the other legs stand"))
                         _lossmaker["path"] = {"applied": not _lm_withdraw, "withdrawn": True, "reason": _lm_reason,
                                               "withdrawn_target": _lm_pth.get("target"),
                                               "withdrawn_ramps": _lm_pth.get("scenario_ramps")}
@@ -23271,6 +23964,31 @@ def run_dcf_agent(state: AgentState) -> AgentState:
     # LOSSMAKER_VALUATION (owner, 2026-12-05: IONQ). A withdrawn path restores the flag-off DCF state: the name is
     # valued again with the path suppressed, so no figure computed on the path (a negative DCF that would otherwise
     # become an unrated name's only indicative value) survives into the answer. The withdrawn record is kept.
+    # Review F4 (2026-12-05): a cyclical whose loss-making year was rolled to TTM is valued again without the roll.
+    try:
+        from src.agents.analysis import lossmaker as _lmk_tw
+        if _lmk_tw.enabled() and not state["data"].get("_lossmaker_suppress_ttm"):
+            for _t_tw, _e_tw in list(dcf_range.items()):
+                _tb_tw = (_e_tw or {}).get("ttm_base") or {}
+                if not _tb_tw.get("withdrawn"):
+                    continue
+                _st_tw = {**state, "data": {**state["data"], "tickers": [_t_tw], "_lossmaker_suppress_ttm": [_t_tw]}}
+                _new_tw = ((run_dcf_agent(_st_tw)["data"].get("dcf_range") or {}).get(_t_tw))
+                if not _new_tw:
+                    continue
+                _new_tw["ttm_base"] = {"withdrawn": _tb_tw.get("withdrawn"),
+                                       "fiscal_year_end": _tb_tw.get("fiscal_year_end"), "ratio": _tb_tw.get("ratio"),
+                                       "status": _tb_tw.get("status"), "applied": False}
+                _line_tw = (f"Fiscal-year base not rolled to TTM: {_tb_tw.get('withdrawn')}; a cyclical's trough year "
+                            f"is read by the cycle normalisation, never replaced by recovering quarters")
+                for _sc_tw in ("bear", "base", "bull"):
+                    _fl_tw = (_new_tw.get(_sc_tw) or {}).get("forward_flags")
+                    if isinstance(_fl_tw, list) and _line_tw not in _fl_tw:
+                        _fl_tw.append(_line_tw)
+                dcf_range[_t_tw] = _new_tw
+    except Exception as _tw_exc:                           # noqa: BLE001
+        _log.warning("[dcf] loss-maker cyclical TTM re-run failed: %s", _tw_exc)
+
     try:
         from src.agents.analysis import lossmaker as _lmk_rr
         if _lmk_rr.enabled() and not state["data"].get("_lossmaker_suppress_path"):

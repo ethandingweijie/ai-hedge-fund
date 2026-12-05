@@ -76,6 +76,7 @@ PROFILE_INDUSTRY: dict[str, str] = {
     "Oilfield Services & Drilling": "Oilfield Svcs/Equip.", "Energy Tech Licensor": "Electrical Equipment",
     # Tech
     "AI Infrastructure / Neocloud": "Computer Services", "Consumer Electronics / Hardware Ecosystem": "Computers/Peripherals",
+    "Quantum Computing / Pre-revenue Hardware": "Computers/Peripherals",            # gap 7 (2026-12-05)
     "China Internet Platform": "Software (Internet)", "Local Services & Instant Retail": "Software (Internet)",
     "Electronic Materials & Industrial Diversified": "Electronics (General)",
     "Tech Manufacturing / EMS (SG)": "Electronics (General)", "Growth SaaS": "Software (System & Application)",
@@ -109,6 +110,7 @@ PROFILE_INDUSTRY: dict[str, str] = {
     "Aviation & Marine (SG)": "Aerospace/Defense", "Conglomerate / Industrial (SG)": "Diversified",
     "Defense Primes": "Aerospace/Defense", "Commercial Aerospace & Engines": "Aerospace/Defense",
     "Niche Aerospace Components": "Aerospace/Defense", "Defense Tech & Space": "Aerospace/Defense",
+    "Pre-revenue Aerospace / eVTOL": "Aerospace/Defense",                          # gap 7 (2026-12-05)
     "Aerospace Holdco (HK)": "Aerospace/Defense", "General Aviation (HK)": "Aerospace/Defense",
     "GA Engines & Aftermarket (HK)": "Aerospace/Defense", "Automotive (OEM)": "Auto & Truck",
     "Capital Goods": "Machinery", "Long-Cycle E&C": "Engineering/Construction",

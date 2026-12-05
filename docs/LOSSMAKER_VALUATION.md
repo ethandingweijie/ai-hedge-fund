@@ -436,18 +436,290 @@ IV is bear / base / bull, flag off → on. "12m" is the base 12-month target. Sp
 
 | # | gap (names) | evidence | fix | status (2026-12-05) |
 |---|---|---|---|---|
-| 1 | **Pre-revenue names are never valued** (VKTX, PPTA, LAC, GMTL; SMMT and CRSP without pipeline inputs) | `insufficient_history` before any method; the biotech rNPV runs only on accepted pipeline inputs | **Proposed builds:** (a) project NAV for developers: the filed study's after-tax NPV, risked by stage, less G&A, plus cash, with dilution through the runway; (b) auto-proposed pipeline inputs for biotechs with none. Until built, publish an explicit "not valued: pre-revenue" state instead of a skip | open: owner decision (new methods, stage-risk table) |
+| 1 | **Pre-revenue names are never valued** (VKTX, PPTA, LAC, GMTL; SMMT and CRSP without pipeline inputs) | `insufficient_history` before any method; the biotech rNPV runs only on accepted pipeline inputs | **Proposed builds:** (a) project NAV for developers: the filed study's after-tax NPV, risked by stage, less G&A, plus cash, with dilution through the runway; (b) auto-proposed pipeline inputs for biotechs with none. Until built, publish an explicit "not valued: pre-revenue" state instead of a skip | **built (gap 1, section 7)**: Unrated entry naming the method and the input's state; project_nav kind; PENDING pre-fills for GMTL, PPTA, LAC, VKTX (SMMT's check failed); stage-risk table and rates PROPOSED |
 | 2 | **A withdrawn path leaked a negative DCF** (IONQ) | unrated with "the only figure ... is not positive (−7.52)" | a withdrawn path re-values the name with the path suppressed (`_lossmaker_suppress_path`), so the flag-off DCF state stands; the withdrawn record and a flag line are kept | **built** |
 | 3 | **The stale-base roll fired on lumpy biotech revenue** (CRSP) | TTM 25.2m vs FY 3.5m crossed the 10m floor | no roll for a biopharma (sector or FMP industry) or a fiscal year under `PRE_REVENUE_FLOOR` (10m, the engine's own) | **built** |
 | 4 | **Runway read debt-funded growth capex as an equity raise** (CRWV) | FCF burn 20.4bn; 59.5% dilution priced | burn = operating cash flow less maintenance capex: the accepted maintenance capex where recorded, else **D&A capped at total capex** (the proxy the Distributable CF Yield leg already uses); undrawn committed facilities count (`FILING_FACTS=on`) | **built** (owner decision 2) |
 | 5 | **profitable_history n/a weight went to a revenue multiple** (INTC +50%, CRWD +16%) | INTC EV/Revenue 108.71 vs spot 58.51 | to the normalised spelling when its denominator is positive, else renormalised; never a revenue multiple (also for `turnaround`) | **built** (owner decision 3): INTC and CRWD equal flag off |
 | 6 | **An owner-set ramp flattened the scenarios** (RKLB) | the record's ramp set all three scenarios | the owner's base ramp stays; bear / bull × 1.5 / 0.75 (8 / 5 / 4 years), read by `Rev DCF (Target Margin)` too | **built** (owner decision 4) |
-| 7 | **Deep-tech routes to the wrong profile and basket** (JOBY → Airlines, IONQ → Mature Platform, CRWV → Software − Infrastructure target) | normalised NI −246.7bn (JOBY); META/BKNG margins as IONQ's target; MSFT/PLTR as a GPU cloud's | refuse industry-map routing and peer-margin targets for names whose revenue is under 10× the pre-revenue floor or whose OE mean is below −100%; route to an owner-set target record (the RKLB model) or no path | **next** (owner: not in this round) |
-| 8 | **A revenue multiple prices negative unit economics** (WOLF) | EV/Revenue 104.60 on −21.9% gross margin (indicative only) | extend the LCID rule: TTM gross profit ≤ 0 means no revenue multiple. **Proposed build:** a gross-margin inflection path (unit-economics bridge) | open |
-| 9 | **Consensus forward legs add SBC back** (PTON 0.80, ANT 0.35, GRAB 0.35, SNOW off 0.40) | adjusted consensus EPS/EBITDA excludes SBC | restate consensus to a GAAP basis: subtract the latest year's SBC per share (after tax for EPS) before the multiple. This changes flag-off values for profitable names too | **next** (owner: not in this round) |
+| 7 | **Deep-tech routes to the wrong profile and basket** (JOBY → Airlines, IONQ → Mature Platform, CRWV → Software − Infrastructure target) | normalised NI −246.7bn (JOBY); META/BKNG margins as IONQ's target; MSFT/PLTR as a GPU cloud's | refuse industry-map routing and peer-margin targets for names whose revenue is under 10× the pre-revenue floor or whose OE mean is below −100%; route to an owner-set target record (the RKLB model) or no path | **built (gap 7, section 7)**: four deep-tech / GPU-cloud profiles and own-profile baskets behind the flag |
+| 8 | **A revenue multiple prices negative unit economics** (WOLF) | EV/Revenue 104.60 on −21.9% gross margin (indicative only) | extend the LCID rule: TTM gross profit ≤ 0 means no revenue multiple. **Proposed build:** a gross-margin inflection path (unit-economics bridge) | **built (gap 8)**: no revenue multiple at GM ≤ 0; the unit-economics bridge stays PROPOSED (not built) |
+| 9 | **Consensus forward legs add SBC back** (PTON 0.80, ANT 0.35, GRAB 0.35, SNOW off 0.40) | adjusted consensus EPS/EBITDA excludes SBC | restate consensus to a GAAP basis: subtract the latest year's SBC per share (after tax for EPS) before the multiple. This changes flag-off values for profitable names too | **built (gap 9, general, not behind the flag)**: golden V re-baselined; before/after in section 7 for owner sign-off |
 | 10 | **The EV/Gross profit median was fragile** (NIO 3.85× vs XPeng 1.73×) | section 3C | members must be profitable at the operating line (refresh), and the leave-one-out ratio ≤ `EVGP_LOO_MAX` 1.75 (ACCEPTED 2026-12-05; derivation in 3C) | **built** (owner decision 1): both read 3.85× |
-| 11 | **Delisted names are still valued** (WBA) | stale statements, no EOD history, last quote 11.98 | listing guard: no EOD price in 30 days (or FMP `isActivelyTrading` false) → "not listed", no value | **next** (owner: not in this round) |
+| 11 | **Delisted names are still valued** (WBA) | stale statements, no EOD history, last quote 11.98 | listing guard: no EOD price in 30 days (or FMP `isActivelyTrading` false) → "not listed", no value | **built (gap 11, a bug fix, flag off too)** |
 | 12 | **BA had no turnaround treatment** | Unrated; indicative 92.52 on EV/EBITDA alone | `turnaround` kind: a structural decline with a `turnaround_margins` record is valued on normalised EBIT at that margin × revenue | **built** (owner decision 5); the margin (7.8%) ACCEPTED 2026-12-05 |
-| 13 | **CRWV's EV/EBITDA leg is 463.10 per share (9.7× spot)**, flag off and on | pre-existing | investigate the EBITDA / net-debt basis for a lease-heavy GPU cloud | new, open |
+| 13 | **CRWV's EV/EBITDA leg is 463.10 per share (9.7× spot)**, flag off and on | pre-existing | investigate the EBITDA / net-debt basis for a lease-heavy GPU cloud | **built (gap 13, a bug fix, flag off too)**: EV/EBITDA priced on the basket's operating basis |
 
 No new multiple is proposed in this section. The only market-derived multiple in the build is EV/Gross profit, derived in section 3C.
+
+## 7. Gaps built, review fixes and CFA D7 (2026-12-05)
+
+Branch `feat/lossmaker-gaps`. The flag stays **off**. Everything below is PROPOSED for owner sign-off unless marked
+ACCEPTED.
+
+### 7A. What was built
+
+| item | gap | change | flag off |
+|---|---|---|---|
+| 1 | 13 | EV/EBITDA priced on the basket's operating basis (CRWV's 463.10 leg) | bug fix, moves flag off |
+| 2 | 11 | listing guard: no EOD price in 30 days → "not listed", no value (WBA) | bug fix, moves flag off |
+| 3 | 7 | deep-tech and GPU-cloud names route to their own profile and basket | identical |
+| 4 | 8 | no revenue multiple at a gross margin at or below zero (WOLF) | identical |
+| 5 | 1 | pre-revenue names get an Unrated entry that names the method (project NAV / rNPV) and the input's review state; PENDING pre-fills for GMTL, PPTA, LAC, VKTX | identical |
+| 6 | 9 | consensus forward legs restated net of SBC (`SBC_ADJUSTED_SHARE` 0.5, `SBC_MATERIAL_MARGIN` 0.5%, kill switch `CONSENSUS_SBC_RESTATE`) | **general, moves flag off**; golden V re-baselined |
+
+### 7B. Review fixes F1-F10
+
+Each strict xfail in `tests/test_lossmaker_review.py` (reviewer commit 71268841) now passes and its marker is removed.
+F9 already passed on this branch before the fix (gap 13 refuses the infinite EV/EBITDA leg); its marker came off on
+the cherry-pick.
+
+| fix | rule now |
+|---|---|
+| F1 | a non-positive path DCF votes at its own value, never renormalised away; a negative blend is floored at 0 (limited liability), stated |
+| F2 (owner) | eligibility phases in continuously on growth and the start-to-target margin gap (`phase_in`) |
+| F3 | banks, insurers, lenders and managed care: no path, no moved weight, no EV/GP, no runway |
+| F4 | a cyclical is never TTM-rolled |
+| F5 (owner) | a loss-making FY with 4 newer quarters always rolls to TTM; growth on the same basis; `GROWTH_MIN` replaced by a 5%→15% phase-in |
+| F6 | the not-applicable test reads the denominator the leg prices (NTM consensus EBITDA under E23, net of SBC under gap 9); an n/a leg carries weight 0 |
+| F7 | weight moved onto a row the profile lacked does not count toward the 35% coverage gate |
+| F8 | one path decision per issuer, from the primary listing's basket |
+| F9 | isfinite guards; missing cash → runway "not assessed", stated |
+| F10 | bear ≠ base at the ramp cap (bear may run to 1.5× the horizon); a profitable year needs EBIT margin ≥ 3%; the except block undoes everything; withdraw reasons name a profile with no weighted DCF leg |
+
+PROPOSED constants: `GROWTH_PHASE_LO/HI` 5% / 15% (the old 10% cliff is the midpoint); `GAP_PHASE_FULL` 10pp;
+`STALE_BASE_GAP` 0; `PROFIT_HISTORY_MARGIN` 3% (one-offs flip break-even years; Meituan's ~5% and 11% years clear
+it); bear ramp up to ceil(horizon × 1.5); financial markers; `LOSSMAKER_DUAL_LISTINGS` (03896.HK→KC, 02390.HK→ZH).
+
+**Owner proposal (F10, not built):** XPeng's HKSE `Auto - Manufacturers` basket holds two-wheelers (Yadea 1585.HK,
+Luyuan 2451.HK; Luyuan EV/EBIT 58.7×). EV/GP members BYD 3.85, Geely 0.49, GWM 5.10, Yadea 1.73, Luyuan 6.29
+(median 3.85). Without the two-wheelers 3 members remain (< 5). Options: a curated China NEV OEM basket (BYD, Geely,
+GWM, Li Auto, NIO, XPeng, Leapmotor, Seres, GAC) or a two-wheeler exclusion.
+
+**Finding for the owner:** the TTM roll (F5) is not in F3's exclusion list, so a financial whose FY was a loss still
+rolls to TTM: LMND flag on 11.29 vs off 13.50, OSCR 49.04 vs 38.06 (OSCR's TTM is profitable, so it is not a
+loss-maker after the roll). Decide whether financials keep the fiscal-year base.
+
+### 7C. Cliff table (synthetic SaaS on the real MELI Mature SaaS basket; base IV, before → after F1-F10)
+
+| cliff | before | after |
+|---|---|---|
+| growth 9.95% / 10.00% | 109.57 → 81.56 (−26%) | 89.47 → 89.40 (smooth) |
+| OE sign (SBC 20.01% / 19.99%) | 52.30 / 52.36 ("other"), path 98.55 a hair away | 106.03 / 106.04 |
+| TTM ×1.49 / ×1.51 | 102.81 → 139.28 | 137.61 → 139.28 |
+| TTM ×0.51 / ×0.49 | 102.81 → 60.32 | 62.25 → 60.32 |
+| profitable_history (two 0.1% EBIT years) | Unrated (ind. 109.57) | 102.84 (no cliff) |
+| burn −65% / −70% | 49.10 → 96.71 (rises with deeper burn) | 49.10 → 34.50 (−75%: 31.03) |
+| runway 23.9 / 24.1 months; cash 0.1→3.0bn | monotone | monotone |
+
+Remaining cliffs (not in scope, named): basket members 5→4 (104.91 → 109.57, +4%); gross margin 24.9% / 25.1%
+(99.41 / 103.51, +4%); EV/GP leave-one-out 1.74 / 1.76 (80.81 → 101.49, +26%); the 2-year count in
+`PROFIT_HISTORY_YEARS`. **Bear:** the bear ramp now runs to 15 years and the non-positive DCF votes, so the bear falls
+hard: FCF −10% 49.56 → 45.42, −20% 49.06 → 25.96, −40% 44.19 → 8.66, −50% and deeper floored at 0.
+
+### 7D. Real loss-makers (bear / base / bull)
+
+`off` = flag off on this branch; `on (pre-review)` = flag on before F1-F10; `on` = after F1-F10; `on + D7` = after
+CFA D7 (7E).
+
+| name | off | on (pre-review) | on | on + D7 |
+|---|---|---|---|---|
+| 03690_HK | 21.16 / 26.24 / 30.4 | 21.16 / 26.24 / 30.4 | 23.69 / 29.62 / 34.71 | 23.69 / 29.62 / 34.71 |
+| 09866_HK | 17.83 / 19.89 / 22.1 | 20.9 / 23.52 / 26.32 | 17.99 / 20.41 / 22.84 | 17.99 / 20.41 / 22.84 |
+| 09868_HK | Unrated (ind. 28.16) | 17.91 / 24.96 / 32.92 | 8.38 / 12.37 / 16.37 | 8.38 / 12.37 / 16.37 |
+| AA | 47.21 / 63.47 / 79.72 | 47.21 / 63.47 / 79.72 | 47.21 / 63.47 / 79.72 | 47.21 / 63.47 / 79.72 |
+| ANT | Unrated (ind. 4.63) | 28.86 / 33.3 / 74.12 | 18.46 / 33.15 / 82.75 | 18.44 / 33.12 / 82.69 |
+| BA | Unrated (ind. 92.52) | 77.94 / 119.3 / 161.54 | 77.94 / 119.3 / 161.54 | 77.94 / 119.3 / 161.54 |
+| CRSP | Unrated (ind. 16.88) | Unrated (ind. 16.88) | Unrated (ind. 16.88) | Unrated (ind. 16.88) |
+| CRWD | 17.3 / 24.03 / 30.77 | 17.3 / 24.03 / 30.77 | 16.52 / 20.68 / 25.98 | 16.52 / 20.68 / 25.98 |
+| CRWV | -81.03 / 23.21 / 47.58 | 89.51 / 144.09 / 198.67 | 89.51 / 144.09 / 198.67 | 89.51 / 144.09 / 198.67 |
+| DDOG | 20.06 / 28.31 / 35.23 | 20.06 / 28.31 / 35.23 | 20.06 / 28.31 / 35.23 | 20.06 / 28.31 / 35.23 |
+| GMTL | Unrated | Unrated | Unrated | Unrated |
+| GRAB | 1.21 / 2.05 / 3.22 | 1.21 / 2.05 / 3.22 | 1.21 / 2.05 / 3.22 | 1.21 / 2.05 / 3.22 |
+| INTC | 41.54 / 41.54 / 47.87 | 41.54 / 41.54 / 47.87 | 42.94 / 54.99 / 63.16 | 42.94 / 54.99 / 63.16 |
+| IONQ | Unrated (ind. 2.54) | Unrated (ind. 1.0) | Unrated (ind. 1.0) | Unrated (ind. 1.0) |
+| JOBY | Unrated (ind. 3.73) | Unrated (ind. 1.41) | Unrated (ind. 1.41) | Unrated (ind. 1.41) |
+| LAC | Unrated | Unrated | Unrated | Unrated |
+| LCID | Unrated (ind. 3.07) | Unrated (ind. 2.54) | Unrated (ind. 2.55) | Unrated (ind. 2.55) |
+| NBIS | -21.86 / 77.27 / 80.11 | -21.86 / 34.2 / 39.32 | -21.86 / 34.2 / 39.32 | -21.86 / 34.2 / 39.32 |
+| PPTA | Unrated | Unrated | Unrated | Unrated |
+| PTON | 2.89 / 3.74 / 4.6 | 2.89 / 3.74 / 4.6 | 2.89 / 3.74 / 4.6 | 2.89 / 3.74 / 4.6 |
+| RIVN | 3.78 / 4.79 / 5.8 | 3.33 / 4.16 / 4.99 | 4.57 / 5.52 / 6.48 | 4.57 / 5.52 / 6.48 |
+| RKLB | 10.82 / 14.72 / 29.11 | 12.83 / 14.72 / 15.73 | 10.4 / 11.57 / 12.24 | 10.4 / 11.57 / 12.32 |
+| SMMT | Unrated (ind. 0.79) | Unrated (ind. 0.79) | Unrated (ind. 0.79) | Unrated (ind. 0.79) |
+| SNOW | Unrated (ind. 102.69) | 44.55 / 71.96 / 94.41 | 32.89 / 47.84 / 66.8 | 32.86 / 47.75 / 66.55 |
+| VKTX | Unrated | Unrated | Unrated | Unrated |
+| WOLF | Unrated (ind. 104.6) | Unrated (ind. -18.15) | Unrated (ind. -18.15) | Unrated (ind. -18.15) |
+
+Review fixtures (`tests/fixtures/lossmaker_review`):
+
+| name | off | on (pre-review) | on | on + D7 |
+|---|---|---|---|---|
+| 02390_HK | Unrated (ind. 42.8) | Unrated (ind. 42.8) | Unrated (ind. 14.06) | Unrated (ind. 14.06) |
+| 03896_HK | Unrated (ind. -3.43) | 0.64 / 1.3 / 1.65 | Unrated (ind. -2.84) | Unrated (ind. -2.84) |
+| 09626_HK | Unrated (ind. 176.08) | Unrated (ind. 176.08) | Unrated (ind. 176.08) | Unrated (ind. 176.08) |
+| 09660_HK | Unrated (ind. 0.08) | 1.78 / 1.92 / 2.13 | Unrated (ind. 1.35) | Unrated (ind. 1.3) |
+| 377300_KS | Unrated (ind. 23684.17) | Unrated (ind. 23684.17) | Unrated (ind. 23684.17) | Unrated (ind. 23684.17) |
+| 4755_T | 4632.92 / 4927.5 / 5273.53 | 4632.92 / 4927.5 / 5273.53 | 5050.15 / 5262.63 / 5712.85 | 5050.15 / 5262.63 / 5712.85 |
+| AFRM | 26.46 / 33.67 / 41.3 | 26.46 / 33.67 / 41.3 | 26.46 / 33.67 / 41.3 | 26.46 / 33.67 / 41.3 |
+| BILI | 7.41 / 20.38 / 24.62 | 7.41 / 20.38 / 24.62 | 7.41 / 20.38 / 24.62 | 7.41 / 20.38 / 24.62 |
+| BYND | Unrated (ind. -48.87) | Unrated (ind. -48.87) | Unrated (ind. -48.87) | Unrated (ind. -48.87) |
+| CVNA | 29.59 / 33.32 / 39.06 | 29.59 / 33.32 / 39.06 | 22.59 / 22.59 / 34.96 | 22.59 / 22.59 / 34.96 |
+| KC | Unrated (ind. -11.62) | Unrated (ind. -11.62) | 11.75 / 31.34 / 42.41 | 11.75 / 31.34 / 42.41 |
+| LMND | 10.87 / 13.5 / 16.6 | 21.72 / 24.18 / 26.43 | 9.1 / 11.29 / 13.89 | 9.1 / 11.29 / 13.89 |
+| LOGC | Unrated (ind. -15.76) | Unrated (ind. -15.76) | Unrated (ind. -15.76) | Unrated (ind. -15.76) |
+| MRNA | 24.38 / 37.18 / 47.33 | 24.38 / 37.18 / 47.33 | 24.38 / 37.18 / 47.33 | 24.38 / 37.18 / 47.33 |
+| OSCR | 34.91 / 38.06 / 42.31 | 34.91 / 38.06 / 42.31 | 38.84 / 49.04 / 61.12 | 38.84 / 49.04 / 61.12 |
+| PLUG | Unrated (ind. -6.2) | Unrated (ind. -6.2) | Unrated (ind. -5.27) | Unrated (ind. -5.27) |
+| QS | Unrated | Unrated | Unrated | Unrated |
+| RGTI | Unrated (ind. 1.44) | Unrated (ind. 1.44) | Unrated (ind. 1.44) | Unrated (ind. 1.44) |
+| S58_SI | 3.55 / 7.26 / 18.38 | 3.55 / 7.26 / 18.38 | 3.55 / 7.26 / 18.38 | 3.55 / 7.26 / 18.38 |
+| SOFI | 8.21 / 10.79 / 13.44 | 8.24 / 10.79 / 13.43 | 8.21 / 10.79 / 13.44 | 8.21 / 10.79 / 13.44 |
+| UBER | 42.01 / 60.88 / 72.31 | 42.01 / 60.88 / 72.31 | 42.01 / 60.88 / 72.31 | 42.01 / 60.88 / 72.31 |
+| UPST | 8.56 / 11.19 / 13.91 | 8.56 / 11.19 / 13.91 | 8.56 / 11.19 / 13.91 | 8.56 / 11.19 / 13.91 |
+| W | 34.4 / 43.58 / 50.93 | 34.4 / 43.58 / 50.93 | 42.27 / 52.01 / 60.17 | 42.27 / 52.01 / 60.17 |
+| ZH | Unrated (ind. 5.63) | Unrated (ind. 24.57) | Unrated (ind. 24.44) | Unrated (ind. 24.44) |
+
+Flag-off identity: the golden, lossmaker_real and lossmaker_review fixtures replay identically before and after
+F1-F10 and D7 with the flag off (only `consensus_at_run.fetched_at` and the order of two forward flags differ; the
+gap-9 / gap-13 leg flags were emitted in completion order and swapped between identical runs, now in leg-name order). Versus main, items 1, 2 (bug fixes) and 6 (gap 9) move flag-off values by design.
+
+### 7E. CFA round 2, D7: ramp reinvestment and the target cohort (PROPOSED)
+
+**(a) Reinvestment during the ramp.** The path's FCF margin was the NOPAT margin with no reinvestment. Now year t's
+target is NOPAT less g_t / ((1+g_t) × S/C) of revenue, phased in with the ramp (× min(t, n)/n: the start margin is
+already net of today's reinvestment). S/C is the company's own marginal sales-to-capital over the last 4 years:
+revenue added / (capex − D&A + working capital absorbed); where working capital released cash the release is not
+credited (then D&A, then gross capex). Never below the value-neutral RONIC / NOPAT margin (growth earning exactly its
+cost of capital, the RONIC the value-driver TV uses); the value-neutral ratio when unmeasured. The terminal value rests
+on the final year's NOPAT basis and prices its own perpetuity reinvestment, so nothing is charged twice. Kill switch
+`LOSSMAKER_RAMP_REINVEST=off`.
+
+**(b) Survivorship.** The target was the median of the basket's profitable members. Now it is the full basket: a
+loss-making member counts at 0% (the break-even floor: the store keeps no negative multiple, so 0% is the lenient side
+of its true margin). A member without an EV/EBIT reading is loss-making only on the same basket's evidence (ROIC ≤ 0,
+or no positive EV/EBITDA or P/E); otherwise its margin is unreadable and it leaves the cohort, named (MU, PDD, PANW).
+A full-basket median ≤ 0 means no target. The cohort is disclosed in the basis. Kill switch `LOSSMAKER_FULL_COHORT=off`.
+
+Effect where the path runs (flag on): ANT 33.15 → 33.12 (S/C 241, asset-light), SNOW 47.84 → 47.75 (S/C 23.3),
+RKLB 11.57 → 11.57 base (owner-set target; S/C 2.50 measured, 4.1% of revenue by year 5; bull 12.24 → 12.32 as the
+80/20 TV rule now trips), Horizon Robotics 09660.HK target EBIT 6.5% → 0.8% (6 of 12 members loss-making; still
+Unrated). The other test names have no path today (JOBY, IONQ, CRWV: own-profile basket; RIVN, LCID: sector basket;
+XPeng, NIO, Kingsoft Cloud: F8; GMTL: pre-revenue; WOLF: "other"; Meituan: profitable_history), so D7 does not move
+them. What the target would be on each recorded basket:
+
+| name | basket | profitable only | full cohort | loss-making members | margin unreadable |
+|---|---|---|---|---|---|
+| 03690_HK | profile: China Internet Platform (HKSE) | 10.1% (n=7) | 10.1% (n=7) | - | - |
+| 09866_HK | industry: Auto - Manufacturers (HKSE) | 4.1% (n=5) | 2.5% (n=8) | 9868.HK, 9927.HK, 2238.HK | - |
+| 09868_HK | industry: Auto - Manufacturers (HKSE) | 4.1% (n=5) | 3.4% (n=7) | 9927.HK, 2238.HK | - |
+| ANT | profile: Mature SaaS (US) | 28.0% (n=6) | 28.0% (n=6) | - | - |
+| BA | industry: Aerospace & Defense (US) | 16.3% (n=8) | 13.5% (n=9) | SPCX | - |
+| CRSP | industry: Biotechnology (US) | 23.8% (n=13) | 20.0% (n=17) | MRNA, INSM, BNTX, BBIO | - |
+| CRWD | industry: Software - Infrastructure (US) | 36.4% (n=6) | 27.9% (n=8) | ANT, NET | PANW |
+| CRWV | industry: Software - Infrastructure (US) | 30.3% (n=10) | 7.7% (n=16) | ANT, CRWD, NET, ZS, MDB, RBRK | PANW, IOT |
+| DDOG | industry: Software - Application (US) | 28.1% (n=14) | 27.1% (n=15) | SNOW | TEAM |
+| GRAB | profile: Mature SaaS (US) | 28.0% (n=6) | 28.0% (n=6) | - | - |
+| INTC | industry: Semiconductors (US) | 40.4% (n=6) | 40.4% (n=6) | - | - |
+| IONQ | profile: Mature Platform (US) | 22.3% (n=5) | 22.3% (n=5) | - | - |
+| JOBY | industry: Airlines, Airports & Air Services (US) | 13.2% (n=14) | 9.7% (n=18) | ALK, ULCC, JBLU, VLRS | - |
+| LCID | sector: Consumer Cyclical (US) | no target (EV/EBIT: the basket is a sector basket (Consumer Cyclical), not an industry or p) | | | |
+| NBIS | industry: Software - Application (US) | 28.1% (n=14) | 27.1% (n=15) | SNOW | DDOG, TEAM |
+| PTON | industry: Leisure (US) | 12.8% (n=13) | 12.6% (n=14) | FUN | OSW |
+| RIVN | sector: Consumer Cyclical (US) | no target (EV/EBIT: the basket is a sector basket (Consumer Cyclical), not an industry or p) | | | |
+| RKLB | industry: Aerospace & Defense (US) | 15.9% (n=16) | 13.5% (n=17) | SPCX | AXON, ARXS |
+| SMMT | industry: Biotechnology (US) | 23.8% (n=13) | 20.0% (n=17) | MRNA, INSM, BNTX, BBIO | - |
+| SNOW | industry: Software - Application (US) | 28.1% (n=8) | 28.1% (n=8) | - | - |
+| WOLF | industry: Semiconductors (US) | 35.5% (n=16) | 35.5% (n=16) | - | SKHY, MU, INTC |
+| 02390_HK | industry: Internet Content & Information (HKSE) | 14.4% (n=8) | 14.4% (n=8) | - | - |
+| 03896_HK | industry: Software - Application (HKSE) | 6.5% (n=6) | 0.8% (n=12) | 0020.HK, 9660.HK, 2706.HK, 2026.HK, 0800.HK, 1511.HK | - |
+| 09626_HK | industry: Internet Content & Information (HKSE) | 9.7% (n=5) | 9.7% (n=5) | - | - |
+| 09660_HK | industry: Software - Application (HKSE) | 6.5% (n=6) | 0.8% (n=12) | 0020.HK, 3896.HK, 2706.HK, 2026.HK, 0800.HK, 1511.HK | - |
+| 4755_T | industry: Specialty Retail (JPX) | 14.2% (n=8) | 14.2% (n=8) | - | 7419.T |
+| AFRM | industry: Financial - Credit Services (US) | 21.6% (n=7) | 21.6% (n=7) | - | - |
+| BILI | industry: Internet Content & Information (US) | 23.2% (n=10) | 12.4% (n=14) | SNAP, ZG, RUM, GENI | PPLI |
+| BYND | industry: Packaged Foods (US) | 9.4% (n=18) | 8.7% (n=20) | KHC, CAG | - |
+| CVNA | industry: Auto - Dealerships (US) | 4.6% (n=5) | 4.6% (n=5) | - | - |
+| KC | industry: Software - Application (US) | 28.1% (n=14) | 27.1% (n=15) | SNOW | DDOG, TEAM |
+| LMND | industry: Insurance - Property & Casualty (US) | 16.4% (n=19) | 16.4% (n=19) | - | HGTY |
+| MRNA | industry: Biotechnology (US) | 31.9% (n=6) | 31.1% (n=7) | INSM | - |
+| OSCR | industry: Medical - Healthcare Plans (US) | 3.4% (n=9) | 3.4% (n=9) | - | CLOV |
+| PLUG | industry: Electrical Equipment & Parts (US) | 15.9% (n=15) | 15.1% (n=16) | FLNC | BE, VGNT, EROC |
+| RGTI | industry: Computer Hardware (US) | 11.2% (n=11) | 10.8% (n=12) | INFQ | - |
+| SOFI | industry: Financial - Credit Services (US) | 23.6% (n=16) | 23.6% (n=16) | - | - |
+| UBER | industry: Software - Application (US) | 29.2% (n=7) | 28.1% (n=8) | SNOW | - |
+| UPST | industry: Financial - Credit Services (US) | 23.1% (n=17) | 23.1% (n=17) | - | - |
+| W | industry: Specialty Retail (US) | 11.3% (n=16) | 10.1% (n=17) | CPNG | PDD |
+| ZH | industry: Internet Content & Information (US) | 23.2% (n=10) | 12.4% (n=14) | SNAP, ZG, RUM, GENI | DASH, PPLI |
+
+### 7F. The MCP connector on loss-makers
+
+`get_valuation` on flag-on payloads (`app/backend/services/mcp_server.py`, `loss_maker` section). Production holds no
+loss-maker report for this account (RIVN, SNOW: "no report available"), so the check ran on the real flag-on replay
+entries locally.
+
+- A not-applicable leg reads "does not apply to a loss-making company: <denominator> is at or below zero", weight 0,
+  no value, and where its weight went. It is never listed as a cross-check.
+- A DCF with zero weight is not published (RIVN printed −69.86, CRWV −108.75, NIO 56.08 beside a zero weight); a
+  `dcf_note` says why.
+- Pre-revenue names state the method, the input's review state (PROPOSED / ACCEPTED / none on file) and the runway.
+- The path: target margin, years, start, source, status, basis (now with the cohort), peers, phase-in weight below
+  1, and (D7) the reinvestment line. A refused path gives its reason in plain words.
+- Runway: "N months of cash at the current burn of X a year; under 24 months, so a raise of Y is priced in at Z a
+  share (D% dilution)", "not assessed: no cash balance on file", or "no cash burn".
+- Financials: "valued on its own profile's methods, with no path to a peer margin, no moved weight and no
+  equity-raise runway".
+
+## 8. Owner decisions, 2026-12-05
+
+ACCEPTED: the method constants -- ramp (5pp a year, 3-10 years), bear/bull ramp multipliers (1.5 / 0.75, bear may run
+to 1.5x the horizon), growth phase-in 5% -> 15%, gap phase-in to 10pp, profitable year = EBIT margin >= 3% (two such
+years make a loss a reversal), TTM roll of a loss-making fiscal year (`STALE_BASE_GAP` 0), D7 full-basket target
+cohort with loss-making members at 0%, and D7 ramp reinvestment on the company's own 4-year sales-to-capital.
+
+Answered in the second round (8A). `LOSSMAKER_VALUATION` stays off.
+
+### 8A. Second round, 2026-12-05 (owner: "yes to all 5 with the two changes")
+
+1. **Harsher bear: ACCEPTED, with a net-cash floor (built).** A path DCF leg is floored at net cash per share when net
+   cash is positive, in every scenario that runs the path; the bear is where it binds. Recorded in
+   `lossmaker.path.net_cash_floor[scenario]` (`net_cash_per_share`, the `dcf_value` it replaced) with a forward flag. A
+   net-debt name keeps its own path DCF, below zero if so (review F1). Synthetic SaaS at -50% FCF with 12bn cash:
+   bear DCF -10.32 and base 39.71 both floor at 48.00 a share. A floored leg is not diluted by the runway raise (a
+   company that stops burning makes no raise; diluting it at an issue price above its value made deeper burn raise the
+   IV). Real names: the floor binds only on RKLB's bear DCF (7.25 -> net cash) and no published IV moves; the 26-name
+   replay matches 7D's "on + D7" column.
+2. **Financials keep the fiscal-year base (built).** The TTM roll skips a name whose FMP industry is a bank, insurer,
+   lender or managed-care business (`lossmaker.financial_reason`). LMND and OSCR now value the same flag on and off.
+3. **XPeng's basket: measured, not built -- needs the owner (below).**
+4. **Gap 9 (consensus net of SBC): ACCEPTED, ships on its own.** `CONSENSUS_SBC_RESTATE` now defaults OFF, so this
+   branch merges with no gap-9 move; a separate commit turns it on after the owner sees a before/after over the
+   covered list.
+5. **Pre-revenue names stay Unrated** with the method and the input's review state shown; each company's inputs are
+   accepted one at a time against its filings. ACCEPTED: runway threshold 24 months, issue discount 10%, dilution
+   priced whether IV is above or below the issue price, deep-tech and GPU-cloud routing and their basket members.
+   Still PROPOSED: the low-gross-margin switch (25%) and the pre-revenue project / drug values.
+
+**XPeng / NIO basket, measured on FMP 2026-12-05 (HK listings, TTM).**
+
+| member | operating margin | EV / gross profit |
+|---|---|---|
+| BYD 1211.HK | 4.4% | 5.93 |
+| Geely 0175.HK | 4.1% | 1.22 |
+| Great Wall 2333.HK | 2.3% | 12.28 (FMP gross margin 4.5%, suspect) |
+| Leapmotor 9863.HK | 0.5% | 2.26 |
+| Chery 9973.HK (not in the proposed list) | 5.1% | 0.58 |
+| Li Auto 2015.HK | -6.0% | loss |
+| Seres 9927.HK | -2.3% | loss |
+| GAC 2238.HK | -17.7% | loss |
+| NIO 9866.HK | -1.1% | loss |
+
+- The proposed list has 4 profitable members, under the 5-member floor; with Chery, 5.
+- EV/Gross profit fails the accepted leave-one-out guard either way: with Chery the median is 2.26 and leave-one-out
+  runs 1.74-4.10 (ratio 2.36 > 1.75). The spread is real (Chery 0.58 to Great Wall 12.28), so the guard refuses it and
+  the leg is not priced.
+- Target margin under the accepted D7 full cohort (loss-makers at 0%): 8 members ex-XPeng, median EBIT 0.25%, so the
+  path's target falls from 3.1% to about 0.2% and XPeng's DCF to near nothing. Profitable members only: 4.1% EBIT,
+  3.1% after 25% tax (unchanged).
+- Owner question: build the curated basket (with Chery?) knowing it removes the EV/Gross profit leg and, under D7,
+  takes the target to ~0.2%; or keep the label basket (two-wheelers in) for now.

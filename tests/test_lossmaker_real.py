@@ -14,6 +14,8 @@ import sys
 
 import pytest
 
+from src.agents.analysis import lossmaker as lm_mod
+
 from src.memory import golden_capture as gc
 
 pytestmark = pytest.mark.skipif(not (gc.PROJECT_ROOT / "tests" / "fixtures" / "lossmaker_real").exists(),
@@ -29,6 +31,7 @@ from scripts.lossmaker_before_after import REAL_ROOT, archived_state_patch
 from src.memory.golden_replay import replay_fixture
 gc.GOLDEN_ROOT = REAL_ROOT
 gc.PINNED_ENV["LOSSMAKER_VALUATION"] = {flag!r}
+gc.PINNED_ENV["CONSENSUS_SBC_RESTATE"] = "on"   # loss-maker replays assume gap 9 has shipped (it flips first)
 r = replay_fixture({name!r}, state_patch=archived_state_patch(REAL_ROOT / {name!r}))
 e = r.get("entry") or {{}}
 keep = {{k: e.get(k) for k in ("rating_state", "ttm_base", "revenue_base", "lossmaker", "methods_not_applicable",
@@ -120,20 +123,25 @@ def test_meituan_is_a_profitable_history_loss_not_pre_profit():
 
 
 def test_pre_revenue_miner_is_not_valued_and_says_why():
-    """GMTL (pre-revenue tungsten developer): nothing to divide by -- no fabricated value, a stated skip."""
-    r = _replay("GMTL", "on")
+    """GMTL (pre-revenue tungsten developer): nothing to divide by -- no fabricated value. Flag off: the stated skip.
+    Flag on (gap 1, 2026-12-05): an explicit Unrated state naming Project NAV and its pending input."""
+    r = _replay("GMTL", "off")
     assert not r["entry"] and "insufficient_history" in str(r["skip"])
+    rs = (_replay("GMTL", "on")["entry"] or {}).get("rating_state") or {}
+    assert rs.get("code") == "pre_revenue" and "Project NAV" in rs.get("reason", "") and not rs.get("indicative_iv")
 
 
 def test_xpeng_margin_above_the_target_fades_down_over_a_gap_scaled_ramp():
     """Owner 2026-12-05: a latest margin above the peer target fades down to it (no longer cut in year 0), and the
     ramp is one year per 5pp of gap, bounded 3-10, with bear 1.5x / bull 0.75x."""
+    # Review F8 (2026-12-05): 9868.HK is XPeng's secondary line; the path is decided once per issuer, on XPEV's US
+    # basket, so the HK line no longer takes it on the HKSE auto basket (Yadea and Luyuan, two-wheeler makers, sat in
+    # it). The fade-down mechanics stay pinned on the pure function.
     p = _lm("09868_HK").get("path") or {}
-    assert p.get("applied")
-    path = p["fcf_margin_path"]
-    assert path[0] > path[-1] == pytest.approx(p["target"]["fcf_margin"], abs=1e-6)
-    assert p["scenario_ramps"] == {"bear": 4, "base": 3, "bull": 3}
-    assert [m["symbol"] for m in p["target"]["members"]] and len(p["target"]["members"]) >= 5
+    assert p.get("applied") is False and "one path decision per issuer" in str(p.get("reason"))
+    path = lm_mod.margin_path(0.062, 0.031, ramp_years=3, years=10)
+    assert path[0] > path[-1] == pytest.approx(0.031, abs=1e-9)
+    assert lm_mod.scenario_ramps(lm_mod.ramp_years(0.062, 0.031), horizon=10) == {"bear": 4, "base": 3, "bull": 3}
 
 
 def test_low_gross_margin_automaker_moves_the_weight_to_ev_gross_profit():
@@ -156,7 +164,10 @@ def test_withdrawn_path_restores_the_flag_off_dcf_state():
     figure becomes the unrated name's indicative value (it was "the only figure ... is not positive (-7.52)")."""
     e = _replay("IONQ", "on")["entry"]
     p = (e.get("lossmaker") or {}).get("path") or {}
-    assert p.get("withdrawn") and p.get("restored")
+    # Gap 7 (2026-12-05): IONQ now routes to Quantum Computing / Pre-revenue Hardware, whose own basket is under its
+    # floor, so no target is derived at all (it was Mature Platform's META/SPOT margins) and nothing is withdrawn.
+    assert (p.get("withdrawn") and p.get("restored")) or (
+        p.get("applied") is False and "own profile basket" in str(p.get("reason")))
     rs = e.get("rating_state") or {}
     assert "not positive" not in str(rs)
     ind = rs.get("indicative_iv") or {}

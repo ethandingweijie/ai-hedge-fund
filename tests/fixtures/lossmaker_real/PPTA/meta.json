@@ -1,16 +1,16 @@
 {
   "ticker": "PPTA",
-  "captured_at": "2026-12-04T22:58:48+00:00",
-  "commit": "bf8777a140fbb9fb7b50c851a36c3c4f37c71562",
-  "end_date": "2026-12-04",
+  "captured_at": "2026-12-05T01:59:26+00:00",
+  "commit": "999dc371fcfae0dfbc722ba40bbc0685c060fe32",
+  "end_date": "2026-12-05",
   "state_source": "lookup_tables",
   "source_run_id": null,
   "source_run_at": null,
   "archive_run_id": null,
   "targets_hit": {
-    "src.tools.api._fmp_get": 8
+    "src.tools.api._fmp_get": 10
   },
-  "recorded_calls": 8,
+  "recorded_calls": 10,
   "note": "lossmaker before/after fixture: recorded with LOSSMAKER_VALUATION off then on in one Recorder; comps from a copy of the production comps store (2026-11-28 refresh; ev_gross_profit added 2026-12-05 for the auto baskets from live ratios-ttm); members_used kept; archived guidance_estimates re-injected",
   "replay": {
     "base_iv": null,

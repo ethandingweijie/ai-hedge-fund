@@ -2125,6 +2125,18 @@ INDUSTRY_VALUATION_PROFILES: dict[str, dict[str, dict]] = {
             "excluded": ["P/BV", "DDM"],
             "rationale": "GPU neocloud / AI infrastructure (CoreWeave, Nebius, IREN, Applied Digital). Forward EV/Revenue anchored — EBITDA is thin or negative during the build-out, so an earnings multiple prices nothing. Primary metrics: contracted power (GW), contracted revenue backlog, capex-to-revenue, gross margin. Secured power, not demand, is the constraint that caps revenue.",
         },
+        # Loss-maker gaps item 3 (2026-12-05, gap 7; reached only through the LOSSMAKER_VALUATION deep-tech route):
+        # quantum-computing and other pre-revenue computing hardware (IONQ, RGTI, QBTS, QUBT) -- not a mature platform,
+        # which is where the router sent IONQ. Same shape as Defense Tech & Space (the RKLB model).
+        "Quantum Computing / Pre-revenue Hardware": {
+            "methods": [
+                {"name": "EV/Fwd Rev",           "weight": 0.45, "anchor": True,  "implementable": True},
+                {"name": "Rev DCF (Target Margin)", "weight": 0.35, "anchor": False, "implementable": True},
+                {"name": "EV/Revenue",           "weight": 0.20, "anchor": False, "implementable": True},
+            ],
+            "excluded": ["P/E", "Forward P/E", "EV/EBITDA", "Forward EV/EBITDA", "P/BV", "DDM"],
+            "rationale": "Pre-revenue computing hardware (quantum): technical milestones, bookings and cash runway decide the value; revenue multiples price only on the quantum basket, and the target-margin DCF only on an owner-set margin.",
+        },
         # Singapore tech manufacturing / EMS — Venture, UMS, Frencken, AEM.
         # Order-driven and cyclical: priced on forward earnings through the
         # cycle with a DCF cross-check. Book-to-bill is the leading
@@ -3139,6 +3151,19 @@ INDUSTRY_VALUATION_PROFILES: dict[str, dict[str, dict]] = {
             ],
             "excluded": ["P/E", "EV/EBITDA"],
             "rationale": "Pre-profit or thin-margin defence hardware and launch: revenue and the path to margin are what can be measured; earnings multiples are not yet meaningful.",
+        },
+        # Loss-maker gaps item 3 (2026-12-05, gap 7; reached only through the LOSSMAKER_VALUATION deep-tech route):
+        # eVTOL and other pre-revenue aerospace developers (JOBY, ACHR, BETA) -- not airlines, which is where FMP's
+        # label sent JOBY. The RKLB model: forward revenue against the eVTOL basket, and the target-margin revenue DCF,
+        # which prices only on an owner-set target record (none is set; the leg is empty until the owner records one).
+        "Pre-revenue Aerospace / eVTOL": {
+            "methods": [
+                {"name": "EV/Fwd Rev",           "weight": 0.45, "anchor": True,  "implementable": True},
+                {"name": "Rev DCF (Target Margin)", "weight": 0.35, "anchor": False, "implementable": True},
+                {"name": "EV/Revenue",           "weight": 0.20, "anchor": False, "implementable": True},
+            ],
+            "excluded": ["P/E", "Forward P/E", "EV/EBITDA", "Forward EV/EBITDA", "P/BV", "DDM"],
+            "rationale": "Pre-revenue aerospace (eVTOL, advanced air mobility): certification, the production ramp and cash runway decide the value; revenue multiples price only on the eVTOL basket, and the target-margin DCF only on an owner-set margin.",
         },
         # Owner (HK): AviChina -- "an umbrella vehicle holding stakes in
         # helicopter, trainer aircraft and component subsidiaries ... SOTP to
@@ -4592,6 +4617,17 @@ def get_sector_peer_multiples(
         _pb = profile_basket_multiples(_market or "US", profile_name, exclude=ticker or None)
         if _pb:
             regional = {**(regional or {}), **_pb}
+    except Exception:                                      # noqa: BLE001
+        pass
+    # Loss-maker gaps item 3 (2026-12-05, gap 7; LOSSMAKER_VALUATION only): a deep-tech / GPU-cloud profile reads its
+    # own basket (regional_comps.LOSSMAKER_PROFILE_BASKETS). Off, nothing here runs.
+    try:
+        from src.agents.analysis.lossmaker import enabled as _lm_on_pb
+        from src.data import regional_comps as _rc_lmpb
+        if _lm_on_pb() and profile_name in _rc_lmpb.LOSSMAKER_PROFILE_BASKETS:
+            _lmpb = _rc_lmpb.lossmaker_profile_basket(_market or "US", profile_name, exclude=ticker or None)
+            if _lmpb:
+                regional = {**(regional or {}), **_lmpb}
     except Exception:                                      # noqa: BLE001
         pass
     # Wave 9 (owner, 2026-09-27): the label cohort with carve-outs and a sigma trim, then a per-ticker

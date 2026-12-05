@@ -1,0 +1,2563 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 28.81364,
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 27.83126309948897
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 15.449217613058986
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 41.744779271135435
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 28.721923864468184
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 32.3026974912966
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 14.751301012786001
+    }
+   ],
+   "peer_count": 6,
+   "value": 28.2766,
+   "value_with_subject": 28.81364
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 27.827375,
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 26.865641772961812
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 14.14231129224324
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 41.23911601622302
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 27.752253201372813
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 28.31683397356869
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 13.856152531605561
+    }
+   ],
+   "peer_count": 6,
+   "value": 27.3089,
+   "value_with_subject": 27.827375
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 18.1164,
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 16.57475822577329
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 9.297165540848933
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 18.49522146831256
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 26.498203149824533
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 21.46609637285822
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 10.79859286095706
+    }
+   ],
+   "peer_count": 6,
+   "value": 17.535,
+   "value_with_subject": 18.1164
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 25.726654,
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 35.230886805066845
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 17.69423186050351
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 58.6109878892456
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 43.74929368384698
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 25.685735000616074
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 15.333263363878007
+    }
+   ],
+   "peer_count": 6,
+   "value": 30.4583,
+   "value_with_subject": 25.726654
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 9.676739,
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 10.050035083696223
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 5.074883559380215
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 12.754256019174234
+    },
+    {
+     "market_cap": 37391127000.0,
+     "name": "Insmed Incorporated",
+     "symbol": "INSM",
+     "value": 24.310926939879096
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 8.917058753389673
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 6.1867200686911
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 6.876998683921569
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 8.9171,
+   "value_with_subject": 9.676739
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 7.256664,
+   "members_trimmed": [
+    {
+     "name": "Roivant Sciences Ltd.",
+     "symbol": "ROIV",
+     "value": 57.1467108204019
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 8.916874466724302
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 4.267408375543204
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 7.119078591008312
+    },
+    {
+     "market_cap": 37630480000.0,
+     "name": "Revolution Medicines, Inc.",
+     "symbol": "RVMD",
+     "value": 17.39876735152202
+    },
+    {
+     "market_cap": 37391127000.0,
+     "name": "Insmed Incorporated",
+     "symbol": "INSM",
+     "value": 12.678105807908423
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 7.178892984858756
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 5.167372615299036
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 6.10943550292243
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 7.149,
+   "value_with_subject": 7.256664
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 0.027648,
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 0.023627345451279903
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 0.03728692248307687
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 0.015563714907921893
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 0.023949982477326746
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 0.03134690129047649
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 0.034066446369121886
+    }
+   ],
+   "peer_count": 6,
+   "value": 0.027648
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 0.080156,
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 0.10357986011005745
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 0.05673188982389838
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 1.2226557099676383
+    },
+    {
+     "market_cap": 37630480000.0,
+     "name": "Revolution Medicines, Inc.",
+     "symbol": "RVMD",
+     "value": -0.5575654795553043
+    },
+    {
+     "market_cap": 37391127000.0,
+     "name": "Insmed Incorporated",
+     "symbol": "INSM",
+     "value": 0.3676459786690427
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": -0.12821269740289065
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 0.5628175015764375
+    },
+    {
+     "market_cap": 31337263000.0,
+     "name": "Roivant Sciences Ltd.",
+     "symbol": "ROIV",
+     "value": -0.2633514383774793
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 0.18146654135642945
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 0.1036,
+   "value_with_subject": 0.080156
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 7.389804,
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 6.481604360178693
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 3.0120942131737243
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 7.3898038065428775
+    },
+    {
+     "market_cap": 37630480000.0,
+     "name": "Revolution Medicines, Inc.",
+     "symbol": "RVMD",
+     "value": 15.572042661516557
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 5.537229858131516
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 11.129043388335328
+    },
+    {
+     "market_cap": 31337263000.0,
+     "name": "Roivant Sciences Ltd.",
+     "symbol": "ROIV",
+     "value": 7.775263240629155
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 4.066705544933079
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 6.9357,
+   "value_with_subject": 7.389804
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 40.374676,
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 34.1360153256705
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 21.11834823329076
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 46.613335213916315
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 48.160799663299656
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 69.87275653698978
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 20.92857142857143
+    }
+   ],
+   "peer_count": 6,
+   "value": 40.374676
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 26.884401,
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 27.052609283367627
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 13.945458237333092
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 26.716193803047645
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 36.429781741595825
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 53.95382241283835
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 20.578948934034432
+    }
+   ],
+   "peer_count": 6,
+   "value": 26.884401
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Biotechnology",
+   "label_value": 0.122992,
+   "members_trimmed": [
+    {
+     "name": "Revolution Medicines, Inc.",
+     "symbol": "RVMD",
+     "value": -0.4386009619093405
+    },
+    {
+     "name": "Insmed Incorporated",
+     "symbol": "INSM",
+     "value": -0.32752049932244154
+    },
+    {
+     "name": "Roivant Sciences Ltd.",
+     "symbol": "ROIV",
+     "value": -0.11846955564600735
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 135533630000.0,
+     "name": "Vertex Pharmaceuticals Incorporated",
+     "symbol": "VRTX",
+     "value": 0.12513822356861437
+    },
+    {
+     "market_cap": 102617750000.0,
+     "name": "Regeneron Pharmaceuticals, Inc.",
+     "symbol": "REGN",
+     "value": 0.1058706401984837
+    },
+    {
+     "market_cap": 62287100000.0,
+     "name": "argenx SE",
+     "symbol": "ARGX",
+     "value": 0.13955834774700066
+    },
+    {
+     "market_cap": 35608293000.0,
+     "name": "Genmab A/S",
+     "symbol": "GMAB",
+     "value": 0.1027094409607958
+    },
+    {
+     "market_cap": 33728266000.0,
+     "name": "BeOne Medicines AG",
+     "symbol": "ONC",
+     "value": 0.12084636866684326
+    },
+    {
+     "market_cap": 25456134000.0,
+     "name": "United Therapeutics Corporation",
+     "symbol": "UTHR",
+     "value": 0.16834408924280705
+    }
+   ],
+   "peer_count": 6,
+   "subject_excluded": true,
+   "value": 0.123,
+   "value_with_subject": 0.122992
+  }
+ },
+ "store_calls": {
+  "basket_multiples|[[\"US\", [\"AMGN\", \"GILD\", \"VRTX\", \"BIIB\", \"REGN\", \"ALNY\", \"INCY\", \"BMRN\", \"UTHR\", \"NBIX\"], \"Commercial Biotech\"], {\"exclude\": \"MRNA\", \"max_age_days\": 14}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "AMGN",
+     "BIIB"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "BMRN",
+      "value": 92.04694162729311
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 27.83126309948897
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 15.449217613058986
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 14.751301012786001
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 26.360706686168825
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 16.092746531450707
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 18.34838287369641
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 21.71627112646113
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 62.95669714602383
+     }
+    ],
+    "peer_count": 8,
+    "value": 20.032327
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 26.865641772961812
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 14.14231129224324
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 13.856152531605561
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 24.11788231951274
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 15.37804739987201
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 16.727925649693642
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 37.27636949218014
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 16.359511237149146
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 28.337580444001
+     }
+    ],
+    "peer_count": 9,
+    "value": 16.727926
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 16.57475822577329
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 9.297165540848933
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 10.79859286095706
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 8.356450701126457
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 9.853169686603826
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 8.986562937033076
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 10.830996458520495
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 13.304932061893817
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 13.649742538721158
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 12.610658719357819
+     }
+    ],
+    "peer_count": 10,
+    "value": 10.814795
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 35.230886805066845
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 17.69423186050351
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 15.333263363878007
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 28.25558416734676
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 29.513893123256754
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 14.857059879902419
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 24.53123136245267
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 24.698987883589528
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 16.529728204848404
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 20.22167319330723
+     }
+    ],
+    "peer_count": 10,
+    "value": 22.376452
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 10.050035083696223
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 5.074883559380215
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 6.876998683921569
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 3.502087119186711
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 3.828826259534249
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 4.27767091336413
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 4.541093292244018
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 7.640858524509678
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 7.723439224151284
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 4.413058307112613
+     }
+    ],
+    "peer_count": 10,
+    "value": 4.807988
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 8.916874466724302
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 4.267408375543204
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 6.10943550292243
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 3.3651352052252643
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 3.0354929900181906
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 3.5073887494546856
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 3.778680864863504
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 7.222030030439687
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 7.171281575041933
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 4.221551768718758
+     }
+    ],
+    "peer_count": 10,
+    "value": 4.24448
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 0.023627345451279903
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 0.03728692248307687
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 0.034066446369121886
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 0.02739931358456648
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 0.022978028130715648
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 0.062185415410315824
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 0.04238898522185577
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 0.037362248034609295
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 0.06276762366815483
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 0.05260658793747454
+     }
+    ],
+    "peer_count": 10,
+    "value": 0.037325
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "ALNY",
+      "value": 0.5479909629181484
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 0.10357986011005745
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 0.05673188982389838
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 0.18146654135642945
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 0.14950233239299715
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 0.2434055228095677
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 0.1541947127585376
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 0.11861176999145069
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 0.026095360033421704
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": -0.009084007785331546
+     }
+    ],
+    "peer_count": 9,
+    "value": 0.118612
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 6.481604360178693
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 3.0120942131737243
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 4.066705544933079
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 4.416858983185529
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 6.0418173665289245
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 4.32678165364684
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 2.1025264177037455
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 17.870490523968783
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 16.861021629084217
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 2.0636588962113085
+     }
+    ],
+    "peer_count": 10,
+    "value": 4.37182
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "NBIX",
+     "AMGN"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "ALNY",
+      "value": 7.98331697742885
+     },
+     {
+      "symbol": "BIIB",
+      "value": 111.94915254237289
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 34.1360153256705
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 21.11834823329076
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 20.92857142857143
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 58.39523809523809
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 23.6987087517934
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 27.277330264672038
+     }
+    ],
+    "peer_count": 6,
+    "value": 25.48802
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 27.052609283367627
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 13.945458237333092
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 20.578948934034432
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 15.125451076904154
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 17.600187977093878
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 17.276964213317385
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 12.353837225560216
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 18.95706899619943
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 16.578938827935286
+     }
+    ],
+    "peer_count": 9,
+    "value": 17.276964
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "BMRN",
+      "value": -0.009787045939136858
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 0.12513822356861437
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 0.1058706401984837
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 0.16834408924280705
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 0.06033010457182076
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 0.15421204118197687
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 0.14304686138304074
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 0.1424562772868098
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 0.2557205365468761
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 0.021514137961166
+     }
+    ],
+    "peer_count": 9,
+    "value": 0.142456
+   }
+  },
+  "profile_basket_multiples|[[\"US\", \"Commercial Biotech\"], {\"exclude\": \"MRNA\"}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "AMGN",
+     "BIIB"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "BMRN",
+      "value": 92.04694162729311
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 27.83126309948897
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 15.449217613058986
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 14.751301012786001
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 26.360706686168825
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 16.092746531450707
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 18.34838287369641
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 21.71627112646113
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 62.95669714602383
+     }
+    ],
+    "peer_count": 8,
+    "value": 20.032327
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 26.865641772961812
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 14.14231129224324
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 13.856152531605561
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 24.11788231951274
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 15.37804739987201
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 16.727925649693642
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 37.27636949218014
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 16.359511237149146
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 28.337580444001
+     }
+    ],
+    "peer_count": 9,
+    "value": 16.727926
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 16.57475822577329
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 9.297165540848933
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 10.79859286095706
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 8.356450701126457
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 9.853169686603826
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 8.986562937033076
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 10.830996458520495
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 13.304932061893817
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 13.649742538721158
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 12.610658719357819
+     }
+    ],
+    "peer_count": 10,
+    "value": 10.814795
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 35.230886805066845
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 17.69423186050351
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 15.333263363878007
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 28.25558416734676
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 29.513893123256754
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 14.857059879902419
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 24.53123136245267
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 24.698987883589528
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 16.529728204848404
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 20.22167319330723
+     }
+    ],
+    "peer_count": 10,
+    "value": 22.376452
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 10.050035083696223
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 5.074883559380215
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 6.876998683921569
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 3.502087119186711
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 3.828826259534249
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 4.27767091336413
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 4.541093292244018
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 7.640858524509678
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 7.723439224151284
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 4.413058307112613
+     }
+    ],
+    "peer_count": 10,
+    "value": 4.807988
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 8.916874466724302
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 4.267408375543204
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 6.10943550292243
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 3.3651352052252643
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 3.0354929900181906
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 3.5073887494546856
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 3.778680864863504
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 7.222030030439687
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 7.171281575041933
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 4.221551768718758
+     }
+    ],
+    "peer_count": 10,
+    "value": 4.24448
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 0.023627345451279903
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 0.03728692248307687
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 0.034066446369121886
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 0.02739931358456648
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 0.022978028130715648
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 0.062185415410315824
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 0.04238898522185577
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 0.037362248034609295
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 0.06276762366815483
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 0.05260658793747454
+     }
+    ],
+    "peer_count": 10,
+    "value": 0.037325
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "ALNY",
+      "value": 0.5479909629181484
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 0.10357986011005745
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 0.05673188982389838
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 0.18146654135642945
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 0.14950233239299715
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 0.2434055228095677
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 0.1541947127585376
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 0.11861176999145069
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 0.026095360033421704
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": -0.009084007785331546
+     }
+    ],
+    "peer_count": 9,
+    "value": 0.118612
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 6.481604360178693
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 3.0120942131737243
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 4.066705544933079
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 4.416858983185529
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 6.0418173665289245
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 4.32678165364684
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 2.1025264177037455
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 17.870490523968783
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 16.861021629084217
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 2.0636588962113085
+     }
+    ],
+    "peer_count": 10,
+    "value": 4.37182
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "NBIX",
+     "AMGN"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "ALNY",
+      "value": 7.98331697742885
+     },
+     {
+      "symbol": "BIIB",
+      "value": 111.94915254237289
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 34.1360153256705
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 21.11834823329076
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 20.92857142857143
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 58.39523809523809
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 23.6987087517934
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 27.277330264672038
+     }
+    ],
+    "peer_count": 6,
+    "value": 25.48802
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "BMRN",
+     "AMGN",
+     "BIIB"
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 27.052609283367627
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 13.945458237333092
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 20.578948934034432
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 15.125451076904154
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 17.600187977093878
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 17.276964213317385
+     },
+     {
+      "market_cap": 13160588000.0,
+      "name": "BioMarin Pharmaceutical Inc.",
+      "symbol": "BMRN",
+      "value": 12.353837225560216
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 18.95706899619943
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 16.578938827935286
+     }
+    ],
+    "peer_count": 9,
+    "value": 17.276964
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Commercial Biotech",
+    "members": [
+     "VRTX",
+     "REGN",
+     "UTHR",
+     "INCY",
+     "ALNY",
+     "NBIX",
+     "AMGN",
+     "GILD",
+     "BIIB"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "BMRN",
+      "value": -0.009787045939136858
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 135533630000.0,
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "symbol": "VRTX",
+      "value": 0.12513822356861437
+     },
+     {
+      "market_cap": 102617750000.0,
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "symbol": "REGN",
+      "value": 0.1058706401984837
+     },
+     {
+      "market_cap": 25456134000.0,
+      "name": "United Therapeutics Corporation",
+      "symbol": "UTHR",
+      "value": 0.16834408924280705
+     },
+     {
+      "market_cap": 24995918000.0,
+      "name": "Incyte Corporation",
+      "symbol": "INCY",
+      "value": 0.06033010457182076
+     },
+     {
+      "market_cap": 21791644000.0,
+      "name": "Alnylam Pharmaceuticals, Inc.",
+      "symbol": "ALNY",
+      "value": 0.15421204118197687
+     },
+     {
+      "market_cap": 16719355000.0,
+      "name": "Neurocrine Biosciences, Inc.",
+      "symbol": "NBIX",
+      "value": 0.14304686138304074
+     },
+     {
+      "market_cap": 256435320000.0,
+      "name": "Amgen Inc.",
+      "symbol": "AMGN",
+      "value": 0.1424562772868098
+     },
+     {
+      "market_cap": 219539930000.0,
+      "name": "Gilead Sciences, Inc.",
+      "symbol": "GILD",
+      "value": 0.2557205365468761
+     },
+     {
+      "market_cap": 39054045000.0,
+      "name": "Biogen Inc.",
+      "symbol": "BIIB",
+      "value": 0.021514137961166
+     }
+    ],
+    "peer_count": 9,
+    "value": 0.142456
+   }
+  }
+ }
+}

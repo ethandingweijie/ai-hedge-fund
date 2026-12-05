@@ -10593,6 +10593,133 @@
     "value_usd": 2500000000.0
    }
   },
+  "GMTL": {
+   "project_nav": {
+    "anchors": {
+     "market_cap_usd_bn": 0.163,
+     "reported_currency": "USD",
+     "revenue_latest_usd_bn": 0.0
+    },
+    "basis": "actual",
+    "built_at": "2026-12-05T01:52:00+00:00",
+    "checks": [
+     {
+      "check": "project_nav / market_cap",
+      "detail": "4.04x (plausible 0.2x to 30.0x)",
+      "ok": true,
+      "ratio": 4.0447
+     },
+     {
+      "check": "projects with a cited NPV and rate",
+      "detail": "1 usable; dropped none",
+      "ok": true
+     },
+     {
+      "check": "study discount rate in 5-12%",
+      "detail": "8.0%",
+      "ok": true
+     },
+     {
+      "check": "IRR, capex and life stated (rate restatement)",
+      "detail": "1 of 1 restatable",
+      "ok": true
+     },
+     {
+      "check": "sources resolve to canonical URLs",
+      "detail": "no grounding wrappers",
+      "ok": true
+     }
+    ],
+    "company": "Guardian Metal Resources PLC Sponsored ADR",
+    "data": {
+     "as_of": "2026-12-05",
+     "committed_funding": null,
+     "corporate_ga": {
+      "currency": "USD",
+      "period": "FY2026",
+      "quote": "Administrative expenses (8,362)",
+      "scale": "thousands",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2039972/000110465926108373/gmtl-20260630x20f015.htm",
+      "value": 8362.0
+     },
+     "notes": "Pilot Mountain is 100% owned by Guardian Metal Resources PLC. The Pre-Feasibility Study was published on June 30, 2026 in accordance with S-K 1300 standards, targeting first ore through the mill in Q4 2028 (~2.33 years from the PFS announcement date). Full project construction debt financing remains unarranged as of the fiscal year ended June 30, 2026.",
+     "projects": [
+      {
+       "after_tax_irr": {
+        "period": "FY2026",
+        "quote": "and an internal rate of return (“IRR”) of 59.6%.",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/2039972/000165495426006317/a2026-0630_pfsresultsfina.htm",
+        "value": 0.596
+       },
+       "after_tax_npv": {
+        "currency": "USD",
+        "period": "FY2026",
+        "quote": "On an after-tax basis at base case tungsten pricing*, this translates to a net present value (“NPV8”) of US$660.3 million at an 8% discount rate and an internal rate of return (“IRR”) of 59.6%.",
+        "scale": "mn",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/2039972/000165495426006317/a2026-0630_pfsresultsfina.htm",
+        "value": 660.3
+       },
+       "commodity": "tungsten",
+       "discount_rate": {
+        "period": "FY2026",
+        "quote": "net present value (“NPV8”) of US$660.3 million at an 8% discount rate",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/2039972/000165495426006317/a2026-0630_pfsresultsfina.htm",
+        "value": 0.08
+       },
+       "initial_capex": {
+        "currency": "USD",
+        "period": "FY2026",
+        "quote": "Expected low initial Project capital expenditure (\"capex\") of US$288.7 million, with sustaining capital of US$33.9 million and closure costs of US$22.3 million.",
+        "scale": "mn",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/2039972/000165495426006317/a2026-0630_pfsresultsfina.htm",
+        "value": 288.7
+       },
+       "mine_life_years": 8.0,
+       "npv_sensitivity": "Base -20% (US$157,840/t WO3): NPV8 $395M, IRR 41.3%; Base Case (US$197,300/t WO3): NPV8 $660M, IRR 59.6%; Base +20% (US$236,760/t WO3): NPV8 $922M, IRR 76.0%; Spot (US$304,000/t WO3): NPV8 $1,366M, IRR 101.6%",
+       "ownership_pct": 1.0,
+       "price_assumption": "US$197,300 per tonne of WO3",
+       "project": "Pilot Mountain",
+       "stage": "study",
+       "study_date": "2026-06-30",
+       "study_type": "PFS",
+       "years_to_production": 2.33
+      }
+     ]
+    },
+    "engine_preview": {
+     "committed_funding": null,
+     "corporate_ga": 8362000.0,
+     "projects": [
+      {
+       "capex": 288700000.0,
+       "irr": 0.596,
+       "life": 8.0,
+       "npv": 660300000.0,
+       "ownership": 1.0,
+       "project": "Pilot Mountain",
+       "stage": "study",
+       "study_rate": 0.08,
+       "study_type": "PFS"
+      }
+     ]
+    },
+    "fmp_context_usd": {
+     "company": "Guardian Metal Resources PLC Sponsored ADR",
+     "depreciation_and_amortization": 0.0,
+     "market_cap": 163249087.0,
+     "net_ppe": 45232.0,
+     "operating_cash_flow": -5991915.0,
+     "period": "2026-06-30",
+     "revenue": 0.0,
+     "shares": 38961595.94272076
+    },
+    "grounding_urls": [],
+    "model": "gemini-3.8-flash",
+    "ok": true,
+    "secs": 59.0,
+    "value_usd": 660300000.0
+   }
+  },
   "H78.SI": {
    "nav": {
     "anchors": {
@@ -11499,6 +11626,146 @@
     "ok": true,
     "secs": null,
     "value_usd": 6000000000.0
+   }
+  },
+  "LAC": {
+   "project_nav": {
+    "anchors": {
+     "market_cap_usd_bn": 0.27,
+     "reported_currency": "USD",
+     "revenue_latest_usd_bn": 0.0
+    },
+    "basis": "actual",
+    "built_at": "2026-12-05T01:53:51+00:00",
+    "checks": [
+     {
+      "check": "project_nav / market_cap",
+      "detail": "19.97x (plausible 0.2x to 30.0x)",
+      "ok": true,
+      "ratio": 19.9654
+     },
+     {
+      "check": "projects with a cited NPV and rate",
+      "detail": "1 usable; dropped none",
+      "ok": true
+     },
+     {
+      "check": "study discount rate in 5-12%",
+      "detail": "8.0%",
+      "ok": true
+     },
+     {
+      "check": "IRR, capex and life stated (rate restatement)",
+      "detail": "1 of 1 restatable",
+      "ok": true
+     },
+     {
+      "check": "sources resolve to canonical URLs",
+      "detail": "3 of 3 grounding wrapper(s) resolved",
+      "ok": true
+     }
+    ],
+    "company": "Lithium Americas Corp.",
+    "data": {
+     "as_of": "2026-12-05",
+     "committed_funding": {
+      "currency": "USD",
+      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHbkuBWXOqQAGFRbexXnCWqS9zotN-pToA0o68YnaEoaI4ip9Hcl3u2thYTIYcS2dYYdw4BZW0EccGpayosbjHDYYkSSCdb8xvketYLnhtCbaPObylWxMGwsnYjLI_ubuSVyO-vAhdwgphokQx_r4E7CK93DmqUjj094jzRXnfnjtwatfATtGB6rnsmAzY78bsUhZxP_0DUsleP_A0KRfTkFAjRWTyfG9C-rXap",
+      "period": "FY2024",
+      "quote": "The DOE Loan for $2.26 billion will have interest rates fixed from the date of each monthly advance for the term of the loan at applicable U.S. Treasury rates.",
+      "scale": "bn",
+      "source_url": "https://lithiumamericas.com/news/news-details/2024/Lithium-Americas-Closes-2.26-Billion-U.S.-DOE-ATVM-Loan/default.aspx",
+      "value": 2.26
+     },
+     "corporate_ga": {
+      "currency": "USD",
+      "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFBVDa_FXCBB-XAKw36brhGrLj2XAexL2lsCaxAcLLSpgqrtbmqCZrtrz2kKWdqZ4fV_09eXZxAMcyAH9BCUlrne8ohgFhOHmWuGr5BuhOeBXxo_sAUa5SqnVjN3slQou3pbtFOVLU19htZM9Kq1PumEziQQgKkLH0B4qAr45QTdMFROg8wLjnK",
+      "period": "FY2025",
+      "quote": "General and administrative expenses for FY 2025 increased to $52.8 million (2024 - $28.1 million)",
+      "scale": "mn",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1966983/000119312526115081/lac-20251231.htm",
+      "value": 52.8
+     },
+     "notes": "Lithium Americas Corp. holds a 62% interest in the joint venture Lithium Nevada Ventures LLC with General Motors (38%). In addition to the $8.7 billion Base Case (85-year LOM), the December 31, 2024 study reported a 25-year Production Scenario with an after-tax NPV8% of $5.9 billion and an IRR of 19.6%.",
+     "projects": [
+      {
+       "after_tax_irr": {
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQErmXv50sQmHUc6gBhtBX6uc6PwULhZIABL8McPT9lOQ86DUI40x0Bb_OTas3RLAqxEqwA0JMuMVFFJFlPuu5l29sU5OGwSROr3Z6dKUdQxWrUxrAzoxxOzdN3LZZdXP1pjS7k7Nm6qAAWmZAIvzHS-uGo7BXryrIj42c3vvJBfagfIuxhN9tX8-_cY9bJ1jjke-zFSSyPh_4P_fsTXwMmMUAvmYmyJ1F_PHBChnIcf1WQIxJ7crEnxgLR13wQm",
+        "period": "85-year LOM",
+        "quote": "and 20.0% after-tax IRR",
+        "source_url": "https://lithiumamericas.com/news/news-details/2025/Lithium-Americas-Increases-Mineral-Resource-and-Reserve-for-Thacker-Pass/default.aspx",
+        "value": 0.2
+       },
+       "after_tax_npv": {
+        "currency": "USD",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQErmXv50sQmHUc6gBhtBX6uc6PwULhZIABL8McPT9lOQ86DUI40x0Bb_OTas3RLAqxEqwA0JMuMVFFJFlPuu5l29sU5OGwSROr3Z6dKUdQxWrUxrAzoxxOzdN3LZZdXP1pjS7k7Nm6qAAWmZAIvzHS-uGo7BXryrIj42c3vvJBfagfIuxhN9tX8-_cY9bJ1jjke-zFSSyPh_4P_fsTXwMmMUAvmYmyJ1F_PHBChnIcf1WQIxJ7crEnxgLR13wQm",
+        "period": "85-year LOM",
+        "quote": "Base Case after-tax NPV of $8.7 billion at 8% discount and 20.0% after-tax IRR.",
+        "scale": "bn",
+        "source_url": "https://lithiumamericas.com/news/news-details/2025/Lithium-Americas-Increases-Mineral-Resource-and-Reserve-for-Thacker-Pass/default.aspx",
+        "value": 8.7
+       },
+       "commodity": "lithium carbonate",
+       "discount_rate": {
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQErmXv50sQmHUc6gBhtBX6uc6PwULhZIABL8McPT9lOQ86DUI40x0Bb_OTas3RLAqxEqwA0JMuMVFFJFlPuu5l29sU5OGwSROr3Z6dKUdQxWrUxrAzoxxOzdN3LZZdXP1pjS7k7Nm6qAAWmZAIvzHS-uGo7BXryrIj42c3vvJBfagfIuxhN9tX8-_cY9bJ1jjke-zFSSyPh_4P_fsTXwMmMUAvmYmyJ1F_PHBChnIcf1WQIxJ7crEnxgLR13wQm",
+        "period": "85-year LOM",
+        "quote": "Base Case after-tax NPV of $8.7 billion at 8% discount",
+        "source_url": "https://lithiumamericas.com/news/news-details/2025/Lithium-Americas-Increases-Mineral-Resource-and-Reserve-for-Thacker-Pass/default.aspx",
+        "value": 0.08
+       },
+       "initial_capex": {
+        "currency": "USD",
+        "grounding_url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQErmXv50sQmHUc6gBhtBX6uc6PwULhZIABL8McPT9lOQ86DUI40x0Bb_OTas3RLAqxEqwA0JMuMVFFJFlPuu5l29sU5OGwSROr3Z6dKUdQxWrUxrAzoxxOzdN3LZZdXP1pjS7k7Nm6qAAWmZAIvzHS-uGo7BXryrIj42c3vvJBfagfIuxhN9tX8-_cY9bJ1jjke-zFSSyPh_4P_fsTXwMmMUAvmYmyJ1F_PHBChnIcf1WQIxJ7crEnxgLR13wQm",
+        "period": "Phase 1",
+        "quote": "Capital cost (“CAPEX”) estimates for Phase 1 of $2.93 billion (as previously disclosed in March 2024)",
+        "scale": "bn",
+        "source_url": "https://lithiumamericas.com/news/news-details/2025/Lithium-Americas-Increases-Mineral-Resource-and-Reserve-for-Thacker-Pass/default.aspx",
+        "value": 2.93
+       },
+       "mine_life_years": 85.0,
+       "npv_sensitivity": "At the base-fixed scenario (average selling price of $24,000/t), NPV is $8.7 billion and IRR is 20.0%. In the downside scenario (-25% average selling price of $18,000/t), NPV is $3.4 billion and IRR is 12.8%. In the high scenario (+25% average price of $30,000/t), NPV is $13.6 billion and IRR is 26.5%.",
+       "ownership_pct": 0.62,
+       "price_assumption": "Both the Base Case and Production Scenario use a price assumption of $24,000 per tonne of Li 2 CO 3 .",
+       "project": "Thacker Pass",
+       "stage": "construction",
+       "study_date": "2024-12-31",
+       "study_type": "FS",
+       "years_to_production": 3.0
+      }
+     ]
+    },
+    "engine_preview": {
+     "committed_funding": 2260000000.0,
+     "corporate_ga": 52800000.0,
+     "projects": [
+      {
+       "capex": 2930000000.0,
+       "irr": 0.2,
+       "life": 85.0,
+       "npv": 8700000000.0,
+       "ownership": 0.62,
+       "project": "Thacker Pass",
+       "stage": "construction",
+       "study_rate": 0.08,
+       "study_type": "FS"
+      }
+     ]
+    },
+    "fmp_context_usd": {
+     "company": "Lithium Americas Corp.",
+     "depreciation_and_amortization": 1046000.0,
+     "market_cap": 270167142.0,
+     "net_ppe": 1344004000.0,
+     "operating_cash_flow": -62293723.0,
+     "period": "2025-12-31",
+     "revenue": 0.0,
+     "shares": 223278629.75206614
+    },
+    "grounding_urls": [],
+    "model": "gemini-3.8-flash",
+    "ok": true,
+    "secs": 49.4,
+    "value_usd": 5394000000.0
    }
   },
   "LEU": {
@@ -14063,6 +14330,133 @@
     "value_usd": 114768348000.0
    }
   },
+  "PPTA": {
+   "project_nav": {
+    "anchors": {
+     "market_cap_usd_bn": 2.219,
+     "reported_currency": "USD",
+     "revenue_latest_usd_bn": 0.0
+    },
+    "basis": "actual",
+    "built_at": "2026-12-05T01:52:57+00:00",
+    "checks": [
+     {
+      "check": "project_nav / market_cap",
+      "detail": "1.56x (plausible 0.2x to 30.0x)",
+      "ok": true,
+      "ratio": 1.5577
+     },
+     {
+      "check": "projects with a cited NPV and rate",
+      "detail": "1 usable; dropped none",
+      "ok": true
+     },
+     {
+      "check": "study discount rate in 5-12%",
+      "detail": "5.0%",
+      "ok": true
+     },
+     {
+      "check": "IRR, capex and life stated (rate restatement)",
+      "detail": "1 of 1 restatable",
+      "ok": true
+     },
+     {
+      "check": "sources resolve to canonical URLs",
+      "detail": "no grounding wrappers",
+      "ok": true
+     }
+    ],
+    "company": "Perpetua Resources Corp.",
+    "data": {
+     "as_of": "2026-12-05",
+     "committed_funding": null,
+     "corporate_ga": {
+      "currency": "USD",
+      "period": "FY2025",
+      "quote": "General and administrative expenses for the year ended December 31, 2025 was $6.5 million, which was $1.3 million more than the 2024 comparative periods",
+      "scale": "mn",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1526243/000110465926037403/ppta-20251231x10k.htm",
+      "value": 6.5
+     },
+     "notes": "The latest filed technical study for the 100%-owned Stibnite Gold Project is the S-K 1300 Technical Report Summary dated December 31, 2025, filed as Exhibit 96.1 to Form 10-K on March 31, 2026. Under SEC S-K 1300 rules, it is classified at a Preliminary Feasibility Study (PFS) level due to contingency allowances. Committed project debt funding is null because the proposed Export-Import Bank of the United States (EXIM) financing of up to $2.7 billion remains non-binding and in Congressional review, without a definitive closed credit facility as of reporting.",
+     "projects": [
+      {
+       "after_tax_irr": {
+        "period": "LOM",
+        "quote": "Internal Rate of Return (After-tax). 23.5%.",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1526243/000110465926037403/ppta-20251231xex96d1.htm",
+        "value": 0.235
+       },
+       "after_tax_npv": {
+        "currency": "USD",
+        "period": "LOM",
+        "quote": "After-Tax Net Present Value 5% 3. $3,457 million.",
+        "scale": "mn",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1526243/000110465926037403/ppta-20251231xex96d1.htm",
+        "value": 3457.0
+       },
+       "commodity": "gold-antimony",
+       "discount_rate": {
+        "period": "LOM",
+        "quote": "Post-Tax NPV at 5% discount rate.",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1526243/000110465926037403/ppta-20251231xex96d1.htm",
+        "value": 0.05
+       },
+       "initial_capex": {
+        "currency": "USD",
+        "period": "LOM",
+        "quote": "Initial Capital – including contingency, capitalized operating costs. $2,576 million.",
+        "scale": "mn",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1526243/000110465926037403/ppta-20251231xex96d1.htm",
+        "value": 2576.0
+       },
+       "mine_life_years": 15.0,
+       "npv_sensitivity": "Case C ($4,500/oz Au, $40/oz Ag, $10/lb Sb): after-tax NPV5% $6,045 million and IRR 32.3%; Case A ($3,250/oz Au, $40/oz Ag, $10/lb Sb): after-tax NPV5% $3,457 million and IRR 23.5%",
+       "ownership_pct": 1.0,
+       "price_assumption": "US$3,250/oz gold, $40/oz silver and $10.00/lb antimony",
+       "project": "Stibnite Gold Project",
+       "stage": "permitted",
+       "study_date": "2025-12-31",
+       "study_type": "PFS",
+       "years_to_production": 3.0
+      }
+     ]
+    },
+    "engine_preview": {
+     "committed_funding": null,
+     "corporate_ga": 6500000.0,
+     "projects": [
+      {
+       "capex": 2576000000.0,
+       "irr": 0.235,
+       "life": 15.0,
+       "npv": 3457000000.0,
+       "ownership": 1.0,
+       "project": "Stibnite Gold Project",
+       "stage": "permitted",
+       "study_rate": 0.05,
+       "study_type": "PFS"
+      }
+     ]
+    },
+    "fmp_context_usd": {
+     "company": "Perpetua Resources Corp.",
+     "depreciation_and_amortization": 168000.0,
+     "market_cap": 2219234972.0,
+     "net_ppe": 31000.0,
+     "operating_cash_flow": -104560000.0,
+     "period": "2025-12-31",
+     "revenue": 0.0,
+     "shares": 125097800.00000001
+    },
+    "grounding_urls": [],
+    "model": "gemini-3.8-flash",
+    "ok": true,
+    "secs": 52.8,
+    "value_usd": 3457000000.0
+   }
+  },
   "PSA": {
    "nav": {
     "anchors": {
@@ -15148,6 +15542,187 @@
     "value_usd": 6400000000.0
    }
   },
+  "SMMT": {
+   "pipeline": {
+    "anchors": {
+     "reported_currency": "USD",
+     "revenue_latest_usd_bn": 0.0
+    },
+    "basis": "estimate",
+    "built_at": "2026-12-05T01:56:52+00:00",
+    "checks": [
+     {
+      "check": "pipeline / revenue",
+      "detail": "FMP reports no revenue to check against",
+      "ok": null
+     },
+     {
+      "check": "single-asset peak sales",
+      "detail": "no unapproved asset's peak is a combined, other-asset or deal figure",
+      "ok": true
+     },
+     {
+      "check": "launch year vs trial dates",
+      "detail": "ivonescimab: launch 2029 before 2030 (primary completion 2028-04-01 + 22 months)",
+      "ok": false
+     },
+     {
+      "check": "exclusivity covers the peak",
+      "detail": "no peak year falls after its asset's exclusivity",
+      "ok": true
+     },
+     {
+      "check": "pipeline completeness",
+      "detail": "5 registry Phase 3 stud(ies) and 0 disclosed name(s) covered",
+      "ok": true
+     },
+     {
+      "check": "registry dates applied",
+      "detail": "ivonescimab: primary completion 2028-12-31 -> 2028-04 (ClinicalTrials.gov)",
+      "ok": true
+     },
+     {
+      "check": "late-stage only",
+      "detail": "phases: phase_3",
+      "ok": true
+     },
+     {
+      "check": "launch years plausible",
+      "detail": "2029",
+      "ok": true
+     },
+     {
+      "check": "PTRS cited and in range",
+      "detail": "1 of 1 carry a usable PTRS; banded: ivonescimab: 0.70 -> 0.42 (held at table 0.27 + 0.15)",
+      "ok": true
+     },
+     {
+      "check": "assets with cited peak sales",
+      "detail": "1 usable; dropped none",
+      "ok": true
+     },
+     {
+      "check": "sources resolve to canonical URLs",
+      "detail": "no grounding wrappers",
+      "ok": true
+     }
+    ],
+    "company": "Summit Therapeutics Inc.",
+    "data": {
+     "approved_portfolio": [],
+     "as_of": "2026-12-05",
+     "assets": [
+      {
+       "aliases": [
+        "SMT112",
+        "AK112"
+       ],
+       "economic_share": null,
+       "indication": "Non-small cell lung cancer (NSCLC)",
+       "interim_readout": null,
+       "interim_source_url": null,
+       "launch_year": 2029,
+       "modality": "biologic",
+       "name": "ivonescimab",
+       "nct_ids": [
+        "NCT05899608",
+        "NCT06767514"
+       ],
+       "orphan": false,
+       "patent_expiry": 2039,
+       "pdufa_date": null,
+       "peak_risk_adjusted": false,
+       "peak_sales": {
+        "currency": "USD",
+        "period": "Peak",
+        "quote": "The investment bank believes Summit's ivonescimab could become the new standard of care in front-line non-small cell lung cancer (NSCLC) treatment, with potential peak sales exceeding $7 billion.",
+        "scale": "bn",
+        "source_url": "https://www.investing.com/news/company-news/summit-therapeutics-stock-initiated-with-buy-rating-at-ubs-on-cancer-drug-potential-93CH-3932230",
+        "value": 7.0
+       },
+       "phase": "phase_3",
+       "primary_completion": "2028-04",
+       "ptrs": {
+        "period": "FY2025",
+        "quote": "UBS assigns a 70-75% probability of success for these trials, higher than the 50% probability it believes the market is currently pricing in, and notes ivonescimab's two-year head start could allow it to lead the NSCLC market.",
+        "source_url": "https://www.investing.com/news/company-news/summit-therapeutics-stock-initiated-with-buy-rating-at-ubs-on-cancer-drug-potential-93CH-3932230",
+        "value": 0.7
+       },
+       "ptrs_basis": "UBS equity research estimate (70-75% probability of success for HARMONi-3 and HARMONi-7 Phase 3 trials)",
+       "royalty_payable": null
+      }
+     ],
+     "excluded_assets": [
+      {
+       "name": "ivonescimab - HARMONi (AK112-301 / NCT06396065; 2L EGFRm NSCLC)",
+       "reason": "Received FDA Complete Response Letter in November 2026 requiring overall survival benefit in Western patients before regulatory approval."
+      },
+      {
+       "name": "ivonescimab - HARMONi-GI3 (NCT07228832; 1L metastatic colorectal cancer)",
+       "reason": "Phase 3 trial initiated in 1L CRC; lacks dedicated standalone consensus peak sales estimate separate from the lung cancer franchise."
+      },
+      {
+       "name": "ivonescimab - HARMONi-10 (Unresectable Stage III NSCLC consolidation)",
+       "reason": "Phase 3 trial initiated vs durvalumab following chemoradiation; no standalone consensus peak sales figure broken out from core NSCLC estimates."
+      },
+      {
+       "name": "ivonescimab - HARMONi-GU1 (NCT07815665; 1L metastatic urothelial carcinoma)",
+       "reason": "Phase 2/3 trial evaluating ivonescimab in combination with enfortumab vedotin; lacks standalone analyst consensus peak sales estimate."
+      },
+      {
+       "name": "ridinilazole",
+       "reason": "Phase 3 precision antibiotic for Clostridioides difficile infection; fully divested and sold to Biossil, Inc. in July 2026."
+      }
+     ],
+     "notes": "Ivonescimab is Summit Therapeutics' sole clinical pipeline asset, in-licensed from Akeso for commercialization across the Americas, Europe, Japan, the Middle East, and Africa. Summit pays Akeso low double-digit royalties on net sales. In November 2026, the FDA issued a CRL for Summit's BLA in second-line EGFR-mutated NSCLC (HARMONi), focusing clinical attention on first-line NSCLC registrational programs (HARMONi-3 and HARMONi-7).",
+     "platform_revenue": null
+    },
+    "engine_preview": {
+     "assets": [
+      {
+       "economic_share": null,
+       "indication": "Non-small cell lung cancer (NSCLC)",
+       "launch_year": 2029,
+       "name": "ivonescimab",
+       "patent_expiry": 2039,
+       "peak_sales_period": "Peak",
+       "peak_sales_usd": 7000000000.0,
+       "phase": "phase_3",
+       "ptrs_basis": "UBS equity research estimate (70-75% probability of success for HARMONi-3 and HARMONi-7 Phase 3 trials)",
+       "ptrs_override": 0.42115,
+       "royalty_payable": null,
+       "source": "gemini_accepted"
+      }
+     ],
+     "checks": {
+      "citation_coverage": 1.0,
+      "currencies": [
+       "USD bn"
+      ],
+      "dropped_assets": [],
+      "ptrs_banded": [
+       "ivonescimab: 0.70 -> 0.42 (held at table 0.27 + 0.15)"
+      ],
+      "ptrs_ignored": []
+     }
+    },
+    "fmp_context_usd": {
+     "company": "Summit Therapeutics Inc.",
+     "depreciation_and_amortization": 197000.0,
+     "market_cap": 23233141818.0,
+     "net_ppe": 21675000.0,
+     "operating_cash_flow": -322930000.0,
+     "period": "2025-12-31",
+     "revenue": 0.0,
+     "shares": 799763918.0034423
+    },
+    "grounding_urls": [],
+    "model": "gemini-3.8-flash",
+    "ok": false,
+    "secs": 116.0,
+    "value_usd": 7000000000.0
+   }
+  },
   "SO": {
    "rate_base": {
     "basis": "actual",
@@ -15507,6 +16082,213 @@
     "ok": true,
     "secs": 31.5,
     "value_usd": 9419008800.0
+   }
+  },
+  "VKTX": {
+   "pipeline": {
+    "anchors": {
+     "reported_currency": "USD",
+     "revenue_latest_usd_bn": 0.0
+    },
+    "basis": "estimate",
+    "built_at": "2026-12-05T01:54:51+00:00",
+    "checks": [
+     {
+      "check": "pipeline / revenue",
+      "detail": "FMP reports no revenue to check against",
+      "ok": null
+     },
+     {
+      "check": "single-asset peak sales",
+      "detail": "no unapproved asset's peak is a combined, other-asset or deal figure",
+      "ok": true
+     },
+     {
+      "check": "launch year vs trial dates",
+      "detail": "every asset launches on or after its trial floor",
+      "ok": true
+     },
+     {
+      "check": "exclusivity covers the peak",
+      "detail": "no peak year falls after its asset's exclusivity",
+      "ok": true
+     },
+     {
+      "check": "pipeline completeness",
+      "detail": "4 registry Phase 3 stud(ies) and 0 disclosed name(s) covered",
+      "ok": true
+     },
+     {
+      "check": "late-stage only",
+      "detail": "phases: phase_3, phase_2",
+      "ok": true
+     },
+     {
+      "check": "launch years plausible",
+      "detail": "2029, 2030",
+      "ok": true
+     },
+     {
+      "check": "PTRS cited and in range",
+      "detail": "2 of 2 carry a usable PTRS",
+      "ok": true
+     },
+     {
+      "check": "assets with cited peak sales",
+      "detail": "2 usable; dropped none",
+      "ok": true
+     },
+     {
+      "check": "sources resolve to canonical URLs",
+      "detail": "no grounding wrappers",
+      "ok": true
+     }
+    ],
+    "company": "Viking Therapeutics, Inc.",
+    "data": {
+     "approved_portfolio": [],
+     "as_of": "2026-12-05",
+     "assets": [
+      {
+       "aliases": [
+        "VK-2735"
+       ],
+       "economic_share": 1.0,
+       "indication": "Obesity and weight management",
+       "interim_readout": null,
+       "interim_source_url": null,
+       "launch_year": 2029,
+       "modality": "small_molecule",
+       "name": "VK2735",
+       "nct_ids": [
+        "NCT07104500",
+        "NCT07104383",
+        "NCT07868835"
+       ],
+       "orphan": false,
+       "patent_expiry": null,
+       "pdufa_date": null,
+       "peak_risk_adjusted": false,
+       "peak_sales": {
+        "currency": "USD",
+        "period": "Peak",
+        "quote": "William Blair projects peak sales for VK2735 of $11.7 billion.",
+        "scale": "bn",
+        "source_url": "https://www.fool.com/investing/2024/07/19/is-viking-therapeutics-a-millionaire-maker/",
+        "value": 11.7
+       },
+       "phase": "phase_3",
+       "primary_completion": "2027-07-01",
+       "ptrs": null,
+       "ptrs_basis": "metabolic Phase 3 benchmark 65-75%",
+       "royalty_payable": null
+      },
+      {
+       "aliases": [
+        "MB07811"
+       ],
+       "economic_share": 1.0,
+       "indication": "Non-alcoholic steatohepatitis (NASH) / Metabolic dysfunction-associated steatohepatitis (MASH)",
+       "interim_readout": null,
+       "interim_source_url": null,
+       "launch_year": 2030,
+       "modality": "small_molecule",
+       "name": "VK2809",
+       "nct_ids": [
+        "NCT04173065"
+       ],
+       "orphan": false,
+       "patent_expiry": null,
+       "pdufa_date": null,
+       "peak_risk_adjusted": false,
+       "peak_sales": {
+        "currency": "USD",
+        "period": "Peak",
+        "quote": "Zacks Investment Research thinks VK2809 could reach peak sales of $4 billion.",
+        "scale": "bn",
+        "source_url": "https://www.fool.com/investing/2024/07/19/is-viking-therapeutics-a-millionaire-maker/",
+        "value": 4.0
+       },
+       "phase": "phase_2",
+       "primary_completion": "2023-05-15",
+       "ptrs": null,
+       "ptrs_basis": "metabolic Phase 2 benchmark 35-45%",
+       "royalty_payable": null
+      }
+     ],
+     "excluded_assets": [
+      {
+       "name": "VK0214",
+       "reason": "Phase 1b completed for X-linked adrenoleukodystrophy (X-ALD); early-stage, not late-stage"
+      },
+      {
+       "name": "VK3019",
+       "reason": "Phase 1 dual amylin and calcitonin receptor agonist (DACRA); early-stage, not late-stage"
+      },
+      {
+       "name": "VK5211",
+       "reason": "Phase 2 in hip fracture recovery completed in 2017 with no ongoing late-stage clinical trials or current analyst peak sales consensus"
+      },
+      {
+       "name": "VK0612",
+       "reason": "Inactive/dormant Phase 2b FBPase inhibitor program for type 2 diabetes"
+      }
+     ],
+     "notes": "Viking Therapeutics is a clinical-stage biopharmaceutical company with no commercialized products. VK2735 is advancing through pivotal Phase 3 trials in both subcutaneous (VANQUISH-1, VANQUISH-2) and oral (SUNRISE-1, SUNRISE-2) formulations, with primary data expected in 2027 and target launch in 2029. VK2809 completed Phase 2b (VOYAGE) in biopsy-confirmed NASH/MASH.",
+     "platform_revenue": null
+    },
+    "engine_preview": {
+     "assets": [
+      {
+       "economic_share": 1.0,
+       "indication": "Obesity and weight management",
+       "launch_year": 2029,
+       "name": "VK2735",
+       "patent_expiry": null,
+       "peak_sales_period": "Peak",
+       "peak_sales_usd": 11700000000.0,
+       "phase": "phase_3",
+       "royalty_payable": null,
+       "source": "gemini_accepted"
+      },
+      {
+       "economic_share": 1.0,
+       "indication": "Non-alcoholic steatohepatitis (NASH) / Metabolic dysfunction-associated steatohepatitis (MASH)",
+       "launch_year": 2030,
+       "name": "VK2809",
+       "patent_expiry": null,
+       "peak_sales_period": "Peak",
+       "peak_sales_usd": 4000000000.0,
+       "phase": "phase_2",
+       "royalty_payable": null,
+       "source": "gemini_accepted"
+      }
+     ],
+     "checks": {
+      "citation_coverage": 1.0,
+      "currencies": [
+       "USD bn",
+       "USD bn"
+      ],
+      "dropped_assets": [],
+      "ptrs_ignored": []
+     }
+    },
+    "fmp_context_usd": {
+     "company": "Viking Therapeutics, Inc.",
+     "depreciation_and_amortization": 431000.0,
+     "market_cap": 4389307240.0,
+     "net_ppe": 85000.0,
+     "operating_cash_flow": -278685000.0,
+     "period": "2025-12-31",
+     "revenue": 0.0,
+     "shares": 127522000.0
+    },
+    "grounding_urls": [],
+    "model": "gemini-3.8-flash",
+    "ok": true,
+    "secs": 52.9,
+    "value_usd": 15700000000.0
    }
   },
   "VRTX": {

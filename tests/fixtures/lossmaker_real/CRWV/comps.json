@@ -1200,6 +1200,334 @@
   }
  },
  "store_calls": {
+  "basket_multiples|[[\"XMKT\", [\"CRWV\", \"NBIS\", \"IREN\", \"APLD\", \"WULF\", \"CIFR\", \"CORZ\", \"HUT\"], \"AI Infrastructure: GPU Cloud & AI Hosting (US)\"], {\"exclude\": \"CRWV\", \"max_age_days\": 14}]": {
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "XMKT",
+    "key": "AI Infrastructure: GPU Cloud & AI Hosting (US)",
+    "members": [
+     "NBIS",
+     "IREN",
+     "APLD",
+     "CORZ"
+    ],
+    "members_used": [
+     {
+      "market_cap": null,
+      "name": "NBIS",
+      "symbol": "NBIS",
+      "value": 6.151774785801714
+     },
+     {
+      "market_cap": null,
+      "name": "IREN",
+      "symbol": "IREN",
+      "value": 5.063986125058215
+     },
+     {
+      "market_cap": null,
+      "name": "APLD",
+      "symbol": "APLD",
+      "value": 33.13799528979028
+     },
+     {
+      "market_cap": null,
+      "name": "CORZ",
+      "symbol": "CORZ",
+      "value": 16.183934740079806
+     }
+    ],
+    "peer_count": 4,
+    "subject_excluded": true,
+    "value": 11.167855
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "XMKT",
+    "key": "AI Infrastructure: GPU Cloud & AI Hosting (US)",
+    "members": [
+     "NBIS",
+     "IREN",
+     "APLD",
+     "CORZ",
+     "HUT"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "WULF",
+      "value": 56.3968681547853
+     },
+     {
+      "symbol": "CIFR",
+      "value": 55.43562397749287
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": null,
+      "name": "NBIS",
+      "symbol": "NBIS",
+      "value": 14.230158005297287
+     },
+     {
+      "market_cap": null,
+      "name": "IREN",
+      "symbol": "IREN",
+      "value": 18.022065875710933
+     },
+     {
+      "market_cap": null,
+      "name": "APLD",
+      "symbol": "APLD",
+      "value": 9.144793352220358
+     },
+     {
+      "market_cap": null,
+      "name": "CORZ",
+      "symbol": "CORZ",
+      "value": 12.281606525535658
+     },
+     {
+      "market_cap": null,
+      "name": "HUT",
+      "symbol": "HUT",
+      "value": 11.861490313539948
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 12.281607
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "XMKT",
+    "key": "AI Infrastructure: GPU Cloud & AI Hosting (US)",
+    "members": [
+     "NBIS",
+     "IREN",
+     "APLD",
+     "WULF",
+     "CIFR",
+     "CORZ",
+     "HUT"
+    ],
+    "members_used": [
+     {
+      "market_cap": null,
+      "name": "NBIS",
+      "symbol": "NBIS",
+      "value": 2.6839021047904397
+     },
+     {
+      "market_cap": null,
+      "name": "IREN",
+      "symbol": "IREN",
+      "value": 2.823702899601988
+     },
+     {
+      "market_cap": null,
+      "name": "APLD",
+      "symbol": "APLD",
+      "value": 5.415497396557059
+     },
+     {
+      "market_cap": null,
+      "name": "WULF",
+      "symbol": "WULF",
+      "value": 13.594952361515006
+     },
+     {
+      "market_cap": null,
+      "name": "CIFR",
+      "symbol": "CIFR",
+      "value": 10.97263977174003
+     },
+     {
+      "market_cap": null,
+      "name": "CORZ",
+      "symbol": "CORZ",
+      "value": 5.982165936812689
+     },
+     {
+      "market_cap": null,
+      "name": "HUT",
+      "symbol": "HUT",
+      "value": 6.375995600183417
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": 5.982166
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "XMKT",
+    "key": "AI Infrastructure: GPU Cloud & AI Hosting (US)",
+    "members": [
+     "IREN",
+     "APLD",
+     "WULF",
+     "CORZ",
+     "HUT"
+    ],
+    "members_used": [
+     {
+      "market_cap": null,
+      "name": "IREN",
+      "symbol": "IREN",
+      "value": 1.1889002930211767
+     },
+     {
+      "market_cap": null,
+      "name": "APLD",
+      "symbol": "APLD",
+      "value": 1.2713169821708437
+     },
+     {
+      "market_cap": null,
+      "name": "WULF",
+      "symbol": "WULF",
+      "value": 1.6103192632452907
+     },
+     {
+      "market_cap": null,
+      "name": "CORZ",
+      "symbol": "CORZ",
+      "value": -0.1914048156871048
+     },
+     {
+      "market_cap": null,
+      "name": "HUT",
+      "symbol": "HUT",
+      "value": 0.5992866968079301
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 1.1889
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "XMKT",
+    "key": "AI Infrastructure: GPU Cloud & AI Hosting (US)",
+    "members": [
+     "NBIS",
+     "IREN",
+     "APLD",
+     "WULF",
+     "CIFR",
+     "HUT"
+    ],
+    "members_used": [
+     {
+      "market_cap": null,
+      "name": "NBIS",
+      "symbol": "NBIS",
+      "value": 2.463187623709161
+     },
+     {
+      "market_cap": null,
+      "name": "IREN",
+      "symbol": "IREN",
+      "value": 1.1280526993901485
+     },
+     {
+      "market_cap": null,
+      "name": "APLD",
+      "symbol": "APLD",
+      "value": 2.36838853174225
+     },
+     {
+      "market_cap": null,
+      "name": "WULF",
+      "symbol": "WULF",
+      "value": 6.334986366181912
+     },
+     {
+      "market_cap": null,
+      "name": "CIFR",
+      "symbol": "CIFR",
+      "value": 4.839572165163139
+     },
+     {
+      "market_cap": null,
+      "name": "HUT",
+      "symbol": "HUT",
+      "value": 4.672270855579779
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 3.567729
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "XMKT",
+    "key": "AI Infrastructure: GPU Cloud & AI Hosting (US)",
+    "members": [
+     "NBIS",
+     "IREN",
+     "APLD",
+     "WULF",
+     "CIFR",
+     "CORZ",
+     "HUT"
+    ],
+    "members_used": [
+     {
+      "market_cap": null,
+      "name": "NBIS",
+      "symbol": "NBIS",
+      "value": -0.013770412893591768
+     },
+     {
+      "market_cap": null,
+      "name": "IREN",
+      "symbol": "IREN",
+      "value": -0.056774746603803876
+     },
+     {
+      "market_cap": null,
+      "name": "APLD",
+      "symbol": "APLD",
+      "value": -0.022965751338432105
+     },
+     {
+      "market_cap": null,
+      "name": "WULF",
+      "symbol": "WULF",
+      "value": -0.07516544875488511
+     },
+     {
+      "market_cap": null,
+      "name": "CIFR",
+      "symbol": "CIFR",
+      "value": -0.06670979415170503
+     },
+     {
+      "market_cap": null,
+      "name": "CORZ",
+      "symbol": "CORZ",
+      "value": -0.018743367552993884
+     },
+     {
+      "market_cap": null,
+      "name": "HUT",
+      "symbol": "HUT",
+      "value": -0.023420341237209968
+     }
+    ],
+    "peer_count": 7,
+    "subject_excluded": true,
+    "value": -0.02342
+   }
+  },
   "profile_basket_multiples|[[\"US\", \"AI Infrastructure / Neocloud\"], {\"exclude\": \"CRWV\"}]": {}
  }
 }

@@ -1,0 +1,1522 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 14.677461,
+   "members_used": [
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": 11.625612358944872
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 25.918702051808154
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 16.320557083884374
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 14.963429859962131
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 23.249528235219678
+    },
+    {
+     "market_cap": 12092130000.0,
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 24.70780506735752
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 7.974463795451373
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 6.974030668953688
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 21.144682662538703
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 16.222488313953487
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 14.659739811820188
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 8.205356390920553
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 12.765734535303013
+    },
+    {
+     "market_cap": 3159390000.0,
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 19.106435942880594
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 14.695182369263796
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 7.303365269238691
+    },
+    {
+     "market_cap": 1871516700.0,
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 10.430020266474612
+    },
+    {
+     "market_cap": 1863998100.0,
+     "name": "Herbalife Nutrition Ltd.",
+     "symbol": "HLF",
+     "value": 8.099564707994256
+    }
+   ],
+   "peer_count": 18,
+   "value": 14.6775,
+   "value_with_subject": 14.677461
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 10.059334,
+   "members_used": [
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": 9.688648641768246
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 15.350044702665755
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 12.981397346908107
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 7.179758399858431
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 16.0048041246567
+    },
+    {
+     "market_cap": 12092130000.0,
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 16.002034825503358
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 5.295941806941065
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 5.403136053156146
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 11.88942661299097
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 10.959418656716418
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 8.3669557425657
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 6.410687308374383
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 6.383981141294864
+    },
+    {
+     "market_cap": 3159390000.0,
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 12.13161673596242
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 11.007818033197097
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 5.739885234765765
+    },
+    {
+     "market_cap": 1871516700.0,
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 10.430020266474612
+    },
+    {
+     "market_cap": 1863998100.0,
+     "name": "Herbalife Nutrition Ltd.",
+     "symbol": "HLF",
+     "value": 6.285286283432392
+    }
+   ],
+   "peer_count": 18,
+   "value": 10.0593,
+   "value_with_subject": 10.059334
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 8.861797,
+   "members_used": [
+    {
+     "market_cap": 31359656000.0,
+     "name": "The Kraft Heinz Company",
+     "symbol": "KHC",
+     "value": 9.937282390627654
+    },
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": 8.78538221608186
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 9.269172769965126
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 11.69304882829184
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 7.076253386841062
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 9.484274345318898
+    },
+    {
+     "market_cap": 12092130000.0,
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 10.426801708859301
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 4.517919804196508
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 5.7280932471396975
+    },
+    {
+     "market_cap": 7409434000.0,
+     "name": "Conagra Brands, Inc.",
+     "symbol": "CAG",
+     "value": 8.86179677819081
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 8.927831959286229
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 9.958134063550782
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 6.296266400168849
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 5.0743588861808
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 7.939395099021443
+    },
+    {
+     "market_cap": 3159390000.0,
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 8.650685977798165
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 10.692137841424834
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 5.8875007425672194
+    },
+    {
+     "market_cap": 1871516700.0,
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 9.1623725448025
+    }
+   ],
+   "peer_count": 19,
+   "value": 8.8618,
+   "value_with_subject": 8.861797
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 11.746241,
+   "members_used": [
+    {
+     "market_cap": 31359656000.0,
+     "name": "The Kraft Heinz Company",
+     "symbol": "KHC",
+     "value": 10.94526215405904
+    },
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": 15.650425229801645
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 10.882728763730348
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 15.144584264551192
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 18.22548761445979
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 12.790437276143262
+    },
+    {
+     "market_cap": 12092130000.0,
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 25.963374108892925
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 3.7172080864048014
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 6.240767275518035
+    },
+    {
+     "market_cap": 7409434000.0,
+     "name": "Conagra Brands, Inc.",
+     "symbol": "CAG",
+     "value": 11.58532391763877
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 11.848175214138566
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 13.427661164581329
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 9.726302869498266
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 8.195022188916877
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 11.460632811194655
+    },
+    {
+     "market_cap": 3159390000.0,
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 16.012885092362755
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 12.438054210962829
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 6.854581100136574
+    },
+    {
+     "market_cap": 1871516700.0,
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 22.98743355555555
+    },
+    {
+     "market_cap": 1863998100.0,
+     "name": "Herbalife Nutrition Ltd.",
+     "symbol": "HLF",
+     "value": 6.633989678494413
+    }
+   ],
+   "peer_count": 20,
+   "value": 11.7167,
+   "value_with_subject": 11.746241
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 1.391676,
+   "members_used": [
+    {
+     "market_cap": 31359656000.0,
+     "name": "The Kraft Heinz Company",
+     "symbol": "KHC",
+     "value": 1.9153546169989506
+    },
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": 1.7680568493599904
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 2.2185953743139413
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 2.2479333995602224
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 0.4833266084969175
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 1.149492506860386
+    },
+    {
+     "market_cap": 12092130000.0,
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 1.7665867046184245
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 1.246277833137874
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 0.5362516328145608
+    },
+    {
+     "market_cap": 7409434000.0,
+     "name": "Conagra Brands, Inc.",
+     "symbol": "CAG",
+     "value": 1.3159685048333023
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 1.6498681925928163
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 1.4317877616995074
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 0.5175698467848118
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 0.9048599107217354
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 1.3515642832512316
+    },
+    {
+     "market_cap": 3159390000.0,
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 2.6631327472436377
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 1.720300697700004
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 0.7349311648993513
+    },
+    {
+     "market_cap": 1871516700.0,
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 1.2076453585723816
+    },
+    {
+     "market_cap": 1863998100.0,
+     "name": "Herbalife Nutrition Ltd.",
+     "symbol": "HLF",
+     "value": 0.6412487938679602
+    }
+   ],
+   "peer_count": 20,
+   "value": 1.3338,
+   "value_with_subject": 1.391676
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 1.475494,
+   "members_used": [
+    {
+     "market_cap": 31359656000.0,
+     "name": "The Kraft Heinz Company",
+     "symbol": "KHC",
+     "value": 1.9429237365666019
+    },
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": 1.825462581036787
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 2.2459852322276728
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 2.117700244531043
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 0.3769114473710604
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 1.1095178176143072
+    },
+    {
+     "market_cap": 12092130000.0,
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 1.4832411694891643
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 1.2130681073771412
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 0.5483194372133446
+    },
+    {
+     "market_cap": 7409434000.0,
+     "name": "Conagra Brands, Inc.",
+     "symbol": "CAG",
+     "value": 1.3695145503800705
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 1.633149920814613
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 1.4754939657264288
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 0.5051744016242069
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 0.9005898161993652
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 1.3862000858864398
+    },
+    {
+     "market_cap": 3159390000.0,
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 2.4049079665993536
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 1.6342425369460871
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 0.7501397091870953
+    },
+    {
+     "market_cap": 1871516700.0,
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 1.2110381198432145
+    },
+    {
+     "market_cap": 1863998100.0,
+     "name": "Herbalife Nutrition Ltd.",
+     "symbol": "HLF",
+     "value": 0.6264539444077204
+    }
+   ],
+   "peer_count": 20,
+   "value": 1.3779,
+   "value_with_subject": 1.475494
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 0.094058,
+   "members_trimmed": [
+    {
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 0.011619197165946242
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 31359656000.0,
+     "name": "The Kraft Heinz Company",
+     "symbol": "KHC",
+     "value": 0.11262878397517662
+    },
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": 0.08065824999053983
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 0.11144029023426641
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 0.0692948583185416
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 0.062449685100720444
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 0.20478600787880688
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 0.12337431120800811
+    },
+    {
+     "market_cap": 7409434000.0,
+     "name": "Conagra Brands, Inc.",
+     "symbol": "CAG",
+     "value": 0.11836261333766827
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 0.07043256258733084
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 0.09405771713083537
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 0.060438289905238834
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 0.1534729531361018
+    },
+    {
+     "market_cap": 3159390000.0,
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 0.021305694864170638
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 0.05941424351986063
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 0.1313147623996432
+    },
+    {
+     "market_cap": 1871516700.0,
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 0.062302411987974066
+    },
+    {
+     "market_cap": 1863998100.0,
+     "name": "Herbalife Nutrition Ltd.",
+     "symbol": "HLF",
+     "value": 0.23605173832429827
+    }
+   ],
+   "peer_count": 17,
+   "value": 0.0941,
+   "value_with_subject": 0.094058
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 0.014735,
+   "members_trimmed": [
+    {
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 0.22993744760721546
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 31359656000.0,
+     "name": "The Kraft Heinz Company",
+     "symbol": "KHC",
+     "value": -0.019642944736074152
+    },
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": -0.028318897614469856
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 0.021019165601688188
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 0.025218525511412432
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 0.07451249600759147
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": -0.009356968633242785
+    },
+    {
+     "market_cap": 12092130000.0,
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 0.01771590506530107
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": -0.014843689518619375
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": -0.01067960943111398
+    },
+    {
+     "market_cap": 7409434000.0,
+     "name": "Conagra Brands, Inc.",
+     "symbol": "CAG",
+     "value": -0.027763645338273104
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 0.0770658632589555
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 0.014734653542136373
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 0.01942811742179518
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": -0.030309126553346184
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 0.05277107896814764
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 0.01927256152856316
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": -0.03825875998756153
+    },
+    {
+     "market_cap": 1871516700.0,
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 0.1311465060438001
+    },
+    {
+     "market_cap": 1863998100.0,
+     "name": "Herbalife Nutrition Ltd.",
+     "symbol": "HLF",
+     "value": -0.01069383109718069
+    }
+   ],
+   "peer_count": 19,
+   "value": 0.0147,
+   "value_with_subject": 0.014735
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 1.696532,
+   "members_trimmed": [
+    {
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 10.20641628122109
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 31359656000.0,
+     "name": "The Kraft Heinz Company",
+     "symbol": "KHC",
+     "value": 0.8733047949965254
+    },
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": 2.5858732417051438
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 2.2964293697294003
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 1.9095909071437749
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 1.6965324575116056
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 1.5951329543501556
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 1.430017573916702
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 1.0710355042109765
+    },
+    {
+     "market_cap": 7409434000.0,
+     "name": "Conagra Brands, Inc.",
+     "symbol": "CAG",
+     "value": 1.1614132929475869
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 3.990834117451707
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 1.8708207792207794
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 1.810538177395192
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 1.2583035365589066
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 1.211178300602761
+    },
+    {
+     "market_cap": 3159390000.0,
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 2.528829331847431
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 2.9651138474002665
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 1.2982746713268154
+    }
+   ],
+   "peer_count": 17,
+   "value": 1.6965,
+   "value_with_subject": 1.696532
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 17.082655,
+   "members_used": [
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 57.14414414414415
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 8.947747747747748
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 17.08265503395628
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 36.063492063492056
+    },
+    {
+     "market_cap": 12092130000.0,
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 60.09333333333333
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 9.138317757009347
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 8.331877729257641
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 28.324324324324326
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 18.037313432835823
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 21.82962962962963
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 10.338582677165352
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 12.43877551020408
+    },
+    {
+     "market_cap": 3159390000.0,
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 23.89962825278811
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 18.036220472440945
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 12.206557377049181
+    },
+    {
+     "market_cap": 1871516700.0,
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 12.761904761904763
+    },
+    {
+     "market_cap": 1863998100.0,
+     "name": "Herbalife Nutrition Ltd.",
+     "symbol": "HLF",
+     "value": 10.21264367816092
+    }
+   ],
+   "peer_count": 17,
+   "value": 17.082655
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 12.614097,
+   "members_trimmed": [
+    {
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 32.96665410351199
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 31359656000.0,
+     "name": "The Kraft Heinz Company",
+     "symbol": "KHC",
+     "value": 13.084638238268402
+    },
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": 11.629293569163181
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 11.474831703336548
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 15.434145701910431
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 9.879916539201734
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 14.33862622803584
+    },
+    {
+     "market_cap": 12092130000.0,
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 14.968118929880923
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 7.617715362834139
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 10.394799289626194
+    },
+    {
+     "market_cap": 7409434000.0,
+     "name": "Conagra Brands, Inc.",
+     "symbol": "CAG",
+     "value": 10.540160898943192
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 15.555398381959426
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 14.190913111271593
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 12.21323171863044
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 9.164886110639635
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 13.042992432729795
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 17.331102855730776
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 13.014961815875175
+    },
+    {
+     "market_cap": 1871516700.0,
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 11.18572385140144
+    }
+   ],
+   "peer_count": 18,
+   "value": 12.6141,
+   "value_with_subject": 12.614097
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Packaged Foods",
+   "label_value": 0.056415,
+   "members_trimmed": [
+    {
+     "name": "Conagra Brands, Inc.",
+     "symbol": "CAG",
+     "value": -0.1077244583044882
+    },
+    {
+     "name": "BellRing Brands, Inc.",
+     "symbol": "BRBR",
+     "value": 0.3137059517787894
+    },
+    {
+     "name": "Herbalife Nutrition Ltd.",
+     "symbol": "HLF",
+     "value": 0.18156167466199613
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 31359656000.0,
+     "name": "The Kraft Heinz Company",
+     "symbol": "KHC",
+     "value": -0.047522262852570905
+    },
+    {
+     "market_cap": 19168528000.0,
+     "name": "General Mills, Inc.",
+     "symbol": "GIS",
+     "value": -0.008396455914538399
+    },
+    {
+     "market_cap": 13567803000.0,
+     "name": "The J. M. Smucker Company",
+     "symbol": "SJM",
+     "value": 0.031182483160596762
+    },
+    {
+     "market_cap": 13361742000.0,
+     "name": "McCormick & Company, Incorporated",
+     "symbol": "MKC",
+     "value": 0.056620466780627675
+    },
+    {
+     "market_cap": 13296315000.0,
+     "name": "Jbs N.V.",
+     "symbol": "JBS",
+     "value": 0.0564153277921725
+    },
+    {
+     "market_cap": 12503970000.0,
+     "name": "Hormel Foods Corporation",
+     "symbol": "HRL",
+     "value": 0.03158190734101465
+    },
+    {
+     "market_cap": 12092130000.0,
+     "name": "The Magnum Ice Cream Company N.V.",
+     "symbol": "MICC",
+     "value": 0.06015614883650074
+    },
+    {
+     "market_cap": 7574775300.0,
+     "name": "Darling Ingredients Inc.",
+     "symbol": "DAR",
+     "value": 0.09068498585579556
+    },
+    {
+     "market_cap": 7513720000.0,
+     "name": "Smithfield Foods, Inc.",
+     "symbol": "SFD",
+     "value": 0.08716331177394025
+    },
+    {
+     "market_cap": 7219672000.0,
+     "name": "Lamb Weston Holdings, Inc.",
+     "symbol": "LW",
+     "value": 0.058769996771041416
+    },
+    {
+     "market_cap": 7208340000.0,
+     "name": "Campbell Soup Company",
+     "symbol": "CPB",
+     "value": 0.049084756911247855
+    },
+    {
+     "market_cap": 7017160700.0,
+     "name": "Pilgrim's Pride Corporation",
+     "symbol": "PPC",
+     "value": 0.05083730141296074
+    },
+    {
+     "market_cap": 5724847600.0,
+     "name": "Ingredion Incorporated",
+     "symbol": "INGR",
+     "value": 0.08692396769654975
+    },
+    {
+     "market_cap": 3669702000.0,
+     "name": "Post Holdings, Inc.",
+     "symbol": "POST",
+     "value": 0.05364566617618547
+    },
+    {
+     "market_cap": 3159390000.0,
+     "name": "Freshpet, Inc.",
+     "symbol": "FRPT",
+     "value": 0.0511645878954455
+    },
+    {
+     "market_cap": 3120026400.0,
+     "name": "The Marzetti Company",
+     "symbol": "MZTI",
+     "value": 0.1252071954834584
+    },
+    {
+     "market_cap": 2061976800.0,
+     "name": "Central Garden & Pet Company",
+     "symbol": "CENT",
+     "value": 0.06557529988592553
+    }
+   ],
+   "peer_count": 17,
+   "value": 0.0564,
+   "value_with_subject": 0.056415
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"Food & Beverage\"], {\"exclude\": \"BYND\"}]": {}
+ }
+}

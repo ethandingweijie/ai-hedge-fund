@@ -1,0 +1,2159 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 14.787,
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 15.310219627944214
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 10.185010650069154
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 14.2637796561527
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 10.031178534661684
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 21.925641365656563
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 10.731079087734438
+    },
+    {
+     "market_cap": 10590336000.0,
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 57.455441860465115
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 19.38679742232973
+    },
+    {
+     "market_cap": 1387449500.0,
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 22.612977346873134
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 15.3102,
+   "value_with_subject": 14.787
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 12.425854,
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 12.980760304015433
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 7.848501075978278
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 11.870948661559261
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 7.714320539505187
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 16.759098943792463
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 7.246775491619993
+    },
+    {
+     "market_cap": 10590336000.0,
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 29.676684684684684
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 18.26733784197668
+    },
+    {
+     "market_cap": 1387449500.0,
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 13.089507833071787
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 12.9808,
+   "value_with_subject": 12.425854
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 9.391852,
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 10.392827920501876
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 7.174185531064435
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 9.391851537446602
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 6.425227478712395
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 12.425735555829021
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 5.051698850799622
+    },
+    {
+     "market_cap": 10590336000.0,
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 10.549559215930879
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 14.501628010749194
+    },
+    {
+     "market_cap": 1981216400.0,
+     "name": "Clover Health Investments, Corp.",
+     "symbol": "CLOV",
+     "value": 22.07572269532632
+    },
+    {
+     "market_cap": 1387449500.0,
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 4.714917745853645
+    }
+   ],
+   "peer_count": 10,
+   "subject_excluded": true,
+   "value": 9.8923,
+   "value_with_subject": 9.391852
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 10.250311,
+   "members_trimmed": [
+    {
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 40.52723105302465
+    },
+    {
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 29.855999999999998
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 13.871251858369916
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 8.265929906991662
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 13.871319157451289
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 10.250311384941675
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 5.780968791394221
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 10.131826726082542
+    },
+    {
+     "market_cap": 1981216400.0,
+     "name": "Clover Health Investments, Corp.",
+     "symbol": "CLOV",
+     "value": 12.660922163919889
+    },
+    {
+     "market_cap": 1387449500.0,
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 9.111761266432143
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 10.1911,
+   "value_with_subject": 10.250311
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 0.351954,
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 0.8080679319800206
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 0.36765066474249547
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 0.5220533036054917
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 0.3375993614071117
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 0.3519535777150825
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 0.134420035018024
+    },
+    {
+     "market_cap": 10590336000.0,
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 0.22651880716070322
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 1.915838555673085
+    },
+    {
+     "market_cap": 1981216400.0,
+     "name": "Clover Health Investments, Corp.",
+     "symbol": "CLOV",
+     "value": 0.6253814760855336
+    },
+    {
+     "market_cap": 1387449500.0,
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 0.19916381797858485
+    }
+   ],
+   "peer_count": 10,
+   "subject_excluded": true,
+   "value": 0.3598,
+   "value_with_subject": 0.351954
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 0.32351,
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 0.7856603994012187
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 0.3582099473505173
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 0.5150417085890727
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 0.3235095374619522
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 0.3134152381355167
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 0.13993369154800891
+    },
+    {
+     "market_cap": 10590336000.0,
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 0.20874291283554766
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 1.6808822977692661
+    },
+    {
+     "market_cap": 1981216400.0,
+     "name": "Clover Health Investments, Corp.",
+     "symbol": "CLOV",
+     "value": 0.47548103140539444
+    },
+    {
+     "market_cap": 1387449500.0,
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 0.15231500731509895
+    }
+   ],
+   "peer_count": 10,
+   "subject_excluded": true,
+   "value": 0.3409,
+   "value_with_subject": 0.32351
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 0.074583,
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 0.07249307788550724
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 0.14727946432191022
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 0.07667359454457426
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 0.11527878077863465
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 0.015339765839414972
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 0.12160080816437555
+    },
+    {
+     "market_cap": 10590336000.0,
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 0.022473319071274037
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 0.08175985326174026
+    },
+    {
+     "market_cap": 1981216400.0,
+     "name": "Clover Health Investments, Corp.",
+     "symbol": "CLOV",
+     "value": 0.06676655890233106
+    },
+    {
+     "market_cap": 1387449500.0,
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 0.04743452087939561
+    }
+   ],
+   "peer_count": 10,
+   "value": 0.074583
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 0.117639,
+   "members_trimmed": [
+    {
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 0.40488196915510466
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 0.11388642738884684
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 0.07666475042702593
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 0.08409794905786606
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 0.15329364437729212
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 0.11763909671532247
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 0.10624353867883933
+    },
+    {
+     "market_cap": 10590336000.0,
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 0.1253894464468557
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 0.18654797198014642
+    },
+    {
+     "market_cap": 1981216400.0,
+     "name": "Clover Health Investments, Corp.",
+     "symbol": "CLOV",
+     "value": 0.21357590602477394
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 0.1176,
+   "value_with_subject": 0.117639
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 2.58663,
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 3.2312696876529117
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 1.3156517634197546
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 1.9150124661489225
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 1.648351077611046
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 2.586630185391766
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 1.4637153393074256
+    },
+    {
+     "market_cap": 10590336000.0,
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 2.5146377858002404
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 6.703457756456084
+    },
+    {
+     "market_cap": 1981216400.0,
+     "name": "Clover Health Investments, Corp.",
+     "symbol": "CLOV",
+     "value": 5.072956988042121
+    },
+    {
+     "market_cap": 1387449500.0,
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 4.9897966362337245
+    }
+   ],
+   "peer_count": 10,
+   "subject_excluded": true,
+   "value": 2.5506,
+   "value_with_subject": 2.58663
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 20.056503,
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 20.056503624222366
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 9.539260969976905
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 16.747018739352644
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 11.977112676056338
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 39.061657032755285
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 22.22297297297298
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 31.660869565217393
+    },
+    {
+     "market_cap": 1387449500.0,
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 47.08806818181819
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 21.1397,
+   "value_with_subject": 20.056503
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 14.163413,
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 15.232443591775938
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 9.476148497069813
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 13.094381695825216
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 8.26434186988621
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 22.380159197698443
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 11.847257484479869
+    },
+    {
+     "market_cap": 10590336000.0,
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 33.49318668454388
+    },
+    {
+     "market_cap": 2681499400.0,
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 23.884213472911895
+    },
+    {
+     "market_cap": 1981216400.0,
+     "name": "Clover Health Investments, Corp.",
+     "symbol": "CLOV",
+     "value": 44.72228670967446
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 15.2324,
+   "value_with_subject": 14.163413
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Medical - Healthcare Plans",
+   "label_value": 0.073035,
+   "members_trimmed": [
+    {
+     "name": "Progyny, Inc.",
+     "symbol": "PGNY",
+     "value": 0.19861201177124685
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 314871450000.0,
+     "name": "UnitedHealth Group Incorporated",
+     "symbol": "UNH",
+     "value": 0.09975712981067389
+    },
+    {
+     "market_cap": 105697020000.0,
+     "name": "CVS Health Corp.",
+     "symbol": "CVS",
+     "value": 0.08048634922242243
+    },
+    {
+     "market_cap": 84957540000.0,
+     "name": "Elevance Health Inc.",
+     "symbol": "ELV",
+     "value": 0.07469258483205339
+    },
+    {
+     "market_cap": 71704440000.0,
+     "name": "Cigna Corporation",
+     "symbol": "CI",
+     "value": 0.07445966523261373
+    },
+    {
+     "market_cap": 48696963000.0,
+     "name": "Humana Inc.",
+     "symbol": "HUM",
+     "value": 0.043861033284221355
+    },
+    {
+     "market_cap": 32565574000.0,
+     "name": "Centene Corp.",
+     "symbol": "CNC",
+     "value": 0.019100956931905486
+    },
+    {
+     "market_cap": 10590336000.0,
+     "name": "Molina Healthcare, Inc.",
+     "symbol": "MOH",
+     "value": 0.02082828772099782
+    },
+    {
+     "market_cap": 1981216400.0,
+     "name": "Clover Health Investments, Corp.",
+     "symbol": "CLOV",
+     "value": 0.03053354619268676
+    },
+    {
+     "market_cap": 1387449500.0,
+     "name": "Alignment Healthcare, Inc.",
+     "symbol": "ALHC",
+     "value": 0.07160943122121843
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 0.0716,
+   "value_with_subject": 0.073035
+  }
+ },
+ "store_calls": {
+  "basket_multiples|[[\"US\", [\"UNH\", \"ELV\", \"CNC\", \"HUM\", \"MOH\", \"OSCR\", \"ALHC\"], \"Managed Care\"], {\"exclude\": \"OSCR\", \"max_age_days\": 14}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "ALHC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "MOH",
+      "value": 57.455441860465115
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 15.310219627944214
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 14.2637796561527
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 21.925641365656563
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 10.731079087734438
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 22.612977346873134
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 15.31022
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "ALHC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "MOH",
+      "value": 29.676684684684684
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 12.980760304015433
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 11.870948661559261
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 16.759098943792463
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 7.246775491619993
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 13.089507833071787
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 12.98076
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "ALHC",
+      "value": 4.714917745853645
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 10.392827920501876
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 9.391851537446602
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 12.425735555829021
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 5.051698850799622
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 10.549559215930879
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 10.392828
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 13.871251858369916
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 13.871319157451289
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 40.52723105302465
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 5.780968791394221
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 29.855999999999998
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 9.111761266432143
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 13.871286
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 0.8080679319800206
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 0.5220533036054917
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 0.3519535777150825
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 0.134420035018024
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 0.22651880716070322
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 0.19916381797858485
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.289236
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 0.7856603994012187
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 0.5150417085890727
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 0.3134152381355167
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 0.13993369154800891
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 0.20874291283554766
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 0.15231500731509895
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.261079
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 0.07249307788550724
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 0.07667359454457426
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 0.015339765839414972
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 0.12160080816437555
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 0.022473319071274037
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 0.04743452087939561
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.059964
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "ALHC",
+      "value": 0.40488196915510466
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 0.11388642738884684
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 0.08409794905786606
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 0.11763909671532247
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 0.10624353867883933
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 0.1253894464468557
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 0.113886
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 3.2312696876529117
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 1.9150124661489225
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 2.586630185391766
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 1.4637153393074256
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 2.5146377858002404
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 4.9897966362337245
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 2.550634
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 20.056503624222366
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 16.747018739352644
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 39.061657032755285
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 22.22297297297298
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 47.08806818181819
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 22.222973
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 15.232443591775938
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 13.094381695825216
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 22.380159197698443
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 11.847257484479869
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 33.49318668454388
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 15.232444
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 0.09975712981067389
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 0.07469258483205339
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 0.043861033284221355
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 0.019100956931905486
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 0.02082828772099782
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 0.07160943122121843
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.057735
+   }
+  },
+  "profile_basket_multiples|[[\"US\", \"Managed Care\"], {\"exclude\": \"OSCR\"}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "ALHC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "MOH",
+      "value": 57.455441860465115
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 15.310219627944214
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 14.2637796561527
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 21.925641365656563
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 10.731079087734438
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 22.612977346873134
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 15.31022
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "ALHC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "MOH",
+      "value": 29.676684684684684
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 12.980760304015433
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 11.870948661559261
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 16.759098943792463
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 7.246775491619993
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 13.089507833071787
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 12.98076
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "ALHC",
+      "value": 4.714917745853645
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 10.392827920501876
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 9.391851537446602
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 12.425735555829021
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 5.051698850799622
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 10.549559215930879
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 10.392828
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 13.871251858369916
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 13.871319157451289
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 40.52723105302465
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 5.780968791394221
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 29.855999999999998
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 9.111761266432143
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 13.871286
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 0.8080679319800206
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 0.5220533036054917
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 0.3519535777150825
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 0.134420035018024
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 0.22651880716070322
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 0.19916381797858485
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.289236
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short-term investments",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 0.7856603994012187
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 0.5150417085890727
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 0.3134152381355167
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 0.13993369154800891
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 0.20874291283554766
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 0.15231500731509895
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.261079
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 0.07249307788550724
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 0.07667359454457426
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 0.015339765839414972
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 0.12160080816437555
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 0.022473319071274037
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 0.04743452087939561
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.059964
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "ALHC",
+      "value": 0.40488196915510466
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 0.11388642738884684
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 0.08409794905786606
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 0.11763909671532247
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 0.10624353867883933
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 0.1253894464468557
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 0.113886
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 3.2312696876529117
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 1.9150124661489225
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 2.586630185391766
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 1.4637153393074256
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 2.5146377858002404
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 4.9897966362337245
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 2.550634
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 20.056503624222366
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 16.747018739352644
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 39.061657032755285
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 22.22297297297298
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 47.08806818181819
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 22.222973
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 15.232443591775938
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 13.094381695825216
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 22.380159197698443
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 11.847257484479869
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 33.49318668454388
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 15.232444
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Managed Care",
+    "members": [
+     "UNH",
+     "ELV",
+     "HUM",
+     "CNC",
+     "MOH",
+     "ALHC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 314871450000.0,
+      "name": "UnitedHealth Group Incorporated",
+      "symbol": "UNH",
+      "value": 0.09975712981067389
+     },
+     {
+      "market_cap": 84957540000.0,
+      "name": "Elevance Health Inc.",
+      "symbol": "ELV",
+      "value": 0.07469258483205339
+     },
+     {
+      "market_cap": 48696963000.0,
+      "name": "Humana Inc.",
+      "symbol": "HUM",
+      "value": 0.043861033284221355
+     },
+     {
+      "market_cap": 32565574000.0,
+      "name": "Centene Corp.",
+      "symbol": "CNC",
+      "value": 0.019100956931905486
+     },
+     {
+      "market_cap": 10590336000.0,
+      "name": "Molina Healthcare, Inc.",
+      "symbol": "MOH",
+      "value": 0.02082828772099782
+     },
+     {
+      "market_cap": 1387449500.0,
+      "name": "Alignment Healthcare, Inc.",
+      "symbol": "ALHC",
+      "value": 0.07160943122121843
+     }
+    ],
+    "peer_count": 6,
+    "subject_excluded": true,
+    "value": 0.057735
+   }
+  }
+ }
+}

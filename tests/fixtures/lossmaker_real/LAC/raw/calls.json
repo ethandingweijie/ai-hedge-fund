@@ -2256,5 +2256,74 @@
     "dividendPerShare": 0
    }
   ]
+ },
+ {
+  "key": "[\"src.tools.api._fmp_get\", [\"https://financialmodelingprep.com/stable/profile\", {\"symbol\": \"LAC\"}, [\"api_key\", \"<redacted>\"]]]",
+  "target": "src.tools.api._fmp_get",
+  "result": [
+   {
+    "symbol": "LAC",
+    "price": 1.21,
+    "marketCap": 270167142,
+    "beta": 3.473,
+    "lastDividend": 0,
+    "range": "1.21-6.96",
+    "change": -0.11,
+    "changePercentage": -8.33333,
+    "volume": 11794290,
+    "averageVolume": 9549609,
+    "companyName": "Lithium Americas Corp.",
+    "currency": "USD",
+    "cik": "0001966983",
+    "isin": "CA53681J1030",
+    "cusip": "53681J103",
+    "exchangeFullName": "New York Stock Exchange",
+    "exchange": "NYSE",
+    "industry": "Industrial Materials",
+    "website": "https://www.lithiumamericas.com",
+    "description": "Lithium Americas Corp. is a resource company primarily engaged in the exploration and development of lithium deposits across the United States and Argentina. The firm holds significant interests in several key projects, including Cauchari-Olaroz in Argentina's Jujuy province, the Thacker Pass project located in northwestern Nevada, and Pastos Grandes within Argentina's Salta province. Formerly known as Western Lithium USA Corporation, the company officially rebranded to Lithium Americas Corp. in March 2016. Its establishment dates back to 2007, and its corporate headquarters are situated in Vancouver, Canada.",
+    "ceo": "Jonathan David Evans",
+    "sector": "Basic Materials",
+    "country": "CA",
+    "fullTimeEmployees": "94",
+    "phone": "17786565820",
+    "address": "3260 - 666 Burrard Street",
+    "city": "Vancouver",
+    "state": "BC",
+    "zip": "V6C 2X8",
+    "image": "https://images.financialmodelingprep.com/symbol/LAC.png",
+    "ipoDate": "2008-09-18",
+    "defaultImage": false,
+    "isEtf": false,
+    "isActivelyTrading": true,
+    "isAdr": false,
+    "isFund": false
+   }
+  ]
+ },
+ {
+  "key": "[\"src.tools.api._fmp_get\", [\"https://financialmodelingprep.com/stable/quote\", {\"symbol\": \"LAC\"}, \"<redacted>\"]]",
+  "target": "src.tools.api._fmp_get",
+  "result": [
+   {
+    "symbol": "LAC",
+    "name": "Lithium Americas Corp.",
+    "price": 1.21,
+    "changePercentage": -8.33333,
+    "change": -0.11,
+    "volume": 11794290,
+    "dayLow": 1.21,
+    "dayHigh": 1.31,
+    "yearHigh": 6.96,
+    "yearLow": 1.21,
+    "marketCap": 270167142,
+    "priceAvg50": 1.9726,
+    "priceAvg200": 3.52995,
+    "exchange": "NYSE",
+    "open": 1.31,
+    "previousClose": 1.32,
+    "timestamp": 1796418002
+   }
+  ]
  }
 ]

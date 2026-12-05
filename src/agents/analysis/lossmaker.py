@@ -25,7 +25,10 @@ The path, in owner-rule terms (two-tier valuation: IV = DCF + peer multiples, no
      company is assumed to raise enough to restore that runway at spot less ISSUE_DISCOUNT; every leg's per-share
      value becomes (v x N + raise) / (N + new shares) -- an affine map, so the blend moves by exactly the same map.
 
-All constants are PROPOSED; the owner sets them.
+Method constants ACCEPTED by the owner 2026-12-05 (ramp, scenario ramp, growth and gap phase-in, profitable-year
+rule, TTM roll, D7 full cohort and ramp reinvestment; then runway threshold, issue discount, deep-tech and GPU-cloud
+routing, the net-cash floor on a path DCF and the fiscal-year base for financials); the rest stay PROPOSED and are
+marked so; the owner sets them.
 """
 from __future__ import annotations
 
@@ -37,25 +40,40 @@ from typing import Any, Iterable, Optional
 FLAG = "LOSSMAKER_VALUATION"
 
 #: Owner, 2026-12-05: the ramp scales with the gap between the latest (TTM) margin and the target -- one year per
-#: RAMP_PP_PER_YEAR of gap, rounded up, bounded to [RAMP_MIN_YEARS, RAMP_MAX_YEARS]. PROPOSED values.
+#: RAMP_PP_PER_YEAR of gap, rounded up, bounded to [RAMP_MIN_YEARS, RAMP_MAX_YEARS]. ACCEPTED (owner, 2026-12-05).
 RAMP_PP_PER_YEAR = 0.05
 RAMP_MIN_YEARS = 3
 RAMP_MAX_YEARS = 10
 #: Kept for an owner-set record without its own ramp and for callers that pass no gap (the old fixed 7 years).
 RAMP_YEARS = 7
-#: Owner, 2026-12-05: bear / bull vary the RAMP (the time to reach the target), not the target. PROPOSED multipliers
+#: Owner, 2026-12-05: bear / bull vary the RAMP (the time to reach the target), not the target. ACCEPTED (owner, 2026-12-05): multipliers
 #: on the base ramp, bounded to [RAMP_MIN_YEARS, horizon]: the bear takes half as long again, the bull a quarter less.
 SCENARIO_RAMP = {"bear": 1.5, "base": 1.0, "bull": 0.75}
-#: PROPOSED: revenue growth (the engine's base growth, else the historical CAGR) at or above which a loss-maker with
-#: no cycle and no structural decline is "pre-profit growth" and gets the path-to-profitability DCF.
+#: Owner, 2026-12-05 (review F5): no growth threshold. The path's weight phases in linearly with revenue growth, from
+#: zero at GROWTH_PHASE_LO to full at GROWTH_PHASE_HI (ACCEPTED (owner, 2026-12-05): 5% is about nominal GDP, below which a loss-maker is
+#: not growing into a margin; 15% is where the old 10% cut-off sat plus one band of the 5pp ramp step). The 10% cliff
+#: moved base IV -17% between 9.95% and 10.0% growth.
+GROWTH_PHASE_LO = 0.05
+GROWTH_PHASE_HI = 0.15
+#: Kept for callers that read it: the growth at which the phase-in is half way (no longer a cut-off).
 GROWTH_MIN = 0.10
-#: PROPOSED (2026-12-05): years of operating profit (EBIT > 0) in the window that make a loss a reversal of a
+#: Owner, 2026-12-05 (review F2): eligibility also phases in with the gap between the current owner-earnings margin and
+#: the target, from zero at no gap to full at GAP_PHASE_FULL (ACCEPTED (owner, 2026-12-05): 10pp = two years of the 5pp-a-year ramp; a
+#: name within two ramp years of the target barely moves on the path). The old gate, the window-mean owner-earnings
+#: sign, was a cliff: +0.016% held the DCF at the mean (13.07), -0.004% put it on the path (103.47).
+GAP_PHASE_FULL = 0.10
+#: ACCEPTED (owner, 2026-12-05): years of operating profit (EBIT > 0) in the window that make a loss a reversal of a
 #: profitable business, not a pre-profit one (Meituan: EBIT positive in 2023 and 2024, a loss in 2025 on the delivery
 #: subsidy war). Such a name never gets the path to a peer margin; it keeps today's DCF treatment.
 PROFIT_HISTORY_YEARS = 2
-#: PROPOSED: runway (months of cash at the latest year's burn) under which dilution is priced in.
+#: Review F10, ACCEPTED (owner, 2026-12-05): a year counts as profitable only at an EBIT margin of at least 3%. Below it, a
+#: one-off (a disposal gain, a reserve release) flips a break-even year's sign: a +0.1% EBIT year is not a profitable
+#: business to revert to. Meituan's two profitable years (roughly 5% and 11% operating margins) still clear it.
+PROFIT_HISTORY_MARGIN = 0.03
+#: ACCEPTED (owner, 2026-12-05): runway (months of cash at the latest year's burn) under which dilution is priced in.
+#: Dilution is priced whether IV is above or below the issue price: the raise happens either way (owner, 2026-12-05).
 RUNWAY_THRESHOLD_MONTHS = 24
-#: PROPOSED: discount to spot at which the assumed raise is placed.
+#: ACCEPTED (owner, 2026-12-05): discount to spot at which the assumed raise is placed.
 ISSUE_DISCOUNT = 0.10
 #: Owner, 2026-12-05: a market-derived target margin, and the revenue-multiple fallback, need an industry or profile
 #: basket of at least this many members from the subject's own market (no sector rung, no other market's basket).
@@ -63,9 +81,9 @@ MIN_TARGET_PEERS = 5
 MIN_BASKET_MEMBERS = 5
 #: Bases that describe the subject's own business. "sector" pools a whole sector (RIVN: Toyota, Ferrari, GM).
 OWN_BASKET_BASES = ("industry", "profile")
-#: PROPOSED (2026-12-05): the latest fiscal year is stale as a valuation base when trailing-twelve-month revenue
-#: differs from it by at least this share (ANT: FY2025 4.6bn against TTM 35.3bn). The flows then roll to TTM.
-STALE_BASE_GAP = 0.50
+#: Owner, 2026-12-05 (review F5): a loss-making fiscal year with four newer qualifying quarters ALWAYS rolls to TTM
+#: (no gap test). The old 50% gap was a cliff: TTM x1.49 -> base 95.82, x1.51 -> 128.66.
+STALE_BASE_GAP = 0.0
 #: The engine's pre-revenue floor (dcf_agent `is_pre_revenue`, revenue < 10m in the statement currency). A fiscal year
 #: under it is never rolled to TTM (owner, 2026-12-05: CRSP), nor is a biopharma (lumpy milestone revenue).
 PRE_REVENUE_FLOOR = 10_000_000
@@ -84,6 +102,64 @@ EVGP_LOO_MAX = 1.75
 TURNAROUND = "turnaround"
 #: A member EBIT margin outside this band is a data artefact, not a steady state.
 TARGET_MARGIN_BAND = (0.0, 0.60)
+
+#: CFA round 2, D7 (ACCEPTED (owner, 2026-12-05)). The target cohort is the FULL basket, not its profitable survivors:
+#: a LOSS-MAKING member of the basket counts at LOSS_MEMBER_MARGIN, the break-even floor (the comps store keeps no
+#: negative multiple, so its true margin cannot be read; 0% is the lenient side of it). Dropping it (the old rule)
+#: assumed every peer that starts the ramp finishes it. A member with no EV/EBIT reading is loss-making only on the
+#: evidence of the same basket's other cells: ROIC at or below zero, or -- with no ROIC reading -- no positive EV/EBITDA
+#: or P/E either. MU (P/E 8.6x, ROIC 50%) and PDD (P/E 8.8x) lack an EV/EBIT reading and are profitable: such a member's
+#: margin is unreadable and it leaves the cohort, named. LOSSMAKER_FULL_COHORT=off restores the survivor median.
+LOSS_MEMBER_MARGIN = 0.0
+#: D7: the ramp's reinvestment is read off the company's own MARGINAL sales-to-capital over its last
+#: REINVEST_HISTORY_YEARS years -- revenue added / (capex - D&A + working capital absorbed) -- and never below the
+#: value-neutral ratio RONIC / target NOPAT margin (growth that earns exactly its cost of capital, the same RONIC the
+#: value-driver terminal value uses). Unmeasurable -> the value-neutral ratio. LOSSMAKER_RAMP_REINVEST=off rolls back.
+REINVEST_HISTORY_YEARS = 4
+
+
+def _on(name: str) -> bool:
+    return os.getenv(name, "on").strip().lower() not in ("0", "false", "no", "off")
+
+
+def full_cohort_on() -> bool:
+    return _on("LOSSMAKER_FULL_COHORT")
+
+
+def ramp_reinvest_on() -> bool:
+    return _on("LOSSMAKER_RAMP_REINVEST")
+
+#: Gap 7 (ACCEPTED by the owner 2026-12-05): a deep-tech name -- revenue under DEEP_TECH_REVENUE_MULT x the pre-revenue floor, or a
+#: window-mean owner-earnings margin below DEEP_TECH_OE_MEAN -- is not the business its FMP industry label describes
+#: (JOBY is not an airline; IONQ is not a mature platform). Its profile comes from DEEP_TECH_ROUTES, and only its own
+#: profile basket may price a revenue leg or set a path target (never the label's industry basket).
+DEEP_TECH_REVENUE_MULT = 10
+DEEP_TECH_OE_MEAN = -1.0
+#: The OE-mean test applies only under this revenue (US$): a business with billions of revenue and a deep burn history
+#: is a grower or a turnaround (ANT: TTM revenue 35.3bn), not a pre-revenue developer.
+DEEP_TECH_OE_MAX_REVENUE = 1_000_000_000
+#: (FMP industries, sector, profile). First match wins. A deep-tech name under any other label keeps its profile and
+#: today's treatment (a software grower or a chipmaker with a deep burn history is not a pre-revenue developer: ANT,
+#: WOLF in the 2026-12-05 replay).
+DEEP_TECH_ROUTES: tuple = (
+    (frozenset({"Airlines, Airports & Air Services", "Aerospace & Defense"}),
+     "Industrials", "Pre-revenue Aerospace / eVTOL"),
+    (frozenset({"Computer Hardware"}),
+     "Tech", "Quantum Computing / Pre-revenue Hardware"),
+)
+DEEP_TECH_INDUSTRIES = frozenset(i for inds, _s, _p in DEEP_TECH_ROUTES for i in inds)
+DEEP_TECH_PROFILES = frozenset(p for _i, _s, p in DEEP_TECH_ROUTES)
+#: Gap 7 (ACCEPTED by the owner 2026-12-05): a GPU cloud / AI-hosting business read off its statements -- capex at least
+#: GPU_CLOUD_CAPEX_TO_REVENUE of revenue and D&A at least GPU_CLOUD_DA_TO_REVENUE -- under a software, IT-services,
+#: hardware or capital-markets label (FMP files the bitcoin-miners-turned-AI-hosts under Financial - Capital Markets).
+GPU_CLOUD_PROFILE = ("Tech", "AI Infrastructure / Neocloud")
+GPU_CLOUD_CAPEX_TO_REVENUE = 1.0
+GPU_CLOUD_DA_TO_REVENUE = 0.20
+GPU_CLOUD_INDUSTRIES = frozenset({"Software - Infrastructure", "Software - Application", "Software - Services",
+                                  "Information Technology Services", "Computer Hardware",
+                                  "Financial - Capital Markets"})
+#: Router layers whose profile is a company fact; deep-tech routing never overrides them.
+_CURATED_LAYERS = frozenset({"ticker_override", "biopharma_method"})
 
 #: Leg -> the denominator it divides by. Keys of the `denominators` dict `not_applicable_legs` reads.
 LEG_DENOMINATOR: dict[str, str] = {
@@ -122,7 +198,68 @@ def enabled() -> bool:
 
 
 def _num(v: Any) -> Optional[float]:
-    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    """A finite number, else None (review F9, 2026-12-05: an infinite or NaN input is never a signal or a leg)."""
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)):
+        return float(v)
+    return None
+
+
+# ── 0a. One path decision per issuer (review F8, 2026-12-05) ────────────────
+
+#: HK lines of US-primary issuers the shared table (src/data/dual_listings.py) does not carry, for the loss-maker path
+#: only (adding them there would move flag-off segment / consensus resolution). Kingsoft Cloud and Zhihu listed in the
+#: US first (2020, 2021); their HK lines followed in 2022.
+LOSSMAKER_DUAL_LISTINGS: dict[str, str] = {"03896.HK": "KC", "02390.HK": "ZH"}
+
+
+def primary_listing(ticker: str) -> Optional[str]:
+    """The primary (US) listing when `ticker` is the secondary HK line of a dual-listed issuer, else None."""
+    t = str(ticker or "").strip().upper()
+    if t in LOSSMAKER_DUAL_LISTINGS:
+        return LOSSMAKER_DUAL_LISTINGS[t]
+    try:
+        from src.data.dual_listings import adr_for
+        return adr_for(t)
+    except Exception:                                  # noqa: BLE001
+        return None
+
+
+def secondary_listing_problem(ticker: str, basket_market: Optional[str]) -> Optional[str]:
+    """Review F8: the path is decided once per issuer, on the primary listing's market basket. A secondary line whose
+    target basket comes from its own market (Kingsoft Cloud 3896.HK priced its path on an HKSE application-software
+    basket while the KC ADR was refused) is refused with the reason; None when the decision may stand."""
+    prim = primary_listing(ticker)
+    if not prim:
+        return None
+    if basket_market and str(basket_market).upper() == "US":
+        return None
+    return (f"one path decision per issuer: {ticker} is a secondary line of {prim}, so the path is decided on "
+            f"{prim}'s US basket, not on a {basket_market or 'local'} basket")
+
+
+# ── 0. Scope: financials are not on this path (review F3, 2026-12-05) ────────
+
+#: Profiles whose earnings are a balance sheet's spread or an underwriting result: a bank, insurer, lender / consumer
+#: finance or managed-care name is never put on the path, never has a leg's weight moved to a revenue or gross-profit
+#: multiple, and never gets an equity-raise runway (its operating cash flow carries loan originations and float).
+#: LMND (P&C insurer) moved P/E weight to a new EV/NTM Revenue row (+79%); SOFI got a 23.5-month runway.
+FINANCIAL_PROFILE_MARKERS = ("Bank", "Insurance", "Lender", "Consumer Finance", "Managed Care", "Mortgage",
+                             "Brokerage", "Card Issuer")
+#: FMP industries with the same economics, for a profile picked by the classifier ladder.
+FINANCIAL_INDUSTRY_MARKERS = ("Bank", "Insurance", "Credit Services", "Mortgage", "Healthcare Plans",
+                              "Financial - Credit", "Financial - Mortgages", "Reinsurance")
+
+
+def financial_reason(profile: Optional[str], industry: Optional[str]) -> Optional[str]:
+    """Why a name is a financial outside the loss-maker path (None when it is not). Profile first, then industry."""
+    p, i = str(profile or ""), str(industry or "")
+    hit = next((m for m in FINANCIAL_PROFILE_MARKERS if m in p), None)
+    if hit:
+        return f"the {p} profile (a bank, insurer, lender or managed-care business)"
+    hit = next((m for m in FINANCIAL_INDUSTRY_MARKERS if m in i), None)
+    if hit:
+        return f"its industry, {i} (a bank, insurer, lender or managed-care business)"
+    return None
 
 
 # ── 1. Detection ─────────────────────────────────────────────────────────────
@@ -130,12 +267,15 @@ def _num(v: Any) -> Optional[float]:
 def detect(*, latest_oe_margin: Optional[float], mean_oe_margin: Optional[float],
            net_income: Optional[float], ebit: Optional[float], ebitda: Optional[float],
            growth: Optional[float], cycle: Optional[dict] = None, biopharma: bool = False,
-           profitable_years: Optional[int] = None, turnaround_margin: Optional[dict] = None) -> dict:
+           profitable_years: Optional[int] = None, turnaround_margin: Optional[dict] = None,
+           financial: Optional[str] = None) -> dict:
     """The loss-maker state, read off the numbers.
 
     `signals` names every earnings line at or below zero. `is_lossmaker` is any of them. `oe_negative` (the
     window-mean owner-earnings margin <= 0) is what makes the DCF itself unprojectable. `kind`:
       biopharma           -- left to the rNPV path
+      financial           -- a bank, insurer, lender or managed-care name (`financial`, review F3): out of scope; no
+                             path, no moved weight, no runway
       cyclical            -- profile- or data-cyclical: stays on normalised / through-cycle earnings
       structural_decline  -- a one-way margin slide, or a loss-making mid-cycle: never reverted to a peer margin
       profitable_history  -- at least PROFIT_HISTORY_YEARS years of operating profit in the window (`profitable_years`):
@@ -149,6 +289,9 @@ def detect(*, latest_oe_margin: Optional[float], mean_oe_margin: Optional[float]
     # The owner-earnings signal reads the window MEAN, the basis the DCF projects (and the OE<=0 cascade's trigger).
     # A latest year alone below zero is a capex-cycle trough (BABA / 9988.HK FY26) that GATE_CAPEX_CYCLE_FADE
     # already handles; it is not a loss-maker. The latest year is where the path STARTS, not what triggers it.
+    # Review F9: a non-finite input is no signal (an infinite EBITDA read as a loss, or a NaN as neither).
+    latest_oe_margin, mean_oe_margin = _num(latest_oe_margin), _num(mean_oe_margin)
+    net_income, ebit, ebitda, growth = _num(net_income), _num(ebit), _num(ebitda), _num(growth)
     sig = {
         "owner_earnings_margin_le0": bool(mean_oe_margin is not None and mean_oe_margin <= 0),
         "net_income_le0": bool(net_income is not None and net_income <= 0),
@@ -161,31 +304,112 @@ def detect(*, latest_oe_margin: Optional[float], mean_oe_margin: Optional[float]
         kind = None
     elif biopharma:
         kind = "biopharma"
+    elif financial:
+        kind = "financial"
     elif c.get("cyclical") or c.get("data_cyclical"):
         kind = "cyclical"
     elif c.get("structural_decline") or c.get("loss_making_mid_cycle"):
         kind = TURNAROUND if turnaround_margin else "structural_decline"
     elif profitable_years is not None and profitable_years >= PROFIT_HISTORY_YEARS:
         kind = "profitable_history"
-    elif sig["owner_earnings_margin_le0"] and growth is not None and growth >= GROWTH_MIN:
+    elif growth is not None and growth > GROWTH_PHASE_LO:
+        # Review F2 / F5 (owner, 2026-12-05): eligibility is no longer a sign or a threshold; `phase_in` weights the
+        # path by growth and by the margin gap to the target, continuously.
         kind = "pre_profit_growth"
     else:
         kind = "other"
     return {"is_lossmaker": is_lm, "signals": sig, "kind": kind, "oe_negative": sig["owner_earnings_margin_le0"],
             "latest_oe_margin": latest_oe_margin, "mean_oe_margin": mean_oe_margin,
-            "growth": growth, "cycle_position": c.get("position"), "profitable_years": profitable_years}
+            "growth": growth, "cycle_position": c.get("position"), "profitable_years": profitable_years,
+            **({"financial": financial} if financial else {})}
+
+
+# ── 1c. Deep-tech routing and pre-revenue years (gap 7) ─────────────────────
+
+def sub_floor_periods(rows: Iterable[dict]) -> list[str]:
+    """Fiscal years (YYYY) whose revenue is reported and under PRE_REVENUE_FLOOR: no margin worth averaging."""
+    return [str(r.get("period") or "")[:4] for r in rows or []
+            if isinstance(r, dict) and _num(r.get("revenue")) is not None and 0 <= float(r["revenue"]) < PRE_REVENUE_FLOOR]
+
+
+def drop_sub_floor_revenue(rows: list[dict]) -> list[dict]:
+    """The rows with revenue blanked on sub-floor years (the year stays in the window and carries no margin)."""
+    return [({**r, "revenue": None} if (_num(r.get("revenue")) is not None and 0 <= float(r["revenue"]) < PRE_REVENUE_FLOOR)
+             else r) for r in rows]
+
+
+def deep_tech_reason(*, revenue_usd: Optional[float], mean_oe_margin: Optional[float]) -> Optional[str]:
+    """Why the name is deep tech (gap 7), or None."""
+    rv, oe = _num(revenue_usd), _num(mean_oe_margin)
+    floor = DEEP_TECH_REVENUE_MULT * PRE_REVENUE_FLOOR
+    if rv is not None and rv < floor:
+        return f"revenue {rv / 1e6:,.1f}m is under {floor / 1e6:,.0f}m ({DEEP_TECH_REVENUE_MULT}x the pre-revenue floor)"
+    if oe is not None and oe < DEEP_TECH_OE_MEAN and rv is not None and rv < DEEP_TECH_OE_MAX_REVENUE:
+        return (f"the window-mean owner-earnings margin is {oe:.0%}, below {DEEP_TECH_OE_MEAN:.0%}, on revenue of "
+                f"{rv / 1e6:,.0f}m (under {DEEP_TECH_OE_MAX_REVENUE / 1e9:,.0f}bn)")
+    return None
+
+
+def gpu_cloud_reason(*, industry: Optional[str], revenue: Optional[float], capex: Optional[float],
+                     da: Optional[float]) -> Optional[str]:
+    """Why the statements read as a GPU cloud / AI-hosting build-out (gap 7), or None."""
+    rv, cx, d = _num(revenue), _num(capex), _num(da)
+    if industry not in GPU_CLOUD_INDUSTRIES or not rv or rv <= 0 or cx is None or d is None:
+        return None
+    ci, di = abs(cx) / rv, abs(d) / rv
+    if ci >= GPU_CLOUD_CAPEX_TO_REVENUE and di >= GPU_CLOUD_DA_TO_REVENUE:
+        return (f"capex is {ci:.0%} of revenue and D&A {di:.0%} (at least {GPU_CLOUD_CAPEX_TO_REVENUE:.0%} and "
+                f"{GPU_CLOUD_DA_TO_REVENUE:.0%}) under the {industry} label: a GPU cloud / AI-hosting build-out")
+    return None
+
+
+def deep_tech_route(*, winner: Optional[str], profile: Optional[str], industry: Optional[str],
+                    revenue_usd: Optional[float], mean_oe_margin: Optional[float], revenue: Optional[float] = None,
+                    capex: Optional[float] = None, da: Optional[float] = None) -> Optional[dict]:
+    """The profile a deep-tech or GPU-cloud name routes to (gap 7), or None to keep the assigned one.
+
+    {sector, profile, reason, deep_tech (bool)}. Only a label in DEEP_TECH_ROUTES is read for deep tech; `revenue_usd`
+    may be a callable (evaluated only then, so a name under any other label costs no FX lookup). A curated profile
+    (ticker override, biopharma method) is a company fact and is never moved."""
+    if winner in _CURATED_LAYERS:
+        return None
+    if industry in DEEP_TECH_INDUSTRIES:
+        rv = revenue_usd() if callable(revenue_usd) else revenue_usd
+        dt = deep_tech_reason(revenue_usd=rv, mean_oe_margin=mean_oe_margin)
+        if dt:
+            for inds, sec, prof in DEEP_TECH_ROUTES:
+                if industry in inds:
+                    return {"sector": sec, "profile": prof, "deep_tech": True,
+                            "reason": f"deep tech ({dt}); the {industry} label routes to {prof}"}
+    gc = gpu_cloud_reason(industry=industry, revenue=revenue, capex=capex, da=da)
+    if gc and profile != GPU_CLOUD_PROFILE[1]:
+        return {"sector": GPU_CLOUD_PROFILE[0], "profile": GPU_CLOUD_PROFILE[1], "deep_tech": False, "reason": gc}
+    return None
+
+
+def _home_market(cell: dict) -> Optional[str]:
+    """The listing market of a cross-market basket held under XMKT for one market's names (`home`), else None."""
+    try:
+        from src.data.regional_comps import CROSS_MARKET_BASKETS, CROSS_MARKET_EXCHANGE
+    except Exception:                                      # noqa: BLE001
+        return None
+    if str(cell.get("exchange") or "") != CROSS_MARKET_EXCHANGE:
+        return None
+    return (CROSS_MARKET_BASKETS.get(str(cell.get("key") or "")) or {}).get("home")
 
 
 # ── 2. Steady-state target margin and the path ──────────────────────────────
 
 def basket_problem(cell: Optional[dict], *, market: Optional[str] = None, min_members: int = MIN_BASKET_MEMBERS,
-                   profile_is_own: bool = True) -> Optional[str]:
+                   profile_is_own: bool = True, own_profile_only: Any = False) -> Optional[str]:
     """Why a peer-basket cell may NOT carry a loss-maker's target or its moved weight, or None when it may.
 
     Owner rule (2026-12-05): an industry or profile basket of at least `min_members` members from the subject's own
     market. A sector basket pools businesses the subject is not (RIVN's sector basket held Toyota, Ferrari and GM); a
     static table is not a market reading; a profile the classifier ladder picked from financial shape alone is not the
-    subject's own business (GRAB, no assigned profile, landed on Mature SaaS); another market's basket is borrowed."""
+    subject's own business (GRAB, no assigned profile, landed on Mature SaaS); another market's basket is borrowed.
+    `own_profile_only` (gap 7): True, or the basket keys that are the subject's own -- only such a profile basket
+    qualifies."""
     c = cell or {}
     b = c.get("basis")
     if b not in OWN_BASKET_BASES:
@@ -194,7 +418,14 @@ def basket_problem(cell: Optional[dict], *, market: Optional[str] = None, min_me
     if b == "profile" and not profile_is_own:
         return (f"the {c.get('key')} profile basket comes from the classifier's fallback ladder, not an assigned "
                 f"profile, so it does not describe this business")
-    if market and c.get("exchange") and str(c.get("exchange")) != str(market):
+    if own_profile_only:
+        # Gap 7 (2026-12-05): a deep-tech or GPU-cloud name is not the business its FMP label pools (JOBY's airlines,
+        # CRWV's software houses), nor another profile's basket (IONQ's Mature Platform); only its own describes it.
+        _keys = None if own_profile_only is True else {str(k) for k in own_profile_only if k}
+        if b != "profile" or (_keys is not None and str(c.get("key")) not in _keys):
+            return (f"the {c.get('key')} basket is not this deep-tech / GPU-cloud name's own profile basket"
+                    + (f" ({', '.join(sorted(_keys))})" if _keys else ""))
+    if market and c.get("exchange") and str(c.get("exchange")) != str(market) and _home_market(c) != str(market):
         return f"the basket is from {c.get('exchange')}, not the subject's own market ({market})"
     n = len([m for m in (c.get("members_used") or []) if isinstance(m, dict)]) or int(c.get("peer_count") or 0)
     if n < min_members:
@@ -230,7 +461,7 @@ def evgp_stability(cell: Optional[dict]) -> Optional[dict]:
 
 def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_source: str = "",
                        owner: Optional[dict] = None, market: Optional[str] = None, profile_is_own: bool = True,
-                       why: Optional[list] = None) -> Optional[dict]:
+                       why: Optional[list] = None, own_profile_only: Any = False) -> Optional[dict]:
     """The steady-state margin the path converges to, with its derivation.
 
     Owner-set first (`owner` = valuation_constants.target_margin(ticker, profile): an EBIT margin the owner
@@ -259,7 +490,8 @@ def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_sourc
         return None
 
     for lbl, cell in (("EV/Revenue", a), ("EV/EBIT", b)):
-        prob = basket_problem(cell, market=market, min_members=MIN_TARGET_PEERS, profile_is_own=profile_is_own)
+        prob = basket_problem(cell, market=market, min_members=MIN_TARGET_PEERS, profile_is_own=profile_is_own,
+                              own_profile_only=own_profile_only)
         if prob:
             return _no(f"{lbl}: {prob}")
     if (a.get("basis"), a.get("key"), a.get("exchange")) != (b.get("basis"), b.get("key"), b.get("exchange")):
@@ -280,13 +512,120 @@ def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_sourc
     if len(rows) < MIN_TARGET_PEERS:
         return _no(f"{len(rows)} profitable member(s) of {b.get('key')} carry both EV/Revenue and EV/EBIT, fewer "
                    f"than {MIN_TARGET_PEERS}")
-    m = statistics.median(r["ebit_margin"] for r in rows)
+    m_surv = statistics.median(r["ebit_margin"] for r in rows)
+    # D7: the loss-making members of the same basket (an EV/Revenue reading, no positive EV/EBIT one). A member whose
+    # positive EV/EBIT gives a margin outside the band is a data artefact and leaves the cohort altogether.
+    eb_pos = {m.get("symbol") for m in (b.get("members_used") or [])
+              if isinstance(m, dict) and (_num(m.get("value")) or 0.0) > 0}
+    same = (b.get("basis"), b.get("key"), b.get("exchange"))
+
+    def _cell(name: str) -> dict:
+        c_ = cb.get(name) or {}
+        if (c_.get("basis"), c_.get("key"), c_.get("exchange")) != same:
+            return {}
+        return {m.get("symbol"): _num(m.get("value")) for m in (c_.get("members_used") or []) if isinstance(m, dict)}
+    roic, ebitda_m, pe_m = _cell("roic"), _cell("ev_ebitda"), _cell("pe")
+
+    def _is_loss(s_: str) -> bool:
+        r_ = roic.get(s_)
+        if r_ is not None:
+            return r_ <= 0
+        return not ((ebitda_m.get(s_) or 0.0) > 0 or (pe_m.get(s_) or 0.0) > 0)
+    no_ebit = [s_ for s_, er_ in ma.items() if er_ and er_ > 0 and s_ not in eb_pos]
+    unreadable = [s_ for s_ in no_ebit if not _is_loss(s_)]
+    loss = [{"symbol": s_, "name": next((m.get("name") for m in (a.get("members_used") or [])
+                                          if isinstance(m, dict) and m.get("symbol") == s_), None) or s_,
+             "ev_revenue": round(ma[s_], 4), "ebit_margin": LOSS_MEMBER_MARGIN, "loss_making": True,
+             "evidence": (f"ROIC {roic[s_]:.1%}" if roic.get(s_) is not None else "no positive EV/EBIT, EV/EBITDA or P/E")}
+            for s_ in no_ebit if _is_loss(s_)]
+    full = full_cohort_on()
+    m = statistics.median([r["ebit_margin"] for r in rows] + ([LOSS_MEMBER_MARGIN] * len(loss) if full else []))
+    key_ = b.get('key') or 'the peer basket'
+    cohort = {"rule": ("full basket: loss-making members at the break-even floor" if full
+                       else "profitable members only (LOSSMAKER_FULL_COHORT=off)"),
+              "members": len(rows) + len(loss), "profitable": len(rows), "loss_making": len(loss),
+              "loss_making_members": [r_["symbol"] for r_ in loss], "loss_member_margin": LOSS_MEMBER_MARGIN,
+              "margin_unreadable": unreadable,
+              "profitable_median": round(m_surv, 6), "full_median": round(statistics.median(
+                  [r["ebit_margin"] for r in rows] + [LOSS_MEMBER_MARGIN] * len(loss)), 6), "status": "ACCEPTED"}
+    if m <= 0:
+        return _no(f"the median EBIT margin of the full {key_} basket is {m:.1%}: {len(loss)} of "
+                   f"{len(rows) + len(loss)} members are not profitable (profitable members alone {m_surv:.1%})")
+    where = f"{key_} ({b.get('exchange') or 'subject market'})"
+    basis = (f"median EBIT margin of the full {where} basket: {len(rows) + len(loss)} members, {len(rows)} profitable "
+             f"(each EV/Revenue / EV/EBIT) and {len(loss)} not profitable, counted at {LOSS_MEMBER_MARGIN:.0%}; the "
+             f"profitable members alone give {m_surv:.1%}"
+             + (f"; {len(unreadable)} profitable on ROIC / P/E but with no EV/EBIT reading left out "
+                f"({', '.join(unreadable[:4])})" if unreadable else "") if full else
+             f"median EBIT margin of the {len(rows)} profitable members of {where}, each EV/Revenue / EV/EBIT "
+             f"({len(loss)} loss-making member(s) left out: survivorship)")
     return {"ebit_margin": round(m, 6), "tax_rate": tax, "fcf_margin": round(m * (1.0 - tax), 6),
             "source": "peer basket",
-            "basis": (f"median EBIT margin of the {len(rows)} profitable members of {b.get('key') or 'the peer basket'} "
-                      f"({b.get('exchange') or 'subject market'}), each EV/Revenue / EV/EBIT; after tax at "
-                      f"{tax:.1%}{(' (' + tax_source + ')') if tax_source else ''}"),
-            "key": b.get("key"), "exchange": b.get("exchange"), "members": rows, "status": "PROPOSED"}
+            "basis": f"{basis}; after tax at {tax:.1%}{(' (' + tax_source + ')') if tax_source else ''}",
+            "key": b.get("key"), "exchange": b.get("exchange"), "members": rows + (loss if full else []),
+            "cohort": cohort, "status": "ACCEPTED"}
+
+
+def sales_to_capital(series: Iterable[dict], *, years: int = REINVEST_HISTORY_YEARS) -> dict:
+    """D7: the company's MARGINAL sales-to-capital -- revenue added over the window / net reinvestment in it (capex
+    less D&A, plus working capital absorbed: the cash-flow statement's change in working capital, negative when cash
+    is absorbed). A record with `value` None and a `reason` when the window does not measure it (revenue did not
+    grow, net reinvestment was not positive, or capex / D&A are missing)."""
+    rows = [r for r in (series or []) if isinstance(r, dict)][-(int(years) + 1):]
+    if len(rows) < 2:
+        return {"value": None, "reason": "fewer than two fiscal years on file"}
+    r0, r1 = _num(rows[0].get("revenue")), _num(rows[-1].get("revenue"))
+    reinv, capex_net, capex_gross, wc_missing = 0.0, 0.0, 0.0, 0
+    for r in rows[1:]:
+        cx, da = _num(r.get("capital_expenditure")), _num(r.get("depreciation_and_amortization"))
+        if cx is None or da is None:
+            return {"value": None, "reason": f"capex or D&A missing for {r.get('period') or 'a year'} in the window"}
+        cwc = _num(r.get("change_in_working_capital"))
+        wc_missing += cwc is None
+        reinv += abs(cx) - da - (cwc or 0.0)
+        capex_net += abs(cx) - da
+        capex_gross += abs(cx)
+    rec = {"years": len(rows) - 1, "from": rows[0].get("period"), "to": rows[-1].get("period"),
+           "delta_revenue": None if (r0 is None or r1 is None) else r1 - r0, "net_reinvestment": reinv,
+           "working_capital_missing_years": wc_missing}
+    if r0 is None or r1 is None or r1 <= r0:
+        return {**rec, "value": None, "reason": "revenue did not grow over the window"}
+    # A growing company whose working capital RELEASED cash (deferred revenue, payables) still needs the capital its
+    # growth uses: the ladder drops the release first, then D&A, and reads gross capex last -- each a larger charge.
+    for amt, basis in ((reinv, "revenue added / (capex - D&A + working capital absorbed)"),
+                       (capex_net, "revenue added / (capex - D&A); working capital released cash and is not credited"),
+                       (capex_gross, "revenue added / gross capex; capex did not exceed D&A and working capital "
+                                     "released cash, so neither is credited")):
+        if amt > 0:
+            return {**rec, "value": (r1 - r0) / amt, "basis": basis, "reason": None}
+    return {**rec, "value": None, "reason": "no capex on file in the window"}
+
+
+def ramp_reinvestment(path: list, growth: list, *, ramp_years: int, s2c_ratio: Optional[float],
+                      nopat_margin: float, ronic: float) -> tuple[list, dict]:
+    """D7: the path's FCF margin net of the reinvestment its growth needs. Year t's FCF target is the NOPAT target less
+    g_t / ((1 + g_t) x S/C) of revenue; the path reaches that target as it reaches the margin (the start margin is
+    already net of today's reinvestment, so the deduction phases in with the ramp: x min(t, n) / n). S/C is the measured
+    marginal ratio, never below the value-neutral RONIC / NOPAT margin; the value-neutral ratio when unmeasured.
+    A shrinking year releases nothing here (growth below zero deducts zero)."""
+    neutral = (float(ronic) / float(nopat_margin)) if (nopat_margin and nopat_margin > 0 and ronic and ronic > 0) else None
+    sc = _num(s2c_ratio)
+    if sc is not None and sc > 0:
+        used, src = ((sc, "measured marginal sales-to-capital") if (neutral is None or sc >= neutral) else
+                     (neutral, f"value-neutral floor (measured {sc:.2f} would have growth destroy value)"))
+    elif neutral is not None:
+        used, src = neutral, "value-neutral RONIC / NOPAT margin (sales-to-capital not measurable)"
+    else:
+        return list(path), {"applied": False, "reason": "no positive target NOPAT margin or RONIC"}
+    n = max(int(ramp_years), 1)
+    ded = []
+    for t, (m_, g_) in enumerate(zip(path, list(growth) + [growth[-1] if growth else 0.0] * len(path)), start=1):
+        g = max(float(g_ or 0.0), 0.0)
+        ded.append(g / ((1.0 + g) * used) * min(t, n) / n)
+    out = [m_ - d_ for m_, d_ in zip(path, ded)]
+    return out, {"applied": True, "sales_to_capital": round(used, 4), "source": src,
+                 "value_neutral": None if neutral is None else round(neutral, 4), "ronic": round(float(ronic), 4),
+                 "deduction": [round(d_, 6) for d_ in ded], "status": "ACCEPTED"}
 
 
 def ramp_years(start: float, target: float, *, per_year: float = RAMP_PP_PER_YEAR,
@@ -299,8 +638,14 @@ def ramp_years(start: float, target: float, *, per_year: float = RAMP_PP_PER_YEA
 
 def scenario_ramps(base_ramp: int, *, horizon: int) -> dict:
     """Bear / base / bull ramp lengths (owner, 2026-12-05: scenarios vary the time to the target, not the target).
-    Each is the base ramp times SCENARIO_RAMP, rounded, within [RAMP_MIN_YEARS, horizon]."""
-    return {sc: int(min(max(round(base_ramp * k), RAMP_MIN_YEARS), horizon)) for sc, k in SCENARIO_RAMP.items()}
+    Each is the base ramp times SCENARIO_RAMP, rounded, within [RAMP_MIN_YEARS, horizon].
+
+    Review F10 (2026-12-05): a slower-than-base ramp (the bear) may run PAST the horizon, up to horizon x its
+    multiplier: a base ramp at the 10-year cap left bear == base (one path, one value). A ramp longer than the horizon
+    ends the last projected year short of the target, and the terminal year carries that margin."""
+    return {sc: int(min(max(round(base_ramp * k), RAMP_MIN_YEARS),
+                        int(math.ceil(horizon * k)) if k > 1 else horizon))
+            for sc, k in SCENARIO_RAMP.items()}
 
 
 def margin_path(start: float, target: float, *, ramp_years: int = RAMP_YEARS, years: int = 10) -> list[float]:
@@ -310,6 +655,21 @@ def margin_path(start: float, target: float, *, ramp_years: int = RAMP_YEARS, ye
     s = float(start)
     n = max(int(ramp_years), 1)
     return [s + (float(target) - s) * min(t, n) / n for t in range(1, years + 1)]
+
+
+def phase_in(*, growth: Optional[float], start: Optional[float], target: Optional[float],
+             lo: float = GROWTH_PHASE_LO, hi: float = GROWTH_PHASE_HI, gap_full: float = GAP_PHASE_FULL) -> dict:
+    """The path's weight in [0, 1] (owner, 2026-12-05, review F2 / F5): growth phases in linearly from `lo` to `hi`,
+    and the gap between the start margin and the target from 0 to `gap_full`; the weight is the product. The DCF runs
+    on today's margin schedule plus `weight` x (the path's schedule - today's), so the value moves continuously from
+    today's treatment (weight 0) to the full path (weight 1); where today's treatment has no DCF, the DCF legs carry
+    `weight` of their profile weight."""
+    g, a, t = _num(growth), _num(start), _num(target)
+    fg = 0.0 if g is None else min(max((g - lo) / (hi - lo), 0.0), 1.0)
+    fm = 0.0 if (a is None or t is None) else min(max((t - a) / gap_full, 0.0), 1.0)
+    return {"weight": round(fg * fm, 6), "growth_factor": round(fg, 6), "gap_factor": round(fm, 6),
+            "growth": g, "gap": (round(t - a, 6) if (a is not None and t is not None) else None),
+            "growth_band": [lo, hi], "gap_full": gap_full, "status": "ACCEPTED"}
 
 
 # ── 2b. A stale annual base and the subject's own market ────────────────────
@@ -373,10 +733,25 @@ def ttm_base(annual: list, quarters: list, *, gap: float = STALE_BASE_GAP) -> Op
             if fv is not None:
                 row[f] = fv
                 kept_annual.append(f)
+    # Review F5 (owner, 2026-12-05): growth on the same basis as the base -- the trailing four quarters over the four
+    # before them when eight consecutive quarters are on file, else TTM over the fiscal year annualised over the span.
+    growth_ttm, growth_basis = None, None
+    q8 = sorted([q for q in quarters if _d(q)], key=_d, reverse=True)[:8]
+    d8 = [_d(q) for q in q8]
+    r8 = [_num(getattr(q, "revenue", None)) for q in q8]
+    if (len(q8) == 8 and all(75 <= (a - b).days <= 105 for a, b in zip(d8, d8[1:]))
+            and all(r is not None and r > 0 for r in r8)):
+        growth_ttm, growth_basis = sum(r8[:4]) / sum(r8[4:]) - 1.0, "TTM over the prior twelve months"
+    else:
+        span = (ds[0] - fy_d).days
+        if span >= 75:
+            growth_ttm = (ttm_rev / fy_rev) ** (365.0 / span) - 1.0
+            growth_basis = f"TTM over the fiscal year, annualised over {span} days"
     return {"row": row, "record": {
         "applied": True, "fiscal_year_end": str(fy_d), "fiscal_year_revenue": fy_rev,
+        "growth": (round(growth_ttm, 6) if growth_ttm is not None else None), "growth_basis": growth_basis,
         "quarters": [str(d) for d in reversed(ds)], "ttm_revenue": ttm_rev,
-        "ratio": round(ttm_rev / fy_rev, 4), "threshold": gap, "kept_annual": kept_annual, "status": "PROPOSED"}}
+        "ratio": round(ttm_rev / fy_rev, 4), "threshold": gap, "kept_annual": kept_annual, "status": "ACCEPTED"}}
 
 
 #: Domicile country (FMP profile `country`) -> the statutory-tax market key the engine's table uses.
@@ -499,6 +874,73 @@ def not_applicable_legs(methods: Iterable[dict], denominators: dict, *, kind: Op
     return keep, out_na
 
 
+#: Leg -> the peer-dict fields it prices on (any one from the subject's own profile basket qualifies).
+LEG_PEER_FIELDS: dict[str, tuple[str, ...]] = {
+    "EV/Revenue": ("ev_revenue",), "EV/NTM Revenue": ("ev_revenue_ntm",), "EV/NTM Rev": ("ev_revenue_ntm",),
+    "EV/Fwd Rev": ("ev_revenue_ntm",), GROSS_PROFIT_LEG: ("ev_gross_profit",),
+    "EV/EBITDA": ("ev_ebitda",), "Forward EV/EBITDA": ("ev_ebitda_ntm",), "EV/EBIT": ("ev_ebit",),
+    "P/E": ("pe",), "Forward P/E": ("pe_ntm", "pe"), "P/BV": ("pb",), "FCF Yield": ("fcf_yield",),
+}
+
+
+def foreign_basket_legs(methods: Iterable[dict], comp_basis: Optional[dict], *, basket: Optional[str] = None,
+                        market: Optional[str] = None, own_keys: Any = True) -> tuple[list[dict], list[dict]]:
+    """(rows kept, refused records) for a deep-tech / GPU-cloud profile (gap 7): a peer leg whose multiple does not
+    come from the subject's own profile basket (`own_keys`) is dropped (its weight renormalises over the survivors)
+    instead of pricing on the label's industry basket, another profile's basket or the static table. Legs with no
+    peer field (DCF, add-ons) stay."""
+    cb = comp_basis or {}
+    keep, refused = [], []
+    for m in (dict(x) for x in (methods or []) if isinstance(x, dict)):
+        fields = LEG_PEER_FIELDS.get(m.get("name"))
+        if not fields:
+            keep.append(m)
+            continue
+        cells = [cb.get(f) or {} for f in fields]
+        own = [c for c in cells if not basket_problem(c, market=market, min_members=1, own_profile_only=own_keys)]
+        if own:
+            keep.append(m)
+            continue
+        c0 = cells[0]
+        refused.append({"method": m.get("name"), "weight": round(float(m.get("weight") or 0.0), 6),
+                        "reason": "no_own_basket",
+                        "detail": (f"{c0.get('basis') or 'no'} reading ({c0.get('key') or 'static table'}) refused: "
+                                   f"{basket or 'the profile basket'} has no live {fields[0]} median for this market")})
+    return keep, refused
+
+
+#: Gap 8 (2026-12-05, WOLF): the legs that price revenue (or gross profit) and so price negative unit economics.
+REVENUE_PRICED_LEGS = frozenset(REVENUE_LEGS) | {"EV/Revenue", "EV/Rev", "P/S", GROSS_PROFIT_LEG}
+#: PROPOSED, not built: a gross-margin inflection path (unit-economics bridge) that would value a negative-gross-margin
+#: business on the gross margin it reaches and when, instead of leaving it to the legs that survive.
+UNIT_ECONOMICS_BRIDGE_STATUS = "PROPOSED (not built)"
+
+
+def negative_gross_margin_legs(methods: Iterable[dict], *, gross_profit: Optional[float],
+                               revenue: Optional[float]) -> tuple[list[dict], list[dict]]:
+    """(rows kept, not-applicable records) when TTM gross profit is <= 0 (gap 8: WOLF -21.9%): every revenue or
+    gross-profit multiple prices each sale at a value while each sale loses money before operating costs, so none
+    applies. The rows are dropped and their weight renormalises over the survivors (the LCID rule, extended from the
+    moved weight to the profile's own revenue legs)."""
+    gp, rv = _num(gross_profit), _num(revenue)
+    rows = [dict(m) for m in (methods or []) if isinstance(m, dict)]
+    if gp is None or gp > 0 or not rv or rv <= 0:
+        return rows, []
+    gm = gp / rv
+    keep, na = [], []
+    for m in rows:
+        if m.get("name") in REVENUE_PRICED_LEGS:
+            na.append({"method": m.get("name"), "weight": round(float(m.get("weight") or 0.0), 6),
+                       "denominator": "gross profit (TTM)", "denominator_value": gp, "per_share": False,
+                       "reason": "not_applicable", "moved_to": None,
+                       "kept_reason": (f"gross margin {gm:.1%} is at or below zero: a revenue multiple would price sales "
+                                       f"that lose money before operating costs (unit-economics bridge "
+                                       f"{UNIT_ECONOMICS_BRIDGE_STATUS})")})
+        else:
+            keep.append(m)
+    return keep, na
+
+
 # ── 4. Runway and dilution ───────────────────────────────────────────────────
 
 def runway(*, cash: Optional[float], free_cash_flow: Optional[float], shares: Optional[float],
@@ -525,8 +967,13 @@ def runway(*, cash: Optional[float], free_cash_flow: Optional[float], shares: Op
     if ocf is not None and mx is not None:
         f = ocf - abs(mx)
         basis = f"operating cash flow less maintenance capex ({maintenance_source or 'maintenance capex'})"
-    if f is None or f >= 0 or c is None or not n or n <= 0:
+    if f is None or f >= 0 or not n or n <= 0:
         return None
+    if c is None:
+        # Review F9 (2026-12-05): a burner with no cash balance on file is not silently runway-free.
+        return {"assessed": False, "applied": False, "annual_burn": -f, "burn_basis": basis,
+                "threshold_months": threshold_months,
+                "reason": "no cash balance on file, so the runway is not assessed and no raise is priced"}
     u = _num(undrawn_credit)
     u = u if (u is not None and u > 0) else 0.0
     burn = -f
@@ -586,7 +1033,7 @@ def describe(rec: dict) -> list[str]:
     if tb and tb.get("applied"):
         out.append(f"Stale fiscal-year base: trailing-twelve-month revenue ({tb['quarters'][0]} to {tb['quarters'][-1]}) "
                    f"is {tb['ratio']:.2f}x the fiscal year to {tb['fiscal_year_end']}, so the valuation's flows are the "
-                   f"trailing four quarters (threshold {tb['threshold']:.0%}, PROPOSED)"
+                   f"trailing four quarters (threshold {tb['threshold']:.0%}, accepted)"
                    + (f"; kept at the fiscal year (a quarter is missing): {', '.join(tb['kept_annual'])}"
                       if tb.get("kept_annual") else ""))
     p = rec.get("path")
@@ -614,6 +1061,9 @@ def describe(rec: dict) -> list[str]:
                        f"(w={r['weight']:.2f}) is renormalised over the other legs as before, because "
                        f"{r.get('kept_reason')}")
     rw = rec.get("runway")
+    if rw and rw.get("assessed") is False:
+        out.append(f"Cash runway not assessed: {rw.get('reason')} (annual burn {rw['annual_burn'] / 1e6:,.0f}m)")
+        rw = None
     if rw:
         _u = (f" (cash and short-term investments plus {rw['undrawn_credit'] / 1e6:,.0f}m undrawn committed credit, "
               f"{rw.get('undrawn_source')}; cash alone {rw.get('cash_only_runway_months', 0):.0f} months)"

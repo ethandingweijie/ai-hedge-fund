@@ -2256,5 +2256,74 @@
     "dividendPerShare": 0
    }
   ]
+ },
+ {
+  "key": "[\"src.tools.api._fmp_get\", [\"https://financialmodelingprep.com/stable/profile\", {\"symbol\": \"VKTX\"}, [\"api_key\", \"<redacted>\"]]]",
+  "target": "src.tools.api._fmp_get",
+  "result": [
+   {
+    "symbol": "VKTX",
+    "price": 34.42,
+    "marketCap": 4389307240,
+    "beta": 0.648,
+    "lastDividend": 0,
+    "range": "23.82-43.1",
+    "change": -0.07,
+    "changePercentage": -0.20296,
+    "volume": 3132432,
+    "averageVolume": 4463229,
+    "companyName": "Viking Therapeutics, Inc.",
+    "currency": "USD",
+    "cik": "0001607678",
+    "isin": "US92686J1060",
+    "cusip": "92686J106",
+    "exchangeFullName": "NASDAQ Capital Market",
+    "exchange": "NASDAQ",
+    "industry": "Biotechnology",
+    "website": "https://www.vikingtherapeutics.com",
+    "description": "Viking Therapeutics, Inc. operates as a clinical-stage biopharmaceutical company, specializing in the creation of novel treatments for metabolic and endocrine conditions. The company's leading investigational drug, VK2809, is an orally administered, tissue and receptor-selective agonist of the thyroid hormone receptor beta (TR\u00df). This compound is currently progressing through Phase IIb clinical trials, targeting both non-alcoholic steatohepatitis (NASH) in biopsy-confirmed patients and non-alcoholic fatty liver disease (NAFLD). Viking's pipeline also features VK5211, an oral, non-steroidal selective androgen receptor modulator undergoing Phase II studies for individuals recuperating from non-elective hip fracture surgery. Additionally, VK0612, an oral drug candidate for type 2 diabetes, is poised to enter Phase IIb trials. The firm is also developing VK0214, another orally active, tissue and receptor-selective TR\u00df agonist, specifically aimed at X-linked adrenoleukodystrophy. Founded in 2012, Viking Therapeutics is headquartered in San Diego, California.",
+    "ceo": "Brian Lian",
+    "sector": "Healthcare",
+    "country": "US",
+    "fullTimeEmployees": "74",
+    "phone": "858 704 4660",
+    "address": "9920 Pacific Heights Boulevard",
+    "city": "San Diego",
+    "state": "CA",
+    "zip": "92121",
+    "image": "https://images.financialmodelingprep.com/symbol/VKTX.png",
+    "ipoDate": "2015-04-28",
+    "defaultImage": false,
+    "isEtf": false,
+    "isActivelyTrading": true,
+    "isAdr": false,
+    "isFund": false
+   }
+  ]
+ },
+ {
+  "key": "[\"src.tools.api._fmp_get\", [\"https://financialmodelingprep.com/stable/quote\", {\"symbol\": \"VKTX\"}, \"<redacted>\"]]",
+  "target": "src.tools.api._fmp_get",
+  "result": [
+   {
+    "symbol": "VKTX",
+    "name": "Viking Therapeutics, Inc.",
+    "price": 34.42,
+    "changePercentage": -0.20296,
+    "change": -0.07,
+    "volume": 3132432,
+    "dayLow": 34.37,
+    "dayHigh": 35.33,
+    "yearHigh": 43.1,
+    "yearLow": 23.82,
+    "marketCap": 4389307240,
+    "priceAvg50": 28.4796,
+    "priceAvg200": 32.19843,
+    "exchange": "NASDAQ",
+    "open": 34.5,
+    "previousClose": 34.49,
+    "timestamp": 1796418000
+   }
+  ]
  }
 ]

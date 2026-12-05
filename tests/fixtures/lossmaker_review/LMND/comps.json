@@ -1,0 +1,1513 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 10.288816,
+   "members_trimmed": [
+    {
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 85.05237516427862
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 14.171633660559307
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 9.755392683414406
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 8.549991344607708
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 4.895195438989075
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 8.767021317365268
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 12.2615145850814
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 10.105059836954615
+    },
+    {
+     "market_cap": 22515757000.0,
+     "name": "Loews Corporation",
+     "symbol": "L",
+     "value": 10.28881552792553
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 11.32676251421525
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 9.965871243867245
+    },
+    {
+     "market_cap": 13168077000.0,
+     "name": "CNA Financial Corporation",
+     "symbol": "CNA",
+     "value": 11.106317551020407
+    },
+    {
+     "market_cap": 12949114000.0,
+     "name": "Erie Indemnity Company",
+     "symbol": "ERIE",
+     "value": 17.15924481293294
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 8.660884122699386
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 14.060762867227659
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 8.780067311977717
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 13.24241216790875
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 11.111683549500675
+    },
+    {
+     "market_cap": 4569005600.0,
+     "name": "Mercury General Corporation",
+     "symbol": "MCY",
+     "value": 4.668783279188152
+    },
+    {
+     "market_cap": 4406244400.0,
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 15.870440581800372
+    }
+   ],
+   "peer_count": 19,
+   "value": 10.2888,
+   "value_with_subject": 10.288816
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 9.879867,
+   "members_trimmed": [
+    {
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 52.33643890844896
+    },
+    {
+     "name": "Mercury General Corporation",
+     "symbol": "MCY",
+     "value": 4.241864011846421
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 13.810835127381461
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 9.601834983931266
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 8.031202807291667
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 4.776981342324984
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 8.347163968072977
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 12.451664471152636
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 9.446410088354359
+    },
+    {
+     "market_cap": 22515757000.0,
+     "name": "Loews Corporation",
+     "symbol": "L",
+     "value": 9.834368321576104
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 9.925366335694562
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 9.339214025693037
+    },
+    {
+     "market_cap": 13168077000.0,
+     "name": "CNA Financial Corporation",
+     "symbol": "CNA",
+     "value": 10.549516871657755
+    },
+    {
+     "market_cap": 12949114000.0,
+     "name": "Erie Indemnity Company",
+     "symbol": "ERIE",
+     "value": 16.289797652774777
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 8.660884122699386
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 13.939493664561015
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 8.836327254705648
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 13.092143120146666
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 10.541591866800461
+    },
+    {
+     "market_cap": 4406244400.0,
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 14.818567466619237
+    }
+   ],
+   "peer_count": 18,
+   "value": 9.8799,
+   "value_with_subject": 9.879867
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 11.672733,
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 12.15235668810526
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 11.857489885684569
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 10.085908997964511
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 6.014138180443919
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 15.120624762059817
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 12.305323051201949
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 11.820302459792345
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 8.893602359355699
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 10.66938777024408
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 11.525164187158646
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 14.670190579198888
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 10.188984784680468
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 20.801299129455643
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 10.12138912429748
+    },
+    {
+     "market_cap": 5651717000.0,
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 17.76470576556427
+    },
+    {
+     "market_cap": 4406244400.0,
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 11.189877121940361
+    }
+   ],
+   "peer_count": 16,
+   "value": 11.672733
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 9.40017,
+   "members_trimmed": [
+    {
+     "name": "Mercury General Corporation",
+     "symbol": "MCY",
+     "value": 3.14535345383642
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 9.0777080618823
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 9.347412718682161
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 8.665304518123069
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 5.735471892350401
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 9.464076018099549
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 9.400169626596997
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 12.202845985199154
+    },
+    {
+     "market_cap": 22515757000.0,
+     "name": "Loews Corporation",
+     "symbol": "L",
+     "value": 11.862306288999616
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 8.058917548255021
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 7.8704829310541315
+    },
+    {
+     "market_cap": 13168077000.0,
+     "name": "CNA Financial Corporation",
+     "symbol": "CNA",
+     "value": 6.964729585172109
+    },
+    {
+     "market_cap": 12949114000.0,
+     "name": "Erie Indemnity Company",
+     "symbol": "ERIE",
+     "value": 18.19436665192201
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 9.859269223919686
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 9.4643408660216
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 7.180639217313481
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 12.641457288183348
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 5.939283765493004
+    },
+    {
+     "market_cap": 5651717000.0,
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 17.1603121657192
+    },
+    {
+     "market_cap": 4406244400.0,
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 10.318252013048046
+    }
+   ],
+   "peer_count": 19,
+   "value": 9.4002,
+   "value_with_subject": 9.40017
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 1.644235,
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 2.6042017747241237
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 1.5962054799001275
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 1.8912012497700375
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 1.0705663835912198
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 2.2057891676082866
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 2.028067738654094
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 1.4628966289124608
+    },
+    {
+     "market_cap": 22515757000.0,
+     "name": "Loews Corporation",
+     "symbol": "L",
+     "value": 1.6542176015821262
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 1.2020819271204433
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 1.634251957406531
+    },
+    {
+     "market_cap": 13168077000.0,
+     "name": "CNA Financial Corporation",
+     "symbol": "CNA",
+     "value": 1.0462793184831611
+    },
+    {
+     "market_cap": 12949114000.0,
+     "name": "Erie Indemnity Company",
+     "symbol": "ERIE",
+     "value": 3.052779372244078
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 1.167872362673726
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 4.827291250639304
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 1.2912543762984638
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 3.511549544177808
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 1.30601705468332
+    },
+    {
+     "market_cap": 5651717000.0,
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 3.8504432499891164
+    },
+    {
+     "market_cap": 4569005600.0,
+     "name": "Mercury General Corporation",
+     "symbol": "MCY",
+     "value": 0.6243656012734935
+    },
+    {
+     "market_cap": 4406244400.0,
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 3.7830263720564044
+    }
+   ],
+   "peer_count": 20,
+   "value": 1.644235
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 1.609308,
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 2.7079852527772728
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 1.609308371476199
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 2.070237794091223
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 1.190184952705056
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 2.688166584097002
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 1.940225127627911
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 1.6082372893787633
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 1.1126279559002357
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 1.7297674623699089
+    },
+    {
+     "market_cap": 13168077000.0,
+     "name": "CNA Financial Corporation",
+     "symbol": "CNA",
+     "value": 1.1108202239204592
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 1.0979115649603683
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 5.837347373324417
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 1.2888405593353538
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 3.1699394606592057
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 1.5563971475758636
+    },
+    {
+     "market_cap": 5651717000.0,
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 3.5325001012324004
+    },
+    {
+     "market_cap": 4406244400.0,
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 1.5510607520076252
+    }
+   ],
+   "peer_count": 17,
+   "value": 1.609308
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 0.113881,
+   "members_trimmed": [
+    {
+     "name": "Erie Indemnity Company",
+     "symbol": "ERIE",
+     "value": 0.04278601548218566
+    },
+    {
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 0.04947983155311961
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 0.12232464202848238
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 0.1101981193385119
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 0.12791045655240388
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 0.18884041390099457
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 0.10375819467109786
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 0.10511233018628309
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 0.0741638597952072
+    },
+    {
+     "market_cap": 22515757000.0,
+     "name": "Loews Corporation",
+     "symbol": "L",
+     "value": 0.07519178644001563
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 0.1138809908503845
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 0.12249153285600162
+    },
+    {
+     "market_cap": 13168077000.0,
+     "name": "CNA Financial Corporation",
+     "symbol": "CNA",
+     "value": 0.16593159048025147
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 0.11594020542699156
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 0.10390134563046606
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 0.14369996934085694
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 0.0809168212015566
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 0.1839342097494197
+    },
+    {
+     "market_cap": 4406244400.0,
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 0.10209487680089764
+    }
+   ],
+   "peer_count": 17,
+   "value": 0.1139,
+   "value_with_subject": 0.113881
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 0.097343,
+   "members_trimmed": [
+    {
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 0.312241134406163
+    },
+    {
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 0.40140245430066424
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 0.11709479711342304
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 0.20958677469439965
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 0.09840504777272929
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 0.0955807331714126
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 0.25734729363284853
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 0.09628138694490596
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 0.12884660279265567
+    },
+    {
+     "market_cap": 22515757000.0,
+     "name": "Loews Corporation",
+     "symbol": "L",
+     "value": 0.08993055270405559
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 0.07932068555546187
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 0.06428082186445684
+    },
+    {
+     "market_cap": 13168077000.0,
+     "name": "CNA Financial Corporation",
+     "symbol": "CNA",
+     "value": 0.0737900281077999
+    },
+    {
+     "market_cap": 12949114000.0,
+     "name": "Erie Indemnity Company",
+     "symbol": "ERIE",
+     "value": 0.12788522754953405
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 0.045350912389532295
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 0.06712552666053669
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 0.04155094088180834
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 0.14530376552218718
+    },
+    {
+     "market_cap": 5651717000.0,
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 0.22819908254737356
+    },
+    {
+     "market_cap": 4569005600.0,
+     "name": "Mercury General Corporation",
+     "symbol": "MCY",
+     "value": 0.18264359677502418
+    }
+   ],
+   "peer_count": 18,
+   "value": 0.0973,
+   "value_with_subject": 0.097343
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 2.598117,
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 2.0061462313485463
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 4.033813658692185
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 2.906304569753406
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 2.1219868156355424
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 1.831907057224076
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 3.2082288394648484
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 1.3315229124624715
+    },
+    {
+     "market_cap": 22515757000.0,
+     "name": "Loews Corporation",
+     "symbol": "L",
+     "value": 1.2438157342657346
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 2.6993092819539717
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 2.82687772371483
+    },
+    {
+     "market_cap": 13168077000.0,
+     "name": "CNA Financial Corporation",
+     "symbol": "CNA",
+     "value": 1.2886884348421155
+    },
+    {
+     "market_cap": 12949114000.0,
+     "name": "Erie Indemnity Company",
+     "symbol": "ERIE",
+     "value": 5.072687413435135
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 1.688503532491405
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 4.87581342681204
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 2.496924015690833
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 3.8947053808780123
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 1.8049948530425384
+    },
+    {
+     "market_cap": 5651717000.0,
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 5.069256018205016
+    },
+    {
+     "market_cap": 4569005600.0,
+     "name": "Mercury General Corporation",
+     "symbol": "MCY",
+     "value": 1.6290336371745968
+    },
+    {
+     "market_cap": 4406244400.0,
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 4.475776816285133
+    }
+   ],
+   "peer_count": 20,
+   "value": 2.598117
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 13.136919,
+   "members_trimmed": [
+    {
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 57.96897038081806
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 13.234456408475165
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 12.017085427135678
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 10.513422818791947
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 6.093694096601073
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 11.300175541252194
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 16.69684210526316
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 14.054973821989531
+    },
+    {
+     "market_cap": 22515757000.0,
+     "name": "Loews Corporation",
+     "symbol": "L",
+     "value": 15.399723374827108
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 15.186487737158725
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 13.136919315403423
+    },
+    {
+     "market_cap": 13168077000.0,
+     "name": "CNA Financial Corporation",
+     "symbol": "CNA",
+     "value": 12.83905013192612
+    },
+    {
+     "market_cap": 12949114000.0,
+     "name": "Erie Indemnity Company",
+     "symbol": "ERIE",
+     "value": 22.663702506063057
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 9.054945054945055
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 18.088695652173914
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 11.63666352497644
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 16.69230769230769
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 12.581534772182255
+    },
+    {
+     "market_cap": 4569005600.0,
+     "name": "Mercury General Corporation",
+     "symbol": "MCY",
+     "value": 7.105081826012059
+    },
+    {
+     "market_cap": 4406244400.0,
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 20.385644768856444
+    }
+   ],
+   "peer_count": 19,
+   "value": 13.1369,
+   "value_with_subject": 13.136919
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 14.117189,
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 12.937743768770883
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 14.781094593797581
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 13.421586872548703
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 9.531684154173567
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 21.296741499133912
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 16.492517416035543
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 17.194686660125875
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 13.619612891172244
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 13.212643221380537
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 13.125696225389177
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 19.31946887532888
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 12.415171516766451
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 25.167006600486115
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 12.09776724122193
+    },
+    {
+     "market_cap": 5651717000.0,
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 14.721980718479887
+    },
+    {
+     "market_cap": 4406244400.0,
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": 14.614764165054849
+    }
+   ],
+   "peer_count": 16,
+   "value": 14.117189
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Insurance - Property & Casualty",
+   "label_value": 0.124387,
+   "members_trimmed": [
+    {
+     "name": "Palomar Holdings, Inc.",
+     "symbol": "PLMR",
+     "value": -0.21387019094953838
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 145579820000.0,
+     "name": "Chubb Limited",
+     "symbol": "CB",
+     "value": 0.05643852326376725
+    },
+    {
+     "market_cap": 138151180000.0,
+     "name": "The Progressive Corporation",
+     "symbol": "PGR",
+     "value": 0.2710733778047301
+    },
+    {
+     "market_cap": 83472460000.0,
+     "name": "The Travelers Companies, Inc.",
+     "symbol": "TRV",
+     "value": 0.1829742428484221
+    },
+    {
+     "market_cap": 67432600000.0,
+     "name": "The Allstate Corporation",
+     "symbol": "ALL",
+     "value": 0.2337280817138468
+    },
+    {
+     "market_cap": 29645850000.0,
+     "name": "Cincinnati Financial Corporation",
+     "symbol": "CINF",
+     "value": 0.11517627176212145
+    },
+    {
+     "market_cap": 29464916000.0,
+     "name": "W. R. Berkley Corporation",
+     "symbol": "WRB",
+     "value": 0.13334693173377898
+    },
+    {
+     "market_cap": 24294070000.0,
+     "name": "Markel Corporation",
+     "symbol": "MKL",
+     "value": 0.06402678149690948
+    },
+    {
+     "market_cap": 22515757000.0,
+     "name": "Loews Corporation",
+     "symbol": "L",
+     "value": 0.05622887044395344
+    },
+    {
+     "market_cap": 16102775000.0,
+     "name": "Assurant, Inc.",
+     "symbol": "AIZ",
+     "value": 0.0898675979197548
+    },
+    {
+     "market_cap": 13339697000.0,
+     "name": "American Financial Group, Inc.",
+     "symbol": "AFG",
+     "value": 0.1154262676793552
+    },
+    {
+     "market_cap": 12949114000.0,
+     "name": "Erie Indemnity Company",
+     "symbol": "ERIE",
+     "value": 0.217334039259477
+    },
+    {
+     "market_cap": 9880093000.0,
+     "name": "Old Republic International Corporation",
+     "symbol": "ORI",
+     "value": 0.03944966892106947
+    },
+    {
+     "market_cap": 9365037000.0,
+     "name": "Kinsale Capital Group, Inc.",
+     "symbol": "KNSL",
+     "value": 0.24496241829848525
+    },
+    {
+     "market_cap": 8487824000.0,
+     "name": "The Hanover Insurance Group, Inc.",
+     "symbol": "THG",
+     "value": 0.17042475091767173
+    },
+    {
+     "market_cap": 6568931000.0,
+     "name": "RLI Corp.",
+     "symbol": "RLI",
+     "value": 0.19323480624058104
+    },
+    {
+     "market_cap": 6190474000.0,
+     "name": "Selective Insurance Group, Inc.",
+     "symbol": "SIGI",
+     "value": 0.10348521104989541
+    },
+    {
+     "market_cap": 5651717000.0,
+     "name": "Hagerty, Inc.",
+     "symbol": "HGTY",
+     "value": 0.03916755589083324
+    },
+    {
+     "market_cap": 4569005600.0,
+     "name": "Mercury General Corporation",
+     "symbol": "MCY",
+     "value": 0.18017489927838992
+    }
+   ],
+   "peer_count": 18,
+   "value": 0.1244,
+   "value_with_subject": 0.124387
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"Insurance (P&C)\"], {\"exclude\": \"LMND\"}]": {}
+ }
+}

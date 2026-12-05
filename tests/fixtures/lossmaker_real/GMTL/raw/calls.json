@@ -2256,5 +2256,74 @@
     "dividendPerShare": 0
    }
   ]
+ },
+ {
+  "key": "[\"src.tools.api._fmp_get\", [\"https://financialmodelingprep.com/stable/profile\", {\"symbol\": \"GMTL\"}, [\"api_key\", \"<redacted>\"]]]",
+  "target": "src.tools.api._fmp_get",
+  "result": [
+   {
+    "symbol": "GMTL",
+    "price": 4.19,
+    "marketCap": 163249087,
+    "beta": 0.969,
+    "lastDividend": 0,
+    "range": "3.28-22.21",
+    "change": -0.68,
+    "changePercentage": -13.96304,
+    "volume": 623907,
+    "averageVolume": 243690,
+    "companyName": "Guardian Metal Resources PLC Sponsored ADR",
+    "currency": "USD",
+    "cik": "0002039972",
+    "isin": "US4013821065",
+    "cusip": "401382106",
+    "exchangeFullName": "New York Stock Exchange Arca",
+    "exchange": "AMEX",
+    "industry": "Other Precious Metals",
+    "website": "https://www.guardianmetalresources.com",
+    "description": "Specializing in mineral exploration, Guardian Metal Resources PLC has a core objective of identifying strategic metal finds within its extensive portfolio of projects. These projects notably comprise Golconda Summit, Garfield, Pilot Mountain, Kibby Basin, and Stonewall. The company began operations on April 22, 2021, and is headquartered in London, UK.",
+    "ceo": "Oliver Friesen",
+    "sector": "Basic Materials",
+    "country": "GB",
+    "fullTimeEmployees": "7",
+    "phone": "+44 20 7583 8304",
+    "address": "25 Eccleston Place",
+    "city": "London",
+    "state": "GL",
+    "zip": "SW1W 9NF",
+    "image": "https://images.financialmodelingprep.com/symbol/GMTL.png",
+    "ipoDate": "2026-03-20",
+    "defaultImage": false,
+    "isEtf": false,
+    "isActivelyTrading": true,
+    "isAdr": true,
+    "isFund": false
+   }
+  ]
+ },
+ {
+  "key": "[\"src.tools.api._fmp_get\", [\"https://financialmodelingprep.com/stable/quote\", {\"symbol\": \"GMTL\"}, \"<redacted>\"]]",
+  "target": "src.tools.api._fmp_get",
+  "result": [
+   {
+    "symbol": "GMTL",
+    "name": "Guardian Metal Resources PLC Sponsored ADR",
+    "price": 4.19,
+    "changePercentage": -13.96304,
+    "change": -0.68,
+    "volume": 623907,
+    "dayLow": 4.105,
+    "dayHigh": 4.8,
+    "yearHigh": 22.21,
+    "yearLow": 3.28,
+    "marketCap": 163249087,
+    "priceAvg50": 5.7898,
+    "priceAvg200": 11.94609,
+    "exchange": "AMEX",
+    "open": 4.8,
+    "previousClose": 4.87,
+    "timestamp": 1796418000
+   }
+  ]
  }
 ]

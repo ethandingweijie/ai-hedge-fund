@@ -178,7 +178,7 @@ def run_case(case: dict, flag: str) -> dict:
                                        "volatility_regime": "medium"}, **(case.get("extra") or {})},
              "metadata": {}}
     with gc.pinned_env(), \
-            mock.patch.dict(os.environ, {"LOSSMAKER_VALUATION": flag}), \
+            mock.patch.dict(os.environ, {"LOSSMAKER_VALUATION": flag, "CONSENSUS_SBC_RESTATE": "on"}), \
             mock.patch.object(dcf_agent, "search_line_items", lambda *a, **k: case["rows"]), \
             mock.patch.object(dcf_agent, "get_prices", lambda *a, **k: [SimpleNamespace(close=px)]), \
             mock.patch.object(dcf_agent, "get_analyst_estimates", lambda *a, **k: []), \
@@ -255,7 +255,7 @@ def golden(flag: str, root: Path | None = None) -> dict:
         if root:
             code = ("import sys,json; sys.path.insert(0, r'%s'); from pathlib import Path;"
                     "from src.memory import golden_capture as gc; gc.GOLDEN_ROOT=Path(r'%s');"
-                    "gc.PINNED_ENV['LOSSMAKER_VALUATION']='%s';"
+                    "gc.PINNED_ENV['LOSSMAKER_VALUATION']='%s'; gc.PINNED_ENV['CONSENSUS_SBC_RESTATE']='on';"
                     "from scripts.lossmaker_before_after import summarise;"
                     "from scripts.lossmaker_before_after import archived_state_patch;"
                     "from src.memory.golden_replay import replay_fixture;"
@@ -265,7 +265,7 @@ def golden(flag: str, root: Path | None = None) -> dict:
                     ) % (ROOT, root, flag, name, name)
         else:
             code = ("import sys,json; sys.path.insert(0, r'%s');"
-                "from src.memory import golden_capture as gc; gc.PINNED_ENV['LOSSMAKER_VALUATION']='%s';"
+                "from src.memory import golden_capture as gc; gc.PINNED_ENV['LOSSMAKER_VALUATION']='%s'; gc.PINNED_ENV['CONSENSUS_SBC_RESTATE']='on';"
                 "from src.memory.golden_replay import replay_fixture; r=replay_fixture('%s');"
                 "e=r.get('entry') or {}; print(json.dumps({'base_iv': r.get('base_iv'), 'profile': e.get('profile'),"
                 "'bear': (e.get('bear') or {}).get('intrinsic_value'), 'bull': (e.get('bull') or {}).get('intrinsic_value'),"

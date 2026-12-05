@@ -1,0 +1,1381 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 14.995299,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 28.072938869506494
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 27.315879912977593
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 8.995197585672228
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 6.708539307406963
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 9.325001134398654
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 6.816782080035883
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 44.9033075328237
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 5.233789933577645
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 24.380897868229823
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 13.935762938240496
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 15.246929894179894
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 14.995298992818343
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 15.160290574478902
+    },
+    {
+     "market_cap": 5199386600.0,
+     "name": "Klarna Group plc",
+     "symbol": "KLAR",
+     "value": 25.308855261194026
+    },
+    {
+     "market_cap": 5059912700.0,
+     "name": "Credit Acceptance Corporation",
+     "symbol": "CACC",
+     "value": 13.04018162403056
+    },
+    {
+     "market_cap": 5044875300.0,
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 20.854790778874555
+    },
+    {
+     "market_cap": 4323401700.0,
+     "name": "Nelnet, Inc.",
+     "symbol": "NNI",
+     "value": 20.420160531382656
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 10.752126501883398
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 3.9480031020114934
+    }
+   ],
+   "peer_count": 19,
+   "value": 14.995299
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 11.011744,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 26.772115392595285
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 25.85433133328987
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 8.520903524894955
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 5.236131782198561
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 8.018098314145213
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 5.39587765842401
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 11.011743843134614
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 4.767520728145212
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 20.021794504124163
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 12.074699074985238
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 9.557776948590382
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 9.752788465557076
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 13.616571488584475
+    },
+    {
+     "market_cap": 5199386600.0,
+     "name": "Klarna Group plc",
+     "symbol": "KLAR",
+     "value": 15.345640746606335
+    },
+    {
+     "market_cap": 5059912700.0,
+     "name": "Credit Acceptance Corporation",
+     "symbol": "CACC",
+     "value": 12.693422991549294
+    },
+    {
+     "market_cap": 5044875300.0,
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 20.69446543592837
+    },
+    {
+     "market_cap": 4323401700.0,
+     "name": "Nelnet, Inc.",
+     "symbol": "NNI",
+     "value": 17.88381689643158
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 10.317586256564368
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 3.654002871010638
+    }
+   ],
+   "peer_count": 19,
+   "value": 11.011744
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 10.691447,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 21.934157340412153
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 22.81470334979199
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 11.525095414095315
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 5.823761232324531
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 7.011326830795319
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 6.878983295430979
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 4.328437531720665
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 18.735374477363347
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 11.701597331954186
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 7.134605362155274
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 9.63779081032192
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 21.76216160018998
+    },
+    {
+     "market_cap": 5199386600.0,
+     "name": "Klarna Group plc",
+     "symbol": "KLAR",
+     "value": 9.857798510033358
+    },
+    {
+     "market_cap": 5044875300.0,
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 19.075300759218678
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 12.136617269648866
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 3.0895698803976948
+    }
+   ],
+   "peer_count": 16,
+   "value": 10.691447
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 9.284026,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 34.16242877010283
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 35.2784888787735
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 13.0008316404743
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 4.00308911046055
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 7.815752395883265
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 2.391494175824176
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 25.0508368490358
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 6.712484859072909
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 14.639782337660042
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 9.28402601494396
+    },
+    {
+     "market_cap": 5059912700.0,
+     "name": "Credit Acceptance Corporation",
+     "symbol": "CACC",
+     "value": 8.933005237491079
+    },
+    {
+     "market_cap": 5044875300.0,
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 13.28272828404658
+    },
+    {
+     "market_cap": 4323401700.0,
+     "name": "Nelnet, Inc.",
+     "symbol": "NNI",
+     "value": 22.727861141513216
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 4.602151057476863
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 1.2552810228414801
+    }
+   ],
+   "peer_count": 15,
+   "value": 9.284026
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "excluded_mcap_mismatch": [
+    "LU"
+   ],
+   "key": "Financial - Credit Services",
+   "label_value": 3.010686,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 17.659109641134567
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 16.39193675553902
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 2.68027344548283
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 1.4166512019608586
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 1.6164785462603877
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 3.1845043385541474
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 3.812068050333049
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 1.207627462741782
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 5.904855931871067
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 3.0106863668498827
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 1.7961043069060085
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 2.319445281706983
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 4.568759240079669
+    },
+    {
+     "market_cap": 5199386600.0,
+     "name": "Klarna Group plc",
+     "symbol": "KLAR",
+     "value": 0.81818735946924
+    },
+    {
+     "market_cap": 5059912700.0,
+     "name": "Credit Acceptance Corporation",
+     "symbol": "CACC",
+     "value": 4.810373160681498
+    },
+    {
+     "market_cap": 5044875300.0,
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 8.72930450107807
+    },
+    {
+     "market_cap": 4323401700.0,
+     "name": "Nelnet, Inc.",
+     "symbol": "NNI",
+     "value": 5.739087285358576
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 2.9366016019777472
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 0.5737753516391731
+    }
+   ],
+   "peer_count": 19,
+   "value": 3.0107,
+   "value_with_subject": 3.010686
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 2.965136,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 15.587789506802903
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 14.268888783571372
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 2.6645396070856893
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 1.6669633667273214
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 1.5485421544674551
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 3.008889286453744
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 3.38839317181462
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 1.4398559154729476
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 4.319463125085817
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 2.9213821571415526
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 3.016789619049153
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 2.144417832207653
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 5.251011529219177
+    },
+    {
+     "market_cap": 5199386600.0,
+     "name": "Klarna Group plc",
+     "symbol": "KLAR",
+     "value": 0.7259716787640513
+    },
+    {
+     "market_cap": 5059912700.0,
+     "name": "Credit Acceptance Corporation",
+     "symbol": "CACC",
+     "value": 4.950382763050196
+    },
+    {
+     "market_cap": 5044875300.0,
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 6.423429168690748
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 2.0621338326560257
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 0.6634649495637
+    }
+   ],
+   "peer_count": 18,
+   "value": 2.965136
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 0.07546,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 0.027520573964029113
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 0.026555849160440164
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 0.06556761731154419
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 0.23600898826015876
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 0.12822357470358015
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 0.044261350817301356
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 0.06932917358291836
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 0.07741895566805253
+    },
+    {
+     "market_cap": 5059912700.0,
+     "name": "Credit Acceptance Corporation",
+     "symbol": "CACC",
+     "value": 0.2483046691887674
+    },
+    {
+     "market_cap": 5044875300.0,
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 0.07545954870912264
+    },
+    {
+     "market_cap": 4323401700.0,
+     "name": "Nelnet, Inc.",
+     "symbol": "NNI",
+     "value": 0.10436088046960518
+    }
+   ],
+   "peer_count": 11,
+   "value": 0.07546
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "excluded_mcap_mismatch": [
+    "LU"
+   ],
+   "key": "Financial - Credit Services",
+   "label_value": 0.103495,
+   "members_trimmed": [
+    {
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 0.4032400745637366
+    },
+    {
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 0.5437381159166255
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 0.12040352637606612
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 0.13836794633073285
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 0.1323124840136776
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 0.22116000496987842
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 0.06438985299657163
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 0.10218526197024992
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": -0.038361212850442895
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 0.14404947896776032
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 0.3585615787331288
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 0.029197341592760107
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 0.1034948885727582
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 0.07052003707951064
+    },
+    {
+     "market_cap": 5199386600.0,
+     "name": "Klarna Group plc",
+     "symbol": "KLAR",
+     "value": 0.23107212635290386
+    },
+    {
+     "market_cap": 5059912700.0,
+     "name": "Credit Acceptance Corporation",
+     "symbol": "CACC",
+     "value": 0.08407990676005465
+    },
+    {
+     "market_cap": 4323401700.0,
+     "name": "Nelnet, Inc.",
+     "symbol": "NNI",
+     "value": 0.08068115326532002
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 0.2202227033965587
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 0.029954934671093465
+    }
+   ],
+   "peer_count": 17,
+   "value": 0.1035,
+   "value_with_subject": 0.103495
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 2.086178,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 20.44844064135582
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 5.94846495516384
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 1.0268829521412417
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 2.577111327824257
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 1.1899644391861235
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 1.0880966863689314
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 1.3448114803625375
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 3.672277544758143
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 1.5299746404138348
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 0.7896872077488309
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 3.4931950340711495
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 1.9884665290474788
+    },
+    {
+     "market_cap": 5199386600.0,
+     "name": "Klarna Group plc",
+     "symbol": "KLAR",
+     "value": 2.1838903906051628
+    },
+    {
+     "market_cap": 5059912700.0,
+     "name": "Credit Acceptance Corporation",
+     "symbol": "CACC",
+     "value": 3.7423519305549555
+    },
+    {
+     "market_cap": 5044875300.0,
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 18.134991338920123
+    },
+    {
+     "market_cap": 4323401700.0,
+     "name": "Nelnet, Inc.",
+     "symbol": "NNI",
+     "value": 1.163949903848642
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 2.708199723834744
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 1.0493776549316265
+    }
+   ],
+   "peer_count": 18,
+   "value": 2.086178
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 11.200758,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 34.81037277147488
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 34.82819843342037
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 17.795275590551178
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 10.91032448377581
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 11.200757575757576
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 5.875163405639223
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 7.207644628099174
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 10.399159663865547
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 23.051724137931032
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 8.766968325791856
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 19.444203683640303
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 8.872340425531917
+    },
+    {
+     "market_cap": 5059912700.0,
+     "name": "Credit Acceptance Corporation",
+     "symbol": "CACC",
+     "value": 15.916135204081632
+    },
+    {
+     "market_cap": 5044875300.0,
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 27.60258780036969
+    },
+    {
+     "market_cap": 4323401700.0,
+     "name": "Nelnet, Inc.",
+     "symbol": "NNI",
+     "value": 16.35372340425532
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 11.10403120936281
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 7.305663304887511
+    }
+   ],
+   "peer_count": 17,
+   "value": 11.200758
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 10.578812,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 30.938685030168894
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 29.431761612941024
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 16.19458191894041
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 8.220198275099238
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 10.578812225388205
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 5.597588049593629
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 7.285054540649683
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 25.24906308332401
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 15.516178558795458
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 7.249311583894946
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 14.273934225677323
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 7.328181084106411
+    },
+    {
+     "market_cap": 5044875300.0,
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 21.406855679411336
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 8.142032372408348
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 7.300795680096459
+    }
+   ],
+   "peer_count": 15,
+   "value": 10.578812
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "excluded_mcap_mismatch": [
+    "LU"
+   ],
+   "key": "Financial - Credit Services",
+   "label_value": 0.051013,
+   "members_trimmed": [
+    {
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 0.35912263383958326
+    },
+    {
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 0.48295873565349895
+    },
+    {
+     "name": "Sezzle Inc.",
+     "symbol": "SEZL",
+     "value": 0.506555842441013
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 0.060144538877636176
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 0.06949088059408655
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 0.13317967377816675
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 0.04308484748084691
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 0.015812957508377107
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 0.027215050339269527
+    },
+    {
+     "market_cap": 18468730000.0,
+     "name": "Affirm Holdings, Inc.",
+     "symbol": "AFRM",
+     "value": 0.04794263640447457
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 0.04487726802140453
+    },
+    {
+     "market_cap": 11625697000.0,
+     "name": "Ally Financial Inc.",
+     "symbol": "ALLY",
+     "value": 0.03487446130785085
+    },
+    {
+     "market_cap": 7697055700.0,
+     "name": "FirstCash Holdings, Inc",
+     "symbol": "FCFS",
+     "value": 0.09613900180433822
+    },
+    {
+     "market_cap": 6682291700.0,
+     "name": "OneMain Holdings, Inc.",
+     "symbol": "OMF",
+     "value": 0.05408243874876909
+    },
+    {
+     "market_cap": 5199386600.0,
+     "name": "Klarna Group plc",
+     "symbol": "KLAR",
+     "value": 0.035168903285515966
+    },
+    {
+     "market_cap": 5059912700.0,
+     "name": "Credit Acceptance Corporation",
+     "symbol": "CACC",
+     "value": 0.0840279829934974
+    },
+    {
+     "market_cap": 4323401700.0,
+     "name": "Nelnet, Inc.",
+     "symbol": "NNI",
+     "value": 0.03994087497203783
+    },
+    {
+     "market_cap": 4177292000.0,
+     "name": "Enova International, Inc.",
+     "symbol": "ENVA",
+     "value": 0.09270427556998122
+    },
+    {
+     "market_cap": 3574810000.0,
+     "name": "Bread Financial Holdings, Inc.",
+     "symbol": "BFH",
+     "value": 0.06881499550648351
+    }
+   ],
+   "peer_count": 16,
+   "value": 0.051,
+   "value_with_subject": 0.051013
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"Card Issuer & Consumer Lender\"], {\"exclude\": \"UPST\"}]": {}
+ }
+}
