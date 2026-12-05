@@ -12,6 +12,8 @@ import { cancelAnalysisRun, getPopularTickers, getRunResult, getStockData, searc
 import { useCoverage, readyCovered } from '@/lib/coverage';
 import { getCompareUniverse, type CompareName } from '@/lib/compareApi';
 import { looksLikeCompare, lastToken, bareCompare } from '@/lib/compareQuery';
+import { useSpeech } from '@/lib/useSpeech';
+import { currentLang } from '@/i18n';
 import { parseIntent, subjectIsSymbol, subjectCandidates, confidentMatch, splitNames, spacedNames, partMatch, type SearchIntent } from '@/lib/searchIntent';
 import { API_BASE_URL } from '@/config';
 import { extractLatestFinancials, isBiopharmaSector, isTechSector, classifyTechSubtype } from '@/lib/utils';
@@ -435,6 +437,13 @@ export function ReportPage() {
   const searchDebounceRef                 = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchReqIdRef                    = useRef(0); // increments on every search; stale responses are ignored
   const searchBarRef                      = useRef<HTMLDivElement>(null);
+  const searchInputRef                    = useRef<HTMLInputElement>(null);
+  // Voice input (owner, 2026-12-05): spoken words go through the same path as typed ones.
+  const typedRef                          = useRef<(raw: string) => void>(() => {});
+  const speech = useSpeech((text, final) => {
+    typedRef.current(text);
+    if (final) searchInputRef.current?.focus();
+  }, currentLang() === 'zh' ? 'zh-CN' : 'en-US');
   // Hero video refs — matches the LoginPage slow-motion green-hue background.
   // Light + dark videos are mounted concurrently and toggled via Tailwind
   // `dark:hidden` / `hidden dark:block`.
@@ -1137,6 +1146,71 @@ export function ReportPage() {
     const canSubmit = !!ticker.trim();
     const { user } = useAuth();
 
+    // Typing (and speaking) into the landing box.
+    const onTyped = (raw: string) => {
+      // A question keeps its case and skips the ticker search; a ticker/company is upper-cased.
+      // Owner, 2026-11-28: keep exactly what was typed. Upper-casing every keystroke turned a question's
+      // first words into "WHAT IS THE" before it had enough words to count as a question. Tickers are
+      // shown in capitals by CSS (tickerLike) and upper-cased where they are used.
+      // A comparison skips the company search: its own dropdown completes names we hold a report on.
+      // Intent words ("analyse", "tell me about", "valuation") are stripped first; the company search
+      // runs on what is left (owner, 2026-12-05).
+      const typedRoute = routeLanding(raw, compareKnown.current);
+      const typedQ = typedRoute.kind === 'compare' || typedRoute.kind === 'question' || typedRoute.kind === 'bare';
+      const typedCands = typedRoute.kind === 'symbol' ? [typedRoute.subject]
+        : typedRoute.kind === 'search' ? typedRoute.candidates : [raw.trim()];
+      const typedSubject = (typedRoute.kind === 'symbol' ? typedRoute.subject : typedRoute.intent.subject).trim();
+      setTicker(raw);
+      setMatched(null);
+      setNamesCompare(null);
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+      if (!typedQ && raw.trim().length >= 2) {
+        setSuggLoading(true);
+        const reqId = ++searchReqIdRef.current;
+        searchDebounceRef.current = setTimeout(() => {
+          searchFirstHit(typedCands)
+            .then(async ({ data }) => {
+              if (reqId !== searchReqIdRef.current) return;
+              const typedParts = typedRoute.kind === 'search' ? typedRoute.parts : undefined;
+              if (typedParts && !confidentMatch(data, typedSubject, (s) => !suggestionDisabled(s))) {
+                const tickers = await resolveCompareParts(typedParts);
+                if (reqId !== searchReqIdRef.current) return;
+                if (tickers) {
+                  setNamesCompare({ for: typedSubject.toUpperCase(), tickers });
+                  setMatched(null); setSuggestions([]); setShowSugg(false); setSearchNoMatch(false);
+                  setSuggLoading(false);
+                  return;
+                }
+              }
+              // Exact-match commit: if the user already typed a
+              // full ticker, don't open the dropdown over the
+              // Pulse card — the recall below is the answer. The
+              // input shows the company it matched instead
+              // (owner, 2026-11-28: "AMAT ✓ Applied Materials").
+              const typed = typedSubject.toUpperCase();
+              const exact = data.find(s => s.ticker.toUpperCase() === typed)
+                ?? confidentMatch(data, typedSubject, (s) => !suggestionDisabled(s));
+              const ranked = exact ? [] : rankSuggestions(data, typed);
+              setMatched(exact);
+              setMatchedFor(typed);
+              setSuggestions(ranked);
+              setSuggActive(-1);
+              setShowSugg(ranked.length > 0);
+              setSearchNoMatch(data.length === 0 && raw.trim().length >= 2);
+              setSuggLoading(false);
+            })
+            .catch(() => { if (reqId === searchReqIdRef.current) setSuggLoading(false); });
+        }, 280);
+      } else {
+        searchReqIdRef.current++;
+        setSuggestions([]);
+        setShowSugg(false);
+        setSuggLoading(false);
+        setSearchNoMatch(false);
+      }
+    };
+    typedRef.current = onTyped;
+
     // Pulse "Run full analysis" — same path as the form submit button.
     const runFullFromPulse = () => {            // the company, not the phrase ("analyse nvda" runs NVDA)
       const r = routeLanding(ticker, compareKnown.current);
@@ -1255,70 +1329,9 @@ export function ReportPage() {
                 <V2Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" width={16} height={16}/>
               )}
               <input
+                ref={searchInputRef}
                 value={ticker}
-                onChange={(e) => {
-                  // A question keeps its case and skips the ticker search; a ticker/company is upper-cased.
-                  // Owner, 2026-11-28: keep exactly what was typed. Upper-casing every keystroke turned a question's
-                  // first words into "WHAT IS THE" before it had enough words to count as a question. Tickers are
-                  // shown in capitals by CSS (tickerLike) and upper-cased where they are used.
-                  const raw = e.target.value;
-                  // A comparison skips the company search: its own dropdown completes names we hold a report on.
-                  // Intent words ("analyse", "tell me about", "valuation") are stripped first; the company search
-                  // runs on what is left (owner, 2026-12-05).
-                  const typedRoute = routeLanding(raw, compareKnown.current);
-                  const typedQ = typedRoute.kind === 'compare' || typedRoute.kind === 'question' || typedRoute.kind === 'bare';
-                  const typedCands = typedRoute.kind === 'symbol' ? [typedRoute.subject]
-                    : typedRoute.kind === 'search' ? typedRoute.candidates : [raw.trim()];
-                  const typedSubject = (typedRoute.kind === 'symbol' ? typedRoute.subject : typedRoute.intent.subject).trim();
-                  setTicker(raw);
-                  setMatched(null);
-                  setNamesCompare(null);
-                  if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
-                  if (!typedQ && raw.trim().length >= 2) {
-                    setSuggLoading(true);
-                    const reqId = ++searchReqIdRef.current;
-                    searchDebounceRef.current = setTimeout(() => {
-                      searchFirstHit(typedCands)
-                        .then(async ({ data }) => {
-                          if (reqId !== searchReqIdRef.current) return;
-                          const typedParts = typedRoute.kind === 'search' ? typedRoute.parts : undefined;
-                          if (typedParts && !confidentMatch(data, typedSubject, (s) => !suggestionDisabled(s))) {
-                            const tickers = await resolveCompareParts(typedParts);
-                            if (reqId !== searchReqIdRef.current) return;
-                            if (tickers) {
-                              setNamesCompare({ for: typedSubject.toUpperCase(), tickers });
-                              setMatched(null); setSuggestions([]); setShowSugg(false); setSearchNoMatch(false);
-                              setSuggLoading(false);
-                              return;
-                            }
-                          }
-                          // Exact-match commit: if the user already typed a
-                          // full ticker, don't open the dropdown over the
-                          // Pulse card — the recall below is the answer. The
-                          // input shows the company it matched instead
-                          // (owner, 2026-11-28: "AMAT ✓ Applied Materials").
-                          const typed = typedSubject.toUpperCase();
-                          const exact = data.find(s => s.ticker.toUpperCase() === typed)
-                            ?? confidentMatch(data, typedSubject, (s) => !suggestionDisabled(s));
-                          const ranked = exact ? [] : rankSuggestions(data, typed);
-                          setMatched(exact);
-                          setMatchedFor(typed);
-                          setSuggestions(ranked);
-                          setSuggActive(-1);
-                          setShowSugg(ranked.length > 0);
-                          setSearchNoMatch(data.length === 0 && raw.trim().length >= 2);
-                          setSuggLoading(false);
-                        })
-                        .catch(() => { if (reqId === searchReqIdRef.current) setSuggLoading(false); });
-                    }, 280);
-                  } else {
-                    searchReqIdRef.current++;
-                    setSuggestions([]);
-                    setShowSugg(false);
-                    setSuggLoading(false);
-                    setSearchNoMatch(false);
-                  }
-                }}
+                onChange={(e) => onTyped(e.target.value)}
                 onKeyDown={(e) => {
                   if (!showSugg || suggestions.length === 0) return;
                   const enabled = suggestions.map((s, i) => (suggestionDisabled(s) ? -1 : i)).filter(i => i >= 0);
@@ -1339,7 +1352,7 @@ export function ReportPage() {
                 }}
                 onFocus={() => { if (suggestions.length > 0) setShowSugg(true); }}
                 onBlur={() => setTimeout(() => setShowSugg(false), 150)}
-                placeholder={tr('Ticker, company, or ask about a market development…')}
+                placeholder={speech.listening ? tr('Listening… say a ticker, a company, a comparison or a question') : tr('Ticker, company, or ask about a market development…')}
                 className={`w-full h-11 pl-9 ${matched || namesCmp ? 'pr-[54%] sm:pr-[46%]' : 'pr-4'} ${tickerLike ? 'uppercase placeholder:normal-case' : ''} text-[13px] rounded-full bg-card/90 border border-border focus:bg-card focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/10 placeholder:text-muted-foreground/70 text-foreground shadow-sm transition-colors`}
                 maxLength={400}
                 autoFocus
@@ -1430,6 +1443,22 @@ export function ReportPage() {
                 </div>
               )}
             </div>
+            {/* Voice input (owner, 2026-12-05): shown only where the browser can recognise speech. */}
+            {speech.supported && (
+              <button
+                type="button"
+                onClick={() => (speech.listening ? speech.stop() : speech.start())}
+                aria-label={speech.listening ? tr('Stop listening') : tr('Speak to search')}
+                aria-pressed={speech.listening}
+                title={speech.listening ? tr('Stop listening') : tr('Speak to search')}
+                className={`h-11 w-11 shrink-0 rounded-full border flex items-center justify-center shadow-sm transition-colors ${speech.listening ? 'bg-foreground text-background border-foreground animate-pulse' : 'bg-card/90 text-muted-foreground border-border hover:text-foreground'}`}
+              >
+                <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" />
+                </svg>
+              </button>
+            )}
             <button
               type="submit"
               disabled={!canSubmit}
@@ -1444,6 +1473,14 @@ export function ReportPage() {
               {bareCompare(ticker)
                 ? tr('Add two or more names, e.g. compare NVDA AMD, or a peer set such as China AI.')
                 : tr('Compares our latest stored reports side by side. No new analysis, no credits.')}
+            </p>
+          )}
+          {speech.error && !speech.listening && (
+            <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
+              {speech.error === 'denied'
+                ? tr('Microphone access is off. Allow it for this site in your browser settings to speak a search.')
+                : speech.error === 'no-speech' ? tr('Didn’t catch that. Tap the mic and try again.')
+                : tr('Voice input isn’t available right now. Type your search instead.')}
             </p>
           )}
           {/* "analyse" alone: say what to add (owner, 2026-12-05). */}

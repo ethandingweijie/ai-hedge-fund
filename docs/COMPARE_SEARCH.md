@@ -145,6 +145,11 @@ above:
   a comparison a part may match by name prefix when every hit is the same company ("luckin" -> Luckin Coffee,
   `partMatch`); a single name that could start a paid run still needs the exact match. "check point software" stays
   one company (the list), "what is the impact of tariffs on chips" stays a question.
+* Voice input: a mic button beside the box (only where the browser has speech recognition -- Chrome, Edge, Safari
+  incl. iOS) fills the box as you speak (`lib/useSpeech.ts`, English or Chinese by the app language) and the words go
+  through the same routing as typed ones; the closing full stop speech engines add is dropped. It never submits by
+  itself: the button still says Analyse / Compare / Ask / Search and the user confirms. Denied microphone, no speech and
+  failure each get a one-line hint.
 * `/analysis/search` now matches Chinese names (`mcp_server.ZH_NAMES`), so 分析腾讯 lists 00700.HK.
 
 **AI theme.** "ai" / "artificial intelligence" / "genai" / "人工智能" / "大模型" is a sector word. It matches the

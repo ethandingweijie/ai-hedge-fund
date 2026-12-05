@@ -966,4 +966,10 @@ export const ZH: Record<string, string> = {
   "Some rates are fallback rates.": "部分汇率为备用汇率。",
   "today": "今天",
   "One report found": "找到 1 份报告",
+  'Listening… say a ticker, a company, a comparison or a question': '正在聆听… 说出代码、公司、对比或问题',
+  'Stop listening': '停止聆听',
+  'Speak to search': '语音搜索',
+  'Microphone access is off. Allow it for this site in your browser settings to speak a search.': '麦克风权限已关闭。请在浏览器设置中允许本网站使用麦克风以进行语音搜索。',
+  'Didn’t catch that. Tap the mic and try again.': '没有听清，请点击麦克风再试一次。',
+  'Voice input isn’t available right now. Type your search instead.': '语音输入暂不可用，请改为输入搜索。',
 };
