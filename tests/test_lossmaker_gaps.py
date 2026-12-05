@@ -211,3 +211,25 @@ def test_deep_tech_flag_on_takes_its_profile_and_no_borrowed_basket(name, prof):
 def test_deep_tech_flag_off_keeps_todays_route(name):
     e = _replay(name, "off")["entry"]
     assert e.get("lossmaker") is None and not any("LOSSMAKER_VALUATION" in f for f in _flags(e))
+
+
+# ── Item 4 (gap 8): no revenue multiple on a gross margin at or below zero (LOSSMAKER_VALUATION) ───────────────
+
+def test_negative_gross_margin_refuses_every_revenue_leg():
+    rows = [{"name": "EV/Revenue", "weight": 0.10}, {"name": "EV/NTM Revenue", "weight": 0.3},
+            {"name": "EV/Gross Profit", "weight": 0.2}, {"name": "DCF", "weight": 0.4}]
+    kept, na = lm.negative_gross_margin_legs(rows, gross_profit=-0.23e9, revenue=0.66e9)
+    assert [m["name"] for m in kept] == ["DCF"]
+    assert {r["method"] for r in na} == {"EV/Revenue", "EV/NTM Revenue", "EV/Gross Profit"}
+    assert all("PROPOSED (not built)" in r["kept_reason"] for r in na)
+    assert lm.negative_gross_margin_legs(rows, gross_profit=0.01e9, revenue=0.66e9) == (rows, [])
+
+
+def test_wolf_flag_on_publishes_no_revenue_multiple_and_flag_off_is_unchanged():
+    on = _replay("WOLF", "on")["entry"]
+    assert "EV/Revenue" not in ((on.get("base") or {}).get("method_values") or {})
+    assert "EV/Revenue" in [r.get("method") for r in on.get("methods_not_applicable") or []]
+    off = _replay("WOLF", "off")["entry"]
+    assert ((off.get("rating_state") or {}).get("indicative_iv") or {}).get("base") == pytest.approx(104.60)
+    assert not off.get("methods_not_applicable")
+

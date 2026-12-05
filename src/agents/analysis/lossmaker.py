@@ -650,6 +650,38 @@ def foreign_basket_legs(methods: Iterable[dict], comp_basis: Optional[dict], *, 
     return keep, refused
 
 
+#: Gap 8 (2026-12-05, WOLF): the legs that price revenue (or gross profit) and so price negative unit economics.
+REVENUE_PRICED_LEGS = frozenset(REVENUE_LEGS) | {"EV/Revenue", "EV/Rev", "P/S", GROSS_PROFIT_LEG}
+#: PROPOSED, not built: a gross-margin inflection path (unit-economics bridge) that would value a negative-gross-margin
+#: business on the gross margin it reaches and when, instead of leaving it to the legs that survive.
+UNIT_ECONOMICS_BRIDGE_STATUS = "PROPOSED (not built)"
+
+
+def negative_gross_margin_legs(methods: Iterable[dict], *, gross_profit: Optional[float],
+                               revenue: Optional[float]) -> tuple[list[dict], list[dict]]:
+    """(rows kept, not-applicable records) when TTM gross profit is <= 0 (gap 8: WOLF -21.9%): every revenue or
+    gross-profit multiple prices each sale at a value while each sale loses money before operating costs, so none
+    applies. The rows are dropped and their weight renormalises over the survivors (the LCID rule, extended from the
+    moved weight to the profile's own revenue legs)."""
+    gp, rv = _num(gross_profit), _num(revenue)
+    rows = [dict(m) for m in (methods or []) if isinstance(m, dict)]
+    if gp is None or gp > 0 or not rv or rv <= 0:
+        return rows, []
+    gm = gp / rv
+    keep, na = [], []
+    for m in rows:
+        if m.get("name") in REVENUE_PRICED_LEGS:
+            na.append({"method": m.get("name"), "weight": round(float(m.get("weight") or 0.0), 6),
+                       "denominator": "gross profit (TTM)", "denominator_value": gp, "per_share": False,
+                       "reason": "not_applicable", "moved_to": None,
+                       "kept_reason": (f"gross margin {gm:.1%} is at or below zero: a revenue multiple would price sales "
+                                       f"that lose money before operating costs (unit-economics bridge "
+                                       f"{UNIT_ECONOMICS_BRIDGE_STATUS})")})
+        else:
+            keep.append(m)
+    return keep, na
+
+
 # ── 4. Runway and dilution ───────────────────────────────────────────────────
 
 def runway(*, cash: Optional[float], free_cash_flow: Optional[float], shares: Optional[float],

@@ -19029,6 +19029,13 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _pe_norm_methods, _lossmaker["not_applicable"] = _lmk.not_applicable_legs(
                         _pe_norm_methods, _lm_den, kind=_lm_state["kind"], revenue_block=_lm_rev_block,
                         gross_profit=bool(_lm_gp and _lm_gp_pos))
+                    # Gap 8 (2026-12-05, WOLF): gross profit <= 0 -> no revenue or gross-profit multiple prices it.
+                    _pe_norm_methods, _lm_nge = _lmk.negative_gross_margin_legs(
+                        _pe_norm_methods, gross_profit=most_recent.get("gross_profit"),
+                        revenue=most_recent.get("revenue"))
+                    if _lm_nge:
+                        _lossmaker["not_applicable"] = list(_lossmaker["not_applicable"]) + _lm_nge
+                        _lossmaker["unit_economics_bridge"] = _lmk.UNIT_ECONOMICS_BRIDGE_STATUS
                     if _lm_own_only:
                         _pe_norm_methods, _lm_nob = _lmk.foreign_basket_legs(
                             _pe_norm_methods, _lm_cb, basket=_LPB_lm.get(profile_name) or f"the {profile_name} profile",
