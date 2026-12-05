@@ -3844,12 +3844,8 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
             # Line 1 (top): disclaimer + page number
             self.drawString(margin, fy + 8, _footer_txt)
             self.drawRightString(_W - margin, fy + 8, f"Page {pn} of {total}")
-            # Line 2 (bottom): data source attribution
-            self.setFont("Helvetica", 5.5)
-            self.drawString(
-                margin, fy,
-                "Sources: Financial Modeling Prep · live web search · Internal Sector KPI Framework",
-            )
+            # The per-page "Sources: ..." attribution line was removed (owner, 2026-12-05); sources are listed on the
+            # References page.
 
             self.restoreState()
 
