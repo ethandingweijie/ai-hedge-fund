@@ -56,6 +56,7 @@ export const ZH: Record<string, string> = {
   // ── Landing ───────────────────────────────────────────────────────────
   'Analyse': '分析',
   'Search': '搜索',
+  'Add two or more names, e.g. compare NVDA AMD, or a peer set such as China AI.': '请输入两个或以上的名称，例如 compare NVDA AMD，或一个同业组合，例如 中国 人工智能。',
   'Popular': '热门',
   'Results stream in over 4-6 minutes · US · CN · HK · SG · JP · KR': '结果将在 4–6 分钟内陆续生成 · 覆盖美股 · A股 · 港股 · 新加坡 · 日本 · 韩国',
   'Search ticker or company': '搜索股票代码或公司',

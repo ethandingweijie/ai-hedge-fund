@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { cancelAnalysisRun, getPopularTickers, getRunResult, getStockData, searchCompanies, type CompanySearchResult, type PopularTicker } from '@/lib/api';
 import { useCoverage, readyCovered } from '@/lib/coverage';
 import { getCompareUniverse, type CompareName } from '@/lib/compareApi';
-import { looksLikeCompare, lastToken } from '@/lib/compareQuery';
+import { looksLikeCompare, lastToken, bareCompare } from '@/lib/compareQuery';
 import { API_BASE_URL } from '@/config';
 import { extractLatestFinancials, isBiopharmaSector, isTechSector, classifyTechSubtype } from '@/lib/utils';
 import { cnCanonical } from '@/lib/markets/china';
@@ -587,6 +587,7 @@ export function ReportPage() {
     // Several names, "X vs Y" or a peer set: compare the stored reports (never starts a run, never uses credits).
     if (looksLikeCompare(raw, compareKnown.current)) {
       setShowSugg(false);
+      if (bareCompare(raw)) return;       // "compare" alone: wait for the names (the cue under the box says so)
       navigate(`/compare?q=${encodeURIComponent(raw)}`);
       return;
     }
@@ -1011,13 +1012,13 @@ export function ReportPage() {
     // Compare-mode autocomplete: the name being typed after the last separator, from names with a stored report.
     const { head: cmpHead, token: cmpToken } = lastToken(ticker);
     const cmpTok = cmpToken.trim().toUpperCase();
-    const compareSugg = isCompare && cmpTok.length >= 1
+    const compareSugg = isCompare && !bareCompare(ticker) && cmpTok.length >= 1
       ? compareNames.filter(n => n.ticker !== cmpTok
           && (n.ticker.startsWith(cmpTok) || (n.name ?? '').toUpperCase().startsWith(cmpTok))).slice(0, 6)
       : [];
     // One token of letters/digits (AAPL, 9988, D05.SI, brk-b): displayed in capitals. Anything with a space reads as
     // written, so a company name or a question keeps its own case.
-    const tickerLike = /^[A-Za-z0-9.\-]{1,12}$/.test(ticker.trim());
+    const tickerLike = /^[A-Za-z0-9.\-]{1,12}$/.test(ticker.trim()) && !bareCompare(ticker);  // "compare" is a verb
 
     return (
       // Sized to the FULL visible viewport so the hero video reaches behind
@@ -1269,7 +1270,9 @@ export function ReportPage() {
           {/* Compare mode cue: says what Enter will do, and that it costs nothing. */}
           {isCompare && compareSugg.length === 0 && (
             <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
-              {tr('Compares our latest stored reports side by side. No new analysis, no credits.')}
+              {bareCompare(ticker)
+                ? tr('Add two or more names, e.g. compare NVDA AMD, or a peer set such as China AI.')
+                : tr('Compares our latest stored reports side by side. No new analysis, no credits.')}
             </p>
           )}
 

@@ -100,6 +100,8 @@ company operating mainly from Shenzhen, covered as US-China) is on the list; rem
 through to a run. The box now routes in this order, and free text never starts a paid run by itself:
 
 1. **Compare** -- a comparison or a peer set (`looksLikeCompare`). The button reads "Compare".
+   "compare" (or 对比 / 比较) is always the verb, never a ticker: typed alone it switches the box to Compare, shows
+   "Add two or more names..." and waits; Enter does nothing until names follow.
 2. **Ask** -- ends in "?" or has 4+ words: answered as a market question. The button reads "Ask".
 3. **Covered report** -- a covered name with a ready report opens it.
 4. **Analyse** -- only a single symbol (`SYMBOL_ONLY`: AAPL, 9988, D05.SI, brk-b) starts a run. The button reads

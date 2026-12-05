@@ -70,10 +70,17 @@ export function looksLikePeerSet(text: string): boolean {
   return sector && left.length === 0;
 }
 
+/** "compare" / "对比" typed with no names after it yet. */
+export function bareCompare(text: string): boolean {
+  const t = text.trim();
+  return PREFIX.test(t) && t.replace(PREFIX, '').replace(/^[\s:：]+/, '').trim().length === 0;
+}
+
 export function looksLikeCompare(text: string, known?: Set<string>): boolean {
   const t = text.trim();
   if (!t || t.length > 200) return false;
-  if (PREFIX.test(t)) return t.replace(PREFIX, '').trim().length > 0;
+  // "compare" is always the verb, never a ticker (owner, 2026-12-05) -- even on its own, before any names are typed.
+  if (PREFIX.test(t)) return true;
   if (t.endsWith('?')) return false;                       // a question goes to the market-question card
   if (PEERS.test(t)) return true;
   if (VS.test(t)) return t.split(VS).filter((p) => p.trim()).length >= 2;
