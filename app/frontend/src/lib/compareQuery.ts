@@ -12,7 +12,7 @@
  *   - joins two or more names with vs / versus ("NVDA vs AMD", "Apple versus Microsoft");
  *   - lists two or more tickers ("MOH UNH CVS", "NVDA, AMD & AVGO") -- capitals as typed, or tickers we hold a report on;
  *   - is a peer set made only of market and sector words, with at least one sector ("China internet",
- *     "Singapore banks", "US semis", "香港 银行").
+ *     "Singapore banks", "US semis", "China AI players", "香港 银行").
  */
 
 const MARKET_WORDS = [
@@ -27,8 +27,9 @@ const SECTOR_WORDS = [
   'managed care', 'reit', 'reits', 'real estate', 'property', 'properties', 'telco', 'telcos', 'telecom', 'telecoms',
   'energy', 'oil', 'utilities', 'power', 'auto', 'autos', 'automakers', 'carmakers', 'evs', 'consumer', 'retail',
   'retailers', 'crypto', 'bitcoin', 'industrials', 'financials', 'tech', 'technology',
+  'ai', 'a.i.', 'artificial intelligence', 'genai', 'gen ai',
   '银行', '保险', '互联网', '半导体', '芯片', '软件', '医药', '医疗', '房地产', '电信', '能源', '汽车', '消费', '加密',
-  '工业', '金融', '科技',
+  '工业', '金融', '科技', '人工智能', '大模型',
 ];
 // "of" / "the" are not filler: "Bank of America" is a company, not a peer set.
 const FILLER = new Set(['in', 'all', 'stocks', 'names', 'companies', 'shares', 'sector', 'listed', 'big',

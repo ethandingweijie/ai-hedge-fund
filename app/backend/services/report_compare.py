@@ -155,7 +155,20 @@ SECTOR_WORDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "financials": (("financials", "financial", "金融"),
                    ("financ", "bank", "insur", "exchange", "asset manag", "payment")),
     "tech": (("tech", "technology", "科技"), ("tech", "software", "semi", "internet", "saas", "platform")),
+    # AI (owner, 2026-12-05: "China AI players" must read as a peer set). Matched on the industry words that are
+    # specifically AI or its compute (AI / vision, AI infrastructure, neoclouds, hyperscalers, cloud, chips), plus the
+    # named platforms in AI_THEME_LISTINGS -- a "China internet platform" profile alone does not make a name an AI
+    # player (PDD, JD and Meituan share it with Alibaba, Tencent and Baidu).
+    "ai": (("ai", "a.i.", "artificial intelligence", "genai", "gen ai", "人工智能", "大模型"),
+           ("ai /", "ai infra", "artificial intelligence", "neocloud", "hyperscaler", "cloud computing",
+            "semiconductor", "fabless", "foundry")),
 }
+
+#: Named AI players beyond the industry match (owner-editable, like CHINA_EXPOSURE_LISTINGS): platforms whose profile
+#: is a general internet platform but which build and sell frontier models and AI cloud. Canonical tickers.
+AI_THEME_LISTINGS: frozenset[str] = frozenset({
+    "09988.HK", "BABA", "00700.HK", "TCEHY", "09888.HK", "BIDU",
+})
 
 _COMPARE_PREFIX = re.compile(r"^\s*(?:(?:compare|comparing|comp)\b|对比|比较)\s*[:：]?\s*", re.I)
 _PEERS_OF = re.compile(r"^\s*(?:peers?|comps?|competitors?|rivals?)\s+(?:of|for|to)\s+(\S+)\s*$", re.I)
@@ -323,9 +336,11 @@ CHINA_EXPOSURE_LISTINGS: frozenset[str] = frozenset({
     "PDD", "09961.HK", "TCOM", "01024.HK", "09626.HK", "BILI", "01698.HK", "TME", "02423.HK", "BEKE", "09898.HK",
     "WB", "00020.HK", "09698.HK", "GDS", "VNET", "IQ", "ATHM", "YMM", "TAL", "EDU", "09901.HK", "01797.HK",
     "FUTU", "02057.HK", "ZTO", "06618.HK", "00268.HK", "00772.HK",
+    "03896.HK", "KC",                     # Kingsoft Cloud (added 2026-12-05 with the AI theme)
     # Hardware, autos, mobility
     "01810.HK", "01211.HK", "BYDDY", "09866.HK", "NIO", "09868.HK", "XPEV", "02015.HK", "LI", "02026.HK", "PONY",
     "00175.HK", "02238.HK", "02333.HK", "00992.HK", "00981.HK", "01347.HK", "02382.HK", "00285.HK", "09863.HK",
+    "09660.HK",                           # Horizon Robotics (added 2026-12-05 with the AI theme)
     # Consumer
     "LKNCY", "02319.HK", "00291.HK", "06862.HK", "09633.HK", "02331.HK", "02020.HK", "YUMC", "09987.HK", "00168.HK",
     "06186.HK", "09992.HK", "00322.HK", "00151.HK", "02097.HK", "06690.HK",
@@ -371,6 +386,8 @@ def classify(ticker: str, web_sector: Optional[str] = None, web_profile: Optiona
     mkt = listing_market(ticker)
     text = f"{sector} | {profile} | {industry}".lower()
     region_cn = china_exposed(ticker)          # the explicit list, never "every HK listing" (owner, 2026-12-04)
+    if ticker.upper() in AI_THEME_LISTINGS:
+        text += " | artificial intelligence"
     return {"market": mkt, "region_cn": region_cn, "text": text, "sector": sector or None,
             "profile": profile or None, "industry": industry or None}
 

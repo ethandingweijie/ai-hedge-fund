@@ -94,6 +94,26 @@ Budweiser APAC, Canadian Solar, UP Fintech). They still match "HK" / "Hong Kong"
 and US-China name is on the list, so a new covered China name fails the suite until it is added. Futu (a Hong Kong
 company operating mainly from Shenzhen, covered as US-China) is on the list; remove it if you disagree.
 
+## Landing box routing (owner, 2026-12-05)
+
+"China ai players" started an analysis of the words as a ticker: anything that was not a comparison or a question fell
+through to a run. The box now routes in this order, and free text never starts a paid run by itself:
+
+1. **Compare** -- a comparison or a peer set (`looksLikeCompare`). The button reads "Compare".
+2. **Ask** -- ends in "?" or has 4+ words: answered as a market question. The button reads "Ask".
+3. **Covered report** -- a covered name with a ready report opens it.
+4. **Analyse** -- only a single symbol (`SYMBOL_ONLY`: AAPL, 9988, D05.SI, brk-b) starts a run. The button reads
+   "Analyse" only then.
+5. **Search** -- anything else with a space ("bank of america") is looked up; the company list opens and the user
+   picks one (the pick fills in the symbol, so the next Enter analyses it). If nothing matches, it is answered as a
+   market question. The button reads "Search".
+
+**AI theme.** "ai" / "artificial intelligence" / "genai" / "人工智能" / "大模型" is a sector word. It matches the
+AI-specific industries (AI / vision, AI infrastructure, neoclouds, hyperscalers, cloud computing, semiconductors)
+plus `AI_THEME_LISTINGS` (Alibaba, Tencent, Baidu, all lines), which the owner edits like the China list: a "China
+internet platform" profile alone (PDD, JD, Meituan) is not an AI player. Kingsoft Cloud (03896.HK, KC) and Horizon
+Robotics (09660.HK) joined the China list with it.
+
 ## Who may compare (owner, 2026-12-04)
 
 * `GET /reports/compare` and `GET /reports/compare/universe` are public reads (`auth_gate.PUBLIC_READ_PATTERNS`,

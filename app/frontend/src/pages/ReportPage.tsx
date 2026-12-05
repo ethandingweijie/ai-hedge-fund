@@ -229,6 +229,9 @@ export function suggestionMarket(s: CompanySearchResult): 'US' | 'HK' | 'SG' | '
 
 // A landing entry is a market question (POST /analysis/ask) rather than a ticker/company search when it ends in
 // '?' or has 4+ words. Mirrors market_ask.looks_like_question on the server.
+// One symbol, no spaces (AAPL, 9988, D05.SI, brk-b): the only entry that may start an analysis from the box.
+export const SYMBOL_ONLY = /^[A-Za-z0-9.\-]{1,12}$/;
+
 export function looksLikeQuestion(text: string): boolean {
   const t = text.trim();
   return t.endsWith('?') || t.split(/\s+/).filter(Boolean).length >= 4;
@@ -600,7 +603,31 @@ export function ReportPage() {
       navigate(`/report/${ready.run_id}`);
       return;
     }
-    startRun(raw);
+    // Only a symbol starts a run (owner, 2026-12-05: "China ai players" started an analysis of the words as a
+    // ticker). Anything with a space is a company name or a phrase: look it up and let the user pick the company;
+    // if nothing matches, answer it as a market question. Free text never starts a paid run by itself.
+    if (SYMBOL_ONLY.test(raw)) {
+      startRun(raw);
+      return;
+    }
+    const reqId = ++searchReqIdRef.current;
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    setSuggLoading(true);
+    const askInstead = () => { setShowSugg(false); setAsk(a => ({ q: raw, nonce: (a?.nonce ?? 0) + 1 })); };
+    searchCompanies(raw)
+      .then(data => {
+        if (reqId !== searchReqIdRef.current) return;
+        setSuggLoading(false);
+        const ranked = rankSuggestions(data, raw.toUpperCase());
+        if (ranked.some(s => !suggestionDisabled(s))) {
+          setSuggestions(ranked);
+          setSuggActive(-1);
+          setShowSugg(true);              // pick a row to analyse it; nothing runs until a company is chosen
+        } else {
+          askInstead();
+        }
+      })
+      .catch(() => { if (reqId === searchReqIdRef.current) { setSuggLoading(false); askInstead(); } });
   };
 
   const handleReset = useCallback(() => {
@@ -1236,7 +1263,7 @@ export function ReportPage() {
               disabled={!canSubmit}
               className="h-11 px-4 rounded-full bg-primary active:bg-primary/80 text-primary-foreground text-[13px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center shadow-sm transition-colors"
             >
-              {isCompare ? tr('Compare') : isQuestion ? tr('Ask') : tr('Analyse')}
+              {isCompare ? tr('Compare') : isQuestion ? tr('Ask') : (tickerLike || !ticker.trim()) ? tr('Analyse') : tr('Search')}
             </button>
           </form>
           {/* Compare mode cue: says what Enter will do, and that it costs nothing. */}

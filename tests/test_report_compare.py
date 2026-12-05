@@ -506,3 +506,20 @@ def test_old_buy_and_new_overweight_are_the_same_rating():
     rows = [_row("A", rating="Overweight", prior="Buy"), _row("B", rating="Buy")]
     kinds = {i["kind"]: i for i in insights(rows, now=NOW)}
     assert "rating_changed" not in kinds and kinds["rating_same"]["values"]["rating"] == "Buy"
+
+
+def test_china_ai_players_is_a_peer_set_of_ai_names_only():
+    """Owner, 2026-12-05: "China ai players" started an analysis. It is a peer set: China x AI, where AI means the
+    AI / compute industries plus the named platforms, never every China internet platform."""
+    from app.backend.services.report_compare import classify, matches_peer, parse_query
+    q = parse_query("China ai players", {})
+    assert q["kind"] == "peers" and q["peer"]["markets"] == ["CN"] and q["peer"]["sectors"] == ["ai"]
+    hit = lambda t: matches_peer(classify(t), ["CN"], ["ai"])  # noqa: E731
+    for t in ("09988.HK", "00700.HK", "09888.HK", "00020.HK", "09660.HK", "03896.HK", "00981.HK"):
+        assert hit(t), t
+    for t in ("03690.HK", "PDD", "JD", "01810.HK", "00005.HK", "NVDA"):
+        assert not hit(t), t
+    assert parse_query("US AI", {})["peer"] == {"markets": ["US"], "sectors": ["ai"], "of": None}
+    assert matches_peer(classify("NVDA"), ["US"], ["ai"]) and matches_peer(classify("CRWV"), ["US"], ["ai"])
+    # "ai" is a whole word: retail and airlines are not AI.
+    assert parse_query("US retail", {})["peer"]["sectors"] == ["consumer"]
