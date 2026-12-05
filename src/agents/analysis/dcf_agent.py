@@ -9221,6 +9221,111 @@ _EV_MULTIPLE_METHODS: frozenset[str] = frozenset({
 _EV_EBIT_METHODS: frozenset[str] = frozenset({"EV/EBIT", "EV/EBIT (Pre-bonus)"})
 
 
+# ── Scenario multiple legs (CFA round 2, D3; owner, 2026-12-05) ─────────────────────────────────────────────
+# A relative-value leg's bear / bull used to be the base value x 0.75 / 1.25: the metric held flat, the multiple
+# flexed by a fixed band (02318 P/BV 63 / 84 / 105; 8031 P/E +/-25% on TTM EPS). Now bear / bull = the SCENARIO's own
+# metric x the median peer multiple: the leg's metric is moved by the scenario forecast's FY+1 metric relative to the
+# base forecast's (the research's bear / base / bull estimates the DCF years 1-2 run on; else the street's low /
+# average / high), and the peer multiple stays at the median. Legs with no scenario metric -- book, NAV, dividend,
+# normalised (mid-cycle) earnings, SOTP -- keep the band, and the trace says it is a disclosed fallback.
+# SCENARIO_METRIC_LEGS=off restores the band everywhere (rollback lever).
+_SCENARIO_BAND = {"bear": 0.75, "base": 1.00, "bull": 1.25}
+_METRIC_FAMILY_BY_METHOD: dict[str, str] = {
+    **{m: "eps" for m in ("P/E", "P/E (ops)", "P/E (Premium)", "P/E (Ops)", "Forward P/E", "Fwd P/E", "NTM P/E",
+                          "PEG")},
+    **{m: "ebitda" for m in ("EV/EBITDA", "EV/EBITDAR", "Forward EV/EBITDA", "Fwd EV/EBITDA", "NTM EV/EBITDA")},
+    **{m: "ebit" for m in ("EV/EBIT", "EV/EBIT (Pre-bonus)", "Forward EV/EBIT", "Fwd EV/EBIT", "NTM EV/EBIT", "EPV")},
+    **{m: "revenue" for m in ("EV/Revenue", "EV/Gross Profit", "EV/GP", "EV/NTM Revenue", "EV/NTM Rev", "EV/Fwd Rev",
+                              "Forward P/S", "Fwd P/S", "NTM P/S", "EV/Volume", "EV/TPV")},
+}
+#: Bank legs whose scenarios move their drivers (plan IN2), not their value.
+_SCENARIO_DRIVER_LEGS = frozenset({"GGM (P/B)", "GGM", "Gordon Growth", "Residual Income", "P/B (ROE vs CoE)"})
+#: A scenario/base metric ratio outside this range is treated as an extraction error, not a scenario.
+_SCENARIO_METRIC_RATIO_BOUNDS = (0.2, 3.0)
+
+
+def _scenario_metric_ratios(est: Optional[dict], forward_consensus: Optional[dict]) -> dict:
+    """{family: {"bear": r, "bull": r, "source": str}} -- the scenario FY+1 metric over the base's, per family.
+
+    Source order: the research's bear / base / bull estimates (revenue growth, EBITDA margin, EPS: the forecast the
+    DCF scenarios run on), else the street's low / average / high (FMP analyst estimates). A family is left out when
+    its ratios are missing, non-positive, outside the bounds, or not ordered bear <= 1 <= bull.
+
+    >>> r = _scenario_metric_ratios({"estimates": {"bear": {"revenue_growth_fy1": 0.0, "ebitda_margin_fy1": 0.3,
+    ...   "eps_fy1": 8.0}, "base": {"revenue_growth_fy1": 0.1, "ebitda_margin_fy1": 0.35, "eps_fy1": 10.0},
+    ...   "bull": {"revenue_growth_fy1": 0.2, "ebitda_margin_fy1": 0.4, "eps_fy1": 12.0}}}, None)
+    >>> r["eps"]["bear"], r["eps"]["bull"], round(r["revenue"]["bear"], 6), round(r["ebitda"]["bull"], 6)
+    (0.8, 1.2, 0.909091, 1.246753)
+    """
+    out: dict = {}
+    lo_b, hi_b = _SCENARIO_METRIC_RATIO_BOUNDS
+
+    def _ok(rb, rl):
+        return (all(isinstance(x, (int, float)) and math.isfinite(x) and lo_b <= x <= hi_b for x in (rb, rl))
+                and rb <= 1.0 <= rl)
+
+    est_rows = ((est or {}).get("estimates") or {}) if isinstance(est, dict) else {}
+    if all(isinstance(est_rows.get(s), dict) for s in ("bear", "base", "bull")):
+        src = ("street consensus low / average / high (scope-gate fallback)" if (est or {}).get("_street_fallback")
+               else "research scenario estimates (FY+1)")
+
+        def _rev(s):
+            g = est_rows[s].get("revenue_growth_fy1")
+            return (1.0 + float(g)) if isinstance(g, (int, float)) and g > -1 else None
+
+        def _ebitda(s):
+            r, m = _rev(s), est_rows[s].get("ebitda_margin_fy1")
+            return r * float(m) if (r and isinstance(m, (int, float)) and m > 0) else None
+
+        def _eps(s):
+            v = est_rows[s].get("eps_fy1")
+            return float(v) if isinstance(v, (int, float)) and v > 0 else None
+
+        for fam, fn in (("revenue", _rev), ("ebitda", _ebitda), ("eps", _eps)):
+            b = fn("base")
+            if not b:
+                continue
+            vb, vl = fn("bear"), fn("bull")
+            if vb and vl and _ok(vb / b, vl / b):
+                out[fam] = {"bear": vb / b, "bull": vl / b, "source": src}
+    fc = forward_consensus or {}
+    for fam in ("eps", "ebitda", "ebit", "revenue"):
+        if fam in out:
+            continue
+        row = fc.get(fam) or {}
+        b, vb, vl = row.get("base"), row.get("bear"), row.get("bull")
+        if all(isinstance(x, (int, float)) and x > 0 for x in (b, vb, vl)) and _ok(vb / b, vl / b):
+            out[fam] = {"bear": float(vb) / float(b), "bull": float(vl) / float(b),
+                        "source": "street consensus low / average / high (FMP analyst estimates)"}
+    return out
+
+
+def _scenario_metric_factor(method_name: str, scenario: str, most_recent: dict) -> tuple[float, dict]:
+    """(factor, record): the factor a relative-value leg's base value is moved by in this scenario.
+
+    factor = scenario metric / base metric for the leg's metric family, so value = scenario metric x median multiple;
+    the band (0.75 / 1.25) only when no scenario metric exists, recorded as a disclosed fallback.
+    """
+    band = _SCENARIO_BAND.get(scenario, 1.0)
+    if scenario == "base":
+        return 1.0, {"basis": "base"}
+    if method_name in _SCENARIO_DRIVER_LEGS:
+        # the factor's SIGN picks the scenario; the leg moves its drivers (ROE), not a band (plan IN2 / D5)
+        return band, {"basis": "scenario drivers", "reason": "return on book moves with the scenario; cost of equity held"}
+    fam = _METRIC_FAMILY_BY_METHOD.get(method_name)
+    if not _switch_on("SCENARIO_METRIC_LEGS"):
+        return band, {"basis": "band", "band": band, "reason": "SCENARIO_METRIC_LEGS is off"}
+    ratios = (most_recent or {}).get("_scenario_metric_ratios") or {}
+    row = ratios.get(fam) if fam else None
+    if isinstance(row, dict) and isinstance(row.get(scenario), (int, float)):
+        return float(row[scenario]), {"basis": "scenario metric", "family": fam, "ratio": float(row[scenario]),
+                                      "source": row.get("source")}
+    reason = (f"no {scenario} {fam} forecast on this run" if fam else
+              f"the {method_name} metric (book, NAV, dividend, normalised or segment) has no scenario forecast")
+    return band, {"basis": "band fallback", "band": band, "family": fam,
+                  "reason": reason + f": {band:.2f}x of the base value, disclosed"}
+
+
 def _compute_method_value(
     method_name: str,
     most_recent: dict,
@@ -9372,9 +9477,11 @@ def _compute_method_value(
     # having to remember. That is the wiring to restore when the charge is turned
     # on, and the reason it is written down rather than reinvented.
 
-    # Scenario multipliers for relative value methods
-    scenario_mult = {"bear": 0.75, "base": 1.00, "bull": 1.25}
-    sm = scenario_mult.get(scenario, 1.0)
+    # Scenario factor for relative value methods. CFA round 2, D3 (2026-12-05): the scenario's own metric relative to
+    # the base's (value = scenario metric x median multiple); the 0.75 / 1.25 band only as a disclosed fallback.
+    sm, _sm_rec = _scenario_metric_factor(method_name, scenario, most_recent)
+    if scenario != "base" and method_name not in _DCF_FAMILY_NAMES:     # a DCF leg projects its own scenario
+        _leg_trace(scenario_metric=_sm_rec)
 
     # Plan E23 (owner, 2026-10-06; LLY / IHH / BLK / BSL reviews): a trailing EV/EBITDA leg is priced on the
     # NTM basis -- consensus EBITDA (3+ analysts) against the peers' forward EV/EBITDA -- whenever both exist,
@@ -16549,6 +16656,11 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                           ticker_forward_flags)
         except Exception as _sg_exc:                       # noqa: BLE001
             ticker_forward_flags.append(f"Guidance scope gate did not run ({type(_sg_exc).__name__}: {str(_sg_exc)[:120]})")
+        # CFA round 2, D3 (2026-12-05): each scenario's own FY+1 metric relative to the base's, for the relative legs.
+        try:
+            most_recent["_scenario_metric_ratios"] = _scenario_metric_ratios(_guid_est, forward_consensus)
+        except Exception:                                  # noqa: BLE001
+            most_recent["_scenario_metric_ratios"] = {}
         # ── Guided-margin sanity (owner, 2026-10-04, Visa review) ─────────────────────────────────
         # A guided EBITDA margin that sits more than _GUIDED_MARGIN_TOLERANCE from BOTH the company's own
         # latest margin and consensus is an extraction error, not guidance (Visa: "~50% EBITDA margin" --
