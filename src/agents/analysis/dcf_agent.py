@@ -18785,7 +18785,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                 "median": (_lm_gpc or {}).get("value"),
                                 "members": [{"symbol": m_.get("symbol"), "value": m_.get("value")}
                                             for m_ in ((_lm_gpc or {}).get("members_used") or []) if isinstance(m_, dict)],
-                                "leave_one_out": _lm_gps, "max_ratio": _lmk.EVGP_LOO_MAX, "status": "PROPOSED"}
+                                "leave_one_out": _lm_gps, "max_ratio": _lmk.EVGP_LOO_MAX, "status": "ACCEPTED"}
                             _lm_rev_block = _lmk.evgp_stability_problem(_lm_gpc)
                         if _lm_rev_block:
                             _lm_rev_block = (f"no qualifying EV/Gross profit basket for this low-gross-margin business "

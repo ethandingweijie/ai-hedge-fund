@@ -111,8 +111,8 @@ It is published as `methods_not_applicable`, with its denominator and value. The
 | `MIN_TARGET_PEERS`, `MIN_BASKET_MEMBERS` | 5 | **ACCEPTED 2026-12-05** |
 | `STALE_BASE_GAP` | 50% | **ACCEPTED 2026-12-05**; never for a biopharma or a fiscal year under `PRE_REVENUE_FLOOR` (10m, the engine's own) |
 | `LOW_GROSS_MARGIN` | 25% | **ACCEPTED 2026-12-05** (US auto median 14.8%, HKSE 13.7%) |
-| `EVGP_LOO_MAX` | 1.75 | PROPOSED: screened baskets 1.29 (US) and 1.60 (HK); the unscreened XPeng basket 2.44 fails (section 3C) |
-| `turnaround_margins` BA | 7.8% EBIT | PROPOSED: Boeing's own 2009-2018 median (section 6) |
+| `EVGP_LOO_MAX` | 1.75 | ACCEPTED 2026-12-05: screened baskets 1.29 (US) and 1.60 (HK); the unscreened XPeng basket 2.44 fails (section 3C) |
+| `turnaround_margins` BA | 7.8% EBIT | ACCEPTED 2026-12-05: Boeing's own 2009-2018 median (section 6) |
 | member margin band | (0, 60%) | unchanged |
 
 ## 3. Before / after
@@ -240,7 +240,7 @@ The golden set holds no loss-maker, so Part A is the only evidence of the path's
 **EV/Gross profit derivation (Q7) and its guard (owner, 2026-12-05).** The multiple is the median of the subject's own-market industry basket. Each value is restated onto the subject's EV basis and the subject is excluded.
 
 - **Guard part 1, at refresh:** only members with a positive TTM operating margin (`operatingProfitMarginTTM` > 0, read from the `ratios-ttm` call the refresh already makes) carry an EV/Gross profit.
-- **Guard part 2, at valuation (`EVGP_LOO_MAX` = 1.75, PROPOSED):** leave each member out in turn; the highest leave-one-out median may not exceed the lowest by more than 1.75×.
+- **Guard part 2, at valuation (`EVGP_LOO_MAX` = 1.75, ACCEPTED 2026-12-05):** leave each member out in turn; the highest leave-one-out median may not exceed the lowest by more than 1.75×.
 - **Why part 1.** Before the guard, the HK median was **1.73× for XPeng and 3.85× for NIO from the same basket**. Each was the other's member: NIO at 0.27× and XPeng at 4.15× were loss-makers' own multiples.
 
 | subject | basket | members after the guard: EV/Gross profit | median | leave-one-out range (ratio) |
@@ -329,11 +329,11 @@ Answered on 2026-12-05 (owner "go"): questions 3, 5, 6 (revolver half) and 7 bel
 
   With them, a **guard on the EV/Gross profit median**:
   - members must be profitable at the operating line (screened at refresh)
-  - the leave-one-out median ratio must stay ≤ `EVGP_LOO_MAX` = 1.75 (PROPOSED; derivation in section 3C)
+  - the leave-one-out median ratio must stay ≤ `EVGP_LOO_MAX` = 1.75 (ACCEPTED 2026-12-05; derivation in section 3C)
 - **D2. Runway burn** = operating cash flow less maintenance capex: the accepted maintenance capex, else D&A capped at total capex. Undrawn committed facilities count. (CRWV)
 - **D3. `profitable_history`:** a not-applicable weight goes to the normalised legs when normalised earnings are positive, otherwise it is renormalised. It never goes to a revenue multiple. (INTC, CRWD)
 - **D4. Owner target-margin record:** keeps its base ramp, and bear / bull vary it 1.5× / 0.75×. (RKLB: 8 / 5 / 4)
-- **D5. New `turnaround` kind** on an owner-set through-cycle margin (`turnaround_margins`). BA's 7.8% is PROPOSED from its own 2009-2018 history (section 6).
+- **D5. New `turnaround` kind** on an owner-set through-cycle margin (`turnaround_margins`). BA's 7.8% is ACCEPTED (owner, 2026-12-05), from its own 2009-2018 history (section 6).
 - **Bugs (no decision needed):**
   - A withdrawn path restores the flag-off DCF state (IONQ).
   - No TTM roll for biopharma or below the pre-revenue floor (CRSP).
@@ -401,7 +401,7 @@ IV is bear / base / bull, flag off → on. "12m" is the base 12-month target. Sp
 | | IONQ (**Mature Platform**) | `pre_profit_growth` | none; path withdrawn, re-valued without it | indicative 2.54 → 1.32 | — | Unrated (0%) | **17.4 months**: raise 379m at 27.89, 3.0% dilution | — (SBC 240%) | 22% | **Fixed 2026-12-05:** the withdrawn path restores the flag-off DCF state (before: "the only figure ... is not positive (−7.52)", indicative −7.52). 1.32 vs 2.54 is the TTM base and the dilution. Mature Platform basket (META, SPOT, UBER, EBAY, BKNG) |
 | Cyclical trough | WOLF (IDM / Foundry) | `other` | EV/Rev 1.00 @104.60 (n/a FCF Yield, renormalised) | indicative 104.60 both | — | Unrated (10%) | 31.4 months: none | — | **fail: −21.9% TTM GM priced on EV/Revenue** (indicative only) | revenue multiple on negative unit economics; no gross-margin path |
 | | AA (Base Metals) | not a loss-maker | EV/EBITDA (norm) 1.00 @63.47 | 47.21 / 63.47 / 79.72 both | 55.16 (spot 37.18) | rated | — | pass | 24% | — |
-| | BA (Commercial Aerospace & Engines) | **`turnaround`** (was `structural_decline`) | EV/EBIT (norm) .55 @141.62, EV/EBITDA .45 @92.52 | indicative 53.56 / 92.52 / 133.41 → **rated** 77.94 / **119.30** / 161.54 | — → 162.57 (spot 169.49) | Unrated (25%) → rated | 280 months: none | pass | 9% | **Built 2026-12-05:** normalised EBIT at the owner-set through-cycle margin 7.8% (PROPOSED) × revenue 89.46bn = 6.98bn prices EV/EBIT (norm) on the basket's 19.70× |
+| | BA (Commercial Aerospace & Engines) | **`turnaround`** (was `structural_decline`) | EV/EBIT (norm) .55 @141.62, EV/EBITDA .45 @92.52 | indicative 53.56 / 92.52 / 133.41 → **rated** 77.94 / **119.30** / 161.54 | — → 162.57 (spot 169.49) | Unrated (25%) → rated | 280 months: none | pass | 9% | **Built 2026-12-05:** normalised EBIT at the owner-set through-cycle margin 7.8% (ACCEPTED) × revenue 89.46bn = 6.98bn prices EV/EBIT (norm) on the basket's 19.70× |
 | Distressed | INTC (IDM / Foundry) | `profitable_history` (4 profitable EBIT years) | EV/EBITDA .54 @50.07, DCF .31 @4.26, EV/Rev .15 @108.71; n/a P/E, FCF Yield (renormalised) | 45.00 / 45.00 / 51.57 → **identical** | 58.25 → 58.25 (spot 58.51) | rated | 323 months: none | pass | 43% | **Fixed 2026-12-05:** no positive normalised leg prices P/E or FCF Yield, so the weight is renormalised as today (before: 0.35 moved to EV/Revenue at 1.86× spot, +50% base) |
 | | PTON (Leisure Products) | not a loss-maker (FCF > 0) | Fwd P/E .40 @5.20, Fwd EV/EBITDA .40 @6.78, FCF Yield .20 @9.12 | 5.71 / 6.62 / 7.58 both | 6.85 (spot 5.93) | rated | — | **fail: 0.80 of weight on consensus forward legs (SBC 8.1%)** | 61% | — |
 | | WBA | **stale, delisted** (taken private 2025) | (Forward P/E .64, EV/EBITDA .36, profile *Managed Care*) | (9.43 / 29.04 / 39.79) | — | — | — | — | — | FMP still serves statements to 2025-05-31, a last quote of 11.98 and **no price history**. The engine valued it anyway (`TICKER_SECTOR_LOOKUP` routes it to Managed Care). **Excluded from the matrix as not listed**; the fixture is not committed |
@@ -420,7 +420,7 @@ IV is bear / base / bull, flag off → on. "12m" is the base 12-month target. Sp
   - Repeated equity raises and margin erosion.
   - There is no evidence in the data that the slide has turned.
 - **Decision (owner, 2026-12-05): a `turnaround` kind** on an owner-set through-cycle margin, wired through `valuation_constants.json["turnaround_margins"]` (same shape as `target_margins`; `turnaround_margin()`).
-- **The margin, PROPOSED (not picked silently): 7.8% EBIT.**
+- **The margin, ACCEPTED by the owner 2026-12-05 (derived, not picked silently): 7.8% EBIT.**
 
   | source | EBIT margin |
   |---|---|
@@ -445,9 +445,9 @@ IV is bear / base / bull, flag off → on. "12m" is the base 12-month target. Sp
 | 7 | **Deep-tech routes to the wrong profile and basket** (JOBY → Airlines, IONQ → Mature Platform, CRWV → Software − Infrastructure target) | normalised NI −246.7bn (JOBY); META/BKNG margins as IONQ's target; MSFT/PLTR as a GPU cloud's | refuse industry-map routing and peer-margin targets for names whose revenue is under 10× the pre-revenue floor or whose OE mean is below −100%; route to an owner-set target record (the RKLB model) or no path | **next** (owner: not in this round) |
 | 8 | **A revenue multiple prices negative unit economics** (WOLF) | EV/Revenue 104.60 on −21.9% gross margin (indicative only) | extend the LCID rule: TTM gross profit ≤ 0 means no revenue multiple. **Proposed build:** a gross-margin inflection path (unit-economics bridge) | open |
 | 9 | **Consensus forward legs add SBC back** (PTON 0.80, ANT 0.35, GRAB 0.35, SNOW off 0.40) | adjusted consensus EPS/EBITDA excludes SBC | restate consensus to a GAAP basis: subtract the latest year's SBC per share (after tax for EPS) before the multiple. This changes flag-off values for profitable names too | **next** (owner: not in this round) |
-| 10 | **The EV/Gross profit median was fragile** (NIO 3.85× vs XPeng 1.73×) | section 3C | members must be profitable at the operating line (refresh), and the leave-one-out ratio ≤ `EVGP_LOO_MAX` 1.75 (PROPOSED; derivation in 3C) | **built** (owner decision 1): both read 3.85× |
+| 10 | **The EV/Gross profit median was fragile** (NIO 3.85× vs XPeng 1.73×) | section 3C | members must be profitable at the operating line (refresh), and the leave-one-out ratio ≤ `EVGP_LOO_MAX` 1.75 (ACCEPTED 2026-12-05; derivation in 3C) | **built** (owner decision 1): both read 3.85× |
 | 11 | **Delisted names are still valued** (WBA) | stale statements, no EOD history, last quote 11.98 | listing guard: no EOD price in 30 days (or FMP `isActivelyTrading` false) → "not listed", no value | **next** (owner: not in this round) |
-| 12 | **BA had no turnaround treatment** | Unrated; indicative 92.52 on EV/EBITDA alone | `turnaround` kind: a structural decline with a `turnaround_margins` record is valued on normalised EBIT at that margin × revenue | **built** (owner decision 5); the margin (7.8%) is PROPOSED |
+| 12 | **BA had no turnaround treatment** | Unrated; indicative 92.52 on EV/EBITDA alone | `turnaround` kind: a structural decline with a `turnaround_margins` record is valued on normalised EBIT at that margin × revenue | **built** (owner decision 5); the margin (7.8%) ACCEPTED 2026-12-05 |
 | 13 | **CRWV's EV/EBITDA leg is 463.10 per share (9.7× spot)**, flag off and on | pre-existing | investigate the EBITDA / net-debt basis for a lease-heavy GPU cloud | new, open |
 
 No new multiple is proposed in this section. The only market-derived multiple in the build is EV/Gross profit, derived in section 3C.

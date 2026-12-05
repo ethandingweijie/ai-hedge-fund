@@ -73,7 +73,7 @@ PRE_REVENUE_FLOOR = 10_000_000
 #: (automakers, hardware); its not-applicable weight moves to EV/Gross profit instead of EV/Revenue.
 LOW_GROSS_MARGIN = 0.25
 GROSS_PROFIT_LEG = "EV/Gross Profit"
-#: PROPOSED (2026-12-05, owner-approved guard): the EV/Gross profit median must be stable to one member. Leaving out
+#: ACCEPTED by the owner 2026-12-05: the EV/Gross profit median must be stable to one member. Leaving out
 #: each member in turn, the highest leave-one-out median over the lowest may not exceed this ratio. The basket itself
 #: is already screened at refresh to members with a positive TTM operating margin (`ev_gross_profit_from_ttm`), which
 #: is what made the HK auto median 1.73x for XPeng and 3.85x for NIO from one basket (NIO 0.27x and XPeng 4.15x were

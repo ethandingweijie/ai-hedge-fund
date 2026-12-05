@@ -187,6 +187,6 @@ def test_ba_is_a_turnaround_on_the_owner_set_through_cycle_margin():
     lm_ = e.get("lossmaker") or {}
     assert lm_["state"]["kind"] == "turnaround"
     ta = lm_["turnaround"]
-    assert ta["ebit_margin"] == pytest.approx(0.078) and ta["status"] == "PROPOSED"
+    assert ta["ebit_margin"] == pytest.approx(0.078) and ta["status"] == "ACCEPTED"
     assert ta["normalized_ebit"] == pytest.approx(0.078 * ta["revenue"])
     assert "EV/EBIT (norm)" not in (e.get("methods_unavailable") or [])

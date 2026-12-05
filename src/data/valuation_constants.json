@@ -754,10 +754,10 @@
     }
   },
   "turnaround_margins": {
-    "_doc": "Owner, 2026-12-05 (LOSSMAKER_VALUATION): a structural decline with a record here is a turnaround, valued on normalised EBIT at this through-cycle EBIT margin of current revenue, which prices the profile's normalised earnings legs (EV/EBIT (norm)). Read only with the flag on. Same shape as target_margins: a ticker entry over its profile's. The margin is owner-set: the value below is PROPOSED from the company's own pre-crisis history and the own-market basket (docs/LOSSMAKER_VALUATION.md section 6).",
+    "_doc": "Owner, 2026-12-05 (LOSSMAKER_VALUATION): a structural decline with a record here is a turnaround, valued on normalised EBIT at this through-cycle EBIT margin of current revenue, which prices the profile's normalised earnings legs (EV/EBIT (norm)). Read only with the flag on. Same shape as target_margins: a ticker entry over its profile's. The margin is owner-set: the value below was proposed from the company's own pre-crisis history and the own-market basket (docs/LOSSMAKER_VALUATION.md section 6).",
     "reviewed": {
       "last_reviewed": "2026-12-05",
-      "reviewer": "PROPOSED (build), pending owner acceptance"
+      "reviewer": "owner ACCEPTED 2026-12-05"
     },
     "profiles": {},
     "tickers": {
@@ -767,7 +767,7 @@
           0.0764,
           0.0854
         ],
-        "status": "PROPOSED",
+        "status": "ACCEPTED",
         "basis": "Boeing's own median EBIT margin 2009-2018 (7.8%; interquartile 7.6-8.5%; FMP annual statements), below the US Aerospace & Defense large-cohort median of 16.3% (GE, RTX, LMT, GD, HWM, NOC, TDG, HONA; component and engine makers lift it) and its primes RTX/LMT/GD/NOC median of 12.2%"
       }
     }
