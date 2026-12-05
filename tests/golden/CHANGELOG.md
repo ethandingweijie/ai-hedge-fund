@@ -2105,3 +2105,11 @@ This entry supersedes nothing: the 2026-09-18T14:40:47 entry above records the f
 - tolerance: ±5% on numeric leaves
 - reason: CFA round 2 (owner 2026-12-05): D1 direction guard, D3 scenario-metric legs, D4 mid-year TV, D5 no scenario Ke flex
 
+## 2026-12-05T06:16:43+00:00
+
+- regenerated at HEAD: `c620c638`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: Merge of CFA round 2 (adb457e3) with Excel CFA rounds 1+2 (c620c638): the merge kept round 2's baseline, which predates the Excel branch's pt_bridge.capture_base recording field. Regenerated on the merged engine; expected move is the added capture_base field only, no numeric leaf from round 2's baseline moves.
+
