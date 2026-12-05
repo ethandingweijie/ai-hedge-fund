@@ -252,3 +252,61 @@ def test_pre_revenue_flag_off_is_the_same_skip(name):
     r = _replay(name, "off")
     assert not r["entry"] and r["skip"] == "insufficient_history: only_0_years_min_2"
 
+
+# ── Item 6 (gap 9): consensus forward legs net of SBC (general, not behind the flag) ──────────────────────────
+
+def _fc(ebitda1, eps1, rev1=10.0e9):
+    return {"revenue": {"bear": 9.0e9, "base": rev1, "bull": 11.0e9},
+            "ebitda": {"base": ebitda1}, "eps": {"base": eps1},
+            "_fy1_fy2": {"revenue": {"base": (rev1, None)}, "ebitda": {"base": (ebitda1, None)},
+                         "eps": {"base": (eps1, None)}}}
+
+
+# Trailing: revenue 8bn, SBC 0.8bn (10%), GAAP EBITDA 1.0bn (12.5%), net income 0.2bn (2.5%), 1bn shares.
+TRAILING = {"revenue": 8.0e9, "stock_based_compensation": 0.8e9, "ebitda": 1.0e9, "net_income": 0.2e9}
+
+
+def test_adjusted_consensus_is_restated_by_sbc_scaled_to_the_forward_year(monkeypatch):
+    monkeypatch.delenv("CONSENSUS_SBC_RESTATE", raising=False)
+    # FY+1 EBITDA 2.5bn on 10bn = 25% vs GAAP 12.5%: gap 12.5pp >= 0.5 x 10% -> adjusted.
+    rs = da._consensus_sbc_restatement(_fc(2.5e9, 0.9), TRAILING, shares=1.0e9, tax_rate=0.2)
+    eb = rs["metrics"]["ebitda"]
+    assert eb["adjusted"] and eb["amount"] == {"bear": pytest.approx(0.9e9), "base": pytest.approx(1.0e9),
+                                               "bull": pytest.approx(1.1e9)}
+    # EPS 0.9 -> margin 9% vs 2.5%: gap 6.5pp >= 0.5 x 10% x 0.8 = 4pp -> adjusted, after tax per share.
+    assert rs["metrics"]["eps"]["amount"]["base"] == pytest.approx(0.8)
+    fc = {**_fc(2.5e9, 0.9), "_sbc_restate": rs}
+    v, rec = da._sbc_restated_forward(fc, "ebitda", "base", 2.5e9)
+    assert v == pytest.approx(1.5e9) and rec["status"] == "PROPOSED"
+    assert "adds back stock-based compensation" in da._sbc_restate_flag("Forward EV/EBITDA", rec)
+
+
+def test_gaap_basis_consensus_is_left_alone(monkeypatch):
+    monkeypatch.delenv("CONSENSUS_SBC_RESTATE", raising=False)
+    # FY+1 EBITDA 1.4bn on 10bn = 14% vs GAAP 12.5%: gap 1.5pp < 5pp -> GAAP basis, not restated.
+    rs = da._consensus_sbc_restatement(_fc(1.4e9, 0.3), TRAILING, shares=1.0e9, tax_rate=0.2)
+    assert rs["metrics"]["ebitda"]["adjusted"] is False and "amount" not in rs["metrics"]["ebitda"]
+    v, rec = da._sbc_restated_forward({**_fc(1.4e9, 0.3), "_sbc_restate": rs}, "ebitda", "base", 1.4e9)
+    assert v == 1.4e9 and rec is None
+
+
+def test_immaterial_sbc_and_the_kill_switch_restate_nothing(monkeypatch):
+    monkeypatch.delenv("CONSENSUS_SBC_RESTATE", raising=False)
+    low = {**TRAILING, "stock_based_compensation": 0.02e9}                                   # 0.25% < 0.5%
+    assert da._consensus_sbc_restatement(_fc(2.5e9, 0.9), low, shares=1.0e9, tax_rate=0.2) is None
+    monkeypatch.setenv("CONSENSUS_SBC_RESTATE", "off")
+    assert da._consensus_sbc_restatement(_fc(2.5e9, 0.9), TRAILING, shares=1.0e9, tax_rate=0.2) is None
+
+
+def test_guidance_sourced_figure_is_not_restated(monkeypatch):
+    monkeypatch.delenv("CONSENSUS_SBC_RESTATE", raising=False)
+    rs = da._consensus_sbc_restatement(_fc(2.5e9, 0.9), TRAILING, shares=1.0e9, tax_rate=0.2)
+    fc = {**_fc(2.5e9, 0.9), "_sbc_restate": rs, "_source": {"ebitda": {"base": "company guidance (2G)"}}}
+    assert da._sbc_restated_forward(fc, "ebitda", "base", 2.5e9) == (2.5e9, None)
+
+
+@pytest.mark.parametrize("flag", ["off", "on"])
+def test_pton_forward_legs_price_consensus_net_of_sbc(flag):
+    e = _replay("PTON", flag)["entry"]
+    fl = [f for f in _flags(e) if "adds back stock-based compensation" in f]
+    assert any(f.startswith("Forward P/E") for f in fl) and any(f.startswith("Forward EV/EBITDA") for f in fl)

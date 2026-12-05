@@ -5173,6 +5173,91 @@ _STREET_BASIS_LEGS = {"eps": "Forward P/E", "ebitda": "Forward EV/EBITDA",
                       "revenue": "EV/NTM Revenue", "ebit": "Forward EV/EBIT"}
 
 
+#: Gap 9 (owner, 2026-12-05: full SBC is always a cost). PROPOSED: a consensus metric is read as adjusted (SBC added
+#: back) when its FY+1 margin exceeds the trailing GAAP margin by at least this share of the SBC margin (after tax for
+#: EPS). Half: a GAAP consensus would have to expand its margin by half the SBC load in one year to be misread, and an
+#: adjusted one shows the full add-back. SBC under SBC_MATERIAL_MARGIN of revenue is not restated (immaterial).
+SBC_ADJUSTED_SHARE = 0.5
+SBC_MATERIAL_MARGIN = 0.005
+_SBC_GAAP_FIELD = {"eps": "net_income", "ebitda": "ebitda", "ebit": "ebit"}
+
+
+def _sbc_restate_enabled() -> bool:
+    return os.environ.get("CONSENSUS_SBC_RESTATE", "on").strip().lower() not in ("0", "false", "no", "off")
+
+
+def _consensus_sbc_restatement(fc: dict, most_recent: dict, *, shares: Optional[float], tax_rate: float,
+                               tax_source: str = "") -> Optional[dict]:
+    """The SBC restatement of provider consensus, decided per metric on the FY+1 basis (gap 9), or None.
+
+    {sbc_margin, tax_rate, metrics: {metric: {adjusted, consensus_margin, gaap_margin, gap, threshold,
+    amount: {scenario: value to subtract, in the consensus' units (per share for EPS)}}}}."""
+    if not _sbc_restate_enabled() or not isinstance(fc, dict):
+        return None
+    sbc, rev = most_recent.get("stock_based_compensation"), most_recent.get("revenue")
+    if not isinstance(sbc, (int, float)) or not isinstance(rev, (int, float)) or rev <= 0:
+        return None
+    s = abs(float(sbc)) / float(rev)
+    if not math.isfinite(s) or s < SBC_MATERIAL_MARGIN:
+        return None
+    t = min(max(float(tax_rate), 0.0), 0.5)
+    f12 = fc.get("_fy1_fy2") or {}
+    rev_fy1 = ((f12.get("revenue") or {}).get("base") or (None, None))[0] or (fc.get("revenue") or {}).get("base")
+    out = {"sbc": abs(float(sbc)), "revenue": float(rev), "sbc_margin": round(s, 6), "tax_rate": round(t, 4),
+           "tax_source": tax_source, "adjusted_share": SBC_ADJUSTED_SHARE, "status": "PROPOSED", "metrics": {}}
+    for m, gaap_f in _SBC_GAAP_FIELD.items():
+        g = most_recent.get(gaap_f)
+        c1 = ((f12.get(m) or {}).get("base") or (None, None))[0] or (fc.get(m) or {}).get("base")
+        if not isinstance(g, (int, float)) or not isinstance(c1, (int, float)) or not rev_fy1 or rev_fy1 <= 0:
+            continue
+        if m == "eps":
+            if not shares or shares <= 0:
+                continue
+            c1 = float(c1) * float(shares)
+        gm, cm = float(g) / float(rev), float(c1) / float(rev_fy1)
+        thr = SBC_ADJUSTED_SHARE * s * ((1.0 - t) if m == "eps" else 1.0)
+        rec = {"consensus_margin": round(cm, 6), "gaap_margin": round(gm, 6), "gap": round(cm - gm, 6),
+               "threshold": round(thr, 6), "adjusted": bool(cm - gm >= thr)}
+        if rec["adjusted"]:
+            amt = {}
+            for sc in ("bear", "base", "bull"):
+                r_ntm = (fc.get("revenue") or {}).get(sc)
+                if isinstance(r_ntm, (int, float)) and r_ntm > 0:
+                    a = s * float(r_ntm)
+                    amt[sc] = a * (1.0 - t) / float(shares) if m == "eps" else a
+            rec["amount"] = amt
+        out["metrics"][m] = rec
+    return out if out["metrics"] else None
+
+
+def _sbc_restated_forward(fc: Optional[dict], metric: str, scenario: str, value):
+    """A consensus forward figure less the SBC it adds back (gap 9), with the record for the leg trace, or the value
+    unchanged. A figure the guidance channel supplied (its `_source`) is not consensus and is left alone."""
+    if not isinstance(value, (int, float)) or not isinstance(fc, dict):
+        return value, None
+    rs = ((fc.get("_sbc_restate") or {}).get("metrics") or {}).get(metric) or {}
+    amt = (rs.get("amount") or {}).get(scenario)
+    if not rs.get("adjusted") or not isinstance(amt, (int, float)):
+        return value, None
+    src = ((fc.get("_source") or {}).get(metric) or {}).get(scenario)
+    if src and "consensus" not in str(src):
+        return value, None
+    new = float(value) - float(amt)
+    return new, {"metric": metric, "consensus": float(value), "sbc_subtracted": float(amt), "restated": new,
+                 "sbc_margin": (fc.get("_sbc_restate") or {}).get("sbc_margin"),
+                 "consensus_margin": rs.get("consensus_margin"), "gaap_margin": rs.get("gaap_margin"),
+                 "status": "PROPOSED"}
+
+
+def _sbc_restate_flag(method: str, rec: dict) -> str:
+    unit = (lambda v: f"{v:,.2f}") if rec["metric"] == "eps" else (lambda v: f"{v / 1e9:,.2f}bn")
+    lab = {"eps": "EPS", "ebitda": "EBITDA", "ebit": "EBIT"}[rec["metric"]]
+    return (f"{method}: consensus {lab} {unit(rec['consensus'])} adds back stock-based compensation (FY+1 consensus "
+            f"margin {rec['consensus_margin']:.1%} vs GAAP {rec['gaap_margin']:.1%}); priced at "
+            f"{unit(rec['restated'])} after SBC of {unit(rec['sbc_subtracted'])} ({rec['sbc_margin']:.1%} of NTM revenue"
+            f"{', after tax' if rec['metric'] == 'eps' else ''}) -- full SBC is a cost (owner, 2026-12-05; PROPOSED test)")
+
+
 def _street_basis_guard(fwd_sc: Optional[dict], scenario: str, decided: Optional[bool],
                         analyst_count: Optional[float], metric: str = "eps") -> tuple[Optional[dict], Optional[bool], Optional[str]]:
     """(fwd_sc, decision, flag) for one forward metric (`eps` -> Forward P/E, `ebitda` -> Forward EV/EBITDA, `revenue`
@@ -10167,7 +10252,9 @@ def _compute_method_value(
         if forward_consensus is None:
             return None
         _ebit_dict = forward_consensus.get("ebit") or {}
-        ebit_fwd = _ebit_dict.get(scenario)
+        ebit_fwd, _sbc_r = _sbc_restated_forward(forward_consensus, "ebit", scenario, _ebit_dict.get(scenario))
+        if _sbc_r:
+            _leg_trace(sbc_restated=_sbc_r)
         if ebit_fwd is None or ebit_fwd <= 0 or shares <= 0:
             return None
         # Cross-sector audit E6 (owner, 2026-10-10): the comps store has no EV / NTM EBIT, so the forward multiple is
@@ -10204,7 +10291,7 @@ def _compute_method_value(
             mult = base_mult * sm * growth_premium * _own_disc
             if reported_currency == "CNY":
                 mult *= peer.get("cn_adr_haircut", 1.0)
-            _leg_trace(kind="ev_multiple", metric="EBIT (TTM; relabelled trailing -- no forward peer EV/EBIT)",
+            _leg_trace(sbc_restated=None, kind="ev_multiple", metric="EBIT (TTM; relabelled trailing -- no forward peer EV/EBIT)",
                        metric_value=float(ebit), multiple=float(mult),
                        consensus_value=_fwd_consensus_value(forward_consensus, "ebit", scenario), basis="trailing (relabelled)",
                        multiple_parts={"peer_multiple": float(base_mult), "peer_source": _src, "scenario_band": sm,
@@ -10363,7 +10450,9 @@ def _compute_method_value(
         if not _g_peg or _g_peg <= 0:
             return None
         _fair_pe = float(_peg) * float(_g_peg) * 100.0
-        _eps_src = forward_consensus.get("eps", {}).get(scenario) if forward_consensus else None
+        _eps_src, _sbc_r = _sbc_restated_forward(forward_consensus, "eps", scenario, forward_consensus.get("eps", {}).get(scenario) if forward_consensus else None)
+        if _sbc_r:
+            _leg_trace(sbc_restated=_sbc_r)
         if isinstance(_eps_src, (int, float)) and _eps_src > 0:
             _eps_peg, _eps_label, _sm_peg = float(_eps_src), f"EPS (NTM consensus, {scenario})", 1.0
         elif net_income is not None and shares > 0 and net_income / shares > 0:
@@ -10393,7 +10482,9 @@ def _compute_method_value(
     if method_name in {"Forward P/E", "Fwd P/E", "NTM P/E"}:
         if forward_consensus is None:
             return None
-        eps_fwd = forward_consensus.get("eps", {}).get(scenario)
+        eps_fwd, _sbc_r = _sbc_restated_forward(forward_consensus, "eps", scenario, forward_consensus.get("eps", {}).get(scenario))
+        if _sbc_r:
+            _leg_trace(sbc_restated=_sbc_r)
         if eps_fwd is None or eps_fwd <= 0:
             return None
         _fwd_pe, _fwd_pe_src = _forward_peer_multiple(peer, "pe", 18.0)
@@ -10407,7 +10498,7 @@ def _compute_method_value(
             mult = _fwd_pe * sm * growth_premium * sbc_pe_discount * _own_disc
             if reported_currency == "CNY":
                 mult *= peer.get("cn_adr_haircut", 1.0)
-            _leg_trace(kind="equity_multiple", metric="EPS (TTM; relabelled trailing -- no forward peer P/E)",
+            _leg_trace(sbc_restated=None, kind="equity_multiple", metric="EPS (TTM; relabelled trailing -- no forward peer P/E)",
                        metric_value=float(net_income), shares=float(shares), per_share_metric=float(_eps_ttm),
                        multiple=float(mult), consensus_value=_fwd_consensus_value(forward_consensus, "eps", scenario),
                        basis="trailing (relabelled)",
@@ -10440,7 +10531,9 @@ def _compute_method_value(
     if method_name in {"Forward EV/EBITDA", "Fwd EV/EBITDA", "NTM EV/EBITDA"}:
         if forward_consensus is None:
             return None
-        ebitda_fwd = forward_consensus.get("ebitda", {}).get(scenario)
+        ebitda_fwd, _sbc_r = _sbc_restated_forward(forward_consensus, "ebitda", scenario, forward_consensus.get("ebitda", {}).get(scenario))
+        if _sbc_r:
+            _leg_trace(sbc_restated=_sbc_r)
         if ebitda_fwd is None or ebitda_fwd <= 0 or shares <= 0:
             return None
         _fwd_ev, _fwd_ev_src = _forward_peer_multiple(peer, "ev_ebitda", 12.0)
@@ -10455,7 +10548,7 @@ def _compute_method_value(
             mult = _fwd_ev * sm * growth_premium * _own_disc
             if reported_currency == "CNY":
                 mult *= peer.get("cn_adr_haircut", 1.0)
-            _leg_trace(kind="ev_multiple", metric="EBITDA (TTM; relabelled trailing -- no forward peer EV/EBITDA)",
+            _leg_trace(sbc_restated=None, kind="ev_multiple", metric="EBITDA (TTM; relabelled trailing -- no forward peer EV/EBITDA)",
                        metric_value=float(ebitda), multiple=float(mult),
                        consensus_value=_fwd_consensus_value(forward_consensus, "ebitda", scenario),
                        basis="trailing (relabelled)",
@@ -16589,6 +16682,21 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 if _e1 and _e1 > 0 and _e2 and _e2 > 0:
                     most_recent["_eps_growth_fy2"] = _e2 / _e1 - 1.0
 
+        # ── Gap 9 (owner, 2026-12-05: full SBC is always a cost; general, not behind the flag) ────────────
+        # Provider consensus EPS / EBITDA / EBIT is mostly the street's ADJUSTED figure, which adds stock-based
+        # compensation back. Each metric whose FY+1 consensus margin sits above the trailing GAAP margin by at least
+        # SBC_ADJUSTED_SHARE of the SBC margin is read as adjusted, and the forward legs price it less SBC scaled to
+        # the forward year (the latest SBC / revenue x that scenario's NTM consensus revenue; after tax, per share,
+        # for EPS). The record is consumed by _sbc_restated_forward (Forward P/E, PEG, Forward EV/EBITDA and Forward
+        # EV/EBIT). CONSENSUS_SBC_RESTATE=off rolls it back.
+        if forward_consensus:
+            try:
+                _sbc_tx, _sbc_tx_src = _company_tax_rate(series, ticker, reported_currency)
+            except Exception:                              # noqa: BLE001
+                _sbc_tx, _sbc_tx_src = _UFCF_TAX_DEFAULT, "default 21%"
+            forward_consensus["_sbc_restate"] = _consensus_sbc_restatement(
+                forward_consensus, most_recent, shares=shares, tax_rate=_sbc_tx, tax_source=_sbc_tx_src)
+
         # ── R1: licensed analyst-report estimates vs street consensus ─────
         # Deposited sell-side reports (analyst_reports table) are the ONLY
         # estimate source for HK/SG names (FMP returns nothing there); where
@@ -20625,6 +20733,12 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _cv_r = (_cv_t or {}).get("ebitda_conversion") if isinstance(_cv_t, dict) else None
                     if _cv_r and _cv_m not in profile_data.get("excluded", []):
                         forward_flags.append(_ebitda_conversion_flag(_cv_m, _cv_r))
+                    _sb_r = (_cv_t or {}).get("sbc_restated") if isinstance(_cv_t, dict) else None
+                    # Only for a leg that carries weight (no display-only lines: a cross-check leg is not the valuation).
+                    if _sb_r and _cv_m not in profile_data.get("excluded", []) and any(
+                            isinstance(m_, dict) and m_.get("name") == _cv_m and (m_.get("weight") or 0) > 0
+                            for m_ in (_pe_norm_methods or [])):
+                        forward_flags.append(_sbc_restate_flag(_cv_m, _sb_r))
 
                 # Check excluded methods are not used
                 excluded = profile_data.get("excluded", [])
