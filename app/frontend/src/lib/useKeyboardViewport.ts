@@ -17,16 +17,24 @@ export function useKeyboardViewport(): KeyboardViewport {
   useEffect(() => {
     const vv = typeof window !== 'undefined' ? window.visualViewport : null;
     if (!vv) return;
+    // Tallest visible height seen while no keyboard was up. Comparing with window.innerHeight alone missed the
+    // keyboard on iPhones where innerHeight shrinks with it (home-screen app), so the page still scrolled away.
+    let full = Math.max(vv.height, window.innerHeight);
     const update = () => {
-      const open = window.innerHeight - vv.height > KEYBOARD_MIN_PX;
+      full = Math.max(full, vv.height);
+      const open = full - vv.height > KEYBOARD_MIN_PX;
+      if (open) window.scrollTo(0, 0);           // undo iOS's scroll-into-view; the landing re-pins below
       setVp(open ? { top: vv.offsetTop, height: vv.height } : null);
     };
+    const onRotate = () => { full = 0; update(); };
     update();
     vv.addEventListener('resize', update);
     vv.addEventListener('scroll', update);
+    window.addEventListener('orientationchange', onRotate);
     return () => {
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
+      window.removeEventListener('orientationchange', onRotate);
     };
   }, []);
   return vp;
