@@ -133,7 +133,9 @@ _GUIDED_MARGIN_TOLERANCE = 0.10
 _CAPEX_SPIKE_RATIO = 1.3
 #: Plan IN2 (2026-10-04), PROPOSED: bank scenario drivers for the GGM leg.
 _BANK_SCENARIO_ROE_SHIFT = 0.10
-_BANK_SCENARIO_COE_SHIFT = 0.005
+#: CFA round 2, D5 (owner, 2026-12-05): the +/-50bp scenario cost-of-equity flex (_BANK_SCENARIO_COE_SHIFT = 0.005)
+#: is retired on every leg that had it (GGM, bank RI, P/B (ROE vs CoE)). A scenario-dependent discount rate is an
+#: overlay; one cost of equity holds across bear / base / bull and the scenario moves the DRIVERS (ROE) only.
 _BETA_PLAUSIBLE = (0.4, 2.5)
 _RISK_ON_CAPM_BAND = 0.01
 # Owner, 2026-10-04 (Visa review, plan EV2): insider SELLING is routine (10b5-1 plans, tax, diversification);
@@ -8310,8 +8312,8 @@ def _compute_residual_income_2stage(
 
     `scenario_sign` (owner, 2026-11-27, D4): -1 bear, 0 base, +1 bull. The leg
     moves its DRIVERS with the scenario exactly like the GGM leg (plan IN2):
-    current and target ROE x (1 + sign x _BANK_SCENARIO_ROE_SHIFT), cost of
-    equity - sign x _BANK_SCENARIO_COE_SHIFT. It used to return the same value
+    current and target ROE x (1 + sign x _BANK_SCENARIO_ROE_SHIFT); the cost of
+    equity is the same in every scenario (D5, 2026-12-05). It used to return the same value
     in all three scenarios (U11 40.33, D05 39.67), so 30-34% of a bank's blend
     did not move with its bear or bull case.
 
@@ -8354,7 +8356,6 @@ def _compute_residual_income_2stage(
     if _sg:
         roe_current = float(roe_current) * (1.0 + _sg * _BANK_SCENARIO_ROE_SHIFT)
         target_roe = float(target_roe) * (1.0 + _sg * _BANK_SCENARIO_ROE_SHIFT)
-        coe = float(coe) - _sg * _BANK_SCENARIO_COE_SHIFT
 
     # Clamp current ROE to prevent pathological extremes (negative ROE, >50% ROE)
     roe_current = max(-0.05, min(0.50, roe_current))
@@ -11320,18 +11321,18 @@ def _compute_method_value(
             return None
         value_ps, _target_pb, _a = ggm
         # Plan IN2 (2026-10-04, D05.SI review): a bank's bear and bull move its DRIVERS, not its answer.
-        # The return on book falls (rises) by _BANK_SCENARIO_ROE_SHIFT of itself and the cost of equity
-        # rises (falls) by _BANK_SCENARIO_COE_SHIFT; the band multiplier is retired for this leg.
+        # The return on book falls (rises) by _BANK_SCENARIO_ROE_SHIFT of itself; the cost of equity is held
+        # (D5, 2026-12-05: no scenario Ke flex). The band multiplier is retired for this leg.
         _sg = -1.0 if sm < 1.0 else (1.0 if sm > 1.0 else 0.0)
         if _sg and _a.get("roe_book") is not None and _a.get("coe") is not None and _a.get("g") is not None:
             _roe_s = float(_a["roe_book"]) * (1.0 + _sg * _BANK_SCENARIO_ROE_SHIFT)
-            _coe_s = float(_a["coe"]) - _sg * _BANK_SCENARIO_COE_SHIFT
+            _coe_s = float(_a["coe"])
             _g = float(_a["g"])
             if _coe_s > _g and _roe_s > _g:
                 _target_pb = max(0.3, min((_roe_s - _g) / (_coe_s - _g), 4.0))
                 value_ps = round(float(_a["bvps"]) * _target_pb, 4)
                 _a = {**_a, "roe_book": _roe_s, "coe": _coe_s,
-                      "scenario_drivers": f"return on book {_sg * _BANK_SCENARIO_ROE_SHIFT:+.0%} of itself, cost of equity {-_sg * _BANK_SCENARIO_COE_SHIFT:+.2%}"}
+                      "scenario_drivers": f"return on book {_sg * _BANK_SCENARIO_ROE_SHIFT:+.0%} of itself; cost of equity held"}
                 _leg_trace(kind="ggm", target_pb=round(_target_pb, 4), assumptions=_a,
                            value_before_band=float(value_ps), scenario_band=1.0)
                 return value_ps
@@ -11399,8 +11400,8 @@ def _compute_method_value(
     # ── P/B (ROE vs CoE) — justified book multiple for a non-bank (owner, 2026-12-02: trading houses) ─────
     # P/B = (ROE - g) / (CoE - g) on book equity per share, the GGM form the bank leg uses, with the firm CAPM cost
     # of EQUITY (not the WACC "P/B-ROE (mid-cycle)" charges) and ROE = the ten-year median reported ROE (owner,
-    # 2026-12-02: a full commodity cycle), so a resource-price peak does not set the multiple. The bank leg's scenario drivers: ROE -/+10% of itself, CoE
-    # +/-50bp. Same floor / cap / rounding as `_compute_ggm_pb`, so the workbook's Banks tab reproduces it.
+    # 2026-12-02: a full commodity cycle), so a resource-price peak does not set the multiple. The bank leg's scenario drivers: ROE -/+10% of itself; the
+    # firm CAPM cost of equity is held in every scenario (D5, 2026-12-05: the +/-50bp flex was an overlay). Same floor / cap / rounding as `_compute_ggm_pb`, so the workbook's Banks tab reproduces it.
     if method_name == "P/B (ROE vs CoE)":
         _ni_pb = most_recent.get("normalized_net_income")
         if _ni_pb is None or not total_equity or total_equity <= 0 or shares <= 0:
@@ -11436,7 +11437,7 @@ def _compute_method_value(
             _roe_pb = float(_roe5) if isinstance(_roe5, (int, float)) else float(_ni_pb) / float(total_equity)
         _sg = -1.0 if sm < 1.0 else (1.0 if sm > 1.0 else 0.0)
         _roe_s = _roe_pb * (1.0 + _sg * _BANK_SCENARIO_ROE_SHIFT)
-        _ke_s = float(_ke_pb) - _sg * _BANK_SCENARIO_COE_SHIFT
+        _ke_s = float(_ke_pb)
         if _ke_s <= _g_pb:
             return None
         _pb_j = max(0.3, min((_roe_s - _g_pb) / (_ke_s - _g_pb), 4.0))
@@ -11448,8 +11449,8 @@ def _compute_method_value(
                                 **({"roe_window": {k: _roe_tc.get(k) for k in ("n", "window", "fy_first", "fy_last",
                                                                                "years", "equity_basis")}}
                                    if isinstance(_roe_tc, dict) and _roe_tc.get("value") is not None else {}),
-                                **({"scenario_drivers": f"ROE {_sg * _BANK_SCENARIO_ROE_SHIFT:+.0%} of itself, "
-                                                        f"CoE {-_sg * _BANK_SCENARIO_COE_SHIFT:+.2%}"} if _sg else {})})
+                                **({"scenario_drivers": f"ROE {_sg * _BANK_SCENARIO_ROE_SHIFT:+.0%} of itself; "
+                                                        f"CoE held"} if _sg else {})})
         return _v_pb
 
     if method_name == "P/B-ROE (mid-cycle)":

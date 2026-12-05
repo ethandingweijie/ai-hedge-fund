@@ -264,7 +264,7 @@ def test_en3_an_incompatible_margin_gives_way_to_guided_eps():
 def test_in2_bank_scenarios_move_drivers_not_the_answer():
     import inspect
     src = inspect.getsource(d._compute_method_value)
-    assert "_BANK_SCENARIO_ROE_SHIFT" in src and "_BANK_SCENARIO_COE_SHIFT" in src
+    assert "_BANK_SCENARIO_ROE_SHIFT" in src and "_BANK_SCENARIO_COE_SHIFT = " not in src   # D5: Ke held
 
 
 def test_managed_care_regulated_cash_matches_the_engines_sector_name():
