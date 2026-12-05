@@ -2089,3 +2089,11 @@ This entry supersedes nothing: the 2026-09-18T14:40:47 entry above records the f
 - tolerance: ±5% on numeric leaves
 - reason: Connector sweep owner decisions 2026-12-04. 2a: insider and research-risk WACC loadings retired on the financial profiles (one lever with the regime overlay, FIRM_CAPM=off restores all): BN4_SI WACC 6.25% -> 6.00%, DDM 6.04 -> 6.31, IV 7.85/10.36/12.92 -> 7.88/10.40/12.98, targets 10.32/11.24/12.16 -> 10.34/11.25/12.19; D05_SI WACC 6.25% -> 6.00%, IV unchanged; SCHW WACC 6.25% -> 6.00%, DCF 78.63 -> 82.01, P/BV 57.93 -> 58.60, Forward P/E 79.07 -> 79.98, SOTP 89.90 -> 90.89, IV base 67.34 -> 67.62, target base 94.68 -> 94.84; 02888_HK WACC 5.05% -> 4.90% (insider -10bp and research +25bp removed), IV unchanged. 3b: impairments and write-offs (goodwill fall capped at operating other expenses) excluded from the normalised EBITDA / EBIT, outlier years picked on the reported margins: 09988_HK EV/EBITDA (norm) 114.26 -> 116.53, IV 71.75/88.98/169.67 -> 72.72/89.68/170.54; BABA EV/EBITDA (norm) 82.40 -> 84.06, IV 57.26/81.48/159.27 -> 57.97/81.99/159.91. Flag text only: MU, MELI, SCHW. 1a/1b/3a move no golden (frozen comps).
 
+## 2026-12-05T02:26:12+00:00
+
+- regenerated at HEAD: `63e152e3`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: Loss-maker gap 9 (commit 'Loss-maker gaps 6/6'): consensus forward legs restated net of SBC (owner 2026-12-05: full SBC is always a cost). Only V moves: its consensus EBITDA reads as adjusted (FY+1 margin above trailing GAAP by more than half the SBC margin), so the EV/EBITDA leg prices EBITDA less SBC: leg 344.16 -> 333.49, base IV 309.65 -> 306.99 (bear 252.69 -> 250.05, bull 356.68 -> 353.99). The other 13 names are unchanged (SBC immaterial or GAAP-basis consensus). Investigated before regenerating; before/after over a broad US/HK/SG sample in the commit message.
+
