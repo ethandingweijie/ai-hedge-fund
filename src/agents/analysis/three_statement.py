@@ -201,7 +201,10 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
     this BIRK's FY26E revenue was the USD figure in a EUR sheet: +24.6% "growth" against 10.7% guided."""
     fx = float(fx) if isinstance(fx, (int, float)) and fx > 0 else 1.0
     rows = [{**r, **{k: (float(r[k]) / fx if isinstance(r.get(k), (int, float)) else r.get(k))
-                     for k in ("revenue", "ebit", "da", "capex", "delta_nwc", "net_income", "ufcf", "nopat")}}
+                     # CFA round 2, D2 (2026-12-05): associates' income and amortisation are flow lines too -- left in
+                     # the valuation currency they overstated a HK name's FCFF by the CNY/HKD rate (00700 +118bp).
+                     for k in ("revenue", "ebit", "da", "capex", "delta_nwc", "net_income", "ufcf", "nopat",
+                               "non_operating_income", "amortisation")}}
             for r in ((fc or {}).get("rows") or [])]
     if not rows or not opening:
         return None

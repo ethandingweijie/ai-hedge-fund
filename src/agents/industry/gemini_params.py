@@ -892,6 +892,13 @@ def embedded_value_to_engine(data: dict, fx_to_ccy: Callable[[str], Optional[flo
         v = float(vm["value"]); v = v / 100.0 if v > 1.0 else v
         if 0.0 < v < 1.5:
             out["vnb_margin"] = v
+    # CFA round 2, D6 (owner, 2026-12-05): the roll-forward reads VNB as a share of EV (both converted, so the
+    # ratio carries no currency) and the date the EV is stated at.
+    evt, vnb = amount((data or {}).get("ev_total"), fx_to_ccy), amount((data or {}).get("vnb"), fx_to_ccy)
+    if evt and evt > 0 and vnb and vnb > 0 and vnb / evt < 0.5:
+        out["vnb_to_ev"] = vnb / evt
+    out["ev_period"] = (((data or {}).get("ev_per_share") or {}).get("period")
+                        if isinstance((data or {}).get("ev_per_share"), dict) else None) or out["period"]
     return out
 
 

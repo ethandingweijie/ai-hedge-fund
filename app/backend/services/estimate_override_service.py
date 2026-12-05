@@ -66,6 +66,20 @@ def _num(v) -> Optional[float]:
     return f if f == f else None
 
 
+def _guard_targets(out_sc: dict, probs: dict, dr: dict, spot, capture) -> Optional[dict]:
+    """CFA round 2, D1 (owner, 2026-12-05): the recomputed weighted target sits on the same side of spot as the
+    recomputed weighted IV (carry cut when it would cross); guarded scenario targets are written back in place."""
+    from src.agents.analysis.target_guard import direction_guard
+    carry = _num((((dr.get("pt_bridge") or {}).get("carry")) or {}).get("factor")) or 1.0
+    g = direction_guard({sc: (out_sc.get(sc) or {}).get("intrinsic_value") for sc in SCENARIOS}, probs,
+                        spot=spot, capture=capture, carry=carry)
+    if g and g["binds"]:
+        for sc, row in g["scenarios"].items():
+            if out_sc.get(sc, {}).get("target") is not None:
+                out_sc[sc]["target"] = row["target"]
+    return g
+
+
 def normalize_overrides(raw: Any) -> dict:
     """Validate and shape the user's overrides. Raises ValueError with a readable message."""
     if not isinstance(raw, dict):
@@ -202,6 +216,7 @@ def _recompute_bank(payload: dict, ticker: str, ov: dict, dr: dict, ctx: dict, b
         carry = _num((((dr.get("pt_bridge") or {}).get("carry")) or {}).get("factor")) or 1.0   # D1 (2026-11-27)
         if spot is not None and capture is not None and rec["intrinsic_value"] is not None:
             rec["target"] = (spot + capture * (rec["intrinsic_value"] - spot)) * carry   # D1: the run's price-path carry
+    guard = _guard_targets(out_sc, probs, dr, spot, capture)
     pt = sum(probs[sc] * out_sc[sc]["target"] for sc in SCENARIOS if out_sc[sc]["target"] is not None)
     ev = sum(probs[sc] * out_sc[sc]["intrinsic_value"] for sc in SCENARIOS if out_sc[sc]["intrinsic_value"] is not None)
     pb = dr.get("pt_bridge") or {}
@@ -210,7 +225,7 @@ def _recompute_bank(payload: dict, ticker: str, ov: dict, dr: dict, ctx: dict, b
     after = {"intrinsic_value": out_sc["base"]["intrinsic_value"], "dcf_value": None, "target": out_sc["base"]["target"],
              "12m_price_target": pt if pt else None, "expected_value": ev if ev else None}
     return {"ticker": ticker, "overrides": ov, "fields": changed_fields(ov), "spot": spot, "capture": capture, "probabilities": probs, "scenarios": out_sc,
-            "before": before, "after": after, "model_kind": kind, "computed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+            "before": before, "after": after, "model_kind": kind, "target_decomposition": guard, "computed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 
 def _statements_for(fc: dict, ctx: dict, shared: dict, dr: dict) -> Optional[dict]:
@@ -343,12 +358,20 @@ def recompute(payload: dict, ticker: str, overrides: dict) -> dict:
                 _tv_mult = float(_loe["terminal_multiplier"])
         except Exception:                                   # noqa: BLE001
             _tv_mult = 1.0
+        # CFA round 2, D2 (owner, 2026-12-05): the DCF reads the three-statement model's FCFF, as the agent does.
+        _ms = fc["fcf_margin_schedule"]
+        try:
+            _dfm = _dcf_mod()._dcf_margins_from_model(fc, ctx)
+            if _dfm and _dfm.get("used"):
+                _ms = _dfm["margin_schedule"]
+        except Exception:                                   # noqa: BLE001
+            pass
         iv_dcf, pv_fcf, pv_tv, rows = _project_dcf(
             revenue_base=float(leg["revenue_base"]), fcf_margin_base=float(leg.get("fcf_margin_base") or 0.0),
             growth_rate=float(leg.get("growth_base") or 0.0), margin_delta_per_year=0.0, wacc=float(wacc), tgr=float(tgr),
             fcf_floor=float(leg.get("fcf_floor") or 0.0), net_debt=float(leg.get("net_debt") or 0.0), shares=float(leg["shares"]),
             growth_schedule=fc["growth_schedule"], wacc_schedule=leg.get("wacc_schedule") if not shared.get("wacc") else None,
-            margin_delta_absolute=_num(leg.get("margin_delta_absolute")), margin_schedule=fc["fcf_margin_schedule"],
+            margin_delta_absolute=_num(leg.get("margin_delta_absolute")), margin_schedule=_ms,
             minority_interest=float(leg.get("minority_interest") or 0.0), preferred_equity=float(leg.get("preferred_equity") or 0.0),
             timing=leg.get("timing"),                       # D2: the run's dating, so an override re-prices like-for-like
             terminal_multiplier=_tv_mult,
@@ -361,7 +384,7 @@ def recompute(payload: dict, ticker: str, overrides: dict) -> dict:
         if sc == "base":
             rec["three_statements"] = _statements_for(fc, ctx, shared, dr)
         rec["dcf"] = {"value": iv_dcf, "pv_fcf_per_share": pv_fcf, "pv_tv_per_share": pv_tv, "projection_rows": rows,
-                      "growth_schedule": fc["growth_schedule"], "margin_schedule": fc["fcf_margin_schedule"], "wacc": float(wacc), "tgr": float(tgr),
+                      "growth_schedule": fc["growth_schedule"], "margin_schedule": _ms, "wacc": float(wacc), "tgr": float(tgr),
                       "timing": leg.get("timing")}
         # Owner, 2026-10-03 ("especially the management guidance to estimates"): the forward multiples
         # re-price on the user's FY+1 estimates by the pipeline's own rule. The agent's metric for the
@@ -461,6 +484,7 @@ def recompute(payload: dict, ticker: str, overrides: dict) -> dict:
             rec["note"] = f"the DCF carries no weight in the {dr.get('profile')} profile's blend; the forward legs re-priced on your estimates: " + ", ".join(legs_changed)
         if spot is not None and capture is not None and rec["intrinsic_value"] is not None:
             rec["target"] = (spot + capture * (rec["intrinsic_value"] - spot)) * carry   # D1: the run's price-path carry
+    guard = _guard_targets(out_sc, probs, dr, spot, capture)
     pt = sum(probs[sc] * out_sc[sc]["target"] for sc in SCENARIOS if out_sc[sc]["target"] is not None)
     ev = sum(probs[sc] * out_sc[sc]["intrinsic_value"] for sc in SCENARIOS if out_sc[sc]["intrinsic_value"] is not None)
     base_leg = ((dr.get("base") or {}).get("leg_inputs") or {}).get("DCF") or {}
@@ -470,7 +494,7 @@ def recompute(payload: dict, ticker: str, overrides: dict) -> dict:
     after = {"intrinsic_value": out_sc["base"]["intrinsic_value"], "dcf_value": (out_sc["base"]["dcf"] or {}).get("value"),
              "target": out_sc["base"]["target"], "12m_price_target": pt if pt else None, "expected_value": ev if ev else None}
     return {"ticker": ticker, "overrides": ov, "fields": changed_fields(ov), "spot": spot, "capture": capture, "probabilities": probs,
-            "scenarios": out_sc, "before": before, "after": after,
+            "scenarios": out_sc, "before": before, "after": after, "target_decomposition": guard,
             "computed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 
@@ -570,6 +594,8 @@ def apply_to_payload(payload: dict, ticker: str, record: dict) -> dict:
     if isinstance(sa, dict) and after.get("12m_price_target") is not None:
         sa["12m_price_target"] = round(float(after["12m_price_target"]), 2)
         sa["12m_targets_by_scenario"] = {sc: (dr.get("12m_targets") or {}).get(sc) for sc in SCENARIOS}
+        if isinstance(res.get("target_decomposition"), dict):      # CFA round 2, D1
+            sa["target_decomposition"] = res["target_decomposition"]
         if after.get("expected_value") is not None:
             sa["expected_value"] = round(float(after["expected_value"]), 2)
         rec = sa.get("reconciliation")

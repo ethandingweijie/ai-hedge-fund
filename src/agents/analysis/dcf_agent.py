@@ -133,7 +133,9 @@ _GUIDED_MARGIN_TOLERANCE = 0.10
 _CAPEX_SPIKE_RATIO = 1.3
 #: Plan IN2 (2026-10-04), PROPOSED: bank scenario drivers for the GGM leg.
 _BANK_SCENARIO_ROE_SHIFT = 0.10
-_BANK_SCENARIO_COE_SHIFT = 0.005
+#: CFA round 2, D5 (owner, 2026-12-05): the +/-50bp scenario cost-of-equity flex (_BANK_SCENARIO_COE_SHIFT = 0.005)
+#: is retired on every leg that had it (GGM, bank RI, P/B (ROE vs CoE)). A scenario-dependent discount rate is an
+#: overlay; one cost of equity holds across bear / base / bull and the scenario moves the DRIVERS (ROE) only.
 _BETA_PLAUSIBLE = (0.4, 2.5)
 _RISK_ON_CAPM_BAND = 0.01
 # Owner, 2026-10-04 (Visa review, plan EV2): insider SELLING is routine (10b5-1 plans, tax, diversification);
@@ -5359,6 +5361,63 @@ def _three_statements_payload(fc: Optional[dict], ctx: Optional[dict], profile_n
         return {"skipped": f"the statements did not build: {type(exc).__name__}: {str(exc)[:120]}"}
 
 
+def _dcf_margins_from_model(fc: Optional[dict], ctx: Optional[dict]) -> Optional[dict]:
+    """CFA round 2, D2 (owner, 2026-12-05): the DCF's explicit-year FCFF is read off the three-statement model.
+
+    FCFF (each year) = EBIT x (1 - tax) + D&A - capex - change in NWC (+ the forecast's recurring associates' income, as
+    the forecast path carried it). SBC is already an expense inside EBIT and is NOT added back (owner: full SBC).
+    A cash-conversion gate the forecast applied to a year (guidance_forecast invariant 2) is carried onto that year.
+
+    Returns {"used": True, "margin_schedule": [...], ...} when the model builds and every invariant passes
+    (the five reconciliation assertions plus EBIT <= gross profit); {"used": False, "reason": ...} when it does
+    not (the caller keeps the forecast's own FCF-margin path and flags it); None when the profile has no
+    working-capital model (banks, insurers, property keep their own paths) or the switch is off."""
+    if not _switch_on("DCF_FROM_MODEL") or not fc or not fc.get("rows") or not isinstance(ctx, dict):
+        return None
+    if ctx.get("statements_family_ok") is False or ctx.get("bank_model"):
+        return None
+    if not ctx.get("opening_balance_sheet"):
+        return {"used": False, "reason": "no audited balance sheet in the run's raw financials"}
+    try:
+        from src.agents.analysis import three_statement as _ts
+        fx = float(ctx.get("fx_to_valuation") or 1.0)
+        rows = fc["rows"]
+        m = _ts.build(fc, ctx["opening_balance_sheet"], ctx.get("statement_assumptions") or {}, years=len(rows), fx=fx)
+    except Exception as exc:                               # noqa: BLE001
+        return {"used": False, "reason": f"the model did not build ({type(exc).__name__}: {str(exc)[:100]})"}
+    if not m or m.get("skipped"):
+        return {"used": False, "reason": str((m or {}).get("skipped") or "the model did not build")[:300]}
+    IS, CF = m.get("income") or {}, m.get("cashflow") or {}
+    fails = [f"{f['year']} #{f['id']}" for f in ((m.get("reconciliation") or {}).get("failures") or [])]
+    labels = m.get("fy_labels") or []
+    for i, (e, gp) in enumerate(zip(IS.get("ebit") or [], IS.get("gross_profit") or [])):
+        if isinstance(gp, (int, float)) and isinstance(e, (int, float)) and e > gp + 0.01:
+            fails.append(f"{labels[i] if i < len(labels) else i + 1} EBIT {e:,.0f} > gross profit {gp:,.0f}")
+    if fails:
+        return {"used": False, "reason": "model invariants failed: " + "; ".join(fails[:6])}
+    n = min(len(rows), len(IS.get("revenue") or []))
+    sched, diffs = [], []
+    for i in range(n):
+        rev = float(IS["revenue"][i])
+        if not rev:
+            return {"used": False, "reason": f"{labels[i] if i < len(labels) else i + 1}: zero revenue in the model"}
+        tr = float(IS["tax_rate"][i])
+        fcff = (float(IS["ebit"][i]) * (1.0 - tr) + float(CF["da"][i]) + float(CF["capex"][i])
+                + float(CF["change_nwc"][i]) + float(IS.get("associates_income", [0.0] * n)[i] or 0.0))
+        r = rows[i]
+        _pre_gate = (float(r.get("nopat") or 0.0) + float(r.get("da") or 0.0) - float(r.get("capex") or 0.0)
+                     - float(r.get("delta_nwc") or 0.0) + float(r.get("non_operating_income") or 0.0))
+        gate_adj = (float(r.get("ufcf") or 0.0) - _pre_gate) / fx          # forecast rows are in the valuation currency
+        mg = (fcff + gate_adj) / rev
+        sched.append(round(mg, 6))
+        diffs.append(mg - float((fc.get("fcf_margin_schedule") or [mg] * n)[i]))
+    tail = list(fc.get("fcf_margin_schedule") or [])[n:]
+    return {"used": True, "margin_schedule": sched + [float(x) for x in tail], "model_years": n,
+            "formula": "FCFF = EBIT x (1 - tax) + D&A - capex - change in NWC; SBC expensed in EBIT, not added back",
+            "max_abs_diff_vs_forecast_path": round(max((abs(x) for x in diffs), default=0.0), 6),
+            "invariants": "5 reconciliation assertions + EBIT <= gross profit: all pass"}
+
+
 def _guidance_forecast_payload(fc: Optional[dict]) -> Optional[dict]:
     """The report's forecast block (base scenario): what the DCF ran on, with the per-year table."""
     try:
@@ -5370,6 +5429,7 @@ def _guidance_forecast_payload(fc: Optional[dict]) -> Optional[dict]:
             _sci = fc.get("share_count_intervention")
             _i3 = next((i for i in fc.get("invariants") or [] if i.get("id") == 3), None)
             out["share_count_intervention"] = _sci
+            out["dcf_from_model"] = fc.get("dcf_from_model")          # CFA round 2, D2
             out["share_count_status"] = ("UNRESOLVED" if (_i3 and _i3.get("ok") is False) else
                                          "CORRECTED" if _sci else
                                          "PASS" if (_i3 and _i3.get("ok")) else
@@ -5513,7 +5573,7 @@ def _scope_gate_check(est: Optional[dict], forward_consensus: Optional[dict],
 
 
 def _street_fallback_block(est: dict, forward_consensus: Optional[dict], revenue_base: float, chk: dict,
-                           valuation_ccy: Optional[str] = None) -> dict:
+                           valuation_ccy: Optional[str] = None, reason: Optional[str] = None) -> dict:
     """The block the DCF runs on when the gate fires: the street's FY+1 / FY+2 per scenario (FMP low / avg / high
     revenue, EBITDA and EPS, already in the valuation currency), the research's block kept as `_research_block`."""
     import copy as _copy
@@ -5546,7 +5606,8 @@ def _street_fallback_block(est: dict, forward_consensus: Optional[dict], revenue
         if p2:
             row["eps_fy2"] = round(p2, 4)
         rows[sc] = row
-    reason = (f"research FY+1 revenue growth {chk['research_growth_fy1']:+.1%} vs street {chk['street_growth_fy1']:+.1%} "
+    reason = reason or (
+              f"research FY+1 revenue growth {chk['research_growth_fy1']:+.1%} vs street {chk['street_growth_fy1']:+.1%} "
               f"({chk['analysts']} analysts) is a gross disagreement ({chk['diff'] * 100:+.0f} points"
               + (f"; street / research {chk['ratio']:.2f}x" if chk.get("ratio") is not None else "")
               + "): the research estimates are not applied")
@@ -5570,10 +5631,98 @@ def _street_fallback_block(est: dict, forward_consensus: Optional[dict], revenue
     return out
 
 
+# ── Quarterly scope gate (CFA round 2, D8; owner, 2026-12-05) ───────────────────────────────────────────────
+# MU (prod 2026-12-03): the Q1 FY27 guide ($60-63bn revenue, 86.25% gross margin) was carried as "Guidance as stated
+# (FY2027)": +3.4% growth against the prior full year, while the model ran FY+1 +85%. A quarterly (or half-year) guide
+# is never read as a full-year guide. Evidence, any one of which is enough:
+#   * the extractor tagged the guide's period as a quarter / half (guidance.period: Q1-Q4, H1/H2);
+#   * the guide's own quote names a quarter or half and never the full year;
+#   * the guided revenue level is a quarter's share of the street's FY+1 revenue (15-40%, 5+ analysts).
+# The gate is BLOCKING: the guidance and the estimates built on it are not applied; years 1-2 run on street
+# consensus, else the engine's own path. A disclosed run-rate annualisation is not attempted (none is applied).
+_QUARTER_TEXT_RE = re.compile(
+    r"\b(?:Q[1-4]|[1-4]Q|F?Q[1-4]\s*(?:FY)?\s*\d{0,4}|H[12]|[12]H|(?:first|second|third|fourth|next|current|coming)"
+    r"\s+(?:fiscal\s+)?(?:quarter|half)|quarterly|this\s+quarter)\b", re.IGNORECASE)
+_FULL_YEAR_TEXT_RE = re.compile(r"\b(?:full[- ]year|fiscal\s+year|annual|for\s+the\s+(?:full\s+)?year)\b", re.IGNORECASE)
+_QUARTER_PERIODS = ("Q1", "Q2", "Q3", "Q4", "1Q", "2Q", "3Q", "4Q", "H1", "H2", "1H", "2H", "QUARTER", "QUARTERLY",
+                    "HALF", "HALF-YEAR", "HALF YEAR")
+_QUARTER_LEVEL_BAND = (0.15, 0.40)
+_QUARTERLY_GATE_RULE = ("a guide tagged or quoted as a quarter / half, or whose revenue level is 15-40% of the street's "
+                        "FY+1 revenue, is not a full-year guide: rejected")
+
+
+def _quarterly_guidance_check(est: Optional[dict], forward_consensus: Optional[dict],
+                              revenue_base: Optional[float]) -> Optional[dict]:
+    """{"quarterly": bool, "evidence": [...]} for a research guidance block; None when there is no guide to judge
+    (no block, a filed company forecast, a user override, or the street fallback already applied).
+
+    >>> _quarterly_guidance_check({"guidance": {"period": "Q1 FY2027"}}, None, 1e9)["quarterly"]
+    True
+    >>> _quarterly_guidance_check({"guidance": {"quote": "We expect fiscal 2027 revenue of $10bn"}}, None, 1e9)["quarterly"]
+    False
+    """
+    if not isinstance(est, dict) or not est:
+        return None
+    g = est.get("guidance") or {}
+    if not isinstance(g, dict) or g.get("status") == "filed" or est.get("user_override") or est.get("_street_fallback"):
+        return None
+    ev: list[str] = []
+    per = str(g.get("period") or "").strip().upper()
+    if per and any(per == p or per.startswith(p + " ") or per.startswith(p + "/") for p in _QUARTER_PERIODS):
+        ev.append(f"the extractor tagged its period {g.get('period')}")
+    txt = " ".join(str(g.get(k) or "") for k in ("quote", "basis"))
+    m = _QUARTER_TEXT_RE.search(txt)
+    quote_q = bool(m and not _FULL_YEAR_TEXT_RE.search(txt))
+    level_checked = False
+    fc = forward_consensus or {}
+    n_an = int(fc.get("analyst_count_revenue") or 0)
+    v1 = ((((fc.get("_fy1_fy2") or {}).get("revenue") or {}).get("base")) or (None, None))[0]
+    try:
+        rng = g.get("revenue") or {}
+        mid = rng.get("mid") if isinstance(rng.get("mid"), (int, float)) else (
+            (rng["low"] + rng["high"]) / 2.0 if isinstance(rng.get("low"), (int, float))
+            and isinstance(rng.get("high"), (int, float)) else None)
+        sc = _GUIDANCE_SCALE.get(str(rng.get("scale") or "").strip().lower(), 1.0)
+        if (isinstance(mid, (int, float)) and mid > 0 and isinstance(v1, (int, float)) and v1 > 0
+                and n_an >= _SCOPE_GATE_MIN_ANALYSTS):
+            share = float(mid) * sc / float(v1)
+            lo, hi = _QUARTER_LEVEL_BAND
+            level_checked = True
+            if lo <= share <= hi:
+                ev.append(f"the guided revenue {float(mid) * sc / 1e9:,.2f}bn is {share:.0%} of the street's FY+1 "
+                          f"{float(v1) / 1e9:,.2f}bn ({n_an} analysts): a quarter's figure")
+    except Exception:                                      # noqa: BLE001
+        pass
+    # The quote alone is evidence only when no level check could run: a quote that names a quarter (an FY guide
+    # "raised on the Q3 call") beside a guided level that is plainly a full year's is not a quarterly guide.
+    if quote_q and (not level_checked or ev):
+        ev.append(f"its quote names {m.group(0).strip()!r} and no full year")
+    return {"quarterly": bool(ev), "evidence": ev, "analysts": n_an, "period": g.get("period"),
+            "quote_names_quarter": quote_q, "level_checked": level_checked}
+
+
 def _apply_scope_gate(est: Optional[dict], forward_consensus: Optional[dict], revenue_base: Optional[float],
                       valuation_ccy: Optional[str], flags: Optional[list] = None) -> Optional[dict]:
-    """The block unchanged, or the street fallback when the research disagrees grossly with the street."""
+    """The block unchanged, or the street fallback when the research disagrees grossly with the street -- or when
+    the guide it was built on is a QUARTER's (D8, blocking). The growth gate is read first (both send years 1-2 to
+    the street); the quarterly gate catches the quarter's guide the growth gate lets through (MU: +85% research
+    growth inside the ratio band of the street's)."""
     chk = _scope_gate_check(est, forward_consensus, revenue_base)
+    qchk = None if (chk and chk["gross"]) else _quarterly_guidance_check(est, forward_consensus, revenue_base)
+    if qchk and qchk["quarterly"] and isinstance(revenue_base, (int, float)) and revenue_base > 0:
+        reason = ("the guidance is a quarterly guide (" + "; ".join(qchk["evidence"]) + "), not a full-year one: a "
+                  "quarter's guide is never read as the fiscal year's, so the guidance and the estimates built on it "
+                  "are rejected")
+        out = _street_fallback_block(est, forward_consensus, float(revenue_base),
+                                     {"analysts": qchk.get("analysts") or 0}, valuation_ccy, reason=reason)
+        out["_scope_gate"] = {**qchk, "gross": True, "rule": _QUARTERLY_GATE_RULE}
+        if flags is not None:
+            sf = out["_street_fallback"]
+            flags.append("Guidance scope gate (quarterly): " + reason
+                         + (f"; DCF years 1-2 run on street consensus (FMP analyst estimates, {qchk.get('analysts')} "
+                            "analysts) -- revenue, EBITDA margin and EPS per scenario" if sf.get("available")
+                            else "; the street has no FY+1 revenue to fall back on, so the engine's own path runs"))
+        return out
     if not chk or not chk["gross"]:
         return est
     out = _street_fallback_block(est, forward_consensus, float(revenue_base), chk, valuation_ccy)
@@ -6250,7 +6399,29 @@ def _dcf_timing(fy0_end, balance_sheet_date, valuation_date, years: int = _PROJE
     roll = max((val - t0).days, 0) / 365.25
     return {"fy0_end": f0.isoformat(), "balance_sheet_date": t0.isoformat(),
             "valuation_date": val.isoformat(), "flow_fractions": fractions,
-            "roll_forward_years": round(roll, 6), "convention": "mid-year; flows after the balance-sheet date"}
+            "roll_forward_years": round(roll, 6), "convention": "mid-year; flows after the balance-sheet date",
+            # CFA round 2, D4 (owner, 2026-12-05): the terminal value on mid-year timing too. Recorded on the
+            # timing so a stored run replays (overrides, workbook) on the timing it was priced with.
+            "tv_mid_year": _switch_on("TV_MID_YEAR")}
+
+
+def _tv_mid_year_factor(wacc_terminal: float, mid_year: object) -> float:
+    """CFA round 2, D4 (owner, 2026-12-05): the terminal value on the same timing as the flows.
+
+    Gordon / value-driver TV = CF(T+1) / (WACC - g) prices the post-horizon flows at each year END. When the
+    explicit years are discounted at mid-window (`_dcf_timing`), the TV is moved half a year earlier too:
+    x (1 + WACC_T)^0.5. Whole-year (undated) projections keep year-end timing throughout, so no factor.
+    TV_MID_YEAR=off restores the old mixed timing (rollback lever); the flag is read from the run's own timing
+    record (`_dcf_timing`), so a run priced before 2026-12-05 replays on year-end TV timing.
+
+    >>> round(_tv_mid_year_factor(0.10287, True), 6)
+    1.050176
+    >>> _tv_mid_year_factor(0.10287, False)
+    1.0
+    """
+    if not mid_year:
+        return 1.0
+    return float((1.0 + float(wacc_terminal)) ** 0.5)
 
 
 def _floored_fcf_margin(margin: float, fcf_floor: Optional[float], *, terminal: bool) -> float:
@@ -6532,7 +6703,7 @@ def _project_dcf(
             fcf_terminal = fcf_T * (1 + tgr)
         # Plan I14: the share of the terminal franchise still to lose exclusivity after the horizon.
         tv           = fcf_terminal / (wacc_T - tgr) * float(terminal_multiplier if terminal_multiplier is not None else 1.0)
-        pv_tv        = tv * disc_cum
+        pv_tv        = tv * disc_cum * _tv_mid_year_factor(wacc_T, _dated and bool((timing or {}).get("tv_mid_year")))
 
     # Owner, 2026-09-26: the same bridge as the multiples legs (minority
     # interest and preferred deducted); see build_equity_bridge.
@@ -8310,8 +8481,8 @@ def _compute_residual_income_2stage(
 
     `scenario_sign` (owner, 2026-11-27, D4): -1 bear, 0 base, +1 bull. The leg
     moves its DRIVERS with the scenario exactly like the GGM leg (plan IN2):
-    current and target ROE x (1 + sign x _BANK_SCENARIO_ROE_SHIFT), cost of
-    equity - sign x _BANK_SCENARIO_COE_SHIFT. It used to return the same value
+    current and target ROE x (1 + sign x _BANK_SCENARIO_ROE_SHIFT); the cost of
+    equity is the same in every scenario (D5, 2026-12-05). It used to return the same value
     in all three scenarios (U11 40.33, D05 39.67), so 30-34% of a bank's blend
     did not move with its bear or bull case.
 
@@ -8354,7 +8525,6 @@ def _compute_residual_income_2stage(
     if _sg:
         roe_current = float(roe_current) * (1.0 + _sg * _BANK_SCENARIO_ROE_SHIFT)
         target_roe = float(target_roe) * (1.0 + _sg * _BANK_SCENARIO_ROE_SHIFT)
-        coe = float(coe) - _sg * _BANK_SCENARIO_COE_SHIFT
 
     # Clamp current ROE to prevent pathological extremes (negative ROE, >50% ROE)
     roe_current = max(-0.05, min(0.50, roe_current))
@@ -9109,6 +9279,111 @@ _EV_MULTIPLE_METHODS: frozenset[str] = frozenset({
 _EV_EBIT_METHODS: frozenset[str] = frozenset({"EV/EBIT", "EV/EBIT (Pre-bonus)"})
 
 
+# ── Scenario multiple legs (CFA round 2, D3; owner, 2026-12-05) ─────────────────────────────────────────────
+# A relative-value leg's bear / bull used to be the base value x 0.75 / 1.25: the metric held flat, the multiple
+# flexed by a fixed band (02318 P/BV 63 / 84 / 105; 8031 P/E +/-25% on TTM EPS). Now bear / bull = the SCENARIO's own
+# metric x the median peer multiple: the leg's metric is moved by the scenario forecast's FY+1 metric relative to the
+# base forecast's (the research's bear / base / bull estimates the DCF years 1-2 run on; else the street's low /
+# average / high), and the peer multiple stays at the median. Legs with no scenario metric -- book, NAV, dividend,
+# normalised (mid-cycle) earnings, SOTP -- keep the band, and the trace says it is a disclosed fallback.
+# SCENARIO_METRIC_LEGS=off restores the band everywhere (rollback lever).
+_SCENARIO_BAND = {"bear": 0.75, "base": 1.00, "bull": 1.25}
+_METRIC_FAMILY_BY_METHOD: dict[str, str] = {
+    **{m: "eps" for m in ("P/E", "P/E (ops)", "P/E (Premium)", "P/E (Ops)", "Forward P/E", "Fwd P/E", "NTM P/E",
+                          "PEG")},
+    **{m: "ebitda" for m in ("EV/EBITDA", "EV/EBITDAR", "Forward EV/EBITDA", "Fwd EV/EBITDA", "NTM EV/EBITDA")},
+    **{m: "ebit" for m in ("EV/EBIT", "EV/EBIT (Pre-bonus)", "Forward EV/EBIT", "Fwd EV/EBIT", "NTM EV/EBIT", "EPV")},
+    **{m: "revenue" for m in ("EV/Revenue", "EV/Gross Profit", "EV/GP", "EV/NTM Revenue", "EV/NTM Rev", "EV/Fwd Rev",
+                              "Forward P/S", "Fwd P/S", "NTM P/S", "EV/Volume", "EV/TPV")},
+}
+#: Bank legs whose scenarios move their drivers (plan IN2), not their value.
+_SCENARIO_DRIVER_LEGS = frozenset({"GGM (P/B)", "GGM", "Gordon Growth", "Residual Income", "P/B (ROE vs CoE)"})
+#: A scenario/base metric ratio outside this range is treated as an extraction error, not a scenario.
+_SCENARIO_METRIC_RATIO_BOUNDS = (0.2, 3.0)
+
+
+def _scenario_metric_ratios(est: Optional[dict], forward_consensus: Optional[dict]) -> dict:
+    """{family: {"bear": r, "bull": r, "source": str}} -- the scenario FY+1 metric over the base's, per family.
+
+    Source order: the research's bear / base / bull estimates (revenue growth, EBITDA margin, EPS: the forecast the
+    DCF scenarios run on), else the street's low / average / high (FMP analyst estimates). A family is left out when
+    its ratios are missing, non-positive, outside the bounds, or not ordered bear <= 1 <= bull.
+
+    >>> r = _scenario_metric_ratios({"estimates": {"bear": {"revenue_growth_fy1": 0.0, "ebitda_margin_fy1": 0.3,
+    ...   "eps_fy1": 8.0}, "base": {"revenue_growth_fy1": 0.1, "ebitda_margin_fy1": 0.35, "eps_fy1": 10.0},
+    ...   "bull": {"revenue_growth_fy1": 0.2, "ebitda_margin_fy1": 0.4, "eps_fy1": 12.0}}}, None)
+    >>> r["eps"]["bear"], r["eps"]["bull"], round(r["revenue"]["bear"], 6), round(r["ebitda"]["bull"], 6)
+    (0.8, 1.2, 0.909091, 1.246753)
+    """
+    out: dict = {}
+    lo_b, hi_b = _SCENARIO_METRIC_RATIO_BOUNDS
+
+    def _ok(rb, rl):
+        return (all(isinstance(x, (int, float)) and math.isfinite(x) and lo_b <= x <= hi_b for x in (rb, rl))
+                and rb <= 1.0 <= rl)
+
+    est_rows = ((est or {}).get("estimates") or {}) if isinstance(est, dict) else {}
+    if all(isinstance(est_rows.get(s), dict) for s in ("bear", "base", "bull")):
+        src = ("street consensus low / average / high (scope-gate fallback)" if (est or {}).get("_street_fallback")
+               else "research scenario estimates (FY+1)")
+
+        def _rev(s):
+            g = est_rows[s].get("revenue_growth_fy1")
+            return (1.0 + float(g)) if isinstance(g, (int, float)) and g > -1 else None
+
+        def _ebitda(s):
+            r, m = _rev(s), est_rows[s].get("ebitda_margin_fy1")
+            return r * float(m) if (r and isinstance(m, (int, float)) and m > 0) else None
+
+        def _eps(s):
+            v = est_rows[s].get("eps_fy1")
+            return float(v) if isinstance(v, (int, float)) and v > 0 else None
+
+        for fam, fn in (("revenue", _rev), ("ebitda", _ebitda), ("eps", _eps)):
+            b = fn("base")
+            if not b:
+                continue
+            vb, vl = fn("bear"), fn("bull")
+            if vb and vl and _ok(vb / b, vl / b):
+                out[fam] = {"bear": vb / b, "bull": vl / b, "source": src}
+    fc = forward_consensus or {}
+    for fam in ("eps", "ebitda", "ebit", "revenue"):
+        if fam in out:
+            continue
+        row = fc.get(fam) or {}
+        b, vb, vl = row.get("base"), row.get("bear"), row.get("bull")
+        if all(isinstance(x, (int, float)) and x > 0 for x in (b, vb, vl)) and _ok(vb / b, vl / b):
+            out[fam] = {"bear": float(vb) / float(b), "bull": float(vl) / float(b),
+                        "source": "street consensus low / average / high (FMP analyst estimates)"}
+    return out
+
+
+def _scenario_metric_factor(method_name: str, scenario: str, most_recent: dict) -> tuple[float, dict]:
+    """(factor, record): the factor a relative-value leg's base value is moved by in this scenario.
+
+    factor = scenario metric / base metric for the leg's metric family, so value = scenario metric x median multiple;
+    the band (0.75 / 1.25) only when no scenario metric exists, recorded as a disclosed fallback.
+    """
+    band = _SCENARIO_BAND.get(scenario, 1.0)
+    if scenario == "base":
+        return 1.0, {"basis": "base"}
+    if method_name in _SCENARIO_DRIVER_LEGS:
+        # the factor's SIGN picks the scenario; the leg moves its drivers (ROE), not a band (plan IN2 / D5)
+        return band, {"basis": "scenario drivers", "reason": "return on book moves with the scenario; cost of equity held"}
+    fam = _METRIC_FAMILY_BY_METHOD.get(method_name)
+    if not _switch_on("SCENARIO_METRIC_LEGS"):
+        return band, {"basis": "band", "band": band, "reason": "SCENARIO_METRIC_LEGS is off"}
+    ratios = (most_recent or {}).get("_scenario_metric_ratios") or {}
+    row = ratios.get(fam) if fam else None
+    if isinstance(row, dict) and isinstance(row.get(scenario), (int, float)):
+        return float(row[scenario]), {"basis": "scenario metric", "family": fam, "ratio": float(row[scenario]),
+                                      "source": row.get("source")}
+    reason = (f"no {scenario} {fam} forecast on this run" if fam else
+              f"the {method_name} metric (book, NAV, dividend, normalised or segment) has no scenario forecast")
+    return band, {"basis": "band fallback", "band": band, "family": fam,
+                  "reason": reason + f": {band:.2f}x of the base value, disclosed"}
+
+
 def _compute_method_value(
     method_name: str,
     most_recent: dict,
@@ -9260,9 +9535,11 @@ def _compute_method_value(
     # having to remember. That is the wiring to restore when the charge is turned
     # on, and the reason it is written down rather than reinvented.
 
-    # Scenario multipliers for relative value methods
-    scenario_mult = {"bear": 0.75, "base": 1.00, "bull": 1.25}
-    sm = scenario_mult.get(scenario, 1.0)
+    # Scenario factor for relative value methods. CFA round 2, D3 (2026-12-05): the scenario's own metric relative to
+    # the base's (value = scenario metric x median multiple); the 0.75 / 1.25 band only as a disclosed fallback.
+    sm, _sm_rec = _scenario_metric_factor(method_name, scenario, most_recent)
+    if scenario != "base" and method_name not in _DCF_FAMILY_NAMES:     # a DCF leg projects its own scenario
+        _leg_trace(scenario_metric=_sm_rec)
 
     # Plan E23 (owner, 2026-10-06; LLY / IHH / BLK / BSL reviews): a trailing EV/EBITDA leg is priced on the
     # NTM basis -- consensus EBITDA (3+ analysts) against the peers' forward EV/EBITDA -- whenever both exist,
@@ -10453,7 +10730,25 @@ def _compute_method_value(
             # the subject excluded; 1.0x only when the cohort does not measure, and then said.
             _pev = most_recent.get("_insurer_pev") or {}
             _m = float(_pev["value"]) if isinstance(_pev.get("value"), (int, float)) and _pev["value"] > 0 else 1.0
-            _leg_trace(kind="equity_multiple", metric="Embedded value per share (owner-accepted input)",
+            # CFA round 2, D6 (owner, 2026-12-05): the stated EV is rolled to the valuation date before the P/EV.
+            _evr = None
+            _evri = most_recent.get("_ev_roll_inputs")
+            if _evri and _switch_on("EV_ROLL_FORWARD"):
+                try:
+                    _ke_ev, _ke_ev_src = _ddm_cost_of_equity(profile_name, ticker, wacc, most_recent.get("_firm_cost_of_equity"),
+                                                             cash_flow_ccy=reported_currency)
+                    _evr = _embedded_value_roll_forward(float(ev_ps), period_label=_evri.get("period"),
+                                                        valuation_date=_evri.get("valuation_date"), cost_of_equity=_ke_ev,
+                                                        vnb_to_ev=_evri.get("vnb_to_ev"),
+                                                        dps=most_recent.get("dividends_per_share"))
+                    if _evr and _evr.get("rolled"):
+                        _evr["expected_return_source"] = _ke_ev_src
+                        ev_ps = _evr["ev_rolled"]
+                except Exception:                          # noqa: BLE001
+                    _evr = None
+            _leg_trace(ev_roll_forward=_evr)
+            _leg_trace(kind="equity_multiple", metric="Embedded value per share (owner-accepted input"
+                       + (", rolled to the valuation date)" if (_evr or {}).get("rolled") else ")"),
                        metric_value=float(ev_ps), per_share_metric=float(ev_ps), multiple=_m * sm,
                        multiple_parts={"peer_multiple": _m, "scenario_band": sm,
                                        "peer_source": (f"median P/EV, {_pev.get('cohort')} life cohort "
@@ -11320,18 +11615,18 @@ def _compute_method_value(
             return None
         value_ps, _target_pb, _a = ggm
         # Plan IN2 (2026-10-04, D05.SI review): a bank's bear and bull move its DRIVERS, not its answer.
-        # The return on book falls (rises) by _BANK_SCENARIO_ROE_SHIFT of itself and the cost of equity
-        # rises (falls) by _BANK_SCENARIO_COE_SHIFT; the band multiplier is retired for this leg.
+        # The return on book falls (rises) by _BANK_SCENARIO_ROE_SHIFT of itself; the cost of equity is held
+        # (D5, 2026-12-05: no scenario Ke flex). The band multiplier is retired for this leg.
         _sg = -1.0 if sm < 1.0 else (1.0 if sm > 1.0 else 0.0)
         if _sg and _a.get("roe_book") is not None and _a.get("coe") is not None and _a.get("g") is not None:
             _roe_s = float(_a["roe_book"]) * (1.0 + _sg * _BANK_SCENARIO_ROE_SHIFT)
-            _coe_s = float(_a["coe"]) - _sg * _BANK_SCENARIO_COE_SHIFT
+            _coe_s = float(_a["coe"])
             _g = float(_a["g"])
             if _coe_s > _g and _roe_s > _g:
                 _target_pb = max(0.3, min((_roe_s - _g) / (_coe_s - _g), 4.0))
                 value_ps = round(float(_a["bvps"]) * _target_pb, 4)
                 _a = {**_a, "roe_book": _roe_s, "coe": _coe_s,
-                      "scenario_drivers": f"return on book {_sg * _BANK_SCENARIO_ROE_SHIFT:+.0%} of itself, cost of equity {-_sg * _BANK_SCENARIO_COE_SHIFT:+.2%}"}
+                      "scenario_drivers": f"return on book {_sg * _BANK_SCENARIO_ROE_SHIFT:+.0%} of itself; cost of equity held"}
                 _leg_trace(kind="ggm", target_pb=round(_target_pb, 4), assumptions=_a,
                            value_before_band=float(value_ps), scenario_band=1.0)
                 return value_ps
@@ -11399,8 +11694,8 @@ def _compute_method_value(
     # ── P/B (ROE vs CoE) — justified book multiple for a non-bank (owner, 2026-12-02: trading houses) ─────
     # P/B = (ROE - g) / (CoE - g) on book equity per share, the GGM form the bank leg uses, with the firm CAPM cost
     # of EQUITY (not the WACC "P/B-ROE (mid-cycle)" charges) and ROE = the ten-year median reported ROE (owner,
-    # 2026-12-02: a full commodity cycle), so a resource-price peak does not set the multiple. The bank leg's scenario drivers: ROE -/+10% of itself, CoE
-    # +/-50bp. Same floor / cap / rounding as `_compute_ggm_pb`, so the workbook's Banks tab reproduces it.
+    # 2026-12-02: a full commodity cycle), so a resource-price peak does not set the multiple. The bank leg's scenario drivers: ROE -/+10% of itself; the
+    # firm CAPM cost of equity is held in every scenario (D5, 2026-12-05: the +/-50bp flex was an overlay). Same floor / cap / rounding as `_compute_ggm_pb`, so the workbook's Banks tab reproduces it.
     if method_name == "P/B (ROE vs CoE)":
         _ni_pb = most_recent.get("normalized_net_income")
         if _ni_pb is None or not total_equity or total_equity <= 0 or shares <= 0:
@@ -11436,7 +11731,7 @@ def _compute_method_value(
             _roe_pb = float(_roe5) if isinstance(_roe5, (int, float)) else float(_ni_pb) / float(total_equity)
         _sg = -1.0 if sm < 1.0 else (1.0 if sm > 1.0 else 0.0)
         _roe_s = _roe_pb * (1.0 + _sg * _BANK_SCENARIO_ROE_SHIFT)
-        _ke_s = float(_ke_pb) - _sg * _BANK_SCENARIO_COE_SHIFT
+        _ke_s = float(_ke_pb)
         if _ke_s <= _g_pb:
             return None
         _pb_j = max(0.3, min((_roe_s - _g_pb) / (_ke_s - _g_pb), 4.0))
@@ -11448,8 +11743,8 @@ def _compute_method_value(
                                 **({"roe_window": {k: _roe_tc.get(k) for k in ("n", "window", "fy_first", "fy_last",
                                                                                "years", "equity_basis")}}
                                    if isinstance(_roe_tc, dict) and _roe_tc.get("value") is not None else {}),
-                                **({"scenario_drivers": f"ROE {_sg * _BANK_SCENARIO_ROE_SHIFT:+.0%} of itself, "
-                                                        f"CoE {-_sg * _BANK_SCENARIO_COE_SHIFT:+.2%}"} if _sg else {})})
+                                **({"scenario_drivers": f"ROE {_sg * _BANK_SCENARIO_ROE_SHIFT:+.0%} of itself; "
+                                                        f"CoE held"} if _sg else {})})
         return _v_pb
 
     if method_name == "P/B-ROE (mid-cycle)":
@@ -11800,6 +12095,61 @@ def _growth_premium_withheld(method_name: str, profile_name: str) -> Optional[st
 
 #: Profiles valued on embedded value (the life-insurance cohort P/EV and P/B legs).
 _LIFE_INSURER_PROFILES = frozenset({"Insurance", "Insurance (life)", "Life Insurance"})
+
+#: CFA round 2, D6: an EV stated more than this long before the valuation date is not rolled (flagged stale).
+_EV_ROLL_MAX_YEARS = 2.0
+
+
+def _ev_period_end(label) -> Optional[date]:
+    """The date an embedded value is stated at: '1H2026' -> 2026-06-30, '9M2026' -> 09-30, 'FY2025' -> 12-31."""
+    s = str(label or "").upper().replace(" ", "")
+    m = re.search(r"(20\d{2})", s)
+    if not m:
+        return None
+    y = int(m.group(1))
+    if re.search(r"1H|H1|HY|INTERIM|6M", s):
+        return date(y, 6, 30)
+    if re.search(r"9M|Q3", s):
+        return date(y, 9, 30)
+    if re.search(r"3M|Q1", s):
+        return date(y, 3, 31)
+    return date(y, 12, 31)
+
+
+def _embedded_value_roll_forward(ev0: float, *, period_label, valuation_date, cost_of_equity: float,
+                                 vnb_to_ev: Optional[float] = None, dps: Optional[float] = None) -> Optional[dict]:
+    """CFA round 2, D6 (owner, 2026-12-05): roll the stated EV per share to the valuation date.
+
+    EV_t = EV_0 x (1 + r)^t  [opening EV + expected return]  + (VNB_ps - DPS) x t  [new business less the
+    dividends paid out of EV]; operating and economic variances 0 (no basis to forecast them), said in the record.
+    r is the run's cost of equity; VNB_ps = VNB / group EV x EV_0. Returns None when the period or date cannot be
+    read; a record with rolled=False when the EV is stale or already at the valuation date."""
+    p_end = _ev_period_end(period_label)
+    v_date = _parse_iso_date(valuation_date) or date.today()
+    if not (isinstance(ev0, (int, float)) and ev0 > 0) or p_end is None:
+        return None
+    t = (v_date - p_end).days / 365.25
+    rec: dict = {"ev_opening": round(float(ev0), 4), "period": str(period_label), "period_end": p_end.isoformat(),
+                 "valuation_date": v_date.isoformat(), "years": round(t, 4), "rolled": False}
+    if t <= 0:
+        rec["reason"] = "EV is stated at or after the valuation date"
+        return rec
+    if t > _EV_ROLL_MAX_YEARS:
+        rec["reason"] = f"EV is {t:.1f} years old (> {_EV_ROLL_MAX_YEARS:.0f}); not rolled -- refresh the input"
+        return rec
+    r = float(cost_of_equity)
+    vnb_ps = float(vnb_to_ev) * float(ev0) if isinstance(vnb_to_ev, (int, float)) and vnb_to_ev > 0 else 0.0
+    d = float(dps) if isinstance(dps, (int, float)) and dps > 0 else 0.0
+    exp_ret = float(ev0) * ((1.0 + r) ** t - 1.0)
+    ev_t = float(ev0) + exp_ret + (vnb_ps - d) * t
+    rec.update({"rolled": True, "expected_return_rate": round(r, 6), "expected_return": round(exp_ret, 4),
+                "vnb_per_share": round(vnb_ps, 4), "vnb_added": round(vnb_ps * t, 4),
+                "dividends_per_share": round(d, 4), "dividends_paid": round(d * t, 4), "variances": 0.0,
+                "ev_rolled": round(ev_t, 4),
+                "formula": "EV_t = EV_0 x (1+Ke)^t + (VNB/share - DPS) x t; variances 0",
+                "note": ("no VNB in the input: new business not added; " if not vnb_ps else "")
+                        + "operating and economic variances are not forecast (0)"})
+    return rec
 
 
 def _peer_forward_growth(peer: dict) -> tuple[Optional[float], str]:
@@ -15562,6 +15912,9 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 if _ev_out.get("ev_per_share"):
                     most_recent["embedded_value_per_share"] = _ev_out["ev_per_share"]
                     most_recent["vnb_margin"] = _ev_out.get("vnb_margin")
+                    # CFA round 2, D6: the leg rolls this EV to the valuation date at the run's Ke.
+                    most_recent["_ev_roll_inputs"] = {"period": _ev_out.get("ev_period"), "valuation_date": end_date,
+                                                      "vnb_to_ev": _ev_out.get("vnb_to_ev")}
                     from src.markets.china import reused_input_disclosure as _cn_reuse   # A-share <- H line
                     _ev_src = _cn_reuse(_ev_e, "ev_per_share", _target_ccy, _ii_w6._fx(_target_ccy))
                     if _ev_src:
@@ -16437,6 +16790,11 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                           ticker_forward_flags)
         except Exception as _sg_exc:                       # noqa: BLE001
             ticker_forward_flags.append(f"Guidance scope gate did not run ({type(_sg_exc).__name__}: {str(_sg_exc)[:120]})")
+        # CFA round 2, D3 (2026-12-05): each scenario's own FY+1 metric relative to the base's, for the relative legs.
+        try:
+            most_recent["_scenario_metric_ratios"] = _scenario_metric_ratios(_guid_est, forward_consensus)
+        except Exception:                                  # noqa: BLE001
+            most_recent["_scenario_metric_ratios"] = {}
         # ── Guided-margin sanity (owner, 2026-10-04, Visa review) ─────────────────────────────────
         # A guided EBITDA margin that sits more than _GUIDED_MARGIN_TOLERANCE from BOTH the company's own
         # latest margin and consensus is an extraction error, not guidance (Visa: "~50% EBITDA margin" --
@@ -19229,6 +19587,25 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             if _gf:
                 _growth_schedule = _gf["growth_schedule"]
                 _gf_margin_sched = _gf["fcf_margin_schedule"]
+                # CFA round 2, D2 (owner, 2026-12-05): one forecast -- the DCF reads the three-statement model's FCFF
+                # when the model's invariants pass; otherwise the forecast's own path, and the report says so.
+                try:
+                    _dfm = _dcf_margins_from_model(_gf, _fc_ctx)
+                except Exception as _dfm_exc:              # noqa: BLE001
+                    _dfm = {"used": False, "reason": f"{type(_dfm_exc).__name__}: {str(_dfm_exc)[:100]}"}
+                if _dfm is not None:
+                    _gf["dcf_from_model"] = {k: v for k, v in _dfm.items() if k != "margin_schedule"}
+                    if _dfm.get("used"):
+                        _gf_margin_sched = _dfm["margin_schedule"]
+                        if scenario == "base":
+                            ticker_forward_flags.append(
+                                f"DCF from the three-statement model: explicit-year FCFF = EBIT x (1 - tax) + D&A - capex "
+                                f"- change in NWC (SBC expensed, no add-back) for {_dfm['model_years']} years; invariants pass; "
+                                f"largest gap to the forecast's margin path {_dfm['max_abs_diff_vs_forecast_path'] * 1e4:,.0f}bp")
+                    elif scenario == "base":
+                        ticker_forward_flags.append(
+                            "DEGRADED: the three-statement model did not pass its invariants ("
+                            + str(_dfm.get("reason"))[:200] + "); the DCF runs on the forecast's own FCF-margin path")
                 # Owner, 2026-10-04 (plan 1F.4): a margin schedule used to override the scenario's
                 # margin move, so bear and bull differed only by the research's own estimates --
                 # identical margins when the block gives none per scenario. The scenario move rides
@@ -20705,6 +21082,24 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                 + ", ".join(f"{k} +{v:.3f}" for k, v in (_ddm_rec.get("rolled") or {}).items()))
             except Exception:  # noqa: BLE001
                 pass
+            # CFA round 2, D6 (owner, 2026-12-05): a life insurer is anchored on P/EV. When the Embedded Value leg
+            # prices, P/BV's weight rolls into it and book (P/BV, P/B ex-AOCI) is a cross-check, not a weighted leg.
+            # With no EV input the legs stay as they were, and the report says the anchor is missing.
+            if (profile_name or "") in _LIFE_INSURER_PROFILES and _switch_on("INSURER_PEV_ANCHOR") and any(
+                    isinstance(m, dict) and m.get("name") == "Embedded Value" for m in _eff_profile_methods):
+                _ev_leg_v = method_values.get("Embedded Value")
+                if isinstance(_ev_leg_v, (int, float)) and _ev_leg_v > 0:
+                    _eff_profile_methods, _pev_rec = _roll_leg_weight(_eff_profile_methods, "P/BV", ["Embedded Value"])
+                    if scenario == "base" and _pev_rec.get("dropped"):
+                        _pbv_x = method_values.get("P/BV")
+                        forward_flags.append(
+                            f"P/EV anchor: P/BV's weight (w={_pev_rec.get('dropped_weight', 0.0):.2f}) rolls into "
+                            f"Embedded Value; book is a cross-check"
+                            + (f" (P/BV {_pbv_x:,.2f}/share, not weighted)" if isinstance(_pbv_x, (int, float)) else ""))
+                elif scenario == "base":
+                    forward_flags.append(
+                        "P/EV anchor not available: no owner-accepted embedded value input, so the legs stay on book "
+                        "(P/B ex-AOCI / P/BV), operating P/E and DDM -- accept an embedded_value input to anchor on P/EV")
             for _lf_leg, _lf_into in (((profile_data or {}).get("leg_fallback") or {}).items()):
                 if (any(isinstance(m, dict) and m.get("name") == _lf_leg for m in _eff_profile_methods)
                         and method_values.get(_lf_leg) is None):
@@ -21131,6 +21526,9 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 if _m.get("name") not in _base_used and _m.get("name") not in ("Excess Capital", "CET1 Capital")
                 and not ((profile_name or "") in _PIPELINE_ADDON_PROFILES and _m.get("name") in ("rNPV (Pipeline)", "rNPV")
                          and (most_recent.get("_pipeline_addon") or {}).get("base"))
+                # CFA round 2, D6: P/BV computed and is a cross-check under the P/EV anchor, not a failure
+                and not ((profile_name or "") in _LIFE_INSURER_PROFILES and _m.get("name") == "P/BV"
+                         and "Embedded Value" in _base_used and _switch_on("INSURER_PEV_ANCHOR"))
             ]
 
         # ── rNPV per-asset audit (Biopharma only) ────────────────────────

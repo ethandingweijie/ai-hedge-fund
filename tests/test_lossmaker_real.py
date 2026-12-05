@@ -65,9 +65,12 @@ def _lm(name: str) -> dict:
     return _replay(name, "on")["entry"].get("lossmaker") or {}
 
 
-def test_xpeng_flag_off_reproduces_production_with_its_guidance_block():
+def test_xpeng_flag_off_reproduces_production_with_its_guidance_block(monkeypatch):
     """Defect 4: production (2026-12-03) has XPeng Unrated -- its guidance forecast holds the margin at history and the
-    DCF is negative. The replay rated it on the cascade's 6.2% median only because the guidance block was missing."""
+    DCF is negative. The replay rated it on the cascade's 6.2% median only because the guidance block was missing.
+    Production predates CFA round 2 D4 (terminal value on mid-year timing): with it the TV's +(1+WACC)^0.5 lifts
+    XPeng's DCF just above zero and the run is rated (base IV 14.69), so the reproduction runs with D4 off."""
+    monkeypatch.setenv("TV_MID_YEAR", "off")
     e = _replay("09868_HK", "off")["entry"]
     assert (e.get("rating_state") or {}).get("state") == "unrated"
 

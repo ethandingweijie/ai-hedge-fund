@@ -2934,6 +2934,29 @@ def _methodology_and_street_block(disc: dict, styles) -> list:
     return out
 
 
+def _target_split_text(scen: dict) -> "str | None":
+    """CFA round 2, D1 (owner, 2026-12-05): the weighted target split into its carry and capture parts, plus the
+    direction-guard sentence whenever the guard bound. None for a run without the decomposition (older runs)."""
+    g = (scen or {}).get("target_decomposition") or {}
+    w = g.get("weighted") or {}
+    spot = g.get("spot")
+    if not all(isinstance(x, (int, float)) for x in (spot, w.get("target"), w.get("carry_part"), w.get("capture_part"))):
+        return None
+    txt = (f"Target split: price {_money(spot)} + carry {_money(w['carry_part'])} ({_pct_s(w['carry_pct'] * 100)}) "
+           f"+ capture {_money(w['capture_part'])} ({_pct_s(w['capture_pct'] * 100)}) = {_money(w['target'])} "
+           f"(probability-weighted IV {_money(w.get('intrinsic_value'))}).")
+    if g.get("binds") and g.get("sentence"):
+        txt += " " + str(g["sentence"])
+    return txt
+
+
+def _target_split_block(scen: dict, styles) -> list:
+    t = _target_split_text(scen)
+    if not t:
+        return []
+    return [Paragraph(f"<b>Target split.</b> {_strip(t[len('Target split: '):])}", styles["RptBody"]), Spacer(1, 3)]
+
+
 def _risks_to_rating_block(decision: dict, styles, width: float) -> list:
     risks = [r for r in (decision.get("risks_to_rating") or []) if r]
     if not risks:
@@ -3569,6 +3592,7 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
                  + _section_header("SCENARIO ANALYSIS", _w)
                  + _scenario_block(_scn, _dcf_t, styles, _w)
                  + _methodology_and_street_block(_disc_t, styles)
+                 + _target_split_block(_scn, styles)
                  + _risks_to_rating_block(_dec, styles, _w)
                  + _balance_sheet_risk_block(_risk_metrics_for_pdf(result, _t), styles, _w))
         if _single:
