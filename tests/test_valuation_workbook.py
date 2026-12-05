@@ -91,6 +91,13 @@ def _statements(ticker, end_date):
                            "analyst_count_revenue": 10}]}
 
 
+def _engine(wb, v):
+    """CFA review 2026-12 round 2: an engine figure lives on the Engine reference values tab; the cell that compares
+    against it links there. Resolve the link to the recorded value."""
+    m = re.match(r"^='Engine reference values'!\$([A-Z]+)\$(\d+)$", str(v)) if isinstance(v, str) else None
+    return wb["Engine reference values"][f"{m.group(1)}{m.group(2)}"].value if m else v
+
+
 @pytest.fixture(scope="module")
 def wb():
     blob = build_workbook(_run(), "TEST", load_statements=_statements)
@@ -165,7 +172,7 @@ def test_dcf_uses_the_engine_arithmetic_and_reconciles_to_its_value(wb):
     labels = {ws.cell(row=r, column=1).value: r for r in range(1, ws.max_row + 1)}
     r = labels["Intrinsic value per share"]
     assert "IFERROR" in ws.cell(row=r, column=2).value
-    assert ws.cell(row=labels["Engine value"], column=2).value == pytest.approx(
+    assert _engine(wb, ws.cell(row=labels["Engine value"], column=2).value) == pytest.approx(
         _run()["data"]["dcf_range"]["TEST"]["base"]["leg_inputs"]["DCF"]["value"])
 
 
@@ -248,7 +255,7 @@ def test_leg_without_a_formula_carries_the_unrounded_engine_value_and_is_flagged
     wb = load_workbook(io.BytesIO(build_workbook(_run_with({"Odd": odd}, wts), "TEST")))
     ref = _blend_leg_formula(wb, "Odd")                               # ='Multiples'!$P$n
     sheet, cell = ref[1:].split("!")
-    assert wb[sheet.strip("'")][cell.replace("$", "")].value == pytest.approx(123.456789)
+    assert _engine(wb, wb[sheet.strip("'")][cell.replace("$", "")].value) == pytest.approx(123.456789)
     gaps = [wb["Data Gaps"].cell(row=r, column=2).value or "" for r in range(5, wb["Data Gaps"].max_row + 1)]
     assert any("No metric x multiple form: Odd" in x for x in gaps)
 
@@ -261,6 +268,6 @@ def test_blend_leg_no_tab_carries_is_unrounded_and_flagged():
             {"method": "Ghost", "value_key": "Ghost", "bucket": "multi", "weight": 0.0}]
         sc["leg_inputs"] = {**sc["leg_inputs"], "Ghost": {"kind": "dcf", "value": 77.123456}}   # no projection rows
     wb = load_workbook(io.BytesIO(build_workbook(run, "TEST")))
-    assert _blend_leg_formula(wb, "Ghost") == pytest.approx(77.123456)
+    assert _engine(wb, _blend_leg_formula(wb, "Ghost")) == pytest.approx(77.123456)
     gaps = [wb["Data Gaps"].cell(row=r, column=2).value or "" for r in range(5, wb["Data Gaps"].max_row + 1)]
     assert any("Blend legs not rebuilt by any tab: Ghost" in x for x in gaps)

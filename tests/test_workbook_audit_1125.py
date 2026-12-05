@@ -81,10 +81,14 @@ def test_the_checks_tab_lists_every_check_and_its_master_flag_agrees_with_the_ti
     bad = [x for x in tie_rows if not ((isinstance(x[2], str) and x[2] in ("OK", "ALL OK"))
                                        or (isinstance(x[2], (int, float)) and abs(x[2]) <= 0.01))]
     assert v[("CHECKS", "C5")] == len(bad)                  # the fixture's published target (1.0) does not tie
-    assert v[("CHECKS", "C4")] == ("ALL OK" if not bad and not v[("CHECKS", "C6")] else "FAIL")
-    # shown on the front pages
-    assert any(c.value == "='Checks'!$C$4" for row in wb["Summary"].iter_rows() for c in row)
-    assert any(str(c.value) == "='Checks'!$C$4" for row in wb["Cover"].iter_rows() for c in row)
+    # CFA review 2026-12 round 2 (D9): C4 is the valuation tie-out flag only; the model-integrity flag (F5) counts
+    # the model's invariants and the reported statements apart
+    assert v[("CHECKS", "C4")] == ("ALL OK" if not bad else "FAIL")
+    assert v[("CHECKS", "F5")] == ("ALL OK" if not v[("CHECKS", "C6")] and not v[("CHECKS", "C7")] else "FAIL")
+    # both shown on the front pages
+    for tab in ("Summary", "Cover"):
+        assert any(str(c.value) == "='Checks'!$C$4" for row in wb[tab].iter_rows() for c in row)
+        assert any(str(c.value) == "='Checks'!$F$5" for row in wb[tab].iter_rows() for c in row)
 
 
 def test_the_summary_net_debt_check_links_the_net_debt_used_and_an_empty_sotp_sums_no_cell_of_its_own():
@@ -170,15 +174,19 @@ def test_a_shadow_dcf_ties_and_stays_out_of_the_blend():
 # ── 4. Inputs, engine outputs and reference values ──────────────────────────
 
 def test_dead_inputs_are_grey_reference_values_and_the_margin_path_is_an_engine_output():
+    # CFA review 2026-12 (I14): the path is BUILT from base, change, floor and cap, so those are live blue inputs;
+    # the engine's recorded path stays purple beside it with a check.
     wb = _wb(_wbt._run())
     a = wb["Assumptions"]
     cap = _row(a, "FCF margin cap")
-    assert a.cell(row=cap, column=3).font.color.rgb == "FF808080"
-    assert "Reference value" in str(a.cell(row=cap, column=8).value)
-    base = _row(a, "FCF margin base")
-    assert a.cell(row=base, column=3).font.color.rgb == "FF808080"
-    path = _row(a, "FCF margin by projection year (ENGINE OUTPUT")
-    assert a.cell(row=path + 2, column=4).font.color.rgb == "FF7030A0"
+    assert a.cell(row=cap, column=3).font.color.rgb == "FF0000FF"
+    path = _row(a, "FCF margin path as the engine projected it (ENGINE OUTPUT")
+    # round 2: the recorded figure sits (purple) on Engine reference values; the Assumptions cell links there
+    link = str(a.cell(row=path + 1, column=4).value)
+    assert link.startswith("='Engine reference values'!$E$")
+    assert wb["Engine reference values"][f"E{link.rsplit('$', 1)[1]}"].font.color.rgb == "FF7030A0"
+    reb = _row(a, "FCF margin path after floor and cap")
+    assert str(a.cell(row=reb + 2, column=4).value).startswith("=MIN(")
     assert not any("Statement unit divisor" in v for v in _col_a(a))
     # sources and dates
     assert a.cell(row=4, column=6).value == "Source" and a.cell(row=4, column=7).value == "As of"
@@ -209,7 +217,8 @@ def test_model_invariants_and_the_fcf_reconciliation_feed_the_checks_tab_and_a_f
     assert any(x.startswith("Invariant: gross margin within the Assumptions band") for x in labels)
     ck = wb["Checks"]
     descs = [str(ck.cell(row=r, column=4).value) for r in range(9, ck.max_row + 1)]
-    assert any("gross margin ≥ EBIT margin" in x for x in descs) and any("reconciliation suite" in x for x in descs)
+    assert any("gross margin ≥ EBIT margin" in x for x in descs) and any("1. Balance: total assets" in x for x in descs)
+    assert any("7. DCF tie" in x for x in descs) or "DCF" not in wb.sheetnames
     if "DCF" in wb.sheetnames:
         assert any(x.startswith("6. Reconciliation: Model FCF vs DCF FCF") for x in labels)
     gaps = [str(c.value) for c in wb["Data Gaps"]["B"] if c.value]

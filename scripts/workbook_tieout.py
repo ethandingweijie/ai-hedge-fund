@@ -82,7 +82,7 @@ def _checks(xlsx_path: str, other: list | None = None) -> list[tuple[str, str, o
     name = Path(xlsx_path).name.upper()
     targets = [(s, c) for s, c in targets if s != "Checks"]
     if "Checks" in wb.sheetnames:
-        targets.extend([("Checks", "C4"), ("Checks", "C5"), ("Checks", "C6"), ("Checks", "C7")])
+        targets.extend([("Checks", "C4"), ("Checks", "C5"), ("Checks", "C6"), ("Checks", "C7"), ("Checks", "F5")])
 
     def value(sheet: str, cell: str):
         val = sol.get(f"'[{name}]{sheet.upper()}'!{cell}".upper())
@@ -137,7 +137,9 @@ def tieout(run_path: str, statements: bool = False, keep: str | None = None) -> 
         if master:
             tie_fail = master.get("C5")
             agrees = isinstance(tie_fail, (int, float)) and int(tie_fail) == len(bad)
-            print(f"   Checks tab master flag: {master.get('C4')} (tie-out failing {tie_fail}, integrity failing "
+            if master.get("F5") is not None:
+                print(f"   Checks tab model-integrity flag: {master.get('F5')}")
+            print(f"   Checks tab valuation flag: {master.get('C4')} (tie-out failing {tie_fail}, integrity failing "
                   f"{master.get('C6')}, statement failing {master.get('C7') if not isinstance(master.get('C7'), float) else int(master['C7'])})"
                   f"{'' if agrees else ' -- DISAGREES with this tie-out'}")
             if not agrees:
