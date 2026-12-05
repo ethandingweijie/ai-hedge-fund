@@ -12,6 +12,7 @@
 import { useCallback, useState } from 'react';
 import { DesktopSidebar } from './DesktopSidebar';
 import { FloatingNavBar } from '@/components/layout/FloatingNavBar';
+import { useNavHidden } from '@/lib/navChrome';
 
 const STORAGE_KEY = 'sidebar-collapsed';
 
@@ -25,6 +26,7 @@ function initialCollapsed(): boolean {
 
 export function DesktopLayout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState<boolean>(initialCollapsed);
+  const navHidden = useNavHidden();
 
   const toggleCollapse = useCallback(() => {
     setCollapsed((prev) => {
@@ -51,7 +53,7 @@ export function DesktopLayout({ children }: { children: React.ReactNode }) {
       {/* pb-24 keeps the tail of long pages clear of the floating dock —
           only needed while the dock is visible (sidebar collapsed). With the
           sidebar expanded the dock is hidden, so pages keep a normal pb. */}
-      <main className={`flex-1 min-w-0 overflow-y-auto ${collapsed ? 'pb-24' : 'pb-6'}`}>
+      <main className={`flex-1 min-w-0 overflow-y-auto ${collapsed && !navHidden ? 'pb-24' : 'pb-6'}`}>
         {children}
       </main>
       {/* The dock duplicates the sidebar's destinations, so on desktop it

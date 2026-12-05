@@ -973,4 +973,5 @@ export const ZH: Record<string, string> = {
   'Didn’t catch that. Tap the mic and try again.': '没有听清，请点击麦克风再试一次。',
   'Voice input isn’t available right now. Type your search instead.': '语音输入暂不可用，请改为输入搜索。',
   'Market question': '市场问题',
+  'Ticker, company or question': '代码、公司或问题',
 };

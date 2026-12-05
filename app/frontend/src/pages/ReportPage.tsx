@@ -70,6 +70,7 @@ import { LandingGreeting }     from '@/components/report/LandingGreeting';
 import { SourcesProvider, registryFor } from '@/components/report/sources/SourcesContext';
 import { SourcesPanel }        from '@/components/report/sources/SourcesPanel';
 import { useI18n } from '@/i18n';
+import { useHideNav } from '@/lib/navChrome';
 
 // ── Investor profiles retired (M2 Track E) ──────────────────────────────────
 // ALL_AGENTS / PROFILES lived here: the 12-persona committee and its
@@ -486,6 +487,8 @@ export function ReportPage() {
   const [liveMode, setLiveMode]           = useState(
     isFreshRequest ? false : (isResumeRequest ? legacyState !== 'idle' : legacyState !== 'idle')
   );
+  // Landing screen: no bottom tab bar, as in the Claude app (owner, 2026-12-05); destinations live in the avatar menu.
+  useHideNav(!liveMode);
   const [livePrice, setLivePrice]         = useState<number | null>(null);
   const [activeSection, setActiveSection] = useState<string>('valuation');
   const runStartedAt                      = useRef<string>('');
@@ -1254,7 +1257,7 @@ export function ReportPage() {
       // the floating bar; -mb-24 cancels the pb-24 bar-clearance padding both
       // shells add under the page, so the frame still does NOT scroll. The
       // root's own pb-24 keeps the footer hint clear of the bar instead.
-      <div className="h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] -mb-24 pb-24 flex flex-col bg-background relative overflow-hidden">
+      <div className="h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] flex flex-col bg-background relative overflow-hidden">
         {/* ── Hero video background — LIGHT MODE ──────────────────────────────
            Slow-motion looped footage, drained to greyscale: grey smoke on white.
            Shared with LoginPage; playbackRate driven below via useEffect. */}
@@ -1348,7 +1351,7 @@ export function ReportPage() {
 
           {/* Composer at the bottom, as in the Claude app (owner, 2026-12-05): one row to start, grows as you type.
               Cues sit above it; the company list opens upward. The landing advisory footer is gone (owner). */}
-          <div className="pb-4">
+          <div style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
           {/* Compare mode cue: says what Enter will do, and that it costs nothing. */}
           {isCompare && compareSugg.length === 0 && (
             <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
@@ -1377,7 +1380,7 @@ export function ReportPage() {
           <form onSubmit={handleSubmit} className="px-4 mt-2">
             <div
               ref={searchBarRef}
-              className="relative rounded-3xl border border-border bg-card/90 shadow-sm transition-colors focus-within:bg-card focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10"
+              className={`relative rounded-3xl border border-border bg-card/90 shadow-sm transition-colors focus-within:bg-card focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10 ${ticker ? '' : 'flex items-center'}`}
             >
               <textarea
                 ref={searchInputRef}
@@ -1405,13 +1408,14 @@ export function ReportPage() {
                 }}
                 onFocus={() => { if (suggestions.length > 0) setShowSugg(true); }}
                 onBlur={() => setTimeout(() => setShowSugg(false), 150)}
-                placeholder={speech.listening ? tr('Listening… say a ticker, a company, a comparison or a question') : tr('Ticker, company or market question')}
+                placeholder={speech.listening ? tr('Listening… say a ticker, a company, a comparison or a question') : tr('Ticker, company or question')}
                 aria-label={tr('Ticker, company, or ask about a market development…')}
-                className={`block w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] leading-6 max-h-48 overflow-y-auto focus:outline-none placeholder:text-muted-foreground/70 text-foreground ${tickerLike ? 'uppercase placeholder:normal-case' : ''}`}
+                className={`block w-full min-w-0 resize-none bg-transparent px-4 ${ticker ? 'pt-3.5 pb-1 overflow-y-auto' : 'py-3 overflow-hidden whitespace-nowrap'} text-[15px] leading-6 max-h-48 focus:outline-none placeholder:text-muted-foreground/70 text-foreground ${tickerLike ? 'uppercase placeholder:normal-case' : ''}`}
                 maxLength={400}
                 autoFocus
               />
-              <div className="flex items-center gap-2 px-2.5 pb-2.5 pt-1">
+              {/* Empty: one row, mic and arrow inline (Claude app). Typed: they drop below the text. */}
+              <div className={ticker ? 'flex items-center gap-2 px-2.5 pb-2.5 pt-1' : 'flex shrink-0 items-center gap-2 pr-2'}>
                 {/* What the box understood, in place of a worded button. */}
                 <div className="min-w-0 flex-1 flex items-center gap-1.5 pl-1.5 text-xs text-muted-foreground" aria-live="polite">
                   {matched && (matched.ticker.toUpperCase() === subjectUpper || matchedFor === subjectUpper) ? (

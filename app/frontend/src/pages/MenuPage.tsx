@@ -202,6 +202,11 @@ export function MenuPage() {
                 list, so neither appeared on mobile at all — Watchlist was
                 reachable only by typing the URL. Looked up byPath so they stay
                 tied to the same nav definitions the sidebar uses. */}
+            {/* The landing screen has no bottom tab bar (owner, 2026-12-05), so its destinations are here too. */}
+            <Row icon={byPath('/screener').icon} label="Screener" onClick={() => handleNav(byPath('/screener'))} />
+            <Row icon={byPath('/research-ideas').icon} label="Research" onClick={() => handleNav(byPath('/research-ideas'))} />
+            <Row icon={byPath('/robo-strategy').icon} label="Robo" onClick={() => handleNav(byPath('/robo-strategy'))} />
+            <Row icon={byPath('/history').icon} label="History" onClick={() => handleNav(byPath('/history'))} />
             <Row icon={byPath('/coverage').icon} label="Coverage" onClick={() => handleNav(byPath('/coverage'))} />
             <Row icon={BookMarked} label="Watchlist" onClick={() => handleNav(byPath('/watchlist'))} />
             <Row icon={Newspaper} label="News" onClick={() => handleNav(byPath('/news'))} />

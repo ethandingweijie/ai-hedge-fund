@@ -22,6 +22,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useLayoutMode } from '@/contexts/layout-mode-context';
 import { useActiveRun } from '@/contexts/active-run-context';
 import { useI18n } from '@/i18n';
+import { useNavHidden } from '@/lib/navChrome';
 
 const ITEMS = [
   { label: 'Screener',  icon: Filter,     path: '/screener' },
@@ -38,6 +39,8 @@ export function FloatingNavBar() {
   const { mode } = useLayoutMode();
   const { activeRuns } = useActiveRun();
   const ongoing = activeRuns.length;
+  const navHidden = useNavHidden();
+  if (navHidden) return null;          // landing screen: composer only (owner, 2026-12-05)
 
   return (
     <nav

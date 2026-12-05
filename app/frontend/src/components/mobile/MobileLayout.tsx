@@ -1,11 +1,13 @@
 import { MobileTopBar } from './MobileTopBar';
 import { FloatingNavBar } from '@/components/layout/FloatingNavBar';
+import { useNavHidden } from '@/lib/navChrome';
 
 interface MobileLayoutProps {
   children: React.ReactNode;
 }
 
 export function MobileLayout({ children }: MobileLayoutProps) {
+  const navHidden = useNavHidden();
   return (
     <div className="min-h-screen bg-muted flex justify-center">
       {/* Phone frame — max 430px like iPhone Pro Max */}
@@ -17,7 +19,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
             that doesn't scroll captures position:sticky and silently breaks
             every sticky header (TabHero, V2 ticker bar) on mobile. */}
         {/* pb-24 clears the floating bottom nav bar mounted below. */}
-        <div className="flex-1 pb-24">
+        <div className={`flex-1 ${navHidden ? 'pb-0' : 'pb-24'}`}>
           {children}
         </div>
       </div>
