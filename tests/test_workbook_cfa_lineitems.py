@@ -266,7 +266,7 @@ def _bad_statements(ticker, end_date):
     return st
 
 
-@pytest.mark.parametrize("profile,kind", [("Test Profile", "Statement"), ("Insurance", "Statement mapping")])
+@pytest.mark.parametrize("profile,kind", [("Test Profile", "Statement"), ("Insurance", "Information")])
 def test_reported_statement_tieouts_count_in_the_master_flag(profile, kind):
     run = _wbt._run()
     run["data"]["dcf_range"]["TEST"]["profile"] = profile
@@ -274,8 +274,15 @@ def test_reported_statement_tieouts_count_in_the_master_flag(profile, kind):
     ws = wb["Checks"]
     rows = [(ws.cell(row=r_, column=1).value, ws.cell(row=r_, column=2).value) for r_ in range(9, ws.max_row + 1)]
     assert (kind, "IS") in rows
-    assert v[("CHECKS", "C7")] == 1 and v[("CHECKS", "C4")] == "FAIL"
-    assert [o for o in other if o[0] == kind and o[2] == "FAIL"]
+    if kind == "Statement":
+        # CFA review 2026-12 round 2 (D9): a reported-statement failure trips the Model-integrity flag (F5), not the
+        # valuation tie-out flag (C4)
+        assert v[("CHECKS", "C7")] == 1 and v[("CHECKS", "F5")] == "FAIL"
+        assert [o for o in other if o[0] == kind and o[2] == "FAIL"]
+    else:
+        # the industrial EBT template is n/a on an insurer's income statement: information, never a failure
+        assert v[("CHECKS", "C7")] == 0
+        assert not [o for o in other if o[0] == "Statement mapping"]
     # the script's engine tie-out count still agrees with the Checks tab's
     assert v[("CHECKS", "C5")] == len(_failing([x for x in tie if x[0] != "Checks"]))
     # no Model / statement cell is labelled a tie-out

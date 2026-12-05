@@ -118,7 +118,7 @@ def test_the_look_through_sotp_is_rebuilt_from_its_parts_and_ties():
     vals = [ws.cell(row=r, column=7).value for r in range(1, ws.max_row + 1)]
     assert sum(1 for v in vals if isinstance(v, str) and re.match(r"=C\d+\*D\d+\*E\d+\*\(1-F\d+\)", v)) == 3 * 6
     labels = [str(ws.cell(row=r, column=1).value or "") for r in range(1, ws.max_row + 1)]
-    assert "Gross asset value" in labels and any(x.startswith("Less: parent net debt") for x in labels)
+    assert "Gross asset value" in labels and any(x.startswith("Parent net debt (−) / net cash (+)") for x in labels)
     blend = wb["Blend"]
     assert any(str(blend.cell(row=r, column=5).value or "").startswith("='SOTP'!") for r in range(1, blend.max_row + 1))
 

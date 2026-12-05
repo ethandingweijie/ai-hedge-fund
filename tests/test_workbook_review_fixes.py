@@ -79,13 +79,13 @@ def test_the_two_targets_and_the_three_net_debts_are_each_named():
     s3 = wb3["Summary"]
     assert "Less: minority interest" in _col_a(s3) and "Less: preferred equity" in _col_a(s3)
     # Owner, 2026-10-04 (plan 1A.3): the label states the recorded basis.
-    assert any(v.startswith("Less: net debt — valuation basis (balance sheet 2026-06-28; short-term investments counted as cash; "
+    assert any(v.startswith("Net debt (−) / net cash (+) — valuation basis (balance sheet 2026-06-28; short-term investments counted as cash; "
                             "US GAAP: leases excluded") for v in _col_a(s3))
     assert "Less: minority interest" in _col_a(wb3["DCF"]) and "Less: preferred equity" in _col_a(wb3["DCF"])
-    r_nd = next(c.row for c in s3["A"] if str(c.value).startswith("Less: net debt — valuation basis"))
+    r_nd = next(c.row for c in s3["A"] if str(c.value).startswith("Net debt (−) / net cash (+) — valuation basis"))
     _static, _linked = s3.cell(row=r_nd, column=2).value, s3.cell(row=r_nd, column=3).value
     _nd_trace = _wbt._run()["data"]["dcf_range"]["TEST"]["base"]["leg_inputs"]["DCF"]["net_debt"]
-    assert _static == pytest.approx(-_nd_trace / 1e6)  # "Less:" sign, in millions, matching the DCF tab's =-nd cell
+    assert _wbt._engine(wb3, _static) == pytest.approx(-_nd_trace / 1e6)  # deduction sign, in millions, matching the DCF tab's =-nd cell
     assert str(_linked).startswith("='DCF'!") or str(_linked).startswith("=DCF!")
     assert any(v.startswith("Net debt — this tab's formula (debt − cash − short-term investments; leases excluded)") for v in _col_a(wb["BS"]))
 

@@ -169,10 +169,18 @@ def test_the_model_tab_and_the_pdf_print_the_bank_layout():
     wb = load_workbook(io.BytesIO(build_workbook(p, "D05.SI", load_statements=_wbt._statements)))
     ws = wb["Model"]
     col_a = [str(c.value) for c in ws["A"] if c.value is not None]
-    for head in ("Assumptions (each with its source)", "Balance sheet drivers", "Income statement", "Capital", "Per share and returns", "Reconciliation suite (engine build)"):
+    # CFA review 2026-12 (C8): the bank model is formulas linked to its assumptions, with a live reconciliation suite
+    # (no typed OK) and the engine's build as information, each line checked against the formulas
+    for head in ("Assumptions (each with its source)", "Bank model (formulas)", "Reconciliation suite (live: each line must read 0)"):
         assert head in col_a
     assert "Net interest margin" in col_a and "CET1 ratio" in col_a and "RoTE" in col_a and str(ws["D4"].value) == "FY2026E"
-    assert any(v.startswith("Suite result: ALL OK") for v in col_a) and any("vs cost of equity" in v for v in col_a)
+    rr = {str(c.value): c.row for c in ws["A"] if c.value is not None}
+    assert str(ws.cell(row=rr["Net interest income"], column=4).value).startswith("=")
+    suite = next(r_ for v, r_ in rr.items() if v.startswith("Suite result"))
+    assert str(ws.cell(row=suite, column=3).value).startswith("=SUMPRODUCT(ABS(")
+    assert not any(str(c.value) in ("OK", "ALL OK") for row in ws.iter_rows() for c in row)
+    assert any(v.startswith("Check: model net income − engine") for v in col_a)
+    assert any("vs cost of equity" in v for v in col_a)
     # the IS tab's forecast columns carry the bank model's lines; the BS tab its total assets and equity; the CFS tab has none
     is_ws = wb["IS"]
     rr = [c.row for c in is_ws["A"] if c.value == "Net interest income"]

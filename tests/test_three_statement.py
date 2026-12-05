@@ -162,17 +162,24 @@ def test_the_model_tab_and_the_pdf_print_the_four_blocks_and_the_suite():
     ws = wb["Model"]
     col_a = [str(c.value) for c in ws["A"] if c.value is not None]
     for head in ("1. Income statement (revenue & EBIT)", "2. Supporting schedules", "3. Cash flow statement (net change in cash & free cash flow)",
-                 "4. Balance sheet (assets = liabilities + equity)", "5. Reconciliation suite (every forecast column must read OK)"):
+                 "4. Balance sheet (assets = liabilities + equity)",
+                 "5. Three-statement reconciliation (each line is a difference; must be 0 within 0.01 m)"):
         assert head in col_a
     assert ws["D4"].value == "FY2026E" and ws["H4"].value == "FY2030E" and str(ws["C4"].value) == "FY2025A"
-    # the forecast columns are formulas; the opening column is a value; the suite rows are OK/FAIL formulas
+    # the forecast columns are formulas; the opening column is a value; each reconciliation line is a live
+    # difference (CFA review 2026-12: no typed OK anywhere)
     rev_row = next(c.row for c in ws["A"] if c.value == "Revenue")
     assert str(ws.cell(row=rev_row, column=4).value).startswith("=") and isinstance(ws.cell(row=rev_row, column=3).value, (int, float))   # openpyxl reads 42000.0 back as int
-    chk = next(c.row for c in ws["A"] if str(c.value).startswith("1. ABS(total assets"))
-    assert str(ws.cell(row=chk, column=4).value).startswith('=IF(ABS(') and "OK" in str(ws.cell(row=chk, column=4).value)
-    suite = next(c.row for c in ws["A"] if c.value == "Suite result")
-    assert "COUNTIF" in str(ws.cell(row=suite, column=8).value)
-    assert any(v.startswith("Engine suite (Python build): ALL OK") for v in col_a)
+    for lab in ("1. Balance", "2a. Cash", "2b. Cash", "3a. Net income", "3b. Retained earnings", "4a. D&A", "4b. PP&E",
+                "4d. Working capital", "5a. Debt", "5b. Financing", "5c. Equity", "5d. Shares", "6. Interest"):
+        chk = next(c.row for c in ws["A"] if str(c.value).startswith(lab))
+        assert all(str(ws.cell(row=chk, column=4 + i).value).startswith("=ROUND(") for i in range(5)), lab
+    assert not any(str(c.value) in ("OK", "ALL OK") for row in ws.iter_rows() for c in row)
+    assert any(v.startswith("Engine suite (Python build): no assertion fails") for v in col_a)
+    # each per-year difference is registered on the Checks tab under Model integrity
+    ck = wb["Checks"]
+    descs = [str(ck.cell(row=r, column=4).value) for r in range(9, ck.max_row + 1) if ck.cell(row=r, column=1).value == "Integrity"]
+    assert sum(1 for d in descs if "1. Balance" in d) == 5 and sum(1 for d in descs if "5d. Shares" in d) == 5
     # Owner, 2026-10-03 (Anta): FY+1E..FY+5E on the statements themselves, linked to the Model tab, which sits right after CFS
     assert wb.sheetnames.index("Model") == wb.sheetnames.index("CFS") + 1
     is_ws, bs_ws, cf_ws = wb["IS"], wb["BS"], wb["CFS"]
