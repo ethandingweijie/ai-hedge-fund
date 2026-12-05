@@ -20,6 +20,9 @@ What a material filing then does:
   * **For the owner.** A high-severity material filing on a published report becomes a steward re-valuation
     proposal (src/monitoring/steward.py) -- re-runs are still the owner's call.
 
+Press-reported events get the same treatment from news_event_watcher.py (owner, 2026-12-05): material_since and
+attach_to_payload merge them in (kind "news"), developments_for adds them as a development of their own.
+
 Kill switch FILING_WATCH=off. Cost: SEC / HKEXnews / TDnet / DART / cninfo are free; the judge is one fast-tier call
 per ticker that has a non-routine filing in the poll.
 """
@@ -272,11 +275,28 @@ def _ev_row(r) -> dict:
     return d
 
 
-def material_since(ticker: str, since_iso: Optional[str], limit: int = 20) -> list[dict]:
-    """Material filings for the ticker filed after `since_iso` (a report's run_at), newest first."""
-    from src.data import db
+def material_since(ticker: str, since_iso: Optional[str], limit: int = 20, *, include_news: bool = True,
+                   include_filings: bool = True) -> list[dict]:
+    """Material filings for the ticker filed after `since_iso` (a report's run_at), newest first -- and, unless
+    include_news is False, the material news events (news_event_watcher, kind "news", source "News event") dated
+    after it, merged by date (owner, 2026-12-05)."""
     if not ticker or not since_iso:
         return []
+    out = _material_filings_since(ticker, since_iso, limit) if include_filings else []
+    if include_news:
+        try:
+            from app.backend.services import news_event_watcher as nw
+            news = nw.material_since(ticker, since_iso, limit=limit)
+        except Exception as exc:                           # noqa: BLE001
+            logger.info("filing watch: news events for %s unreadable: %s", ticker, exc)
+            news = []
+        if news:
+            out = sorted(out + news, key=lambda e: str(e.get("filed_at") or ""), reverse=True)[:limit]
+    return out
+
+
+def _material_filings_since(ticker: str, since_iso: str, limit: int) -> list[dict]:
+    from src.data import db
     try:
         ensure_table()
         rows = db.query("SELECT event_id, ticker, source, form, title, url, filed_at, severity, direction, drivers_json, why, "
@@ -293,9 +313,13 @@ def attach_to_payload(payload: dict, run_at: Optional[str]) -> dict:
     if not run_at or not isinstance(payload, dict):
         return payload
     from src.filings import events as ev
-    if not ev.enabled():
+    from app.backend.services import news_event_watcher as nw
+    filings_on, news_on = ev.enabled(), nw.enabled()
+    if not (filings_on or news_on):
         return payload
     # The web reads payload.decisions; the PDF builder reads payload.data.decisions (separate copies once stored).
+    # Owner, 2026-12-05: material news events ride in the same list (kind "news", labelled "Material event (news)",
+    # with their source links), each switch gating its own half.
     cache: dict[str, list] = {}
     for decisions in (payload.get("decisions"), (payload.get("data") or {}).get("decisions")):
         for t, dec in (decisions or {}).items():
@@ -303,17 +327,19 @@ def attach_to_payload(payload: dict, run_at: Optional[str]) -> dict:
             if not isinstance(rv, dict):
                 continue
             if t not in cache:
-                cache[t] = material_since(t, run_at)
+                cache[t] = material_since(t, run_at, include_filings=filings_on, include_news=news_on)
             evs = cache[t]
             if evs:
+                n_news = sum(1 for e in evs if e.get("kind") == "news")
                 rv["filing_watch"] = {"since": str(run_at)[:19], "count": len(evs), "events": evs[:SHOW_MAX],
+                                      "filings": len(evs) - n_news, "news": n_news,
                                       "highest": "high" if any(e.get("severity") == "high" for e in evs) else "medium"}
     return payload
 
 
 def development_for(ticker: str, since_iso: Optional[str]) -> Optional[dict]:
     """The material filings since the ticker's last report as ONE development for the next run (kind "filing")."""
-    evs = material_since(ticker, since_iso, limit=6)
+    evs = material_since(ticker, since_iso, limit=6, include_news=False)
     if not evs:
         return None
     top = evs[0]
@@ -323,3 +349,21 @@ def development_for(ticker: str, since_iso: Optional[str]) -> Optional[dict]:
             "relevance": top.get("why") or top["title"],
             "sources": [{"title": f"{e['source']} {e.get('form') or ''} {e['title']}".strip()[:200], "url": e.get("url"),
                          "date": str(e["filed_at"])[:10], "fact": e.get("why") or ""} for e in evs]}
+
+
+def developments_for(ticker: str, since_iso: Optional[str]) -> list[dict]:
+    """Everything the next run of the ticker should fold in: the material filings (kind "filing") and, as a separate
+    development, the material news events (kind "news_event", news_event_watcher) since its last report."""
+    out = []
+    f = development_for(ticker, since_iso)
+    if f:
+        out.append(f)
+    try:
+        from app.backend.services import news_event_watcher as nw
+        n = nw.development_for(ticker, since_iso)
+    except Exception as exc:                               # noqa: BLE001
+        logger.info("filing watch: news development for %s failed: %s", ticker, exc)
+        n = None
+    if n:
+        out.append(n)
+    return out

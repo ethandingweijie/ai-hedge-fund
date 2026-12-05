@@ -2010,12 +2010,15 @@ async def run_analysis_pipeline(
                 from app.backend.services import filing_watcher as _fw
                 _prev = _fetch_one("SELECT run_at FROM web_runs WHERE ticker = ? AND is_checkpoint = 0 AND run_id <> ? "
                                    "ORDER BY run_at DESC LIMIT 1", [ticker.upper(), run_id])
-                _fdev = _fw.development_for(ticker.upper(), _prev["run_at"] if _prev else None)
-                if _fdev:
+                # Owner, 2026-12-05: material news events (news_event_watcher) ride in beside the filings, as a
+                # development of their own (kind "news_event").
+                for _fdev in _fw.developments_for(ticker.upper(), _prev["run_at"] if _prev else None):
                     _developments = dict(_developments or {})
                     _prior_dev = _developments.get(ticker.upper())
-                    _developments[ticker.upper()] = ([_prior_dev, _fdev] if _prior_dev else _fdev)
-                    print(f"  [filing-watch] {ticker.upper()}: {_fdev['headline'][:120]}")
+                    _developments[ticker.upper()] = (
+                        (_prior_dev if isinstance(_prior_dev, list) else [_prior_dev]) + [_fdev] if _prior_dev else _fdev)
+                    print(f"  [{'filing-watch' if _fdev.get('kind') == 'filing' else 'news-event'}] "
+                          f"{ticker.upper()}: {_fdev['headline'][:120]}")
             except Exception as _fw_exc:  # noqa: BLE001 -- the watcher never fails a run
                 logger.warning("filing watch development failed for %s: %s", ticker, _fw_exc)
             if resume_bundle:

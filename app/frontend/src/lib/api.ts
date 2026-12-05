@@ -3294,7 +3294,7 @@ export function rescoreHundredQTicker(ticker: string, opts: { forceQual?: boolea
 // ── Notifications (owner, 2026-12-02): the bell + web push ──────────────────
 
 export interface AppNotification {
-  id: string; kind: 'filing' | 'test' | string; ticker: string | null; title: string; body: string | null;
+  id: string; kind: 'filing' | 'news_event' | 'test' | string; ticker: string | null; title: string; body: string | null;
   url: string | null; severity: 'high' | 'medium' | 'low' | null; created_at: string; read_at: string | null;
 }
 export interface NotificationPrefs { push_enabled: boolean; push_min_severity: 'high' | 'medium'; muted: string[] }

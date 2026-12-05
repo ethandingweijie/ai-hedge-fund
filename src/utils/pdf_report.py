@@ -2084,9 +2084,17 @@ def _decision_block(decision: dict, scen: dict, dcf_t: dict, styles, width: floa
     _fwv = rv.get("filing_watch") or {}
     if _fwv.get("events"):
         _fe = _fwv["events"][:3]
+        def _fw_one(e: dict) -> str:
+            body = str(e.get('why') or e.get('title') or '').rstrip('. ')
+            if e.get("kind") == "news":
+                # Owner, 2026-12-05: a press-reported event is labelled as one, with the outlets that reported it.
+                outlets = ", ".join(dict.fromkeys(str(s.get("site")) for s in (e.get("sources") or [])[:6]
+                                                  if isinstance(s, dict) and s.get("site")))
+                return (f"{str(e.get('filed_at'))[:10]} Material event (news): {body}"
+                        + (f" (reported by {outlets})" if outlets else ""))
+            return f"{str(e.get('filed_at'))[:10]} {e.get('source')}: {body}"
         _fw_txt = ("New since this report (not yet reflected in the estimates or target): "
-                   + "; ".join(f"{str(e.get('filed_at'))[:10]} {e.get('source')}: "
-                               f"{str(e.get('why') or e.get('title') or '').rstrip('. ')}" for e in _fe)
+                   + "; ".join(_fw_one(e) for e in _fe)
                    + (f"; and {_fwv['count'] - len(_fe)} more" if (_fwv.get("count") or 0) > len(_fe) else "") + ".")
         out += [Paragraph(_strip(_fw_txt), styles["RptBody"]), Spacer(1, 4)]
     # Owner, 2026-10-03: the PM's one-line headline (at most 18 words), featured under the rating.
