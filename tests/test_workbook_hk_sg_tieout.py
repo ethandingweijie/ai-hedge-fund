@@ -166,7 +166,6 @@ _VD = "terminal_ronic_spread" in inspect.signature(d._project_dcf).parameters
 @pytest.mark.skipif(not _VD, reason="engine predates the value-driver terminal value")
 def test_a_dcf_family_leg_without_terminal_inputs_takes_the_core_dcfs_and_ties():
     tm = d._dcf_timing("2025-12-31", "2026-09-30", "2026-11-25")
-    tm["tv_mid_year"] = False      # CFA round 2 D4: workbook mirror of the mid-year TV is pending on the workbook branch
     sched = [0.01] + [0.015] * 9
     iv, pv_f, pv_t, rows = d._project_dcf(1_000.0, 0.15, 0.015, 0.0, 0.09, 0.015, 0.05, -300.0, 10.0,
                                           growth_schedule=sched, timing=tm, terminal_nopat_ratio=1.19,

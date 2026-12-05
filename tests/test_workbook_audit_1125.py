@@ -314,7 +314,6 @@ def test_a_run_priced_before_the_value_driver_terminal_keeps_the_gordon_form():
 @pytest.mark.skipif(not _VD, reason="engine predates the value-driver terminal value")
 def test_the_value_driver_terminal_value_ties_with_a_nopat_ratio_and_a_ronic_spread():
     tm = d._dcf_timing("2025-09-30", "2026-06-30", "2026-10-04")
-    tm["tv_mid_year"] = False      # CFA round 2 D4: workbook mirror of the mid-year TV is pending on the workbook branch
     sched = [0.18, 0.19, 0.2, 0.2, 0.21, 0.21, 0.21, 0.21, 0.21, 0.21]
     iv, pv_f, pv_t, rows = d._project_dcf(1000.0, 0.2, 0.08, 0.0, 0.09, 0.03, -0.05, 100.0, 10.0, margin_schedule=sched,
                                           timing=tm, terminal_nopat_ratio=1.15, terminal_ronic_spread=0.04)

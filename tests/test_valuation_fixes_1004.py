@@ -84,12 +84,11 @@ def _value_driver_trace() -> dict:
     return {}
 
 
-def _dated_run():
+def _dated_run(tv_mid_year: bool = True):
     tm = d._dcf_timing("2025-09-30", "2026-06-30", "2026-10-04")
-    # CFA round 2, D4 (2026-12-05): the engine now discounts the TV on mid-year timing when the run's timing says so.
-    # The workbook's mirror of that factor belongs to the workbook branch (feat/excel-cfa-round1); until it lands this
-    # rebuild pins the year-end TV form, which is what a run priced before D4 carries.
-    tm["tv_mid_year"] = False
+    # CFA round 2, D4 (2026-12-05): the engine discounts the TV on mid-year timing when the run's timing says so, and
+    # the workbook mirrors it through the `tv_mid_year` driver. False is a run priced before D4 (year-end TV).
+    tm["tv_mid_year"] = tv_mid_year
     sched = [0.18, 0.19, 0.2, 0.2, 0.21, 0.21, 0.21, 0.21, 0.21, 0.21]
     iv, pv_f, pv_t, rows = d._project_dcf(1000.0, 0.2, 0.08, 0.0, 0.09, 0.03, -0.05, 100.0, 10.0,
                                           margin_schedule=sched, minority_interest=40.0, preferred_equity=5.0,
@@ -109,9 +108,10 @@ def _dated_run():
     return run, iv
 
 
-def test_the_workbook_rebuilds_a_dated_projection_with_a_margin_path_to_zero():
+@pytest.mark.parametrize("tv_mid_year", [True, False], ids=["mid_year_tv", "pre_d4_year_end_tv"])
+def test_the_workbook_rebuilds_a_dated_projection_with_a_margin_path_to_zero(tv_mid_year):
     formulas = pytest.importorskip("formulas")
-    run, iv = _dated_run()
+    run, iv = _dated_run(tv_mid_year)
     with tempfile.TemporaryDirectory() as td:
         p = os.path.join(td, "dated.xlsx")
         Path(p).write_bytes(build_workbook(run, "TEST"))
@@ -607,7 +607,6 @@ def test_i14_terminal_multiplier_scales_the_terminal_value_and_the_workbook_repr
     assert b[2] == pytest.approx(0.8 * a[2]) and b[1] == pytest.approx(a[1])
     formulas = pytest.importorskip("formulas")
     tm = d._dcf_timing("2025-09-30", "2026-06-30", "2026-10-04")
-    tm["tv_mid_year"] = False      # D4 workbook mirror pending on the workbook branch (see _dated_run)
     sched = [0.18, 0.19, 0.2, 0.2, 0.21, 0.21, 0.21, 0.21, 0.21, 0.21]
     iv, pv_f, pv_t, rows = d._project_dcf(1000.0, 0.2, 0.08, 0.0, 0.09, 0.03, -0.05, 100.0, 10.0,
                                           margin_schedule=sched, minority_interest=40.0, preferred_equity=5.0,

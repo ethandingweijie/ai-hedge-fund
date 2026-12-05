@@ -308,6 +308,12 @@ def _driver(tr: dict, key: str) -> Any:
         return 0.5 if (tr.get("timing") or {}).get("flow_fractions") else 1.0
     if key == "roll_forward_years":
         return (tr.get("timing") or {}).get("roll_forward_years") or 0.0
+    if key == "tv_mid_year":
+        # CFA round 2, D4 (owner, 2026-12-05): a dated run priced with the mid-year terminal value moves the TV half a
+        # year earlier, x (1 + terminal WACC)^0.5. Read from the run's own timing record, so a run priced before the
+        # change (no flag) replays on year-end TV timing, as the engine does.
+        tm = tr.get("timing") or {}
+        return (0.5 if (tm.get("flow_fractions") and tm.get("tv_mid_year")) else 0.0) if tr else None
     if key == "terminal_vd":
         # Owner, 2026-11-25: a trace that records the value-driver terminal inputs was priced with it
         return (1.0 if any(k in tr for k in ("terminal_nopat_ratio", "terminal_ronic_spread"))
@@ -1336,6 +1342,7 @@ class _Book:
                        ("shares", "Diluted shares (millions)", MIL),
                        ("disc_point", "Discount point within each year's cash-flow window (0.5 = mid-year; 1 = year end)", "0.00"),
                        ("roll_forward_years", "Years from the balance-sheet date to the valuation date (value carried at the year-1 rate)", "0.0000"),
+                       ("tv_mid_year", "Terminal value timing shift in years (0.5 = mid-year, as the explicit flows; 0 = year end, a run priced before 2026-12-05)", "0.00"),
                        ("terminal_loe_multiplier", "Terminal value kept after loss of exclusivity beyond the horizon (1 = no LOE input)", "0.0000"),
                        # Owner, 2026-11-25: the value-driver terminal value (see the DCF tab)
                        ("terminal_vd", "Value-driver terminal value applies (1 = TV × (1 − g/RONIC); 0 = Gordon, a run priced before 2026-11-25)", "0"),
@@ -1350,6 +1357,7 @@ class _Book:
                      "shares": (f"Engine DCF trace ({self.dr.get('shares_source') or 'diluted shares'})", _bs_day or _fy0),
                      "disc_point": ("Engine timing (dated trace = mid-window)", ""),
                      "roll_forward_years": ("Engine timing: balance-sheet date to valuation date", _run_day),
+                     "tv_mid_year": ("Engine timing: mid-year terminal value recorded (CFA round 2, D4)", ""),
                      "terminal_loe_multiplier": ("Engine LOE input (1 = none)", ""),
                      "terminal_vd": ("Engine DCF trace: value-driver terminal recorded", ""),
                      "terminal_nopat_ratio": ("Guidance forecast terminal.nopat_to_ufcf", _fy0),
@@ -2789,6 +2797,7 @@ class _Book:
         F, Lc = get_column_letter(c0), get_column_letter(c0 + n - 1)
         tg, nd, shs = A[f"tgr:{s}{sfx}"], A[f"net_debt:{s}{sfx}"], A[f"shares:{s}{sfx}"]
         roll = A[f"roll_forward_years:{s}{sfx}"]
+        tvmy = A[f"tv_mid_year:{s}{sfx}"]
         out = r
         # Owner, 2026-11-25 (CFA audit, engine change in `_project_dcf`): the value-driver terminal value,
         #   TV = FCF_T × NOPAT/UFCF ratio × (1 + g) × (1 − g / RONIC) / (WACC_T − g) × LOE multiplier,
@@ -2812,7 +2821,8 @@ class _Book:
                        f"={Lc}{rv}*{Lc}{mr}*B{K['ratio']}*(1+{tg})*B{K['reinv']}", MIL),
             "tv": ("Terminal value = terminal cash flow / (WACC − g) × LOE multiplier",
                    f"=IFERROR(B{K['fcf_t1']}/(B{K['tw']}-{tg}),0)*{A[f'terminal_loe_multiplier:{s}{sfx}']}", MIL),
-            "pv_tv_bs": ("PV of terminal value (balance-sheet date)", f"=B{K['tv']}*{Lc}{der}", MIL),
+            "pv_tv_bs": ("PV of terminal value (balance-sheet date) = TV × final discount factor × (1 + terminal WACC) ^ TV timing shift",
+                         f"=B{K['tv']}*{Lc}{der}*(1+B{K['tw']})^N({tvmy})", MIL),
             "carry": ("Carry to the valuation date: (1 + year-1 rate) ^ years", f"=(1+{F}{wr})^{roll}", "0.0000"),
             "pv_fcf": ("PV of FCF (valuation date)", f"=B{K['pv_sum']}*B{K['carry']}", MIL),
             "pv_tv": ("PV of terminal value (valuation date)", f"=B{K['pv_tv_bs']}*B{K['carry']}", MIL),
