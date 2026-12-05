@@ -12,7 +12,7 @@ import { cancelAnalysisRun, getPopularTickers, getRunResult, getStockData, searc
 import { useCoverage, readyCovered } from '@/lib/coverage';
 import { getCompareUniverse, type CompareName } from '@/lib/compareApi';
 import { looksLikeCompare, lastToken, bareCompare } from '@/lib/compareQuery';
-import { parseIntent, subjectIsSymbol, subjectCandidates, confidentMatch, type SearchIntent } from '@/lib/searchIntent';
+import { parseIntent, subjectIsSymbol, subjectCandidates, confidentMatch, splitNames, type SearchIntent } from '@/lib/searchIntent';
 import { API_BASE_URL } from '@/config';
 import { extractLatestFinancials, isBiopharmaSector, isTechSector, classifyTechSubtype } from '@/lib/utils';
 import { cnCanonical } from '@/lib/markets/china';
@@ -246,7 +246,7 @@ export type LandingRoute =
   | { kind: 'question'; intent: SearchIntent }
   | { kind: 'bare'; intent: SearchIntent }          // "analyse" / "compare" alone: wait for a name
   | { kind: 'symbol'; subject: string; intent: SearchIntent }
-  | { kind: 'search'; candidates: string[]; intent: SearchIntent };
+  | { kind: 'search'; candidates: string[]; intent: SearchIntent; parts?: string[] };
 
 export function routeLanding(rawIn: string, known?: Set<string>): LandingRoute {
   const raw = rawIn.trim();
@@ -256,6 +256,10 @@ export function routeLanding(rawIn: string, known?: Set<string>): LandingRoute {
     return { kind: 'compare', text: intent.subject, intent };
   }
   if (intent.bare) return { kind: 'bare', intent };
+  // Short names joined by and / & / , ("Cha and Luckin coffee", "check nvidia and amd"): a possible comparison of a
+  // ticker and a company name. Not a question; search decides (one company such as "Procter and Gamble", or several).
+  const parts = splitNames(intent.subject);
+  if (parts) return { kind: 'search', candidates: subjectCandidates(raw, intent), intent, parts };
   // A question stays a question; with intent words, only what is left after them is tested ("tell me about the
   // impact of tariffs on chips" is still a question, "what do you think of nvda" is a company).
   if (looksLikeQuestion(intent.strength ? intent.subject : raw) && !(intent.strength && intent.subject.split(/\s+/).length <= 3)) {
@@ -274,6 +278,22 @@ async function searchFirstHit(cands: string[]): Promise<{ data: CompanySearchRes
     if (data.length) return { data, q };
   }
   return { data: [], q: cands[cands.length - 1] ?? '' };
+}
+
+/** Each part of "Cha and Luckin coffee" to one listing: its exact ticker, else the company its name clearly means.
+ *  All parts must resolve to different listings, or it is not a comparison (null). */
+async function resolveCompareParts(parts: string[]): Promise<string[] | null> {
+  const hits = await Promise.all(parts.map(async (p) => {
+    const data = await searchCompanies(p).catch(() => [] as CompanySearchResult[]);
+    const up = p.trim().toUpperCase();
+    const ok = (s: CompanySearchResult) => !suggestionDisabled(s);
+    const hit = data.find((s) => s.ticker.toUpperCase() === up && ok(s)) ?? confidentMatch(data, p, ok)
+      ?? data.find((s) => s.ticker.toUpperCase() === up) ?? confidentMatch(data, p, () => true);
+    return hit ? hit.ticker.toUpperCase() : null;
+  }));
+  if (hits.some((t) => !t)) return null;
+  const uniq = [...new Set(hits as string[])];
+  return uniq.length >= 2 ? uniq : null;
 }
 
 function suggestionDisabled(s: CompanySearchResult): boolean {
@@ -344,7 +364,8 @@ export function ReportPage() {
   const [suggActive, setSuggActive]       = useState(-1);   // keyboard-highlighted row, -1 = none
   const [ask, setAsk]                     = useState<{ q: string; nonce: number } | null>(null);
   const [matched, setMatched]             = useState<CompanySearchResult | null>(null);  // company the input resolved to
-  const [matchedFor, setMatchedFor]       = useState('');  // the subject (upper case) `matched` was resolved for
+  const [matchedFor, setMatchedFor]       = useState('');
+  const [namesCompare, setNamesCompare]   = useState<{ for: string; tickers: string[] } | null>(null);  // "Cha and Luckin coffee" -> CHA, LKNCY  // the subject (upper case) `matched` was resolved for
   // Covered universe (owner, 2026-12-03): names with a finished system report open instantly instead of running.
   const coverage                          = useCoverage();
   // Compare (2026-12-04): names with a stored report the user can open; feeds compare-mode autocomplete and the
@@ -666,16 +687,23 @@ export function ReportPage() {
       runResolved(matched);
       return;
     }
+    const goCompare = (tickers: string[]) => { setShowSugg(false); navigate(`/compare?q=${encodeURIComponent(tickers.join(' vs '))}`); };
+    if (namesCompare && namesCompare.for === subject.toUpperCase()) { goCompare(namesCompare.tickers); return; }
     const reqId = ++searchReqIdRef.current;
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     setSuggLoading(true);
     const askInstead = () => { setShowSugg(false); setAsk(a => ({ q: raw, nonce: (a?.nonce ?? 0) + 1 })); };
     searchFirstHit(route.candidates)
-      .then(({ data, q }) => {
+      .then(async ({ data, q }) => {
         if (reqId !== searchReqIdRef.current) return;
-        setSuggLoading(false);
         const sure = confidentMatch(data, subject, (s) => !suggestionDisabled(s));
         if (sure) { setSuggLoading(false); runResolved(sure); return; }
+        if (route.parts) {                    // one company failed: try the names one by one (a comparison)
+          const tickers = await resolveCompareParts(route.parts);
+          if (reqId !== searchReqIdRef.current) return;
+          if (tickers) { setSuggLoading(false); goCompare(tickers); return; }
+        }
+        setSuggLoading(false);
         const ranked = rankSuggestions(data, q.toUpperCase());
         if (ranked.some(s => !suggestionDisabled(s))) {
           setSuggestions(ranked);
@@ -1069,7 +1097,9 @@ export function ReportPage() {
     };
     // Compare mode wins over question mode: "NVDA vs AMD vs AVGO" has 4+ words but is a comparison, not a question.
     const route = routeLanding(ticker, compareKnown.current);
-    const isCompare = route.kind === 'compare' || (route.kind === 'bare' && bareCompare(ticker));
+    const subjUp = (route.kind === 'symbol' ? route.subject : route.intent.subject).trim().toUpperCase();
+    const namesCmp = namesCompare && namesCompare.for === subjUp ? namesCompare.tickers : null;
+    const isCompare = route.kind === 'compare' || (route.kind === 'bare' && bareCompare(ticker)) || !!namesCmp;
     const isQuestion = route.kind === 'question';
     const bareAnalyse = route.kind === 'bare' && !bareCompare(ticker);   // "analyse" alone: waiting for a company
     // The company the box is about once intent words are stripped ("analyse nvda" -> NVDA).
@@ -1079,7 +1109,7 @@ export function ReportPage() {
     // Compare-mode autocomplete: the name being typed after the last separator, from names with a stored report.
     const { head: cmpHead, token: cmpToken } = lastToken(ticker);
     const cmpTok = cmpToken.trim().toUpperCase();
-    const compareSugg = isCompare && !bareCompare(ticker) && cmpTok.length >= 1
+    const compareSugg = isCompare && !namesCmp && !bareCompare(ticker) && cmpTok.length >= 1
       ? compareNames.filter(n => n.ticker !== cmpTok
           && (n.ticker.startsWith(cmpTok) || (n.name ?? '').toUpperCase().startsWith(cmpTok))).slice(0, 6)
       : [];
@@ -1194,14 +1224,26 @@ export function ReportPage() {
                   const typedSubject = (typedRoute.kind === 'symbol' ? typedRoute.subject : typedRoute.intent.subject).trim();
                   setTicker(raw);
                   setMatched(null);
+                  setNamesCompare(null);
                   if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
                   if (!typedQ && raw.trim().length >= 2) {
                     setSuggLoading(true);
                     const reqId = ++searchReqIdRef.current;
                     searchDebounceRef.current = setTimeout(() => {
                       searchFirstHit(typedCands)
-                        .then(({ data }) => {
+                        .then(async ({ data }) => {
                           if (reqId !== searchReqIdRef.current) return;
+                          const typedParts = typedRoute.kind === 'search' ? typedRoute.parts : undefined;
+                          if (typedParts && !confidentMatch(data, typedSubject, (s) => !suggestionDisabled(s))) {
+                            const tickers = await resolveCompareParts(typedParts);
+                            if (reqId !== searchReqIdRef.current) return;
+                            if (tickers) {
+                              setNamesCompare({ for: typedSubject.toUpperCase(), tickers });
+                              setMatched(null); setSuggestions([]); setShowSugg(false); setSearchNoMatch(false);
+                              setSuggLoading(false);
+                              return;
+                            }
+                          }
                           // Exact-match commit: if the user already typed a
                           // full ticker, don't open the dropdown over the
                           // Pulse card — the recall below is the answer. The
@@ -1250,7 +1292,7 @@ export function ReportPage() {
                 onFocus={() => { if (suggestions.length > 0) setShowSugg(true); }}
                 onBlur={() => setTimeout(() => setShowSugg(false), 150)}
                 placeholder={tr('Ticker, company, or ask about a market development…')}
-                className={`w-full h-11 pl-9 ${matched ? 'pr-[54%] sm:pr-[46%]' : 'pr-4'} ${tickerLike ? 'uppercase placeholder:normal-case' : ''} text-[13px] rounded-full bg-card/90 border border-border focus:bg-card focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/10 placeholder:text-muted-foreground/70 text-foreground shadow-sm transition-colors`}
+                className={`w-full h-11 pl-9 ${matched || namesCmp ? 'pr-[54%] sm:pr-[46%]' : 'pr-4'} ${tickerLike ? 'uppercase placeholder:normal-case' : ''} text-[13px] rounded-full bg-card/90 border border-border focus:bg-card focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/10 placeholder:text-muted-foreground/70 text-foreground shadow-sm transition-colors`}
                 maxLength={400}
                 autoFocus
               />
@@ -1266,6 +1308,12 @@ export function ReportPage() {
                   </svg>
                   <span className="truncate">{matched.name}</span>
                   {matched.exchange && <span className="hidden sm:inline shrink-0 text-muted-foreground/70">· {matched.exchange}</span>}
+                </span>
+              )}
+              {/* Names read as a comparison ("Cha and Luckin coffee" -> CHA vs LKNCY), owner 2026-12-05. */}
+              {namesCmp && (
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 max-w-[52%] sm:max-w-[44%] flex items-center gap-1 text-xs text-muted-foreground pointer-events-none" aria-live="polite">
+                  <span className="truncate">{tr('Compare')} {namesCmp.join(' · ')}</span>
                 </span>
               )}
               {/* Compare-mode dropdown: only names with a stored report, so every pick can be compared. */}

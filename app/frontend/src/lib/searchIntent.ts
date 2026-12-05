@@ -160,6 +160,20 @@ export function confidentMatch<T extends { ticker: string; name?: string | null 
   return hits.find((h) => supported(h) && nameKey(h.name || '') === key) ?? null;
 }
 
+const NAME_SEP = /\s+(?:and|vs\.?|versus|with)\s+|\s*[,，、&+]\s*|\s*(?:和|与|跟|及|对比)\s*/i;
+
+/** Two to six short names joined by and / & / , / vs / 和 ("Cha and Luckin coffee", "nvidia, amd & broadcom"), or
+ *  null. Each part has at most three words, so a sentence that merely contains "and" ("the impact of tariffs on chips
+ *  and memory") is not split. Whether every part really is a company is decided by search (resolveCompareParts). */
+export function splitNames(subject: string): string[] | null {
+  const s = (subject || '').trim();
+  if (!s || s.endsWith('?') || !NAME_SEP.test(s)) return null;
+  const parts = s.split(NAME_SEP).map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2 || parts.length > 6) return null;
+  if (parts.some((p) => p.split(/\s+/).length > 3)) return null;
+  return parts;
+}
+
 /** What to look up, in order: the full text first when only a weak word came off (it may be part of the name). */
 export function subjectCandidates(raw: string, intent: SearchIntent): string[] {
   const r = raw.trim();

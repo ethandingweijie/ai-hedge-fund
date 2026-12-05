@@ -133,6 +133,12 @@ above:
   corporate words (Holdings, Limited, Group, Inc...), equals what was typed. The box shows "✓ Chagee Holdings Limited",
   the button reads Analyse, and Enter opens its ready report or analyses it. Less exact names ("check point", "bank",
   "tencent music") still open the list.
+* Mixed tickers and company names joined by and / & / , / vs / 和 ("Check Cha and Luckin coffee") are a comparison:
+  `splitNames` splits short parts (at most three words each, so a sentence that merely contains "and" stays a
+  question); when the whole text is not one company ("Procter and Gamble", "Johnson & Johnson" resolve as one), each
+  part resolves to its exact ticker or the company its name clearly means (`resolveCompareParts`). The box shows
+  "Compare CHA · LKNCY", the button reads Compare, and Enter opens /compare (no run, no credits; a name we hold no
+  report on is listed as missing with the offer to run it).
 * `/analysis/search` now matches Chinese names (`mcp_server.ZH_NAMES`), so 分析腾讯 lists 00700.HK.
 
 **AI theme.** "ai" / "artificial intelligence" / "genai" / "人工智能" / "大模型" is a sector word. It matches the
