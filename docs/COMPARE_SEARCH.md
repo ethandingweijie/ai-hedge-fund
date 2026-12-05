@@ -110,6 +110,26 @@ through to a run. The box now routes in this order, and free text never starts a
    picks one (the pick fills in the symbol, so the next Enter analyses it). If nothing matches, it is answered as a
    market question. The button reads "Search".
 
+**Intent words (owner, 2026-12-05).** "analyse NVDA" was treated as one ticker-like phrase. `lib/searchIntent.ts`
+now strips the words around the company before routing, so the subject (not the sentence) goes through the steps
+above:
+
+* STRONG prefixes always mean "this company": analyse/analyze/analysis of, valuation of, fair value of, price target
+  for, how much is, research on, deep dive on, evaluate, assess, tell me about, thoughts on, what do you think of,
+  look at, pull up, report on, rating for, outlook for, and Chinese 分析 / 研究 / 估值 / 看看 / 查一下 / 报告. Politeness
+  in front comes off first ("please can you analyse ...").
+* WEAK prefixes are also ordinary words (check, run, value, open, show, find, get, review, quote, search): taken off
+  only when a name follows, and the rest counts as a symbol only if typed like one ("check NVDA" analyses, "check
+  point software" searches the full text first, then the remainder).
+* Suffixes come off the end: "NVDA valuation", "tencent stock", "Apple's price target", "is nvda a buy", "腾讯股票".
+* A lower-case single word longer than four letters ("nvidia", "tencent") is a company name: it opens the company list
+  rather than starting a run on a guessed ticker. "nvda", "meta" and anything in capitals or with a digit stay symbols.
+* Typed alone, "analyse" (or 分析 / valuation / research) switches the button to Analyse and shows "Add a ticker or
+  company, e.g. analyse NVDA or analyse Tencent."; Enter does nothing.
+* An intent phrase with a short subject is never a market question ("tell me about bank of america" searches); a long
+  one still is ("tell me about the impact of tariffs on chips").
+* `/analysis/search` now matches Chinese names (`mcp_server.ZH_NAMES`), so 分析腾讯 lists 00700.HK.
+
 **AI theme.** "ai" / "artificial intelligence" / "genai" / "人工智能" / "大模型" is a sector word. It matches the
 AI-specific industries (AI / vision, AI infrastructure, neoclouds, hyperscalers, cloud computing, semiconductors)
 plus `AI_THEME_LISTINGS` (Alibaba, Tencent, Baidu, all lines), which the owner edits like the China list: a "China
