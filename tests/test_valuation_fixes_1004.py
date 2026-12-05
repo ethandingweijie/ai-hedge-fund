@@ -55,6 +55,25 @@ def test_dated_projection_is_mid_year_and_stubbed():
     assert rows[1]["discount_factor"] == pytest.approx(1.1 ** (-(f1 + 0.5)))
 
 
+def test_d4_terminal_value_on_mid_year_timing():
+    """CFA round 2, D4 (owner, 2026-12-05): the TV moves half a year earlier when the flows are mid-year."""
+    tm = d._dcf_timing("2025-12-31", "2026-06-30", "2026-06-30")
+    assert tm["tv_mid_year"] is True
+    args = (1000.0, 0.2, 0.0, 0.0, 0.10, 0.02, -0.05, 0.0, 1.0)
+    _, _, pv_t_mid, _ = d._project_dcf(*args, timing=tm)
+    _, _, pv_t_end, _ = d._project_dcf(*args, timing={**tm, "tv_mid_year": False})
+    assert pv_t_mid == pytest.approx(pv_t_end * 1.1 ** 0.5)
+    # whole-year (undated) projections keep year-end timing throughout
+    a = d._project_dcf(*args)
+    b = d._project_dcf(*args, timing=None)
+    assert a[2] == pytest.approx(b[2])
+
+
+def test_d4_kill_switch(monkeypatch):
+    monkeypatch.setenv("TV_MID_YEAR", "off")
+    assert d._dcf_timing("2025-12-31", "2026-06-30", "2026-06-30")["tv_mid_year"] is False
+
+
 def _value_driver_trace() -> dict:
     """Owner, 2026-11-25: an engine that prices the value-driver terminal value (TV x (1 - g/RONIC), NOPAT/UFCF ratio)
     records its inputs in the DCF trace; the workbook keys its terminal formula on that record. Before the change
@@ -67,6 +86,10 @@ def _value_driver_trace() -> dict:
 
 def _dated_run():
     tm = d._dcf_timing("2025-09-30", "2026-06-30", "2026-10-04")
+    # CFA round 2, D4 (2026-12-05): the engine now discounts the TV on mid-year timing when the run's timing says so.
+    # The workbook's mirror of that factor belongs to the workbook branch (feat/excel-cfa-round1); until it lands this
+    # rebuild pins the year-end TV form, which is what a run priced before D4 carries.
+    tm["tv_mid_year"] = False
     sched = [0.18, 0.19, 0.2, 0.2, 0.21, 0.21, 0.21, 0.21, 0.21, 0.21]
     iv, pv_f, pv_t, rows = d._project_dcf(1000.0, 0.2, 0.08, 0.0, 0.09, 0.03, -0.05, 100.0, 10.0,
                                           margin_schedule=sched, minority_interest=40.0, preferred_equity=5.0,
@@ -584,6 +607,7 @@ def test_i14_terminal_multiplier_scales_the_terminal_value_and_the_workbook_repr
     assert b[2] == pytest.approx(0.8 * a[2]) and b[1] == pytest.approx(a[1])
     formulas = pytest.importorskip("formulas")
     tm = d._dcf_timing("2025-09-30", "2026-06-30", "2026-10-04")
+    tm["tv_mid_year"] = False      # D4 workbook mirror pending on the workbook branch (see _dated_run)
     sched = [0.18, 0.19, 0.2, 0.2, 0.21, 0.21, 0.21, 0.21, 0.21, 0.21]
     iv, pv_f, pv_t, rows = d._project_dcf(1000.0, 0.2, 0.08, 0.0, 0.09, 0.03, -0.05, 100.0, 10.0,
                                           margin_schedule=sched, minority_interest=40.0, preferred_equity=5.0,

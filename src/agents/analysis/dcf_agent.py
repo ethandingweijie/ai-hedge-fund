@@ -6252,7 +6252,29 @@ def _dcf_timing(fy0_end, balance_sheet_date, valuation_date, years: int = _PROJE
     roll = max((val - t0).days, 0) / 365.25
     return {"fy0_end": f0.isoformat(), "balance_sheet_date": t0.isoformat(),
             "valuation_date": val.isoformat(), "flow_fractions": fractions,
-            "roll_forward_years": round(roll, 6), "convention": "mid-year; flows after the balance-sheet date"}
+            "roll_forward_years": round(roll, 6), "convention": "mid-year; flows after the balance-sheet date",
+            # CFA round 2, D4 (owner, 2026-12-05): the terminal value on mid-year timing too. Recorded on the
+            # timing so a stored run replays (overrides, workbook) on the timing it was priced with.
+            "tv_mid_year": _switch_on("TV_MID_YEAR")}
+
+
+def _tv_mid_year_factor(wacc_terminal: float, mid_year: object) -> float:
+    """CFA round 2, D4 (owner, 2026-12-05): the terminal value on the same timing as the flows.
+
+    Gordon / value-driver TV = CF(T+1) / (WACC - g) prices the post-horizon flows at each year END. When the
+    explicit years are discounted at mid-window (`_dcf_timing`), the TV is moved half a year earlier too:
+    x (1 + WACC_T)^0.5. Whole-year (undated) projections keep year-end timing throughout, so no factor.
+    TV_MID_YEAR=off restores the old mixed timing (rollback lever); the flag is read from the run's own timing
+    record (`_dcf_timing`), so a run priced before 2026-12-05 replays on year-end TV timing.
+
+    >>> round(_tv_mid_year_factor(0.10287, True), 6)
+    1.050176
+    >>> _tv_mid_year_factor(0.10287, False)
+    1.0
+    """
+    if not mid_year:
+        return 1.0
+    return float((1.0 + float(wacc_terminal)) ** 0.5)
 
 
 def _floored_fcf_margin(margin: float, fcf_floor: Optional[float], *, terminal: bool) -> float:
@@ -6534,7 +6556,7 @@ def _project_dcf(
             fcf_terminal = fcf_T * (1 + tgr)
         # Plan I14: the share of the terminal franchise still to lose exclusivity after the horizon.
         tv           = fcf_terminal / (wacc_T - tgr) * float(terminal_multiplier if terminal_multiplier is not None else 1.0)
-        pv_tv        = tv * disc_cum
+        pv_tv        = tv * disc_cum * _tv_mid_year_factor(wacc_T, _dated and bool((timing or {}).get("tv_mid_year")))
 
     # Owner, 2026-09-26: the same bridge as the multiples legs (minority
     # interest and preferred deducted); see build_equity_bridge.
