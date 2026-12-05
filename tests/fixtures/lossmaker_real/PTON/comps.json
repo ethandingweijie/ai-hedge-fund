@@ -1,0 +1,1104 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 17.53813369218501
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 12.527853395463085
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 19.55322081587773
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 16.653440392931504
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 14.659329869183447
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 8.169163325735827
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 10.830265509059533
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 11.41339077010007
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": 13.376800379295256
+    },
+    {
+     "market_cap": 534402600.0,
+     "name": "Lucky Strike Entertainment Corporation",
+     "symbol": "LUCK",
+     "value": 13.499280456785387
+    },
+    {
+     "market_cap": 489365340.0,
+     "name": "Johnson Outdoors Inc.",
+     "symbol": "JOUT",
+     "value": 11.452960549823167
+    },
+    {
+     "market_cap": 381746020.0,
+     "name": "JAKKS Pacific, Inc.",
+     "symbol": "JAKK",
+     "value": 11.042275050289165
+    },
+    {
+     "market_cap": 335849000.0,
+     "name": "Funko, Inc.",
+     "symbol": "FNKO",
+     "value": 15.97899162849471
+    }
+   ],
+   "peer_count": 13,
+   "subject_excluded": true,
+   "value": 13.3768,
+   "value_with_subject": 13.160462
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 12.197903300055463
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 11.650802653856491
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 12.791838898594266
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 14.30937323931099
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 10.763206266125696
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 6.448578322899176
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 25.859186373071758
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 9.192440662760893
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 9.24120079234837
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": 8.346839611145937
+    },
+    {
+     "market_cap": 534402600.0,
+     "name": "Lucky Strike Entertainment Corporation",
+     "symbol": "LUCK",
+     "value": 7.675816284618405
+    },
+    {
+     "market_cap": 489365340.0,
+     "name": "Johnson Outdoors Inc.",
+     "symbol": "JOUT",
+     "value": 6.575682415742097
+    },
+    {
+     "market_cap": 381746020.0,
+     "name": "JAKKS Pacific, Inc.",
+     "symbol": "JAKK",
+     "value": 8.258992500822794
+    },
+    {
+     "market_cap": 335849000.0,
+     "name": "Funko, Inc.",
+     "symbol": "FNKO",
+     "value": 5.4979889130434785
+    }
+   ],
+   "peer_count": 14,
+   "subject_excluded": true,
+   "value": 9.2168,
+   "value_with_subject": 9.192441
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 10.505433979485593
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 11.710758107347527
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 10.31164840042823
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 13.089045574844281
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 9.406288488723362
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 7.374202361196168
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 17.565029956465153
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 5.550663572786166
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 6.933136969025947
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": 6.968371875941519
+    },
+    {
+     "market_cap": 534402600.0,
+     "name": "Lucky Strike Entertainment Corporation",
+     "symbol": "LUCK",
+     "value": 6.713174771789512
+    }
+   ],
+   "peer_count": 11,
+   "subject_excluded": true,
+   "value": 9.4063,
+   "value_with_subject": 8.455
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 15.447107743634767
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 13.23239578023655
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 13.263855266771388
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 17.624475507090796
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 15.880322415116638
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 7.741096755333137
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 29.380166569555044
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 7.464928768956288
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 9.845645443403258
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": 9.878976197530381
+    },
+    {
+     "market_cap": 1154056800.0,
+     "name": "Six Flags Entertainment Corporation",
+     "symbol": "FUN",
+     "value": 12.570694908633186
+    },
+    {
+     "market_cap": 534402600.0,
+     "name": "Lucky Strike Entertainment Corporation",
+     "symbol": "LUCK",
+     "value": 17.953233525367324
+    },
+    {
+     "market_cap": 489365340.0,
+     "name": "Johnson Outdoors Inc.",
+     "symbol": "JOUT",
+     "value": 6.233783468942251
+    },
+    {
+     "market_cap": 381746020.0,
+     "name": "JAKKS Pacific, Inc.",
+     "symbol": "JAKK",
+     "value": 6.932827291563887
+    },
+    {
+     "market_cap": 335849000.0,
+     "name": "Funko, Inc.",
+     "symbol": "FNKO",
+     "value": 6.148679616843333
+    }
+   ],
+   "peer_count": 15,
+   "subject_excluded": true,
+   "value": 12.5707,
+   "value_with_subject": 11.224836
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 2.241763381071301
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 3.3470478035128353
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 3.66636100665712
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 2.080048254043521
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 4.558136240924061
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 1.042887167550764
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 3.0915430213637283
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 1.1931255857611331
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 1.4240623442135438
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": 2.4577023591388
+    },
+    {
+     "market_cap": 1154056800.0,
+     "name": "Six Flags Entertainment Corporation",
+     "symbol": "FUN",
+     "value": 1.9879531031367879
+    },
+    {
+     "market_cap": 534402600.0,
+     "name": "Lucky Strike Entertainment Corporation",
+     "symbol": "LUCK",
+     "value": 1.8216251676377178
+    },
+    {
+     "market_cap": 489365340.0,
+     "name": "Johnson Outdoors Inc.",
+     "symbol": "JOUT",
+     "value": 0.4752860443511049
+    },
+    {
+     "market_cap": 381746020.0,
+     "name": "JAKKS Pacific, Inc.",
+     "symbol": "JAKK",
+     "value": 0.5600972865683539
+    },
+    {
+     "market_cap": 335849000.0,
+     "name": "Funko, Inc.",
+     "symbol": "FNKO",
+     "value": 0.5380575400286786
+    }
+   ],
+   "peer_count": 15,
+   "subject_excluded": true,
+   "value": 1.988,
+   "value_with_subject": 1.904789
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 1.8760798459521892
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 3.1193778966816295
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 3.211001732201832
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 2.0414510681405775
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 4.345848219667973
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 0.9981025996095818
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 2.8351466068081246
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 1.1774047163596366
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 1.3361841029817882
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": 2.3868695310972625
+    },
+    {
+     "market_cap": 1154056800.0,
+     "name": "Six Flags Entertainment Corporation",
+     "symbol": "FUN",
+     "value": 1.9665784097429984
+    },
+    {
+     "market_cap": 534402600.0,
+     "name": "Lucky Strike Entertainment Corporation",
+     "symbol": "LUCK",
+     "value": 1.7494722670490297
+    },
+    {
+     "market_cap": 381746020.0,
+     "name": "JAKKS Pacific, Inc.",
+     "symbol": "JAKK",
+     "value": 0.5229447090240772
+    }
+   ],
+   "peer_count": 13,
+   "subject_excluded": true,
+   "value": 1.9666,
+   "value_with_subject": 1.921329
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 0.046349863775276175
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 0.07879979105596051
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 0.04915328063887717
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 0.04845971073461628
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 0.15766439940432872
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 0.030036723003844367
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 0.10602505903998329
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 0.08025212615929851
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": 0.08363692470450215
+    },
+    {
+     "market_cap": 1154056800.0,
+     "name": "Six Flags Entertainment Corporation",
+     "symbol": "FUN",
+     "value": 0.128235456001819
+    },
+    {
+     "market_cap": 489365340.0,
+     "name": "Johnson Outdoors Inc.",
+     "symbol": "JOUT",
+     "value": 0.06108115350030637
+    },
+    {
+     "market_cap": 381746020.0,
+     "name": "JAKKS Pacific, Inc.",
+     "symbol": "JAKK",
+     "value": 0.09361197719668189
+    },
+    {
+     "market_cap": 335849000.0,
+     "name": "Funko, Inc.",
+     "symbol": "FNKO",
+     "value": 0.14471385323248562
+    }
+   ],
+   "peer_count": 13,
+   "subject_excluded": true,
+   "value": 0.0803,
+   "value_with_subject": 0.081945
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 0.22563521588342197
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": -0.060781201100325144
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 0.18047856780355223
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 0.0406912679575523
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 0.12240122571247321
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": -0.005356972966618272
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 0.21816358621757334
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": -0.1507710944078766
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 0.05469833403000194
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": -0.013265530365353497
+    },
+    {
+     "market_cap": 1154056800.0,
+     "name": "Six Flags Entertainment Corporation",
+     "symbol": "FUN",
+     "value": 0.21341575185406117
+    },
+    {
+     "market_cap": 702159400.0,
+     "name": "Tron Inc.",
+     "symbol": "TRON",
+     "value": -0.06798681963744957
+    },
+    {
+     "market_cap": 534402600.0,
+     "name": "Lucky Strike Entertainment Corporation",
+     "symbol": "LUCK",
+     "value": 0.055859892954986355
+    },
+    {
+     "market_cap": 489365340.0,
+     "name": "Johnson Outdoors Inc.",
+     "symbol": "JOUT",
+     "value": -0.07154639343087633
+    },
+    {
+     "market_cap": 381746020.0,
+     "name": "JAKKS Pacific, Inc.",
+     "symbol": "JAKK",
+     "value": -0.10310431369879995
+    },
+    {
+     "market_cap": 335849000.0,
+     "name": "Funko, Inc.",
+     "symbol": "FNKO",
+     "value": -0.11614295866873996
+    }
+   ],
+   "peer_count": 16,
+   "subject_excluded": true,
+   "value": 0.0177,
+   "value_with_subject": -0.005357
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 2.5557218107819657
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 16.812469352014013
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 3.141084800051917
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 5.79059608453853
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 1.714936890140609
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 5.569057440580974
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 1.3317442504848989
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 4.349976992780923
+    },
+    {
+     "market_cap": 702159400.0,
+     "name": "Tron Inc.",
+     "symbol": "TRON",
+     "value": 2.6221642196082526
+    },
+    {
+     "market_cap": 489365340.0,
+     "name": "Johnson Outdoors Inc.",
+     "symbol": "JOUT",
+     "value": 0.9985144728134036
+    },
+    {
+     "market_cap": 381746020.0,
+     "name": "JAKKS Pacific, Inc.",
+     "symbol": "JAKK",
+     "value": 1.3683449449709348
+    },
+    {
+     "market_cap": 335849000.0,
+     "name": "Funko, Inc.",
+     "symbol": "FNKO",
+     "value": 0.8446915350797405
+    }
+   ],
+   "peer_count": 12,
+   "value": 2.5889
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 27.91071428571429
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 16.11373707533235
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 25.6031746031746
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 22.897297297297293
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 19.823728813559324
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 8.063218390804598
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 37.32142857142857
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 19.530120481927714
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 15.665306122448978
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": 14.586715867158672
+    },
+    {
+     "market_cap": 381746020.0,
+     "name": "JAKKS Pacific, Inc.",
+     "symbol": "JAKK",
+     "value": 14.599118942731277
+    }
+   ],
+   "peer_count": 11,
+   "subject_excluded": true,
+   "value": 19.5301,
+   "value_with_subject": 18.27796
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 19.339892958759147
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 15.53219664196113
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 26.009732371633763
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 21.206857937731325
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 16.590801326705776
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 9.987206744733554
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 23.87260445396561
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 17.012996575088426
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 12.26318834226512
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": 11.837018666065378
+    }
+   ],
+   "peer_count": 10,
+   "subject_excluded": true,
+   "value": 16.8019,
+   "value_with_subject": 16.590801
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Leisure",
+   "members_used": [
+    {
+     "market_cap": 18187756000.0,
+     "name": "Amer Sports, Inc.",
+     "symbol": "AS",
+     "value": 0.08395645696529049
+    },
+    {
+     "market_cap": 15257654000.0,
+     "name": "Hasbro, Inc.",
+     "symbol": "HAS",
+     "value": 0.21610754442648922
+    },
+    {
+     "market_cap": 10868563000.0,
+     "name": "Life Time Group Holdings, Inc.",
+     "symbol": "LTH",
+     "value": 0.05228931464105201
+    },
+    {
+     "market_cap": 4846391000.0,
+     "name": "Acushnet Holdings Corp.",
+     "symbol": "GOLF",
+     "value": 0.1424053761458407
+    },
+    {
+     "market_cap": 4414244400.0,
+     "name": "Planet Fitness, Inc.",
+     "symbol": "PLNT",
+     "value": 0.1125127620797543
+    },
+    {
+     "market_cap": 4005565000.0,
+     "name": "Mattel, Inc.",
+     "symbol": "MAT",
+     "value": 0.0886605158757324
+    },
+    {
+     "market_cap": 3138291700.0,
+     "name": "OneSpaWorld Holdings Ltd",
+     "symbol": "OSW",
+     "value": 0.1461843237101244
+    },
+    {
+     "market_cap": 2893655600.0,
+     "name": "Callaway Golf Company",
+     "symbol": "CALY",
+     "value": 0.06437803036191747
+    },
+    {
+     "market_cap": 2791427600.0,
+     "name": "YETI Holdings, Inc.",
+     "symbol": "YETI",
+     "value": 0.20246354997096158
+    },
+    {
+     "market_cap": 1796132500.0,
+     "name": "United Parks & Resorts Inc.",
+     "symbol": "PRKS",
+     "value": 0.09789125756071236
+    },
+    {
+     "market_cap": 1154056800.0,
+     "name": "Six Flags Entertainment Corporation",
+     "symbol": "FUN",
+     "value": -0.09135463651436163
+    },
+    {
+     "market_cap": 702159400.0,
+     "name": "Tron Inc.",
+     "symbol": "TRON",
+     "value": -0.006149928703282154
+    },
+    {
+     "market_cap": 534402600.0,
+     "name": "Lucky Strike Entertainment Corporation",
+     "symbol": "LUCK",
+     "value": 0.04503083557443911
+    },
+    {
+     "market_cap": 489365340.0,
+     "name": "Johnson Outdoors Inc.",
+     "symbol": "JOUT",
+     "value": -0.009848576671844285
+    },
+    {
+     "market_cap": 381746020.0,
+     "name": "JAKKS Pacific, Inc.",
+     "symbol": "JAKK",
+     "value": 0.05843394344735972
+    },
+    {
+     "market_cap": 335849000.0,
+     "name": "Funko, Inc.",
+     "symbol": "FNKO",
+     "value": 0.02854674488292638
+    }
+   ],
+   "peer_count": 16,
+   "subject_excluded": true,
+   "value": 0.0742,
+   "value_with_subject": 0.083956
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"Leisure Products & Brands\"], {\"exclude\": \"PTON\"}]": {}
+ }
+}

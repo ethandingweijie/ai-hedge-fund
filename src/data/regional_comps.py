@@ -270,6 +270,11 @@ _BANDS: dict[str, tuple[float, float]] = {
     # cash-flow call each), so the REIT profiles price their FFO leg on the live cohort instead of the
     # April table. FMP publishes no FFO line and no forward FFO; the forward escalator is the growth premium.
     "p_ffo":         (3.0, 120.0),
+    # Owner, 2026-12-05 (loss-maker path, Q7): EV / gross profit, for a low-gross-margin loss-maker (automakers,
+    # hardware) whose not-applicable earnings weight moves to it. Each member's EV/Revenue over its TTM gross margin
+    # (ratios-ttm grossProfitMarginTTM, the call already made: no extra request); None when the gross margin is not
+    # positive. Read only under LOSSMAKER_VALUATION; the band drops a near-zero gross margin's artefact.
+    "ev_gross_profit": (0.1, 200.0),
 }
 
 #: A consensus figure resting on fewer analysts than this is one broker's model,
@@ -1426,6 +1431,27 @@ def mcap_in_listing_currency(symbol: str, mcap: Optional[float], reported_ccy: O
     return float(mcap) * float(fx)
 
 
+def ev_gross_profit_from_ttm(ev_revenue: Optional[float], ratios_row: dict) -> dict:
+    """{gross_margin, operating_margin, ev_gross_profit} for one member: its TTM gross margin (ratios-ttm
+    grossProfitMarginTTM) and EV/Revenue over it (one EV, so the ratio is EV / gross profit). Empty when the gross
+    margin is missing; no EV/GP when the gross margin is not positive or the member is not profitable at the operating
+    line (operatingProfitMarginTTM missing or <= 0) (owner, 2026-12-05: the loss-maker path's EV/Gross profit leg)."""
+    gm = _safe_float((ratios_row or {}).get("grossProfitMarginTTM"))
+    om = _safe_float((ratios_row or {}).get("operatingProfitMarginTTM"))
+    out: dict = {}
+    if gm is None:
+        return out
+    out["gross_margin"] = gm
+    if om is not None:
+        out["operating_margin"] = om
+    # Owner, 2026-12-05 (EV/GP guard): only a member with a positive TTM operating margin prices gross profit. A
+    # loss-making peer's EV/GP is its own loss-maker story (NIO 0.27x, XPeng 4.15x): left in, the HK auto median was
+    # 1.73x for XPeng and 3.85x for NIO from the same basket, depending on which of the two sat in it.
+    if gm > 0 and (om is not None and om > 0) and isinstance(ev_revenue, (int, float)) and ev_revenue > 0:
+        out["ev_gross_profit"] = float(ev_revenue) / gm
+    return out
+
+
 def fetch_name_multiples(symbol: str) -> Optional[dict]:
     """TTM multiples, mean revenue growth and NTM multiples for one name.
 
@@ -1475,6 +1501,7 @@ def fetch_name_multiples(symbol: str) -> Optional[dict]:
         out["pb"] = _safe_float(row.get("priceToBookRatioTTM"))
         out["ev_ebit"] = ev_ebit_from_ttm(_km_row, row)
         out.update(non_operating_earnings_ratios(row))
+        out.update(ev_gross_profit_from_ttm(out.get("ev_revenue"), row))
 
     gr = _fmp_get(f"{_STABLE}/financial-growth",
                   {"symbol": symbol, "period": "annual", "limit": 3}, api_key=None)
@@ -1900,7 +1927,7 @@ def load_history(exchange: str, key: str, field: str, cohort: str = "all",
 AH_RESTATE_BAND = 0.05
 _PRICE_FIELDS = ("pe", "pb", "pe_ntm", "pe_norm", "p_ffo")
 _EV_FIELDS = ("ev_ebitda", "ev_revenue", "ev_ebit", "ev_ocf", "ev_ebitda_ntm", "ev_revenue_ntm", "ev_ebitda_norm",
-              "ev_ebit_norm")
+              "ev_ebit_norm", "ev_gross_profit")
 
 
 #: Owner, 2026-11-27 (China Mobile trace, option A). FMP's enterprise value is market cap + total debt - cash and
@@ -2582,6 +2609,9 @@ def get_fmp_classification(ticker: str) -> dict:
                 "currency": (row.get("currency") or "").strip(),
                 "beta": row.get("beta"),          # owner, 2026-10-04: the CAPM cross-check (same request)
                 "isin": (row.get("isin") or "").strip().upper(),   # H-share test: PRC-incorporated = CNE... (WHT)
+                # Domicile (owner, 2026-12-05: a loss-maker with no filed tax rate pays its own market's statutory
+                # rate -- GRAB is Singapore, not the US of its NASDAQ listing). Same request.
+                "country": (row.get("country") or "").strip().upper(),
             }
     except Exception as exc:
         logger.debug("get_fmp_classification(%s) failed: %s", ticker, exc)

@@ -4626,6 +4626,15 @@ def get_sector_peer_multiples(
     except Exception:                                      # noqa: BLE001
         pass
 
+    # LOSSMAKER_VALUATION (2026-12-05, default OFF): the stored EV / gross profit is read only by the loss-maker path's
+    # EV/Gross Profit leg. Off, it never reaches the peer dict, so no run shows a multiple nothing prices.
+    try:
+        from src.agents.analysis.lossmaker import enabled as _lm_enabled
+        if regional and not _lm_enabled():
+            regional = {k: v for k, v in regional.items() if k != "ev_gross_profit"}
+    except Exception:                                      # noqa: BLE001
+        pass
+
     def _stamp(values: dict, basis: dict) -> dict:
         """Attach provenance for EVERY field, including the ones that fell
         back to the static table.

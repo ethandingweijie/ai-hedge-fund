@@ -1,0 +1,1469 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 13.130879300364638
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 18.342182717119464
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 35.02213036673167
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 83.10210401256951
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 29.331597984845033
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 30.249519670999653
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 21.40065367403268
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 24.395761286140086
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 19.723807166897643
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 29.894729690267944
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 28.77154860458079
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 35.752236298899575
+    },
+    {
+     "market_cap": 69185360000.0,
+     "name": "ASE Technology Holding Co., Ltd.",
+     "symbol": "ASX",
+     "value": 28.537210701836166
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 16.069924942163755
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 16.296005407216494
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 53.32876442640652
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 37.127353988975045
+    }
+   ],
+   "peer_count": 17,
+   "value": 28.7715,
+   "value_with_subject": 28.679268
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 12.93111536324918
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 14.609740356588768
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 29.158905653097477
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 6.359526845364424
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 60.74088415194347
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 27.499323321564248
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 24.001375912741878
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 20.413755495396543
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 23.28835094087069
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 16.983455506307536
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 28.09927697916007
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 21.610202498141298
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 26.222889367618162
+    },
+    {
+     "market_cap": 69185360000.0,
+     "name": "ASE Technology Holding Co., Ltd.",
+     "symbol": "ASX",
+     "value": 15.343053361413618
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 13.680691073566326
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 12.607278015381693
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 50.433218454512016
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 14.254914162521182
+    }
+   ],
+   "peer_count": 18,
+   "value": 21.012,
+   "value_with_subject": 21.115473
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 8.597538072345259
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 9.784779367376407
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 12.691956263507196
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 20.718221384191736
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 16.12001862094081
+    },
+    {
+     "market_cap": 305081000000.0,
+     "name": "Intel Corp.",
+     "symbol": "INTC",
+     "value": 11.99324735833826
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 16.678101711396703
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 12.537977267261228
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 14.927207988337154
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 13.31232555993832
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 18.53315460648378
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 14.976875212085469
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 12.857192833532652
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 10.30038552864653
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 10.645722871120949
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 22.805537953199956
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 6.087745373531981
+    }
+   ],
+   "peer_count": 17,
+   "value": 12.8572,
+   "value_with_subject": 13.273719
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 22.41850788734877
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 16.682096359463554
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 37.54801741652523
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 4.35046855850334
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 7.718873492389183
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 19.843815872019853
+    },
+    {
+     "market_cap": 305081000000.0,
+     "name": "Intel Corp.",
+     "symbol": "INTC",
+     "value": 17.239583333333332
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 26.572258943007277
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 28.502832718087504
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 31.281682657006776
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 17.877963212202783
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 40.89094108203856
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 28.006450991464774
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 56.406086937235834
+    },
+    {
+     "market_cap": 69185360000.0,
+     "name": "ASE Technology Holding Co., Ltd.",
+     "symbol": "ASX",
+     "value": 12.752778585979142
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 18.652365109188636
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 14.671806857237568
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 12.48475051394004
+    }
+   ],
+   "peer_count": 18,
+   "value": 19.2481,
+   "value_with_subject": 19.565502
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 9.843504962590552
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 10.835923968470421
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 17.130987969496317
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 2.6893274082048437
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 5.197089680977267
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 15.133084087507704
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 11.424339195105578
+    },
+    {
+     "market_cap": 305081000000.0,
+     "name": "Intel Corp.",
+     "symbol": "INTC",
+     "value": 5.029219261337074
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 12.662962270056825
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 7.337952753411136
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 9.070782669583341
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 4.620823283858999
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 12.720253291460416
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 11.412782561250387
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 13.132949545305442
+    },
+    {
+     "market_cap": 69185360000.0,
+     "name": "ASE Technology Holding Co., Ltd.",
+     "symbol": "ASX",
+     "value": 3.2756012364481957
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 5.134968768662125
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 3.338693790746794
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 16.21051980919064
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 2.4113077934648053
+    }
+   ],
+   "peer_count": 20,
+   "value": 9.4571,
+   "value_with_subject": 9.552004
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 5.247539147449462
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 7.245732148544952
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 8.399671200851845
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 1.2693550242978746
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 2.405708633379317
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 7.378070688275376
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 8.027584869938837
+    },
+    {
+     "market_cap": 305081000000.0,
+     "name": "Intel Corp.",
+     "symbol": "INTC",
+     "value": 4.374374337077855
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 10.085573276481863
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 5.1639815506121955
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 6.184526006937184
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 4.273022405518752
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 9.016461330080062
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 9.126790638306932
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 6.795001638765167
+    },
+    {
+     "market_cap": 69185360000.0,
+     "name": "ASE Technology Holding Co., Ltd.",
+     "symbol": "ASX",
+     "value": 2.3956383228747193
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 4.448499476864458
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 2.925555215206655
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 9.506953407973604
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 1.9821475064647387
+    }
+   ],
+   "peer_count": 20,
+   "value": 5.716,
+   "value_with_subject": 5.766602
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 0.041006295065441824
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 0.026433733483344626
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 0.026427308885158547
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 0.1560166402335333
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 0.08045909782130767
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 0.010133798765459329
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 0.045789672558409496
+    },
+    {
+     "market_cap": 305081000000.0,
+     "name": "Intel Corp.",
+     "symbol": "INTC",
+     "value": 0.012350818307269217
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 0.028414333296312773
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 0.024243835651880406
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 0.027159489156965193
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 0.04509983114281231
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 0.02199914812530496
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 0.032649328347523
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 0.01405668674592732
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 0.057210935329544965
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 0.054493403006205386
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 0.009877408855714667
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 0.01675054142101075
+    }
+   ],
+   "peer_count": 19,
+   "value": 0.0272
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 0.20326922224361288
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 0.25246091620184863
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 0.4073734127165513
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 0.14708630821075366
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 0.16098643779094843
+    },
+    {
+     "market_cap": 305081000000.0,
+     "name": "Intel Corp.",
+     "symbol": "INTC",
+     "value": -0.05514274200557545
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": -0.03399404570288369
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 0.09432323742738814
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 0.11745603092150843
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 0.06600870059804607
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 0.09693771449859949
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 0.10415610212104554
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 0.13280815342689026
+    },
+    {
+     "market_cap": 69185360000.0,
+     "name": "ASE Technology Holding Co., Ltd.",
+     "symbol": "ASX",
+     "value": -0.009445776468423817
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": -0.02394607620971061
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 0.07653121844390127
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 0.16376506188133919
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": -0.09043105506670034
+    }
+   ],
+   "peer_count": 18,
+   "value": 0.1005,
+   "value_with_subject": 0.100547
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 13.603953784884462
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 8.077172298211664
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 14.932414886147054
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 2.597068407660328
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 5.283018254346789
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 10.155835587594497
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 20.801118569246597
+    },
+    {
+     "market_cap": 305081000000.0,
+     "name": "Intel Corp.",
+     "symbol": "INTC",
+     "value": 2.6193988547957603
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 13.427724784988273
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 9.782338159810006
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 17.32991306379118
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 6.262449919410546
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 28.18600522702324
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 4.934249586735475
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 6.805704634246367
+    },
+    {
+     "market_cap": 69185360000.0,
+     "name": "ASE Technology Holding Co., Ltd.",
+     "symbol": "ASX",
+     "value": 5.3524612954352895
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 5.280858898908008
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 4.686026670596036
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 16.61919711602843
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 2.004476634941154
+    }
+   ],
+   "peer_count": 20,
+   "value": 7.4414
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 16.095187165775403
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 22.186037044575617
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 38.75186104218362
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 8.590492630460762
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 91.1030042918455
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 34.20902341519132
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 36.461836998706346
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 25.337529504327303
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 28.546666666666663
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 14.00546875
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 35.01367138951032
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 33.65758754863813
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 46.09228952805746
+    },
+    {
+     "market_cap": 69185360000.0,
+     "name": "ASE Technology Holding Co., Ltd.",
+     "symbol": "ASX",
+     "value": 29.304446978335235
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 19.795934323690382
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 19.552962298025133
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 69.35416666666666
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 69.35744580986515
+    }
+   ],
+   "peer_count": 18,
+   "value": 31.481,
+   "value_with_subject": 31.481016
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 9.752966028234678
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 15.219595956273654
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 15.48250154175497
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 24.88201941334721
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 21.66593651450153
+    },
+    {
+     "market_cap": 305081000000.0,
+     "name": "Intel Corp.",
+     "symbol": "INTC",
+     "value": 31.192123222300026
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 24.84120836336899
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 16.24351410939546
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 18.04084912271468
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 17.819326361087995
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 22.26061723280407
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 20.10526580002897
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 20.107891723162215
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 14.094279302934838
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 15.629053258536441
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 28.049634048934735
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 15.74182363434171
+    }
+   ],
+   "peer_count": 17,
+   "value": 18.0408,
+   "value_with_subject": 18.04085
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Semiconductors",
+   "members_used": [
+    {
+     "market_cap": 3626809000000.0,
+     "name": "NVIDIA Corporation",
+     "symbol": "NVDA",
+     "value": 0.6284636452482232
+    },
+    {
+     "market_cap": 1832590900000.0,
+     "name": "Taiwan Semiconductor Manufacturing Company Limited",
+     "symbol": "TSM",
+     "value": 0.28798272205068237
+    },
+    {
+     "market_cap": 1490995500000.0,
+     "name": "Broadcom Inc.",
+     "symbol": "AVGO",
+     "value": 0.23874622807049953
+    },
+    {
+     "market_cap": 848276600000.0,
+     "name": "SK hynix Inc.",
+     "symbol": "SKHY",
+     "value": 0.46870021306958265
+    },
+    {
+     "market_cap": 732832000000.0,
+     "name": "Micron Technology, Inc.",
+     "symbol": "MU",
+     "value": 0.5011144292328232
+    },
+    {
+     "market_cap": 696283800000.0,
+     "name": "Advanced Micro Devices, Inc.",
+     "symbol": "AMD",
+     "value": 0.09547088032103436
+    },
+    {
+     "market_cap": 511814170000.0,
+     "name": "ASML Holding N.V.",
+     "symbol": "ASML",
+     "value": 0.37202763018577517
+    },
+    {
+     "market_cap": 305081000000.0,
+     "name": "Intel Corp.",
+     "symbol": "INTC",
+     "value": 0.009036129131516192
+    },
+    {
+     "market_cap": 257546080000.0,
+     "name": "Texas Instruments Incorporated",
+     "symbol": "TXN",
+     "value": 0.2148701893329998
+    },
+    {
+     "market_cap": 255570120000.0,
+     "name": "Applied Materials, Inc.",
+     "symbol": "AMAT",
+     "value": 0.276047671031829
+    },
+    {
+     "market_cap": 240702770000.0,
+     "name": "Lam Research Corporation",
+     "symbol": "LRCX",
+     "value": 0.44096255424512293
+    },
+    {
+     "market_cap": 191818900000.0,
+     "name": "QUALCOMM Incorporated",
+     "symbol": "QCOM",
+     "value": 0.1682146743354578
+    },
+    {
+     "market_cap": 183535290000.0,
+     "name": "KLA Corporation",
+     "symbol": "KLAC",
+     "value": 0.38219719805361213
+    },
+    {
+     "market_cap": 167006040000.0,
+     "name": "Analog Devices, Inc.",
+     "symbol": "ADI",
+     "value": 0.10895058504472817
+    },
+    {
+     "market_cap": 123080210000.0,
+     "name": "Marvell Technology, Inc.",
+     "symbol": "MRVL",
+     "value": 0.053657241810588716
+    },
+    {
+     "market_cap": 69185360000.0,
+     "name": "ASE Technology Holding Co., Ltd.",
+     "symbol": "ASX",
+     "value": 0.07928673285804747
+    },
+    {
+     "market_cap": 63817298000.0,
+     "name": "NXP Semiconductors N.V.",
+     "symbol": "NXPI",
+     "value": 0.1481311510044073
+    },
+    {
+     "market_cap": 62447927000.0,
+     "name": "TE Connectivity plc",
+     "symbol": "TEL",
+     "value": 0.150792575696899
+    },
+    {
+     "market_cap": 61692494000.0,
+     "name": "Monolithic Power Systems, Inc.",
+     "symbol": "MPWR",
+     "value": 0.21329572736364844
+    },
+    {
+     "market_cap": 36592525000.0,
+     "name": "STMicroelectronics N.V.",
+     "symbol": "STM",
+     "value": 0.029246385493352175
+    }
+   ],
+   "peer_count": 20,
+   "value": 0.2141
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"IDM / Foundry\"], {\"exclude\": \"WOLF\"}]": {}
+ }
+}

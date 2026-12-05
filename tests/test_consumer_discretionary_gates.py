@@ -474,6 +474,9 @@ def test_gate_vocabulary_is_closed_and_has_eleven_members():
         # each of the three long-cycle eligibility rules with its reading and
         # threshold. `applied` is the verdict, so it is an expression, not a literal.
         # GATE_LONG_CYCLE_ELIGIBILITY removed 2026-09-27 with the Backlog-Gated Long Cycle profile
+        # 2026-12-04 (LOSSMAKER_VALUATION, default off): a pre-profit grower's DCF converges to a market-derived
+        # steady-state margin instead of the OE<=0 cascade; `applied` True when it fires.
+        "GATE_LOSSMAKER_PATH",
         "GATE_MARGIN_PEAK",
         "GATE_MARGIN_TURNAROUND",
         # Twenty-fifth (2026-10-04, self-learning loop 6): the OE<=0 cascade, live since
@@ -1400,7 +1403,9 @@ def test_normalized_ebit_is_computed_for_every_name_and_read_by_nothing():
     # its one reader. Two occurrences: the write, and that branch's read.
     # THREE since 2026-11-12: a second WRITE -- the cycle measure rebuilds it on the ten-year mid-cycle margin for
     # cyclical profiles (src/agents/analysis/cycle.py). Still one reader.
-    assert src.count('"normalized_ebit"') == 3, "normalized_ebit gained a reader beyond EV/EBIT (norm)"
+    # 2026-12-05 (LOSSMAKER_VALUATION turnaround, flag-gated, owner: BA): + one read, one write and one record key --
+    # the owner-set through-cycle margin x revenue replaces it so that EV/EBIT (norm) prices it. Still one reader leg.
+    assert src.count('"normalized_ebit"') == 6, "normalized_ebit gained a reader beyond EV/EBIT (norm)"
     # THREE since 2026-09-20: the segment SOTP reconciles its estimated segment
     # EBITDA to this figure, so the parts sum to the company's own normalised
     # earnings. Phillips 66's segments summed to $16.6bn of EBITDA against the
@@ -1415,7 +1420,9 @@ def test_normalized_ebit_is_computed_for_every_name_and_read_by_nothing():
     # 2026-11-12: + the cycle measure's mid-cycle rebuild (a write); 2026-11-25: + `_trailing_pe_earnings` (item 7)
     # 2026-11-25 (HK/SG audit): - the bank-fallback label read (the bank leg now states its own basis).
     # 2026-12-02 (owner, Japan recommendation 4): + the "P/B (ROE vs CoE)" leg (trading houses) reads it for its ROE.
-    assert src.count('"normalized_net_income"') == 10
+    # 2026-12-05 (LOSSMAKER_VALUATION, flag-gated): + two writes of the P/E (norm) not-applicable test's denominator
+    # (what the leg prices: the memory through-cycle EPS x shares, else the ex-ramp normalised NI). Not a valuation read.
+    assert src.count('"normalized_net_income"') == 12
     # SIX since 2026-09-20: the FCF Yield leg on a cyclical profile now stands
     # on the same five-year normalisation as the EV/EBITDA and P/E legs, so
     # `_norm_fcf` is computed beside the other three (with a `free_cash_flow`

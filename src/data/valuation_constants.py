@@ -292,6 +292,22 @@ def target_margin(ticker: Optional[str], profile: Optional[str],
             "basis": merged.get("basis"), "source": "ticker" if own.get("ebit_margin") else "profile"}
 
 
+def turnaround_margin(ticker: Optional[str], profile: Optional[str],
+                      doc: Optional[dict] = None) -> Optional[dict]:
+    """The owner-set through-cycle EBIT margin of a turnaround (LOSSMAKER_VALUATION, owner 2026-12-05: BA), the
+    ticker's own figure over the profile's, or None when neither is recorded. Same shape as `target_margin`."""
+    cfg = (doc or load()).get("turnaround_margins") or {}
+    base = dict((cfg.get("profiles") or {}).get(profile or "") or {})
+    own = (cfg.get("tickers") or {}).get((ticker or "").upper()) or {}
+    merged = {**base, **own}
+    m = merged.get("ebit_margin")
+    if not isinstance(m, (int, float)) or not 0.0 < m < 0.6:
+        return None
+    return {"ebit_margin": float(m), "band": merged.get("band"), "basis": merged.get("basis"),
+            "status": merged.get("status") or "owner-set",
+            "source": "ticker" if own.get("ebit_margin") else "profile"}
+
+
 def peg_ratio(profile: Optional[str], doc: Optional[dict] = None) -> Optional[float]:
     """The profile's PEG ratio for the PEG leg, or None when none is recorded."""
     v = (entry(profile, doc) or {}).get("peg_ratio")

@@ -1,0 +1,1205 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 20.08105648225476
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 103.38320703441526
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 16.498519494746255
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 35.09523653213698
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 45.62305947495733
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 44.64677261477593
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 99.0086054648318
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 17.051008847520286
+    },
+    {
+     "market_cap": 28721940000.0,
+     "name": "VeriSign, Inc.",
+     "symbol": "VRSN",
+     "value": 25.334688712670825
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 96.09564575936602
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 19.620186361798737
+    }
+   ],
+   "peer_count": 11,
+   "value": 35.0952,
+   "value_with_subject": 35.470013
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 16.28615655108998
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 11.739104064264694
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 33.19540648351648
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 23.390099284255754
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 31.780089989111392
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 78.58207278398059
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 14.071555969476792
+    },
+    {
+     "market_cap": 28721940000.0,
+     "name": "VeriSign, Inc.",
+     "symbol": "VRSN",
+     "value": 24.780707979206202
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 63.83225306996669
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 17.63152408867497
+    }
+   ],
+   "peer_count": 10,
+   "subject_excluded": true,
+   "value": 24.0854,
+   "value_with_subject": 23.39047
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 14.501512644469235
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 47.09634433248358
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 8.462250369592608
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 60.43536535916637
+    },
+    {
+     "market_cap": 223845560000.0,
+     "name": "CrowdStrike Holdings, Inc.",
+     "symbol": "CRWD",
+     "value": 82.64336748437559
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": 89.06541583506369
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 28.007936494621145
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 21.542426945704058
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 8.868212951454677
+    },
+    {
+     "market_cap": 39307014000.0,
+     "name": "Zscaler, Inc.",
+     "symbol": "ZS",
+     "value": 27.788995464029153
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 33.791711196705066
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 10.021252433886538
+    },
+    {
+     "market_cap": 28721940000.0,
+     "name": "VeriSign, Inc.",
+     "symbol": "VRSN",
+     "value": 22.055624320048032
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 19.42923970723589
+    },
+    {
+     "market_cap": 25747868000.0,
+     "name": "MongoDB, Inc.",
+     "symbol": "MDB",
+     "value": 28.803994552747515
+    },
+    {
+     "market_cap": 23494482000.0,
+     "name": "Samsara Inc.",
+     "symbol": "IOT",
+     "value": 31.32629915928358
+    },
+    {
+     "market_cap": 23235987000.0,
+     "name": "Rubrik, Inc.",
+     "symbol": "RBRK",
+     "value": 78.83326755105668
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 12.183384428357263
+    }
+   ],
+   "peer_count": 18,
+   "subject_excluded": true,
+   "value": 27.8985,
+   "value_with_subject": 28.30703
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 18.53620999550741
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 26.628173987631886
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 29.5848905504841
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 11.513223936193558
+    },
+    {
+     "market_cap": 39307014000.0,
+     "name": "Zscaler, Inc.",
+     "symbol": "ZS",
+     "value": 30.359917049582922
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 32.802243147923
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 24.511375130884403
+    },
+    {
+     "market_cap": 28721940000.0,
+     "name": "VeriSign, Inc.",
+     "symbol": "VRSN",
+     "value": 28.281137583576605
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 22.609868196339914
+    },
+    {
+     "market_cap": 25747868000.0,
+     "name": "MongoDB, Inc.",
+     "symbol": "MDB",
+     "value": 34.57563067602646
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 17.50083431597444
+    }
+   ],
+   "peer_count": 11,
+   "subject_excluded": true,
+   "value": 26.6282,
+   "value_with_subject": 24.511375
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 10.480265962851245
+    },
+    {
+     "market_cap": 1239984500000.0,
+     "name": "Anthropic PBC",
+     "symbol": "ANT",
+     "value": 35.10689642656312
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 53.042005576090865
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 6.169015634752563
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 24.093242309854627
+    },
+    {
+     "market_cap": 223845560000.0,
+     "name": "CrowdStrike Holdings, Inc.",
+     "symbol": "CRWD",
+     "value": 38.16132301786497
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": 38.670612827846234
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 12.457386170995697
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 9.231754897936751
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 1.626256840782659
+    },
+    {
+     "market_cap": 39307014000.0,
+     "name": "Zscaler, Inc.",
+     "symbol": "ZS",
+     "value": 10.562110573443602
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 10.535572400585746
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 7.1661078625371974
+    },
+    {
+     "market_cap": 28721940000.0,
+     "name": "VeriSign, Inc.",
+     "symbol": "VRSN",
+     "value": 17.341344266081535
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 4.599586302714481
+    },
+    {
+     "market_cap": 25747868000.0,
+     "name": "MongoDB, Inc.",
+     "symbol": "MDB",
+     "value": 8.386109693219348
+    },
+    {
+     "market_cap": 23494482000.0,
+     "name": "Samsara Inc.",
+     "symbol": "IOT",
+     "value": 12.267883938855308
+    },
+    {
+     "market_cap": 23235987000.0,
+     "name": "Rubrik, Inc.",
+     "symbol": "RBRK",
+     "value": 14.668367322060101
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 4.914686794945604
+    }
+   ],
+   "peer_count": 19,
+   "subject_excluded": true,
+   "value": 10.5621,
+   "value_with_subject": 11.182385
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 8.451524793352634
+    },
+    {
+     "market_cap": 1239984500000.0,
+     "name": "Anthropic PBC",
+     "symbol": "ANT",
+     "value": 9.920370620386963
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 30.275796414596428
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 3.997035981142085
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 19.633058477359327
+    },
+    {
+     "market_cap": 223845560000.0,
+     "name": "CrowdStrike Holdings, Inc.",
+     "symbol": "CRWD",
+     "value": 30.154148123486646
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": 27.608131999405014
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 10.870185769495247
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 7.7649890079498265
+    },
+    {
+     "market_cap": 39307014000.0,
+     "name": "Zscaler, Inc.",
+     "symbol": "ZS",
+     "value": 8.945499602947486
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 9.277701703641691
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 6.495078282593652
+    },
+    {
+     "market_cap": 28721940000.0,
+     "name": "VeriSign, Inc.",
+     "symbol": "VRSN",
+     "value": 15.583501824844674
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 3.9978479271073906
+    },
+    {
+     "market_cap": 25747868000.0,
+     "name": "MongoDB, Inc.",
+     "symbol": "MDB",
+     "value": 6.630677759410197
+    },
+    {
+     "market_cap": 23494482000.0,
+     "name": "Samsara Inc.",
+     "symbol": "IOT",
+     "value": 9.530145352752413
+    },
+    {
+     "market_cap": 23235987000.0,
+     "name": "Rubrik, Inc.",
+     "symbol": "RBRK",
+     "value": 11.34610163916514
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 4.484775597027829
+    }
+   ],
+   "peer_count": 18,
+   "subject_excluded": true,
+   "value": 9.4039,
+   "value_with_subject": 9.656589
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 0.016381704097835712
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 0.010207736013648853
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 0.014174223928029481
+    },
+    {
+     "market_cap": 223845560000.0,
+     "name": "CrowdStrike Holdings, Inc.",
+     "symbol": "CRWD",
+     "value": 0.007942940504876829
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 0.033483508139163676
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 0.03413265208705184
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 0.08163966409297284
+    },
+    {
+     "market_cap": 39307014000.0,
+     "name": "Zscaler, Inc.",
+     "symbol": "ZS",
+     "value": 0.020352728532013024
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 0.02803187351962189
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 0.04547325497728237
+    },
+    {
+     "market_cap": 28721940000.0,
+     "name": "VeriSign, Inc.",
+     "symbol": "VRSN",
+     "value": 0.03564522452174192
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 0.03867395982208848
+    },
+    {
+     "market_cap": 25747868000.0,
+     "name": "MongoDB, Inc.",
+     "symbol": "MDB",
+     "value": 0.025918300800380066
+    },
+    {
+     "market_cap": 23494482000.0,
+     "name": "Samsara Inc.",
+     "symbol": "IOT",
+     "value": 0.010873957781272266
+    },
+    {
+     "market_cap": 23235987000.0,
+     "name": "Rubrik, Inc.",
+     "symbol": "RBRK",
+     "value": 0.013206798359003067
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 0.04727046854507364
+    }
+   ],
+   "peer_count": 16,
+   "value": 0.027
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 0.16130268348441554
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 0.3390489334415492
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 0.10582674470357818
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 0.18609781052257945
+    },
+    {
+     "market_cap": 223845560000.0,
+     "name": "CrowdStrike Holdings, Inc.",
+     "symbol": "CRWD",
+     "value": 0.2914535936756714
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": 0.30522479639165306
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 0.1550944891493906
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 0.15186753895063632
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 0.11790294072852227
+    },
+    {
+     "market_cap": 39307014000.0,
+     "name": "Zscaler, Inc.",
+     "symbol": "ZS",
+     "value": 0.2759776452074165
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 0.16323446749839127
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 0.09783818431569298
+    },
+    {
+     "market_cap": 28721940000.0,
+     "name": "VeriSign, Inc.",
+     "symbol": "VRSN",
+     "value": 0.051541225314308194
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 0.09849254270255255
+    },
+    {
+     "market_cap": 25747868000.0,
+     "name": "MongoDB, Inc.",
+     "symbol": "MDB",
+     "value": 0.24361090042998237
+    },
+    {
+     "market_cap": 23494482000.0,
+     "name": "Samsara Inc.",
+     "symbol": "IOT",
+     "value": 0.3549623359428105
+    },
+    {
+     "market_cap": 23235987000.0,
+     "name": "Rubrik, Inc.",
+     "symbol": "RBRK",
+     "value": 0.31445695641654486
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 0.06800906931373904
+    }
+   ],
+   "peer_count": 18,
+   "value": 0.1623
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 7.778605935274352
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 4.758694961960103
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 10.478857142857143
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 2.5827277680320053
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 2.0431318152240543
+    },
+    {
+     "market_cap": 39307014000.0,
+     "name": "Zscaler, Inc.",
+     "symbol": "ZS",
+     "value": 13.985023405119057
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 5.185696698694966
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 9.11795530381594
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 3.124567249536644
+    },
+    {
+     "market_cap": 25747868000.0,
+     "name": "MongoDB, Inc.",
+     "symbol": "MDB",
+     "value": 8.647337562125397
+    },
+    {
+     "market_cap": 23494482000.0,
+     "name": "Samsara Inc.",
+     "symbol": "IOT",
+     "value": 14.629154033935631
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 4.57537707374644
+    }
+   ],
+   "peer_count": 12,
+   "subject_excluded": true,
+   "value": 6.4822,
+   "value_with_subject": 6.13164
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 25.669270833333336
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 112.52941176470587
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 16.50693374422188
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 44.99354838709677
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 73.69649122807019
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 102.21052631578951
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 122.75739644970413
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 24.867064568638092
+    },
+    {
+     "market_cap": 28721940000.0,
+     "name": "VeriSign, Inc.",
+     "symbol": "VRSN",
+     "value": 34.39312567132116
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 22.30889423076923
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 25.462145110410095
+    }
+   ],
+   "peer_count": 11,
+   "value": 34.3931
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 22.674743050625523
+    },
+    {
+     "market_cap": 397145470000.0,
+     "name": "Palantir Technologies Inc.",
+     "symbol": "PLTR",
+     "value": 70.1312436713912
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 10.956359285897594
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 72.06274899044497
+    },
+    {
+     "market_cap": 223845560000.0,
+     "name": "CrowdStrike Holdings, Inc.",
+     "symbol": "CRWD",
+     "value": 173.96105923619484
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": 162.20138258416037
+    },
+    {
+     "market_cap": 102477320000.0,
+     "name": "Fortinet, Inc.",
+     "symbol": "FTNT",
+     "value": 36.23132772432856
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 21.495294355865884
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 14.785463966080156
+    },
+    {
+     "market_cap": 39307014000.0,
+     "name": "Zscaler, Inc.",
+     "symbol": "ZS",
+     "value": 45.690616203869766
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 48.77787713587181
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 14.878709462311907
+    },
+    {
+     "market_cap": 28721940000.0,
+     "name": "VeriSign, Inc.",
+     "symbol": "VRSN",
+     "value": 29.37174860074697
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 27.062109251734373
+    },
+    {
+     "market_cap": 25747868000.0,
+     "name": "MongoDB, Inc.",
+     "symbol": "MDB",
+     "value": 41.60408649634702
+    },
+    {
+     "market_cap": 23494482000.0,
+     "name": "Samsara Inc.",
+     "symbol": "IOT",
+     "value": 41.97830881929107
+    },
+    {
+     "market_cap": 23235987000.0,
+     "name": "Rubrik, Inc.",
+     "symbol": "RBRK",
+     "value": 152.8675745063967
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 17.48300776837028
+    }
+   ],
+   "peer_count": 18,
+   "value": 38.9177
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Software - Infrastructure",
+   "members_used": [
+    {
+     "market_cap": 3659997600000.0,
+     "name": "Microsoft Corporation",
+     "symbol": "MSFT",
+     "value": 0.20397085610174953
+    },
+    {
+     "market_cap": 1239984500000.0,
+     "name": "Anthropic PBC",
+     "symbol": "ANT",
+     "value": -0.028658788298594348
+    },
+    {
+     "market_cap": 323933270000.0,
+     "name": "Oracle Corporation",
+     "symbol": "ORCL",
+     "value": 0.07621105350806216
+    },
+    {
+     "market_cap": 301109970000.0,
+     "name": "Palo Alto Networks, Inc.",
+     "symbol": "PANW",
+     "value": 0.012145953028928536
+    },
+    {
+     "market_cap": 223845560000.0,
+     "name": "CrowdStrike Holdings, Inc.",
+     "symbol": "CRWD",
+     "value": -0.005769440787974189
+    },
+    {
+     "market_cap": 106367240000.0,
+     "name": "Cloudflare, Inc.",
+     "symbol": "NET",
+     "value": -0.06165102683361544
+    },
+    {
+     "market_cap": 80500810000.0,
+     "name": "Synopsys, Inc.",
+     "symbol": "SNPS",
+     "value": 0.015133272795942383
+    },
+    {
+     "market_cap": 42300334000.0,
+     "name": "Block, Inc.",
+     "symbol": "XYZ",
+     "value": 0.024657340932444975
+    },
+    {
+     "market_cap": 39307014000.0,
+     "name": "Zscaler, Inc.",
+     "symbol": "ZS",
+     "value": -0.02528516161019776
+    },
+    {
+     "market_cap": 34674815000.0,
+     "name": "Okta, Inc.",
+     "symbol": "OKTA",
+     "value": 0.02979764055728253
+    },
+    {
+     "market_cap": 29318287000.0,
+     "name": "Corpay, Inc.",
+     "symbol": "CPAY",
+     "value": 0.10109763575997735
+    },
+    {
+     "market_cap": 28720177000.0,
+     "name": "Twilio Inc.",
+     "symbol": "TWLO",
+     "value": 0.03882289281884128
+    },
+    {
+     "market_cap": 25747868000.0,
+     "name": "MongoDB, Inc.",
+     "symbol": "MDB",
+     "value": -0.003603297255665267
+    },
+    {
+     "market_cap": 23494482000.0,
+     "name": "Samsara Inc.",
+     "symbol": "IOT",
+     "value": 0.009381067814248557
+    },
+    {
+     "market_cap": 18382385000.0,
+     "name": "F5, Inc.",
+     "symbol": "FFIV",
+     "value": 0.12975300745884313
+    }
+   ],
+   "peer_count": 15,
+   "subject_excluded": true,
+   "value": 0.0151,
+   "value_with_subject": 0.012146
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"AI Infrastructure / Neocloud\"], {\"exclude\": \"CRWV\"}]": {}
+ }
+}

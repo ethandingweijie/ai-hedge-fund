@@ -46,6 +46,8 @@ _CONCEPTS: dict[str, tuple[str, ...]] = {
 _DEBT_SINGLE = ("LongTermDebt", "DebtLongtermAndShorttermCombinedAmount")
 _DEBT_PARTS = ("LongTermDebtNoncurrent", "LongTermDebtCurrent", "CommercialPaper", "ShortTermBorrowings")
 _FLOW_FIELDS = ("revenue", "net_income", "operating_income")
+#: Remaining capacity under committed credit facilities (instant), read by the loss-maker runway.
+_UNDRAWN_CREDIT = ("LineOfCreditFacilityRemainingBorrowingCapacity",)
 
 
 def _default_fetch_json(url: str) -> Optional[dict]:
@@ -183,6 +185,15 @@ def parse_companyfacts(doc: dict, today: Optional[date] = None) -> Optional[dict
         elif vals and end:
             shares = {"stale": True, "as_of": end.isoformat(), "note": "the newest undimensioned cover-page count "
                       f"is from {end.isoformat()}; share classes are tagged only by dimension, which companyfacts omits"}
+    # Undrawn committed credit (owner, 2026-12-05: the loss-maker runway counts it as liquidity where filed). The newest
+    # undimensioned LineOfCreditFacilityRemainingBorrowingCapacity, no older than the cover-page window.
+    liquidity = None
+    lc = _pick_concept(tax, _UNDRAWN_CREDIT, unit, flow=False)
+    if lc and lc.get("rows"):
+        r0 = lc["rows"][0]
+        end = _d(r0.get("end"))
+        if end and (today - end).days <= _SHARES_MAX_AGE_DAYS and float(r0.get("val") or 0) > 0:
+            liquidity = {"undrawn_credit": _fact(r0, lc["concept"], None)}
     if not facts and not shares:
         return None
     # the record's document: the newest annual filing that supplied a flow
@@ -202,6 +213,7 @@ def parse_companyfacts(doc: dict, today: Optional[date] = None) -> Optional[dict
         "form": (lead or {}).get("form"), "filed": (lead or {}).get("filed"),
         "period_end": (lead or {}).get("period_end"), "url": url,
         "facts": facts, "shares": shares,
+        **({"liquidity": liquidity} if liquidity else {}),
         "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
