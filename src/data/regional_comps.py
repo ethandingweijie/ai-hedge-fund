@@ -506,6 +506,30 @@ CROSS_MARKET_BASKETS["Korean Tech Hardware"] = {"markets": (),
 CROSS_MARKET_BASKETS["Hyper-Growth Platform"] = {"markets": ("US",),
                                                 "symbols": ("EBAY", "ETSY", "AMZN", "BABA", "PDD", "SE")}
 
+#: Loss-maker gaps item 3 (2026-12-05, gap 7; members PROPOSED, read only under LOSSMAKER_VALUATION): the deep-tech and
+#: GPU-cloud profiles' own baskets. All members are US listings (`home`), held under XMKT because the US refresh keeps
+#: the 20 largest names of each FMP label and these sit under labels they are not (airlines, aerospace primes, capital
+#: markets, software). `markets` is empty, so nothing reads them except profile_basket_multiples under the flag
+#: (LOSSMAKER_PROFILE_BASKETS). EMPTY IN PROD UNTIL FETCHED: the steward's XMKT hygiene fetches a basket with a member
+#: missing from the store (steward._xmkt_missing_baskets), and the weekly XMKT refresh keeps them. Live readings at
+#: derivation (FMP, 2026-12-05) are in docs/LOSSMAKER_VALUATION.md section 7.
+CROSS_MARKET_BASKETS["AI Infrastructure: GPU Cloud & AI Hosting (US)"] = {
+    "markets": (), "home": "US", "flag": "LOSSMAKER_VALUATION",
+    "symbols": ("CRWV", "NBIS", "IREN", "APLD", "WULF", "CIFR", "CORZ", "HUT")}
+CROSS_MARKET_BASKETS["Quantum Computing (US)"] = {
+    "markets": (), "home": "US", "flag": "LOSSMAKER_VALUATION",
+    "symbols": ("IONQ", "RGTI", "QBTS", "QUBT")}
+CROSS_MARKET_BASKETS["eVTOL / Advanced Air Mobility (US)"] = {
+    "markets": (), "home": "US", "flag": "LOSSMAKER_VALUATION",
+    "symbols": ("JOBY", "ACHR", "EH", "EVEX", "EVTL", "BETA")}
+#: profile -> its loss-maker basket (above). profile_basket_multiples reads it only with LOSSMAKER_VALUATION on, and
+#: only for a subject listed in the basket's home market; off, these profiles keep every reading they had.
+LOSSMAKER_PROFILE_BASKETS: dict[str, str] = {
+    "AI Infrastructure / Neocloud": "AI Infrastructure: GPU Cloud & AI Hosting (US)",
+    "Quantum Computing / Pre-revenue Hardware": "Quantum Computing (US)",
+    "Pre-revenue Aerospace / eVTOL": "eVTOL / Advanced Air Mobility (US)",
+}
+
 #: Owner, 2026-12-02 (Japan segment SOTP; baskets, mapping and floor ACCEPTED 2026-12-02): the peer sets the profit-based segment
 #: SOTP cross-check (src/agents/analysis/segment_earnings_sotp.py) reads, one per segment type. Japanese listings
 #: where Japan has the business (games, IT services, steel, chemicals, utilities, real estate, trading), global ones
@@ -659,6 +683,18 @@ def profile_basket_multiples(exchange: str, profile: Optional[str],
     if not syms:
         return {}
     return basket_multiples(exchange, tuple(syms), profile or "", max_age_days=max_age_days, exclude=exclude)
+
+
+def lossmaker_profile_basket(exchange: str, profile: Optional[str], exclude: Optional[str] = None,
+                             max_age_days: float = MAX_AGE_DAYS) -> dict[str, dict]:
+    """The loss-maker profile basket's multiples (LOSSMAKER_PROFILE_BASKETS, gap 7) for a subject listed in the
+    basket's home market, or {}. The caller reads it only with LOSSMAKER_VALUATION on."""
+    name = LOSSMAKER_PROFILE_BASKETS.get(profile or "")
+    spec = CROSS_MARKET_BASKETS.get(name or "") or {}
+    if not name or exchange != spec.get("home"):
+        return {}
+    return basket_multiples(CROSS_MARKET_EXCHANGE, tuple(spec.get("symbols") or ()), name,
+                            max_age_days=max_age_days, exclude=exclude)
 
 
 def through_cycle_pe_basket(profile: Optional[str], exclude: Optional[str] = None,

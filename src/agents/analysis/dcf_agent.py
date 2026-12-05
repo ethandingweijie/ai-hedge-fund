@@ -13204,10 +13204,13 @@ def _param_version() -> str:
     snap: dict = {n: globals().get(n) for n in _LEARNABLE_PARAM_NAMES}
     try:
         from src.data.sector_profiles import INDUSTRY_VALUATION_PROFILES
+        from src.agents.analysis import lossmaker as _lmk_pv
+        # Profiles reachable only under LOSSMAKER_VALUATION (gap 7) are in force only with the flag on.
+        _pv_skip = frozenset() if _lmk_pv.enabled() else _lmk_pv.DEEP_TECH_PROFILES
         snap["profile_weights"] = {
             s: {p: [(m.get("name"), m.get("weight"))
                     for m in (d.get("methods") or []) if isinstance(m, dict)]
-                for p, d in profiles.items() if isinstance(d, dict)}
+                for p, d in profiles.items() if isinstance(d, dict) and p not in _pv_skip}
             for s, profiles in INDUSTRY_VALUATION_PROFILES.items()
             if isinstance(profiles, dict)}
     except Exception:                                      # noqa: BLE001
@@ -15249,6 +15252,25 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                  and r["total_equity"] > 0]
         most_recent["_roe_mean_5y"] = (sum(_roes) / len(_roes)) if len(_roes) >= 3 else None
         most_recent["_roe_mean_5y_n"] = len(_roes)
+        # Loss-maker gaps item 3 (2026-12-05, gap 7: JOBY, behind LOSSMAKER_VALUATION): a year whose revenue is under
+        # the pre-revenue floor has no margin worth averaging -- JOBY's FY2023 (1.0m) and FY2024 (0.1m) net margins of
+        # -497x and -4,471x, times 148.8m of TTM revenue, gave a normalised net income of -246.7bn. Those years stay in
+        # the window but carry no margin; with fewer than two years left the normalised figure is not computed.
+        _nf_series = series
+        try:
+            from src.agents.analysis import lossmaker as _lmk_nf
+            if _lmk_nf.enabled():
+                _nf_drop = _lmk_nf.sub_floor_periods(series[-5:])
+                if _nf_drop:
+                    _nf_series = _lmk_nf.drop_sub_floor_revenue(series)
+                    _norm_series = _lmk_nf.drop_sub_floor_revenue(_norm_series)
+                    _norm_series_reported = _lmk_nf.drop_sub_floor_revenue(_norm_series_reported)
+                    ticker_forward_flags.append(
+                        f"Normalised earnings leave out {', '.join('FY' + p for p in _nf_drop)}: revenue under the "
+                        f"{_lmk_nf.PRE_REVENUE_FLOOR / 1e6:,.0f}m pre-revenue floor, so the year's margin is not a "
+                        f"margin (LOSSMAKER_VALUATION)")
+        except Exception:                                  # noqa: BLE001
+            _nf_series = series
         _norm_ni     = _normalized_earnings(_norm_series, "net_income", window=5)
         _norm_ebitda = _normalized_earnings(_norm_series, "ebitda",     window=5, outlier_series=_norm_series_reported)
         _norm_ebit   = _normalized_earnings(_norm_series, "ebit",       window=5, outlier_series=_norm_series_reported)
@@ -15264,8 +15286,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # trough number carrying 20% of the weight: Phillips 66's FCF leg
         # priced $64.31 against a $273.13 quote on $2.73bn of TTM owner
         # earnings, while its own five-year median is $4.16bn.
-        _norm_fcf = (_normalized_earnings(series, "fcf_owner_earnings", window=5)
-                     or _normalized_earnings(series, "free_cash_flow", window=5))
+        _norm_fcf = (_normalized_earnings(_nf_series, "fcf_owner_earnings", window=5)
+                     or _normalized_earnings(_nf_series, "free_cash_flow", window=5))
         # Owner, 2026-10-04 (plan 1E.2): the five-year net margin carries each year's OWN financing cost --
         # Birkenstock's post-buyout interest (FY23 net income $84m on $1.68bn) took 28% off the normalised
         # earnings of a company that has since refinanced. Each year's after-tax interest burden (as a
@@ -15307,8 +15329,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                            outlier_series=_norm_series_reported),
             "ebit": _normalized_earnings(_norm_series, "ebit", window=5, exclude_windfalls=True,
                                          outlier_series=_norm_series_reported),
-            "fcf_owner_earnings": (_normalized_earnings(series, "fcf_owner_earnings", window=5, exclude_windfalls=True)
-                                   or _normalized_earnings(series, "free_cash_flow", window=5, exclude_windfalls=True)),
+            "fcf_owner_earnings": (_normalized_earnings(_nf_series, "fcf_owner_earnings", window=5, exclude_windfalls=True)
+                                   or _normalized_earnings(_nf_series, "free_cash_flow", window=5, exclude_windfalls=True)),
         }
         most_recent["normalized_net_income"] = _norm_ni
         most_recent["normalized_ebitda"]     = _norm_ebitda
@@ -15317,7 +15339,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         most_recent["_normalized_net_income_ex_ramp"] = _normalized_ex_ramp(_norm_series, "net_income")
         most_recent["normalized_fcf_owner_earnings"] = _norm_fcf
         # audit E13 / E15: the cyclical FCF Yield leg's normalised figure on the peers' basis (OCF less all capex)
-        most_recent["normalized_free_cash_flow"] = _normalized_earnings(series, "free_cash_flow", window=5)
+        most_recent["normalized_free_cash_flow"] = _normalized_earnings(_nf_series, "free_cash_flow", window=5)
         # Cross-sector audit I4 (2026-10-10): up to seven years of EBIT for the cycle-median bridge
         most_recent["_ebit_history"] = [r.get("ebit") for r in series[-7:] if isinstance(r.get("ebit"), (int, float))]
         # Owner, 2026-10-10 (Shareholder Yield leg): the median annual decline in the share count, 0-5%
@@ -16979,6 +17001,38 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     + (f" Gates: {' | '.join(_bio_sel['trace'])}" if _bio_sel.get("trace") else ""))
         except Exception as _bpm_exc:                      # noqa: BLE001 -- routing must never block a run
             _log.warning("[dcf] %s: biopharma method selection failed (kept %s): %s", ticker, profile_name, _bpm_exc)
+
+        # ── Loss-maker gaps item 3 (2026-12-05, gap 7; LOSSMAKER_VALUATION only) ──────────────────────────────
+        # A deep-tech name (revenue under 10x the pre-revenue floor, or a window-mean owner-earnings margin below
+        # -100%) is not the business its FMP label pools: JOBY routed to Airlines, IONQ to Mature Platform. A GPU
+        # cloud read off its statements (capex >= revenue, D&A >= 20% of it) routes to AI Infrastructure / Neocloud.
+        # A curated profile (ticker override, biopharma method) is never moved. Off, nothing here runs.
+        _lm_deep: Optional[dict] = None
+        try:
+            from src.agents.analysis import lossmaker as _lmk_rt
+            if _lmk_rt.enabled():
+                from src.data.sector_profiles import INDUSTRY_VALUATION_PROFILES as _IVP_rt
+                _lm_deep = _lmk_rt.deep_tech_route(
+                    winner=_routing_trace.get("winner"), profile=profile_name,
+                    industry=_company_industry(ticker),
+                    revenue_usd=lambda: _ladder_revenue_usd(revenue_base, _target_ccy, api_key),
+                    mean_oe_margin=_fcf_margin_for_classify, revenue=most_recent.get("revenue"),
+                    capex=most_recent.get("capital_expenditure"), da=most_recent.get("depreciation_and_amortization"))
+                if _lm_deep and _lm_deep.get("profile"):
+                    _rt_data = (_IVP_rt.get(_lm_deep["sector"]) or {}).get(_lm_deep["profile"])
+                    if _rt_data and _lm_deep["profile"] != profile_name:
+                        _routing_trace["steps"].append({"layer": "lossmaker_deep_tech", "sector": _lm_deep["sector"],
+                                                        "profile": _lm_deep["profile"], "from": profile_name})
+                        _routing_trace["winner"] = "lossmaker_deep_tech"
+                        _lm_deep["from"] = profile_name
+                        profile_name, profile_data, sector = _lm_deep["profile"], _rt_data, _lm_deep["sector"]
+                        ticker_forward_flags.append(
+                            f"Profile {profile_name} (from {_lm_deep['from']}): {_lm_deep['reason']} (LOSSMAKER_VALUATION)")
+                if _lm_deep:
+                    _routing_trace["lossmaker_deep_tech"] = dict(_lm_deep)
+        except Exception as _rt_exc:                       # noqa: BLE001 -- routing must never block a run
+            _log.warning("[dcf] %s: deep-tech routing failed (kept %s): %s", ticker, profile_name, _rt_exc)
+            _lm_deep = None
 
         # ── Plan E1 (owner, 2026-10-06): windfall years out of normalised earnings, non-cyclicals only ──
         try:
@@ -18839,6 +18893,15 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     # The profile basket is the subject's own only when the profile was assigned (router, lookup,
                     # override), not picked by the classifier ladder from financial shape (GRAB -> Mature SaaS).
                     _lm_profile_own = (_routing_trace.get("winner") != "ladder")
+                    # Gap 7 (2026-12-05): a deep-tech or GPU-cloud name prices only on its own profile basket -- never
+                    # the label's industry basket (JOBY's airlines, CRWV's software houses) nor the static table.
+                    from src.data.regional_comps import LOSSMAKER_PROFILE_BASKETS as _LPB_lm
+                    # The subject's own basket keys: its loss-maker basket, else a curated basket under its profile name.
+                    _lm_own_only = (tuple(k_ for k_ in (_LPB_lm.get(profile_name), profile_name) if k_)
+                                    if (bool((_lm_deep or {}).get("deep_tech")) or profile_name in _LPB_lm) else ())
+                    if _lm_own_only:
+                        _lossmaker["own_basket_only"] = {"basket": _LPB_lm.get(profile_name), "profile": profile_name,
+                                                         "deep_tech": (_lm_deep or {}).get("reason")}
                     # 1b. Turnaround (owner, 2026-12-05: BA): normalised EBIT at the owner-set through-cycle margin of
                     # current revenue prices the normalised earnings legs (EV/EBIT (norm)); never a peer margin.
                     if _lm_state["kind"] == _lmk.TURNAROUND and _lm_ta:
@@ -18870,7 +18933,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         _lm_tgt = _lmk.peer_target_margin(
                             _lm_cb, tax_rate=_lm_tax, tax_source=_lm_tax_src,
                             owner=_vc_lm.target_margin(ticker, profile_name), market=_lm_mkt,
-                            profile_is_own=_lm_profile_own, why=_lm_why)
+                            profile_is_own=_lm_profile_own, why=_lm_why, own_profile_only=_lm_own_only)
                         if _lm_tgt is None:
                             _lossmaker["path"] = {"applied": _lm_tgt is not None, "reason": (
                                 f"no market-derived steady-state margin ({'; '.join(_lm_why) or 'no peer basket'}; an "
@@ -18930,7 +18993,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _lm_gp_pos = isinstance(most_recent.get("gross_profit"), (int, float)) and most_recent["gross_profit"] > 0
                     if _lm_gp and _lm_gp_pos:
                         _lm_rev_block = _lmk.basket_problem(_lm_cb.get("ev_gross_profit"), market=_lm_mkt,
-                                                           profile_is_own=_lm_profile_own)
+                                                           profile_is_own=_lm_profile_own, own_profile_only=_lm_own_only)
                         if not _lm_rev_block:
                             # Owner-approved guard (2026-12-05): the median must not hang on one member.
                             _lm_gpc = _lm_cb.get("ev_gross_profit")
@@ -18950,7 +19013,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                          f"multiple prices this low-gross-margin business")
                     else:
                         _lm_rev_cells = [(_lm_cb.get(k), k) for k in ("ev_revenue_ntm", "ev_revenue") if _lm_cb.get(k)]
-                        _lm_probs = [_lmk.basket_problem(c_, market=_lm_mkt, profile_is_own=_lm_profile_own)
+                        _lm_probs = [_lmk.basket_problem(c_, market=_lm_mkt, profile_is_own=_lm_profile_own,
+                                                       own_profile_only=_lm_own_only)
                                      for c_, _k in _lm_rev_cells]
                         _lm_rev_block = (None if any(p_ is None for p_ in _lm_probs) else
                                          f"no qualifying revenue-multiple basket ({'; '.join(p_ for p_ in _lm_probs if p_) or 'no live basket'})")
@@ -18965,6 +19029,16 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _pe_norm_methods, _lossmaker["not_applicable"] = _lmk.not_applicable_legs(
                         _pe_norm_methods, _lm_den, kind=_lm_state["kind"], revenue_block=_lm_rev_block,
                         gross_profit=bool(_lm_gp and _lm_gp_pos))
+                    if _lm_own_only:
+                        _pe_norm_methods, _lm_nob = _lmk.foreign_basket_legs(
+                            _pe_norm_methods, _lm_cb, basket=_LPB_lm.get(profile_name) or f"the {profile_name} profile",
+                            market=_lm_mkt, own_keys=_lm_own_only)
+                        _lossmaker["own_basket_only"]["refused"] = _lm_nob
+                        for _r_nob in _lm_nob:
+                            ticker_forward_flags.append(
+                                f"{_r_nob['method']} not priced ({_r_nob['weight']:.0%} weight renormalised): "
+                                f"{_r_nob['detail']}; a deep-tech / GPU-cloud name prices only on its own profile "
+                                f"basket (LOSSMAKER_VALUATION)")
                     # 4. Runway and dilution (undrawn committed credit counts where the filing states it).
                     _lm_cash = (float(most_recent.get("cash_and_equivalents") or 0.0)
                                 + float(most_recent.get("short_term_investments") or 0.0))

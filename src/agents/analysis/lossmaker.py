@@ -85,6 +85,38 @@ TURNAROUND = "turnaround"
 #: A member EBIT margin outside this band is a data artefact, not a steady state.
 TARGET_MARGIN_BAND = (0.0, 0.60)
 
+#: Gap 7 (2026-12-05, PROPOSED): a deep-tech name -- revenue under DEEP_TECH_REVENUE_MULT x the pre-revenue floor, or a
+#: window-mean owner-earnings margin below DEEP_TECH_OE_MEAN -- is not the business its FMP industry label describes
+#: (JOBY is not an airline; IONQ is not a mature platform). Its profile comes from DEEP_TECH_ROUTES, and only its own
+#: profile basket may price a revenue leg or set a path target (never the label's industry basket).
+DEEP_TECH_REVENUE_MULT = 10
+DEEP_TECH_OE_MEAN = -1.0
+#: The OE-mean test applies only under this revenue (US$): a business with billions of revenue and a deep burn history
+#: is a grower or a turnaround (ANT: TTM revenue 35.3bn), not a pre-revenue developer.
+DEEP_TECH_OE_MAX_REVENUE = 1_000_000_000
+#: (FMP industries, sector, profile). First match wins. A deep-tech name under any other label keeps its profile and
+#: today's treatment (a software grower or a chipmaker with a deep burn history is not a pre-revenue developer: ANT,
+#: WOLF in the 2026-12-05 replay).
+DEEP_TECH_ROUTES: tuple = (
+    (frozenset({"Airlines, Airports & Air Services", "Aerospace & Defense"}),
+     "Industrials", "Pre-revenue Aerospace / eVTOL"),
+    (frozenset({"Computer Hardware"}),
+     "Tech", "Quantum Computing / Pre-revenue Hardware"),
+)
+DEEP_TECH_INDUSTRIES = frozenset(i for inds, _s, _p in DEEP_TECH_ROUTES for i in inds)
+DEEP_TECH_PROFILES = frozenset(p for _i, _s, p in DEEP_TECH_ROUTES)
+#: Gap 7 (2026-12-05, PROPOSED): a GPU cloud / AI-hosting business read off its statements -- capex at least
+#: GPU_CLOUD_CAPEX_TO_REVENUE of revenue and D&A at least GPU_CLOUD_DA_TO_REVENUE -- under a software, IT-services,
+#: hardware or capital-markets label (FMP files the bitcoin-miners-turned-AI-hosts under Financial - Capital Markets).
+GPU_CLOUD_PROFILE = ("Tech", "AI Infrastructure / Neocloud")
+GPU_CLOUD_CAPEX_TO_REVENUE = 1.0
+GPU_CLOUD_DA_TO_REVENUE = 0.20
+GPU_CLOUD_INDUSTRIES = frozenset({"Software - Infrastructure", "Software - Application", "Software - Services",
+                                  "Information Technology Services", "Computer Hardware",
+                                  "Financial - Capital Markets"})
+#: Router layers whose profile is a company fact; deep-tech routing never overrides them.
+_CURATED_LAYERS = frozenset({"ticker_override", "biopharma_method"})
+
 #: Leg -> the denominator it divides by. Keys of the `denominators` dict `not_applicable_legs` reads.
 LEG_DENOMINATOR: dict[str, str] = {
     "P/E": "net_income", "P/E (ops)": "net_income", "P/E (Ops)": "net_income", "P/E (Premium)": "net_income",
@@ -176,16 +208,92 @@ def detect(*, latest_oe_margin: Optional[float], mean_oe_margin: Optional[float]
             "growth": growth, "cycle_position": c.get("position"), "profitable_years": profitable_years}
 
 
+# ── 1c. Deep-tech routing and pre-revenue years (gap 7) ─────────────────────
+
+def sub_floor_periods(rows: Iterable[dict]) -> list[str]:
+    """Fiscal years (YYYY) whose revenue is reported and under PRE_REVENUE_FLOOR: no margin worth averaging."""
+    return [str(r.get("period") or "")[:4] for r in rows or []
+            if isinstance(r, dict) and _num(r.get("revenue")) is not None and 0 <= float(r["revenue"]) < PRE_REVENUE_FLOOR]
+
+
+def drop_sub_floor_revenue(rows: list[dict]) -> list[dict]:
+    """The rows with revenue blanked on sub-floor years (the year stays in the window and carries no margin)."""
+    return [({**r, "revenue": None} if (_num(r.get("revenue")) is not None and 0 <= float(r["revenue"]) < PRE_REVENUE_FLOOR)
+             else r) for r in rows]
+
+
+def deep_tech_reason(*, revenue_usd: Optional[float], mean_oe_margin: Optional[float]) -> Optional[str]:
+    """Why the name is deep tech (gap 7), or None."""
+    rv, oe = _num(revenue_usd), _num(mean_oe_margin)
+    floor = DEEP_TECH_REVENUE_MULT * PRE_REVENUE_FLOOR
+    if rv is not None and rv < floor:
+        return f"revenue {rv / 1e6:,.1f}m is under {floor / 1e6:,.0f}m ({DEEP_TECH_REVENUE_MULT}x the pre-revenue floor)"
+    if oe is not None and oe < DEEP_TECH_OE_MEAN and rv is not None and rv < DEEP_TECH_OE_MAX_REVENUE:
+        return (f"the window-mean owner-earnings margin is {oe:.0%}, below {DEEP_TECH_OE_MEAN:.0%}, on revenue of "
+                f"{rv / 1e6:,.0f}m (under {DEEP_TECH_OE_MAX_REVENUE / 1e9:,.0f}bn)")
+    return None
+
+
+def gpu_cloud_reason(*, industry: Optional[str], revenue: Optional[float], capex: Optional[float],
+                     da: Optional[float]) -> Optional[str]:
+    """Why the statements read as a GPU cloud / AI-hosting build-out (gap 7), or None."""
+    rv, cx, d = _num(revenue), _num(capex), _num(da)
+    if industry not in GPU_CLOUD_INDUSTRIES or not rv or rv <= 0 or cx is None or d is None:
+        return None
+    ci, di = abs(cx) / rv, abs(d) / rv
+    if ci >= GPU_CLOUD_CAPEX_TO_REVENUE and di >= GPU_CLOUD_DA_TO_REVENUE:
+        return (f"capex is {ci:.0%} of revenue and D&A {di:.0%} (at least {GPU_CLOUD_CAPEX_TO_REVENUE:.0%} and "
+                f"{GPU_CLOUD_DA_TO_REVENUE:.0%}) under the {industry} label: a GPU cloud / AI-hosting build-out")
+    return None
+
+
+def deep_tech_route(*, winner: Optional[str], profile: Optional[str], industry: Optional[str],
+                    revenue_usd: Optional[float], mean_oe_margin: Optional[float], revenue: Optional[float] = None,
+                    capex: Optional[float] = None, da: Optional[float] = None) -> Optional[dict]:
+    """The profile a deep-tech or GPU-cloud name routes to (gap 7), or None to keep the assigned one.
+
+    {sector, profile, reason, deep_tech (bool)}. Only a label in DEEP_TECH_ROUTES is read for deep tech; `revenue_usd`
+    may be a callable (evaluated only then, so a name under any other label costs no FX lookup). A curated profile
+    (ticker override, biopharma method) is a company fact and is never moved."""
+    if winner in _CURATED_LAYERS:
+        return None
+    if industry in DEEP_TECH_INDUSTRIES:
+        rv = revenue_usd() if callable(revenue_usd) else revenue_usd
+        dt = deep_tech_reason(revenue_usd=rv, mean_oe_margin=mean_oe_margin)
+        if dt:
+            for inds, sec, prof in DEEP_TECH_ROUTES:
+                if industry in inds:
+                    return {"sector": sec, "profile": prof, "deep_tech": True,
+                            "reason": f"deep tech ({dt}); the {industry} label routes to {prof}"}
+    gc = gpu_cloud_reason(industry=industry, revenue=revenue, capex=capex, da=da)
+    if gc and profile != GPU_CLOUD_PROFILE[1]:
+        return {"sector": GPU_CLOUD_PROFILE[0], "profile": GPU_CLOUD_PROFILE[1], "deep_tech": False, "reason": gc}
+    return None
+
+
+def _home_market(cell: dict) -> Optional[str]:
+    """The listing market of a cross-market basket held under XMKT for one market's names (`home`), else None."""
+    try:
+        from src.data.regional_comps import CROSS_MARKET_BASKETS, CROSS_MARKET_EXCHANGE
+    except Exception:                                      # noqa: BLE001
+        return None
+    if str(cell.get("exchange") or "") != CROSS_MARKET_EXCHANGE:
+        return None
+    return (CROSS_MARKET_BASKETS.get(str(cell.get("key") or "")) or {}).get("home")
+
+
 # ── 2. Steady-state target margin and the path ──────────────────────────────
 
 def basket_problem(cell: Optional[dict], *, market: Optional[str] = None, min_members: int = MIN_BASKET_MEMBERS,
-                   profile_is_own: bool = True) -> Optional[str]:
+                   profile_is_own: bool = True, own_profile_only: Any = False) -> Optional[str]:
     """Why a peer-basket cell may NOT carry a loss-maker's target or its moved weight, or None when it may.
 
     Owner rule (2026-12-05): an industry or profile basket of at least `min_members` members from the subject's own
     market. A sector basket pools businesses the subject is not (RIVN's sector basket held Toyota, Ferrari and GM); a
     static table is not a market reading; a profile the classifier ladder picked from financial shape alone is not the
-    subject's own business (GRAB, no assigned profile, landed on Mature SaaS); another market's basket is borrowed."""
+    subject's own business (GRAB, no assigned profile, landed on Mature SaaS); another market's basket is borrowed.
+    `own_profile_only` (gap 7): True, or the basket keys that are the subject's own -- only such a profile basket
+    qualifies."""
     c = cell or {}
     b = c.get("basis")
     if b not in OWN_BASKET_BASES:
@@ -194,7 +302,14 @@ def basket_problem(cell: Optional[dict], *, market: Optional[str] = None, min_me
     if b == "profile" and not profile_is_own:
         return (f"the {c.get('key')} profile basket comes from the classifier's fallback ladder, not an assigned "
                 f"profile, so it does not describe this business")
-    if market and c.get("exchange") and str(c.get("exchange")) != str(market):
+    if own_profile_only:
+        # Gap 7 (2026-12-05): a deep-tech or GPU-cloud name is not the business its FMP label pools (JOBY's airlines,
+        # CRWV's software houses), nor another profile's basket (IONQ's Mature Platform); only its own describes it.
+        _keys = None if own_profile_only is True else {str(k) for k in own_profile_only if k}
+        if b != "profile" or (_keys is not None and str(c.get("key")) not in _keys):
+            return (f"the {c.get('key')} basket is not this deep-tech / GPU-cloud name's own profile basket"
+                    + (f" ({', '.join(sorted(_keys))})" if _keys else ""))
+    if market and c.get("exchange") and str(c.get("exchange")) != str(market) and _home_market(c) != str(market):
         return f"the basket is from {c.get('exchange')}, not the subject's own market ({market})"
     n = len([m for m in (c.get("members_used") or []) if isinstance(m, dict)]) or int(c.get("peer_count") or 0)
     if n < min_members:
@@ -230,7 +345,7 @@ def evgp_stability(cell: Optional[dict]) -> Optional[dict]:
 
 def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_source: str = "",
                        owner: Optional[dict] = None, market: Optional[str] = None, profile_is_own: bool = True,
-                       why: Optional[list] = None) -> Optional[dict]:
+                       why: Optional[list] = None, own_profile_only: Any = False) -> Optional[dict]:
     """The steady-state margin the path converges to, with its derivation.
 
     Owner-set first (`owner` = valuation_constants.target_margin(ticker, profile): an EBIT margin the owner
@@ -259,7 +374,8 @@ def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_sourc
         return None
 
     for lbl, cell in (("EV/Revenue", a), ("EV/EBIT", b)):
-        prob = basket_problem(cell, market=market, min_members=MIN_TARGET_PEERS, profile_is_own=profile_is_own)
+        prob = basket_problem(cell, market=market, min_members=MIN_TARGET_PEERS, profile_is_own=profile_is_own,
+                              own_profile_only=own_profile_only)
         if prob:
             return _no(f"{lbl}: {prob}")
     if (a.get("basis"), a.get("key"), a.get("exchange")) != (b.get("basis"), b.get("key"), b.get("exchange")):
@@ -497,6 +613,41 @@ def not_applicable_legs(methods: Iterable[dict], denominators: dict, *, kind: Op
         if r["moved_to"] == "revenue multiple":
             r["moved_to"] = ", ".join(rev_present)
     return keep, out_na
+
+
+#: Leg -> the peer-dict fields it prices on (any one from the subject's own profile basket qualifies).
+LEG_PEER_FIELDS: dict[str, tuple[str, ...]] = {
+    "EV/Revenue": ("ev_revenue",), "EV/NTM Revenue": ("ev_revenue_ntm",), "EV/NTM Rev": ("ev_revenue_ntm",),
+    "EV/Fwd Rev": ("ev_revenue_ntm",), GROSS_PROFIT_LEG: ("ev_gross_profit",),
+    "EV/EBITDA": ("ev_ebitda",), "Forward EV/EBITDA": ("ev_ebitda_ntm",), "EV/EBIT": ("ev_ebit",),
+    "P/E": ("pe",), "Forward P/E": ("pe_ntm", "pe"), "P/BV": ("pb",), "FCF Yield": ("fcf_yield",),
+}
+
+
+def foreign_basket_legs(methods: Iterable[dict], comp_basis: Optional[dict], *, basket: Optional[str] = None,
+                        market: Optional[str] = None, own_keys: Any = True) -> tuple[list[dict], list[dict]]:
+    """(rows kept, refused records) for a deep-tech / GPU-cloud profile (gap 7): a peer leg whose multiple does not
+    come from the subject's own profile basket (`own_keys`) is dropped (its weight renormalises over the survivors)
+    instead of pricing on the label's industry basket, another profile's basket or the static table. Legs with no
+    peer field (DCF, add-ons) stay."""
+    cb = comp_basis or {}
+    keep, refused = [], []
+    for m in (dict(x) for x in (methods or []) if isinstance(x, dict)):
+        fields = LEG_PEER_FIELDS.get(m.get("name"))
+        if not fields:
+            keep.append(m)
+            continue
+        cells = [cb.get(f) or {} for f in fields]
+        own = [c for c in cells if not basket_problem(c, market=market, min_members=1, own_profile_only=own_keys)]
+        if own:
+            keep.append(m)
+            continue
+        c0 = cells[0]
+        refused.append({"method": m.get("name"), "weight": round(float(m.get("weight") or 0.0), 6),
+                        "reason": "no_own_basket",
+                        "detail": (f"{c0.get('basis') or 'no'} reading ({c0.get('key') or 'static table'}) refused: "
+                                   f"{basket or 'the profile basket'} has no live {fields[0]} median for this market")})
+    return keep, refused
 
 
 # ── 4. Runway and dilution ───────────────────────────────────────────────────

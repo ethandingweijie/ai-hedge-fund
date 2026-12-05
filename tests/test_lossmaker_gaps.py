@@ -119,3 +119,95 @@ def test_delisted_name_is_not_valued_and_the_report_says_why():
     assert str(skip).startswith("not_listed:") and "2025-08-28" in skip
     assert not (out["data"].get("dcf_range") or {}).get(t)
     assert any("not actively trading" in ln for ln in data_limitations(out["data"], t))
+
+
+# ── Item 3 (gap 7): deep-tech and GPU-cloud routing, own basket only (LOSSMAKER_VALUATION) ─────────────────────
+
+from src.agents.analysis import lossmaker as lm                                         # noqa: E402
+
+
+def test_sub_floor_years_carry_no_margin():
+    rows = [{"period": "2023-12-31", "revenue": 1.03e6, "net_income": -513e6},
+            {"period": "2024-12-31", "revenue": 0.136e6, "net_income": -608e6},
+            {"period": "2025-12-31", "revenue": 148.8e6, "net_income": -900e6}]
+    assert lm.sub_floor_periods(rows) == ["2023", "2024"]
+    out = lm.drop_sub_floor_revenue(rows)
+    assert [r["revenue"] for r in out] == [None, None, 148.8e6] and rows[0]["revenue"] == 1.03e6
+    # one usable year is not a mean: the normalised figure is not computed (JOBY's -246.7bn)
+    assert da._normalized_earnings(out, "net_income", window=5) is None
+
+
+def test_deep_tech_routes_by_label_and_never_moves_a_curated_profile():
+    r = lm.deep_tech_route(winner="industry_map", profile="Airlines", industry="Airlines, Airports & Air Services",
+                           revenue_usd=148.8e6, mean_oe_margin=-1663.0)
+    assert r["profile"] == "Pre-revenue Aerospace / eVTOL" and r["deep_tech"]
+    r = lm.deep_tech_route(winner="router", profile="Mature Platform", industry="Computer Hardware",
+                           revenue_usd=80e6, mean_oe_margin=-6.3)
+    assert r["profile"] == "Quantum Computing / Pre-revenue Hardware"
+    assert lm.deep_tech_route(winner="ticker_override", profile="Defense Tech & Space", industry="Aerospace & Defense",
+                              revenue_usd=50e6, mean_oe_margin=-2.0) is None
+    assert lm.deep_tech_route(winner="router", profile="Growth SaaS", industry="Software - Application",
+                              revenue_usd=2e9, mean_oe_margin=-0.2) is None
+
+
+def test_gpu_cloud_is_read_off_capital_intensity():
+    r = lm.deep_tech_route(winner="industry_map", profile="Mature SaaS", industry="Software - Infrastructure",
+                           revenue_usd=5e9, mean_oe_margin=-0.3, revenue=5e9, capex=-12e9, da=-2.5e9)
+    assert r["profile"] == "AI Infrastructure / Neocloud" and not r["deep_tech"]
+    assert lm.deep_tech_route(winner="industry_map", profile="Mature SaaS", industry="Software - Infrastructure",
+                              revenue_usd=5e9, mean_oe_margin=-0.3, revenue=5e9, capex=-1e9, da=-0.4e9) is None
+
+
+def test_own_basket_only_refuses_the_label_and_other_profiles():
+    ind = {"basis": "industry", "key": "Airlines, Airports & Air Services", "exchange": "US", "peer_count": 9}
+    other = {"basis": "profile", "key": "Mature Platform", "exchange": "US", "peer_count": 5}
+    own = {"basis": "profile", "key": "Quantum Computing (US)", "exchange": "XMKT", "peer_count": 5}
+    keys = ("Quantum Computing (US)", "Quantum Computing / Pre-revenue Hardware")
+    assert lm.basket_problem(ind, market="US", own_profile_only=keys)
+    assert lm.basket_problem(other, market="US", own_profile_only=keys)
+    assert lm.basket_problem(own, market="US", own_profile_only=keys) is None      # XMKT held for its US home
+    assert lm.basket_problem(own, market="HKSE", own_profile_only=keys)            # not another market's
+    kept, refused = lm.foreign_basket_legs(
+        [{"name": "EV/Fwd Rev", "weight": 0.45}, {"name": "Rev DCF (Target Margin)", "weight": 0.35}],
+        {"ev_revenue_ntm": other}, basket="Quantum Computing (US)", market="US", own_keys=keys)
+    assert [m["name"] for m in kept] == ["Rev DCF (Target Margin)"] and refused[0]["method"] == "EV/Fwd Rev"
+
+
+def test_loss_maker_baskets_are_read_only_under_the_flag(monkeypatch):
+    from src.data import regional_comps as rc
+    from src.data.sector_profiles import INDUSTRY_VALUATION_PROFILES as ivp
+    from src.data.sector_kpi_framework import SECTOR_KPI_FRAMEWORK as kpi
+    from src.data.capm import PROFILE_INDUSTRY
+    for prof, basket in rc.LOSSMAKER_PROFILE_BASKETS.items():
+        spec = rc.CROSS_MARKET_BASKETS[basket]
+        assert spec["markets"] == () and spec["home"] == "US" and len(spec["symbols"]) >= 4
+        assert prof in kpi and prof in PROFILE_INDUSTRY
+        assert any(prof in v for v in ivp.values())
+        for k in kpi[prof]["kpis"]:
+            assert k.get("fmt") in (None, "usd", "pct", "x")
+    seen = []
+    monkeypatch.setattr(rc, "basket_multiples", lambda *a, **k: seen.append(a[2]) or {"ev_revenue": {"value": 1.0}})
+    assert rc.lossmaker_profile_basket("US", "Quantum Computing / Pre-revenue Hardware", exclude="IONQ")
+    assert rc.lossmaker_profile_basket("HKSE", "Quantum Computing / Pre-revenue Hardware") == {}
+    assert seen == ["Quantum Computing (US)"]
+    seen.clear()                    # profile_basket_multiples (every flag-off reader) never reaches them
+    rc.profile_basket_multiples("US", "AI Infrastructure / Neocloud", exclude="CRWV")
+    assert seen == []
+
+
+@pytest.mark.parametrize("name,prof", [("JOBY", "Pre-revenue Aerospace / eVTOL"),
+                                       ("IONQ", "Quantum Computing / Pre-revenue Hardware")])
+def test_deep_tech_flag_on_takes_its_profile_and_no_borrowed_basket(name, prof):
+    e = _replay(name, "on")["entry"]
+    assert ((e.get("lossmaker") or {}).get("own_basket_only") or {}).get("profile") == prof
+    assert any(f.startswith(f"Profile {prof} (from ") for f in _flags(e))
+    assert not any(k in ((e.get("base") or {}).get("method_values") or {}) for k in ("EV/Revenue", "EV/Fwd Rev"))
+    assert any("prices only on its own profile basket" in f for f in _flags(e))
+    if name == "JOBY":
+        assert any("leave out FY2023, FY2024" in f for f in _flags(e))
+
+
+@pytest.mark.parametrize("name", ["JOBY", "IONQ"])
+def test_deep_tech_flag_off_keeps_todays_route(name):
+    e = _replay(name, "off")["entry"]
+    assert e.get("lossmaker") is None and not any("LOSSMAKER_VALUATION" in f for f in _flags(e))

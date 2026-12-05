@@ -1417,6 +1417,7 @@
     "value": 24.267666
    }
   },
+  "basket_multiples|[[\"XMKT\", [\"IONQ\", \"RGTI\", \"QBTS\", \"QUBT\"], \"Quantum Computing (US)\"], {\"exclude\": \"IONQ\", \"max_age_days\": 14}]": {},
   "profile_basket_multiples|[[\"US\", \"Mature Platform\"], {\"exclude\": \"IONQ\"}]": {
    "ev_ebit": {
     "basis": "profile",

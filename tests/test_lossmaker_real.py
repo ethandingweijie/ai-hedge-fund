@@ -153,7 +153,10 @@ def test_withdrawn_path_restores_the_flag_off_dcf_state():
     figure becomes the unrated name's indicative value (it was "the only figure ... is not positive (-7.52)")."""
     e = _replay("IONQ", "on")["entry"]
     p = (e.get("lossmaker") or {}).get("path") or {}
-    assert p.get("withdrawn") and p.get("restored")
+    # Gap 7 (2026-12-05): IONQ now routes to Quantum Computing / Pre-revenue Hardware, whose own basket is under its
+    # floor, so no target is derived at all (it was Mature Platform's META/SPOT margins) and nothing is withdrawn.
+    assert (p.get("withdrawn") and p.get("restored")) or (
+        p.get("applied") is False and "own profile basket" in str(p.get("reason")))
     rs = e.get("rating_state") or {}
     assert "not positive" not in str(rs)
     ind = rs.get("indicative_iv") or {}

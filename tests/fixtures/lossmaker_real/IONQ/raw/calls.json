@@ -4306,5 +4306,40 @@
   "key": "[\"src.memory.calibration.active_version\", [\"pt\"]]",
   "target": "src.memory.calibration.active_version",
   "result": null
+ },
+ {
+  "key": "[\"src.memory.calibration.apply_profile_weights\", [{\"excluded\": [\"P/E\", \"Forward P/E\", \"EV/EBITDA\", \"Forward EV/EBITDA\", \"P/BV\", \"DDM\"], \"methods\": [{\"anchor\": true, \"implementable\": true, \"name\": \"EV/Fwd Rev\", \"weight\": 0.45}, {\"anchor\": false, \"implementable\": true, \"name\": \"Rev DCF (Target Margin)\", \"weight\": 0.35}, {\"anchor\": false, \"implementable\": true, \"name\": \"EV/Revenue\", \"weight\": 0.2}], \"rationale\": \"Pre-revenue computing hardware (quantum): technical milestones, bookings and cash runway decide the value; revenue multiples price only on the quantum basket, and the target-margin DCF only on an owner-set margin.\"}, \"Tech\", \"Quantum Computing / Pre-revenue Hardware\", [\"active\", null]]]",
+  "target": "src.memory.calibration.apply_profile_weights",
+  "result": {
+   "excluded": [
+    "P/E",
+    "Forward P/E",
+    "EV/EBITDA",
+    "Forward EV/EBITDA",
+    "P/BV",
+    "DDM"
+   ],
+   "methods": [
+    {
+     "anchor": true,
+     "implementable": true,
+     "name": "EV/Fwd Rev",
+     "weight": 0.45
+    },
+    {
+     "anchor": false,
+     "implementable": true,
+     "name": "Rev DCF (Target Margin)",
+     "weight": 0.35
+    },
+    {
+     "anchor": false,
+     "implementable": true,
+     "name": "EV/Revenue",
+     "weight": 0.2
+    }
+   ],
+   "rationale": "Pre-revenue computing hardware (quantum): technical milestones, bookings and cash runway decide the value; revenue multiples price only on the quantum basket, and the target-margin DCF only on an owner-set margin."
+  }
  }
 ]

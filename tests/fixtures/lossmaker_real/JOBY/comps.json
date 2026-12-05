@@ -1234,6 +1234,56 @@
   }
  },
  "store_calls": {
+  "basket_multiples|[[\"XMKT\", [\"JOBY\", \"ACHR\", \"EH\", \"EVEX\", \"EVTL\", \"BETA\"], \"eVTOL / Advanced Air Mobility (US)\"], {\"exclude\": \"JOBY\", \"max_age_days\": 14}]": {
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "XMKT",
+    "key": "eVTOL / Advanced Air Mobility (US)",
+    "members": [
+     "ACHR",
+     "EH",
+     "EVEX",
+     "EVTL",
+     "BETA"
+    ],
+    "members_used": [
+     {
+      "market_cap": null,
+      "name": "ACHR",
+      "symbol": "ACHR",
+      "value": 0.0
+     },
+     {
+      "market_cap": null,
+      "name": "EH",
+      "symbol": "EH",
+      "value": 1.4835312242720402
+     },
+     {
+      "market_cap": null,
+      "name": "EVEX",
+      "symbol": "EVEX",
+      "value": 0.0
+     },
+     {
+      "market_cap": null,
+      "name": "EVTL",
+      "symbol": "EVTL",
+      "value": 0.0
+     },
+     {
+      "market_cap": null,
+      "name": "BETA",
+      "symbol": "BETA",
+      "value": 0.4475566046743453
+     }
+    ],
+    "peer_count": 5,
+    "subject_excluded": true,
+    "value": 0.0
+   }
+  },
   "profile_basket_multiples|[[\"US\", \"Airlines\"], {\"exclude\": \"JOBY\"}]": {}
  }
 }

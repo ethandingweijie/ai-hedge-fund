@@ -6174,6 +6174,56 @@ SECTOR_KPI_FRAMEWORK.update({
     },
 })
 
+# -- Deep-tech profiles (loss-maker gaps item 3, 2026-12-05, gap 7) -------------------------------------------
+# Reached only through the LOSSMAKER_VALUATION deep-tech route. A pre-revenue developer is read on what decides
+# whether it survives to revenue: cash runway, the funded milestone, contracted bookings and the burn.
+_DEEP_TECH_COMMON_KPIS = [
+    {"key": "cash_and_investments_usd", "mandatory": True, "group": "Capital",
+     "search_phrases": ["cash, cash equivalents and short-term investments", "liquidity", "total liquidity"],
+     "compute_hint": "Cash, cash equivalents and marketable securities at the latest balance sheet (USD)",
+     "clamp": (0.0, 1e12), "source": "W", "extractor_only": True, "fmt": "usd"},
+    {"key": "quarterly_cash_burn_usd", "mandatory": True, "group": "Capital",
+     "search_phrases": ["cash used in operating activities", "free cash flow", "cash burn"],
+     "compute_hint": "Operating cash flow less capital expenditure, latest quarter, as a positive burn (USD)",
+     "clamp": (0.0, 1e11), "source": "W", "extractor_only": True, "fmt": "usd"},
+    {"key": "contracted_bookings_usd", "mandatory": False, "group": "Growth & Pipeline",
+     "search_phrases": ["bookings", "backlog", "pre-orders", "remaining performance obligations"],
+     "compute_hint": "Contracted bookings / backlog / binding orders (USD)",
+     "clamp": (0.0, 1e12), "source": "W", "extractor_only": True, "fmt": "usd"},
+    {"key": "gross_margin_pct", "mandatory": False, "group": "Profitability",
+     "search_phrases": ["gross margin", "gross profit"],
+     "compute_hint": "Gross profit / revenue, latest fiscal year (decimal)",
+     "clamp": (-5.0, 1.0), "source": "W", "extractor_only": True, "fmt": "pct"},
+]
+SECTOR_KPI_FRAMEWORK.update({
+    "Pre-revenue Aerospace / eVTOL": {
+        "sector": "Industrials",
+        "anchor_methods": ["EV/Fwd Rev", "Rev DCF (Target Margin)", "EV/Revenue"],
+        "source_priority": ["Quarterly results and shareholder letter (liquidity, burn, certification stage)",
+                            "Regulator certification milestones (FAA type certification stages)",
+                            "10-K / 20-F risk factors and liquidity section"],
+        "kpis": [dict(k) for k in _DEEP_TECH_COMMON_KPIS] + [
+            {"key": "certification_stage_pct", "mandatory": False, "group": "Operations",
+             "search_phrases": ["type certification", "stage 4", "TIA flight testing", "certification progress"],
+             "compute_hint": "Share of the type-certification programme the company reports complete (decimal)",
+             "clamp": (0.0, 1.0), "source": "W", "extractor_only": True, "fmt": "pct"},
+        ],
+    },
+    "Quantum Computing / Pre-revenue Hardware": {
+        "sector": "Tech",
+        "anchor_methods": ["EV/Fwd Rev", "Rev DCF (Target Margin)", "EV/Revenue"],
+        "source_priority": ["Quarterly results (bookings, revenue, liquidity)",
+                            "Technical roadmap disclosures (qubit counts, fidelities, system deliveries)",
+                            "10-K / 20-F liquidity section"],
+        "kpis": [dict(k) for k in _DEEP_TECH_COMMON_KPIS] + [
+            {"key": "systems_delivered_x", "mandatory": False, "group": "Operations",
+             "search_phrases": ["systems delivered", "systems sold", "on-premises system sales"],
+             "compute_hint": "Systems delivered or sold in the latest fiscal year (count)",
+             "clamp": (0.0, 1000.0), "source": "W", "extractor_only": True, "fmt": "x"},
+        ],
+    },
+})
+
 # ── Singapore REIT spec ─────────────────────────────────────────────────
 # Derived from the "REIT" spec so the KPI set, extractor phrases and card
 # layout stay in lockstep. Registered here because the valuation profile

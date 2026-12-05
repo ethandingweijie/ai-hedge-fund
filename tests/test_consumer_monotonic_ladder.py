@@ -1126,7 +1126,7 @@ class TestTheOpsSpellingsAreInTheSwap:
         # (see the same census in test_consumer_discretionary_gates.py).
         # Backlog-Gated Long Cycle (2026-09-22): +1 profile, no normalised leg and no trailing P/E.
         # Wave 3 (owner framework 2026-09-22): Aerospace & Defense split into seven profiles.
-        assert (tot, trail, elig, anchored) == (151, 26, 26, 8)   # 2026-12-02: +1 Trading House (Sogo Shosha), anchored on trailing P/E (owner); 2026-11-28: +1 Money Center Bank (JP) and +1 Memory-led Tech Conglomerate (SOTP) (owner; neither has a trailing P/E); 2026-10-10: Consumer Growth dropped its trailing P/E
+        assert (tot, trail, elig, anchored) == (153, 26, 26, 8)   # 2026-12-05: +2 loss-maker deep-tech profiles (Pre-revenue Aerospace / eVTOL, Quantum Computing / Pre-revenue Hardware; LOSSMAKER_VALUATION, no normalised or trailing P/E leg); 2026-12-02: +1 Trading House (Sogo Shosha), anchored on trailing P/E (owner); 2026-11-28: +1 Money Center Bank (JP) and +1 Memory-led Tech Conglomerate (SOTP) (owner; neither has a trailing P/E); 2026-10-10: Consumer Growth dropped its trailing P/E
         assert sorted(consumer_anchors) == [
             # ("Food & Beverage", "P/E", 0.5) -- Wave 4 (2026-09-26): anchor moved to Forward P/E
             # ("Household / Personal", "P/E", 0.4) -- Wave 4 (2026-09-26): anchor moved to Forward P/E
