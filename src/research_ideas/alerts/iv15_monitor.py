@@ -112,8 +112,10 @@ def _safe_float(v) -> Optional[float]:
 
 
 def load_sw46_candidates() -> list[AlertCandidate]:
-    """Latest SW46 cohort → monitor candidates. SW46 names are US tickers, so
-    the quote symbol is just the ticker."""
+    """Latest SW46 cohort → monitor candidates. Since the 2026-12 universe a
+    row may carry a data symbol (TPW.AX, MC.PA) and a non-USD listing
+    currency; IV15 is in that currency, so quote the same symbol. Legacy rows
+    (no quote_symbol) are US tickers quoted in USD."""
     from app.backend.services import sw46_storage
 
     run = sw46_storage.get_latest_sw46_run()
@@ -129,12 +131,12 @@ def load_sw46_candidates() -> list[AlertCandidate]:
             continue
         out.append(AlertCandidate(
             cohort="sw46",
-            quote_symbol=ticker.upper(),
+            quote_symbol=(r.get("quote_symbol") or ticker).upper(),
             display_ticker=ticker.upper(),
             name=r.get("name") or ticker,
             iv15=iv15,
             stored_price=_safe_float(r.get("price")),
-            currency="USD",
+            currency=r.get("currency") or "USD",
             aict=(r.get("aict") or {}).get("tier", ""),
         ))
     return out

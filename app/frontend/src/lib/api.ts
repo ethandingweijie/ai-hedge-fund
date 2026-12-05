@@ -1619,7 +1619,18 @@ export function getMultipleHistory(ticker: string, field: string, current: numbe
 // Scion methodology (Tragic Algebra owner earnings, AICT tiering, IV15).
 
 export type AICTTier = 'Fortress' | 'Castle' | 'Chapel' | 'Stone' | 'Wood';
-export type TATier   = 'Not-TT' | 'Near-TT' | 'TT*' | 'N/A';
+// Published labels since the 2026-12 method; runs persisted earlier carry
+// the legacy 'Not-TT' / 'Near-TT' / 'TT*' (normalise with normaliseTATier).
+export type TATier   = 'NOT-TT' | 'NEAR-TT' | 'TT' | 'N/A' | 'Not-TT' | 'Near-TT' | 'TT*';
+
+export function normaliseTATier(t: TATier | string | null | undefined): 'NOT-TT' | 'NEAR-TT' | 'TT' | 'N/A' {
+  switch (t) {
+    case 'NOT-TT': case 'Not-TT': return 'NOT-TT';
+    case 'NEAR-TT': case 'Near-TT': return 'NEAR-TT';
+    case 'TT': case 'TT*': return 'TT';
+    default: return 'N/A';
+  }
+}
 
 export interface SW46IdeaMeta {
   id: string;
@@ -1714,6 +1725,16 @@ export interface SW46TragicAlgebraYear {
   omega: number | null;
   owner_earnings: number | null;
   delta_e: number | null;
+  // 2026-12 issuance basis (absent on legacy runs)
+  employee_cash_proceeds?: number | null;
+  employee_cash_proceeds_source?: string;
+  cash_cost?: number | null;
+  issuance_value?: number | null;
+  shares_issued_to_employees?: number | null;
+  issuance_price?: number | null;
+  omega_basis?: 'filed' | 'proxy' | 'none';
+  omega_components?: Record<string, number>;
+  vest_price_drift?: number | null;
 }
 
 export type IV15Block = {
@@ -1722,7 +1743,11 @@ export type IV15Block = {
   iv15_ddm_total: number | null;
   iv15_buffett_total: number | null;
   base_oe: number | null;
-  base_oe_source: 'latest' | 'median' | 'forward_ni' | 'forward_margin' | 'none';
+  base_oe_source: 'pooled_de_forward' | 'latest' | 'median' | 'forward_ni' | 'forward_margin' | 'none';
+  forward_net_income?: number | null;
+  retention_used?: number | null;
+  retention_source?: string | null;
+  other_expense_after_tax?: number;
   required_return_used: number;
   growth_year1_5: number | null;
   growth_year6_10: number | null;
@@ -1743,10 +1768,17 @@ export interface SW46TickerResult {
     growth_haircut: number;
     terminal_multiple: number;
     blend_buffett_weight: number;
+    ai_ownership?: string | null;
+    ai_threat?: string | null;
+    rationale?: string | null;
+    rule_check?: string | null;
+    read_confidence?: string | null;
+    rule_note?: string | null;
   };
   tragic_algebra: {
     years: SW46TragicAlgebraYear[];
     pooled_delta_e: number | null;
+    window_years?: number;
     avg_owner_earnings: number | null;
     latest_owner_earnings: number | null;
     median_owner_earnings: number | null;
@@ -1754,22 +1786,40 @@ export interface SW46TickerResult {
     sum_net_income: number | null;
     sbc_trend: number | null;
     ta_tier: TATier;
+    ta_tier_reason?: string | null;
     estimated_c_years: number;
+    filed_omega_years?: number;
+    proxy_omega_years?: number;
   };
   roic: {
     owner_earnings: number | null;
     interest_income: number | null;
     capital_lease_payments: number | null;
     other_expense_adjustments: number;
+    other_expense_items?: Record<string, number>;
     numerator: number | null;
     total_capital: number | null;
     lt_operating_leases: number | null;
     net_cash: number | null;
+    net_cash_items?: Record<string, number>;
+    capital_profile?: string;
+    cash_rule?: string | null;
     purchase_obligations: number;
     other_capital: number;
+    other_capital_items?: Record<string, number>;
+    other_capital_sources?: Record<string, string | null>;
     denominator: number | null;
     roic: number | null;
   };
+  // 2026-12 additions (absent on legacy runs)
+  quote_symbol?: string | null;
+  currency?: string;
+  reported_currency?: string | null;
+  fx_rate_applied?: number | null;
+  general?: boolean;
+  on_map?: boolean;
+  published?: SW50PublishedAnchor | null;
+  flags?: string[];
   iv15: IV15Block;
   iv12: IV15Block | null;
   iv18: IV15Block | null;
@@ -1790,8 +1840,22 @@ export interface SW46TickerResult {
     pts_growth: number;
     pts_p_iv15: number;
     p_iv15: number | null;
+    iv15_negative?: boolean;
   };
   error?: string | null;
+}
+
+/** The investor's own published row (dated). Display only. */
+export interface SW50PublishedAnchor {
+  as_of: string;
+  rank: number | null;
+  tier: string | null;
+  price: number | null;
+  iv15: number | null;
+  p_iv15: number | null;
+  score: number | null;
+  currency: string;
+  tier_read_confidence?: string | null;
 }
 
 export interface SW46Cohort {
@@ -1801,6 +1865,12 @@ export interface SW46Cohort {
   ticker_count: number;
   failed_tickers: Array<{ ticker: string; reason: string }>;
   results: SW46TickerResult[];
+  method_version?: string | null;
+  anchor_as_of?: string | null;
+  anchor_source?: string | null;
+  anchor_footnotes?: string[];
+  anchor_rows?: Array<{ rank: number; ticker: string; tier: string; general: boolean; on_map: boolean;
+    currency: string; price: number; iv15: number; p_iv15: number | null; score: number }>;
 }
 
 export interface SW46RunHeader {

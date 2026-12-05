@@ -1,0 +1,8 @@
+{
+  "_comment": "Sourced per-ticker inputs for the 'other expense' leg of SW50 recurring owners' earnings and fully adjusted ROIC (forensic depreciation, forensic amortisation, cyclical adjustment). Only inputs with a stated source belong here; never a calibration fudge. forensic_depreciation: annual pre-tax charge = construction_in_progress / life_years, taxed at the ticker's normalised rate, deducted from recurring owners' earnings and from the ROIC numerator (the CIP already sits inside PP&E, so it is not added to the capital base again).",
+  "MSFT": {
+    "construction_in_progress": 100000000000,
+    "life_years": 6,
+    "source": "Cassandra Unchained 2026-12-03 footnote: Microsoft's owners' earnings assume $100bn of construction in progress, which Microsoft does not disclose. life_years = Microsoft's stated 6-year server/network useful life (our assumption for how the CIP is depreciated once in service)."
+  }
+}

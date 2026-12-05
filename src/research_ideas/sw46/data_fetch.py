@@ -50,6 +50,21 @@ class YearlyStatement:
     interest_income: Optional[float] = None
     capital_lease_payments: Optional[float] = None
     revenue: Optional[float] = None
+    pretax_income: Optional[float] = None
+    income_tax_expense: Optional[float] = None
+    # Issuance-basis SBC cost inputs (Dec 2026 method, Omega = C + V).
+    # employee_cash_proceeds = Ce: cash received from employee option
+    #   exercises and ESPP purchases (as-reported cash-flow line; FMP
+    #   commonStockIssuance as fallback, which can include non-employee issuance).
+    # vest_value_filed = fair value at vesting of RSU/PSU/restricted awards
+    #   vested in the year (gross of shares withheld for tax).
+    # option_intrinsic_filed = intrinsic value of options exercised.
+    # espp_intrinsic_filed = intrinsic value (discount) of ESPP purchases.
+    employee_cash_proceeds: Optional[float] = None
+    employee_cash_proceeds_source: str = "none"   # "filed" | "fmp_issuance" | "none"
+    vest_value_filed: Optional[float] = None
+    option_intrinsic_filed: Optional[float] = None
+    espp_intrinsic_filed: Optional[float] = None
     # Balance sheet
     cash_and_equivalents: Optional[float] = None
     short_term_investments: Optional[float] = None
@@ -72,6 +87,21 @@ class TickerBundle:
     forward_revenue_growth: Optional[float] = None
     forward_net_income: Optional[float] = None   # consensus Y+1 net income
     reported_currency: str = "USD"
+    # Listing currency of current_price (and of the per-share IV15).
+    quote_currency: str = "USD"
+    fmp_symbol: Optional[str] = None
+    # FX applied to every money field when the filings are in another
+    # currency than the listing (JD/BABA CNY->USD, BIRK EUR->USD). 1.0 = none.
+    fx_rate_applied: float = 1.0
+    fx_source: str = "identity"
+    # Average price for the two fiscal years BEFORE the window (drift proxy).
+    pre_window_avg_prices: Optional[dict] = None
+    # SEC companyfacts balance-sheet items for the ROIC capital base (latest
+    # annual, money in the listing currency after FX). Keys: lt_marketable_securities,
+    # restricted_cash, purchase_obligations, customer_float, crypto_assets,
+    # loans_held_for_settlement. Values None when not filed.
+    capital_items: Optional[dict] = None
+    capital_items_concepts: Optional[dict] = None
 
 
 # ─── FMP fetchers ──────────────────────────────────────────────────────────
@@ -340,6 +370,113 @@ def _extract_lease_payments_per_year(report: dict) -> dict[int, float]:
     return out
 
 
+# ─── Issuance-basis SBC rows (Dec 2026 method) ────────────────────────────
+#
+# Omega = C + V with C = Cw - Ce and V = I x P. Under net share settlement the
+# shares withheld for tax are paid in cash (Cw), so Cw + I_rsu x P equals the
+# fair value at vesting of the awards that vested. For options, I_opt x P - Ce
+# is the intrinsic value at exercise; for ESPP it is the purchase discount.
+# Hence Omega = vest-date fair value of RSU/PSU awards vested
+#             + intrinsic value of options exercised
+#             + ESPP discount,
+# which is what the 10-K equity-award notes disclose. The rows below read those
+# disclosures; V is then backed out as Omega - C.
+
+_VEST_VALUE_PAT = re.compile(
+    r"fair\s+value\s+of\s+.{0,90}?\b(vested|released|delivered)\b"
+    # ServiceNow-style RSU narrative: the label is exactly this (balances read
+    # "vested and expected to vest" / "vested and exercisable" and are excluded).
+    r"|^\s*aggregate\s+intrinsic\s+value,?\s+vested\s*$", re.IGNORECASE)
+_VEST_VALUE_EXCLUDE = re.compile(
+    r"grant[-\s]?date|expected|unvested|non-?vested|outstanding|per\s+share|weighted|"
+    r"exercisable|options?\b|unrecognized|remaining", re.IGNORECASE)
+_OPTION_INTRINSIC_PAT = re.compile(
+    r"intrinsic\s+value\s+of\s+.{0,40}?(options?|awards?)\s+exercised", re.IGNORECASE)
+_ESPP_INTRINSIC_PAT = re.compile(
+    r"intrinsic\s+value\s+of\s+(shares|stock)\s+purchased|intrinsic\s+value.{0,30}(espp|purchase\s+plan)",
+    re.IGNORECASE)
+_EMPLOYEE_PROCEEDS_PAT = re.compile(
+    r"proceeds\s+(from|of)\s+.{0,70}?(employee\s+stock|employee\s+share|stock\s+plans?|equity\s+(award|plan|incentive)s?|"
+    r"share[-\s]based|stock[-\s]based|exercises?\s+of\s+(stock\s+|share\s+)?options?|options?\s+exercised|"
+    r"purchase\s+plans?|incentive\s+plans?|re-?issuance\s+of\s+treasury\s+stock)",
+    re.IGNORECASE)
+_CURRENCY_CODES = re.compile(r"\b(USD|CNY|EUR|AUD|HKD|JPY|GBP|CHF|ILS|BRL)\b")
+
+
+def _money_units(header: str) -> Optional[float]:
+    """USD-style money multiplier from a section header, or None when the
+    header names more than one currency (20-F dual-currency tables)."""
+    h = str(header or "")
+    if len(set(re.findall(r"[¥€£]", h))) > 0 and "$" in h:
+        return None
+    m = re.search(r"[$€£¥]\s*in\s*(billions|millions|thousands)", h, re.IGNORECASE)
+    if m:
+        return {"billions": 1e9, "millions": 1e6, "thousands": 1e3}[m.group(1).lower()]
+    return _parse_units(h)
+
+
+def _extract_issuance_rows(report: dict) -> dict[int, dict[str, float]]:
+    """{fiscal_year: {"vest_value", "option_intrinsic", "espp_intrinsic",
+    "employee_proceeds"}} read from one as-reported 10-K.
+
+    Identical rows repeated across "(Tables)"/"(Details)" sections are counted
+    once (dedupe on label + value vector); distinct award classes with the
+    same label (ADBE's RSU and performance-share schedules) are summed. Only
+    numeric cells count, and sections whose column labels name several
+    currencies are skipped (no FX guessing inside a 20-F table)."""
+    out: dict[int, dict[str, float]] = {}
+    if not isinstance(report, dict):
+        return out
+    seen: set = set()
+    for section_name, rows in report.items():
+        if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
+            continue
+        header = next(iter(rows[0].keys()), "")
+        units = _money_units(header)
+        if units is None:
+            continue
+        items_labels: list = []
+        for row in rows:
+            if isinstance(row, dict) and "items" in row:
+                items_labels = row["items"] or []
+                break
+        if not items_labels:
+            continue
+        if len(set(_CURRENCY_CODES.findall(" ".join(str(x) for x in items_labels if x)))) > 1:
+            continue
+        year_by_index = {i: _parse_fiscal_year(lbl) for i, lbl in enumerate(items_labels)}
+        is_cash_flow = "cash flow" in str(section_name).lower()
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            for key, vals in row.items():
+                if key == "items" or not isinstance(vals, list):
+                    continue
+                k = str(key)
+                kind = None
+                if _OPTION_INTRINSIC_PAT.search(k):
+                    kind = "option_intrinsic"
+                elif _ESPP_INTRINSIC_PAT.search(k):
+                    kind = "espp_intrinsic"
+                elif _VEST_VALUE_PAT.search(k) and not _VEST_VALUE_EXCLUDE.search(k):
+                    kind = "vest_value"
+                elif is_cash_flow and _EMPLOYEE_PROCEEDS_PAT.search(k):
+                    kind = "employee_proceeds"
+                if kind is None:
+                    continue
+                sig = (kind, k.strip().lower(), tuple(str(v) for v in vals))
+                if sig in seen:
+                    continue
+                seen.add(sig)
+                for i, v in enumerate(vals):
+                    fy = year_by_index.get(i)
+                    if fy is None or isinstance(v, bool) or not isinstance(v, (int, float)):
+                        continue
+                    slot = out.setdefault(fy, {})
+                    slot[kind] = slot.get(kind, 0.0) + abs(float(v)) * units
+    return out
+
+
 def fetch_lease_payments_history(ticker: str, fiscal_years: list[int]) -> dict[int, float]:
     """
     Mirror of fetch_c_history but for lease cash outflows. Walks back the
@@ -412,6 +549,7 @@ def fetch_10k_supplements_history(
         if report:
             c_found = _extract_c_per_year(report)
             lease_found = _extract_lease_payments_per_year(report)
+            iss_found = _extract_issuance_rows(report)
             added_any = False
             for fy in set(list(c_found.keys()) + list(lease_found.keys())):
                 slot = out.setdefault(fy, {})
@@ -421,6 +559,13 @@ def fetch_10k_supplements_history(
                 if fy in lease_found:
                     slot.setdefault("lease_pmts", lease_found[fy])
                     added_any = True
+            # Issuance rows: the newest report that discloses a year wins
+            # (later 10-Ks restate prior years under the current presentation).
+            for fy, kinds in iss_found.items():
+                slot = out.setdefault(fy, {})
+                for kind, val in kinds.items():
+                    slot.setdefault(kind, val)
+                added_any = True
             if added_any:
                 tried_with_data.append(request_year)
 
@@ -566,24 +711,165 @@ def _extract_lt_operating_leases(bal_row: dict) -> Optional[float]:
     return _safe_float(raw)
 
 
+# ─── SEC companyfacts: ROIC capital-base items ─────────────────────────────
+#
+# Fully adjusted ROIC subtracts only freely deployable cash and ADDS productive
+# capital that the balance sheet carries outside debt + equity. These items are
+# read from SEC companyfacts (US-GAAP filers, incl. 20-F filers that tag in
+# us-gaap). A missing tag means "not filed / not separately tagged" -> 0 with
+# the concept recorded as None so the UI can say so.
+
+_SEC_CAPITAL_CONCEPTS: dict[str, tuple[tuple[str, ...], ...]] = {
+    # each entry: alternative groups; within a group the values are SUMMED
+    # (current + noncurrent), the first group that yields anything wins.
+    "lt_marketable_securities": (
+        ("MarketableSecuritiesNoncurrent",),
+        ("AvailableForSaleSecuritiesDebtSecuritiesNoncurrent",),
+    ),
+    "restricted_cash": (
+        ("RestrictedCashAndCashEquivalents",),
+        ("RestrictedCash",),
+        ("RestrictedCashAndCashEquivalentsAtCarryingValue", "RestrictedCashAndCashEquivalentsNoncurrent"),
+        ("RestrictedCashCurrent", "RestrictedCashNoncurrent"),
+    ),
+    "purchase_obligations": (
+        ("UnrecordedUnconditionalPurchaseObligationBalanceSheetAmount",),
+        ("PurchaseObligation",),
+    ),
+    "customer_float": (
+        ("FundsHeldForClients",),
+    ),
+    "crypto_assets": (
+        ("CryptoAssetFairValue",),
+        ("CryptoAssetFairValueCurrent", "CryptoAssetFairValueNoncurrent"),
+    ),
+    "loans_held_for_settlement": (
+        ("LoansReceivableHeldForSaleNetReportedAmount",),
+    ),
+}
+
+
+def fetch_sec_capital_items(symbol: str, reported_currency: str,
+                            latest_fy_end: Optional[str] = None,
+                            fetch_json=None) -> tuple[dict, dict]:
+    """({item: value|None}, {item: concept|None}) from SEC companyfacts.
+
+    Values are in the reporting currency (FX is applied by the caller). Soft:
+    any failure -> all None. Instants older than ~18 months before the latest
+    fiscal year end are ignored (a tag the filer stopped using)."""
+    values: dict = {k: None for k in _SEC_CAPITAL_CONCEPTS}
+    concepts: dict = {k: None for k in _SEC_CAPITAL_CONCEPTS}
+    try:
+        from src.filings.sec_facts import (
+            COMPANYFACTS_URL, _annual_values, _default_fetch_json, resolve_cik,
+        )
+    except Exception:
+        return values, concepts
+    cik = resolve_cik(symbol) if "." not in symbol else None
+    if not cik:
+        return values, concepts
+    doc = (fetch_json or _default_fetch_json)(COMPANYFACTS_URL.format(cik=cik))
+    if not doc:
+        return values, concepts
+    gaap = (doc.get("facts") or {}).get("us-gaap") or {}
+    cutoff = None
+    if latest_fy_end:
+        try:
+            d = _dt.date.fromisoformat(latest_fy_end[:10])
+            cutoff = (d - _dt.timedelta(days=548)).isoformat()
+        except ValueError:
+            cutoff = None
+
+    def _latest_instant(concept: str) -> Optional[tuple[float, str]]:
+        c = gaap.get(concept)
+        if not c:
+            return None
+        _unit, rows = _annual_values(c.get("units") or {}, reported_currency)
+        if _unit != reported_currency:
+            return None
+        rows = [r for r in rows if not r.get("start")]
+        if not rows:
+            return None
+        end = str(rows[0].get("end"))[:10]
+        if cutoff and end < cutoff:
+            return None
+        return float(rows[0]["val"]), end
+
+    for item, groups in _SEC_CAPITAL_CONCEPTS.items():
+        for group in groups:
+            parts = [(_c, _latest_instant(_c)) for _c in group]
+            got = [(c, p) for c, p in parts if p is not None]
+            if not got:
+                continue
+            # parts of one group must share the same balance-sheet date
+            newest = max(p[1] for _c, p in got)
+            same = [(c, p) for c, p in got if p[1] == newest]
+            values[item] = sum(p[0] for _c, p in same)
+            concepts[item] = "+".join(c for c, _p in same)
+            break
+    return values, concepts
+
+
+# Money fields on YearlyStatement that FX conversion touches.
+_YEAR_MONEY_FIELDS = (
+    "net_income", "sbc_expense", "common_stock_repurchased", "common_stock_issued",
+    "rsu_tax_withholding", "interest_income", "capital_lease_payments", "revenue",
+    "pretax_income", "income_tax_expense", "employee_cash_proceeds", "vest_value_filed",
+    "option_intrinsic_filed", "espp_intrinsic_filed", "cash_and_equivalents",
+    "short_term_investments", "long_term_investments", "total_debt",
+    "long_term_operating_leases", "shareholders_equity",
+)
+
+
+def _apply_fx(years: list[YearlyStatement], rate: float) -> None:
+    for y in years:
+        for f in _YEAR_MONEY_FIELDS:
+            v = getattr(y, f, None)
+            if v is not None:
+                setattr(y, f, v * rate)
+
+
+def _avg_prices_by_year(symbol: str, years: list[int]) -> dict[int, Optional[float]]:
+    out: dict[int, Optional[float]] = {}
+    for yr in years:
+        out[yr] = _fetch_year_avg_price(symbol, yr)
+        time.sleep(0.15)
+    return out
+
+
 # ─── Public bundler ────────────────────────────────────────────────────────
 
 
-def fetch_ticker_bundle(ticker: str, history_years: int = 10) -> Optional[TickerBundle]:
+
+
+def fetch_ticker_bundle(
+    ticker: str,
+    history_years: int = 10,
+    fmp_symbol: Optional[str] = None,
+    quote_currency: Optional[str] = None,
+) -> Optional[TickerBundle]:
     """
-    Fetch everything one SW46 ticker needs. history_years in [4, 11] per
-    the article (default 10 to match Burry's pooled-ΔE window). Returns None on
-    hard failure (e.g., FMP 404).
+    Fetch everything one SW50 ticker needs. history_years in [4, 11] per the
+    published method (pooled dE over 4-11 years). Returns None on hard failure
+    (e.g., FMP 404).
+
+    ticker is the display ticker; fmp_symbol is the data symbol when they
+    differ (TPW -> TPW.AX, LVMH -> MC.PA). quote_currency is the listing
+    currency of the price; when the filings are in another currency (JD/BABA
+    file in CNY, BIRK in EUR, all quoted in USD) every money field is converted
+    at the current FX rate. If no rate is available the bundle is NOT built
+    (raises ValueError) rather than mixing currencies.
     """
+    symbol = fmp_symbol or ticker
     limit = max(4, min(history_years, 11))
 
-    income = _fetch_annual_income_statement(ticker, limit)
+    income = _fetch_annual_income_statement(symbol, limit)
     time.sleep(0.25)
-    balance = _fetch_annual_balance_sheet(ticker, limit)
+    balance = _fetch_annual_balance_sheet(symbol, limit)
     time.sleep(0.25)
-    cashflow = _fetch_annual_cash_flow(ticker, limit)
+    cashflow = _fetch_annual_cash_flow(symbol, limit)
     time.sleep(0.25)
-    quote = _fetch_quote(ticker)
+    quote = _fetch_quote(symbol)
 
     if not income:
         return None
@@ -591,6 +877,7 @@ def fetch_ticker_bundle(ticker: str, history_years: int = 10) -> Optional[Ticker
     bal_by_date = {r["date"]: r for r in balance if "date" in r}
     cf_by_date = {r["date"]: r for r in cashflow if "date" in r}
     reported_currency = income[0].get("reportedCurrency", "USD") if income else "USD"
+    quote_ccy = (quote_currency or reported_currency or "USD").upper()
 
     years: list[YearlyStatement] = []
     for row in income:
@@ -606,6 +893,7 @@ def fetch_ticker_bundle(ticker: str, history_years: int = 10) -> Optional[Ticker
         cf_row = cf_by_date.get(date_str, {})
 
         rsu = _extract_rsu_tax_withholding(cf_row)
+        fmp_issuance = _safe_float(cf_row.get("commonStockIssuance") or cf_row.get("commonStockIssued"))
 
         ys = YearlyStatement(
             fiscal_year=fy,
@@ -613,16 +901,16 @@ def fetch_ticker_bundle(ticker: str, history_years: int = 10) -> Optional[Ticker
             net_income=_safe_float(row.get("netIncome")),
             sbc_expense=_safe_float(cf_row.get("stockBasedCompensation")),
             common_stock_repurchased=_safe_float(cf_row.get("commonStockRepurchased")),
-            # FMP /stable/ field is `commonStockIssuance`; keep `commonStockIssued`
-            # as a fallback for any legacy /v3 responses that still flow through.
-            common_stock_issued=_safe_float(
-                cf_row.get("commonStockIssuance") or cf_row.get("commonStockIssued")
-            ),
+            common_stock_issued=fmp_issuance,
             rsu_tax_withholding=rsu,
             rsu_tax_withholding_estimated=(rsu is None),
             interest_income=_extract_interest_income(row),
             capital_lease_payments=_extract_capital_lease_payments(cf_row),
             revenue=_safe_float(row.get("revenue")),
+            pretax_income=_safe_float(row.get("incomeBeforeTax")),
+            income_tax_expense=_safe_float(row.get("incomeTaxExpense")),
+            employee_cash_proceeds=abs(fmp_issuance) if fmp_issuance is not None else None,
+            employee_cash_proceeds_source="fmp_issuance" if fmp_issuance is not None else "none",
             cash_and_equivalents=_safe_float(bal_row.get("cashAndCashEquivalents")),
             short_term_investments=_safe_float(bal_row.get("shortTermInvestments")),
             long_term_investments=_safe_float(bal_row.get("longTermInvestments")),
@@ -636,62 +924,109 @@ def fetch_ticker_bundle(ticker: str, history_years: int = 10) -> Optional[Ticker
     # Sort old -> new for stable downstream loops
     years.sort(key=lambda x: x.fiscal_year)
 
-    # ── Pull real C and lease payments from as-reported 10-K(s) ─────────
+    # ── As-reported 10-K(s): C, lease payments and the issuance-basis rows ──
     # `/stable/financial-reports-json` exposes the original GAAP lines that
     # /stable/cash-flow-statement flattens away. One annual report covers
-    # ~3 fiscal years (current + 2 prior), so a 7-year history needs at
-    # most 3 API calls. fetch_10k_supplements_history() extracts BOTH:
-    #   - C (RSU tax withholding) from the financing CF section
-    #   - Annual lease cash payments from "Supplemental Cash Flow
-    #     Information Related to Leases" (operating + finance, summed)
-    try:
-        sup = fetch_10k_supplements_history(ticker, [y.fiscal_year for y in years])
-    except Exception:
-        sup = {}
+    # ~3 fiscal years (current + 2 prior). Extracted per year:
+    #   - Cw (tax withheld on net share settlement) from the financing CF
+    #   - lease cash payments (operating + finance)
+    #   - vest-date fair value of awards vested, intrinsic value of options
+    #     exercised, ESPP intrinsic value (equity-award notes)
+    #   - Ce (proceeds from employee option exercises / ESPP) from the CF
+    # Foreign-listed symbols (TPW.AX, MC.PA) have no 10-K: skipped.
+    sup: dict = {}
+    if "." not in symbol:
+        try:
+            sup = fetch_10k_supplements_history(symbol, [y.fiscal_year for y in years])
+        except Exception:
+            sup = {}
     for ys in years:
         slot = sup.get(ys.fiscal_year, {})
         real_c = slot.get("c")
         if real_c is not None:
             ys.rsu_tax_withholding = real_c
             ys.rsu_tax_withholding_estimated = False
-        # else: tragic_algebra._estimate_C() will run SBC*0.37 fallback.
-
         real_lease_pmts = slot.get("lease_pmts")
         if real_lease_pmts is not None:
-            # Overwrite the cf_row guess (which was None for /stable/ anyway).
             ys.capital_lease_payments = real_lease_pmts
+        if slot.get("vest_value") is not None:
+            ys.vest_value_filed = slot["vest_value"]
+        if slot.get("option_intrinsic") is not None:
+            ys.option_intrinsic_filed = slot["option_intrinsic"]
+        if slot.get("espp_intrinsic") is not None:
+            ys.espp_intrinsic_filed = slot["espp_intrinsic"]
+        if slot.get("employee_proceeds") is not None:
+            ys.employee_cash_proceeds = slot["employee_proceeds"]
+            ys.employee_cash_proceeds_source = "filed"
 
-    # One year-avg-price call per fiscal year (cheap on FMP free tier
-    # because we only have <=11 years per ticker).
-    for ys in years:
-        ys.avg_share_price = _fetch_year_avg_price(ticker, ys.fiscal_year)
-        time.sleep(0.15)
+    # Average price per fiscal year, plus the two years before the window
+    # (the grant-to-vest drift proxy compares year t with year t-2).
+    pre_window: dict = {}
+    if years:
+        fys = [y.fiscal_year for y in years]
+        prices = _avg_prices_by_year(symbol, list(range(min(fys) - 2, max(fys) + 1)))
+        for ys in years:
+            ys.avg_share_price = prices.get(ys.fiscal_year)
+        pre_window = {k: v for k, v in prices.items() if k < min(fys)}
 
     # Forward revenue growth + forward NI from analyst consensus (used by IV15).
     # NOTE: FMP's /stable/analyst-estimates returns fiscal years FURTHEST-first
-    # and truncates to the API `limit`. A small limit (e.g. 2) therefore returns
-    # only the Y+4 / Y+5 rows, so estimates[0] (even after get_analyst_estimates'
-    # ascending re-sort) is a multi-year-out year, not Y+1. That made fwd_rev a
-    # cumulative multi-year growth (ADBE 41%, NOW 99%) and fwd_ni a far-future
-    # figure — both massively inflating IV15. Fetch a generous window so the
+    # and truncates to the API `limit`; fetch a generous window so the
     # ascending-sorted estimates[0] is the genuine NEXT fiscal year (Y+1).
+    # "Next" is relative to the LAST REPORTED fiscal year, not today: a year
+    # that has closed but is not yet reported (ADBE FY ends late Nov, reports
+    # mid-Dec) is still Y+1 — anchoring on today skipped it and turned fwd
+    # growth into a two-year number.
+    # Estimates are in the reporting currency (converted below with the rest).
     fwd_rev = None
     fwd_ni = None
     try:
-        today = _dt.date.today().isoformat()
-        estimates = get_analyst_estimates(ticker, end_date=today, period="annual", limit=12)
+        last_fy_end = years[-1].report_date[:10] if years else _dt.date.today().isoformat()
+        estimates = get_analyst_estimates(symbol, end_date=last_fy_end, period="annual", limit=12)
         if estimates and len(estimates) >= 1 and years:
+            fwd = [e for e in estimates if str(getattr(e, "period_end", "") or "")[:10] > last_fy_end] or estimates
             last_rev = years[-1].revenue or 0
-            yr1 = estimates[0].revenue_avg   # nearest forward year (ascending-sorted)
+            yr1 = fwd[0].revenue_avg   # nearest forward year (ascending-sorted)
             if last_rev and yr1 and last_rev > 0:
                 fwd_rev = (yr1 / last_rev) - 1.0
-            fwd_ni = estimates[0].net_income_avg
+            fwd_ni = fwd[0].net_income_avg
     except Exception:
         pass
 
+    # SEC companyfacts capital-base items (US-GAAP filers only).
+    cap_vals, cap_concepts = ({}, {})
+    if "." not in symbol and years:
+        try:
+            cap_vals, cap_concepts = fetch_sec_capital_items(
+                symbol, reported_currency, latest_fy_end=years[-1].report_date)
+        except Exception:
+            cap_vals, cap_concepts = ({}, {})
+
+    # ── Currency: filings vs listing ─────────────────────────────────────
+    fx_rate = 1.0
+    fx_source = "identity"
+    if reported_currency and reported_currency.upper() != quote_ccy:
+        from src.tools.api import get_fx_rate_detail
+        detail = get_fx_rate_detail(reported_currency, quote_ccy)
+        if not detail.get("rate"):
+            raise ValueError(
+                f"no FX rate {reported_currency}->{quote_ccy}; refusing to mix currencies")
+        fx_rate = float(detail["rate"])
+        fx_source = str(detail.get("source") or "live")
+        _apply_fx(years, fx_rate)
+        if fwd_ni is not None:
+            fwd_ni *= fx_rate
+        cap_vals = {k: (v * fx_rate if v is not None else None) for k, v in cap_vals.items()}
+
     current_price = _safe_float(quote.get("price")) if quote else None
     market_cap = _safe_float(quote.get("marketCap")) if quote else None
-    shares_now = _safe_float(quote.get("sharesOutstanding")) if quote else None
+    # Shares from market cap / price: split-safe (a latest-FY weighted count
+    # can pre-date a split, e.g. BKNG) and ADS-consistent for ADRs.
+    shares_now = None
+    if market_cap and current_price and current_price > 0:
+        shares_now = market_cap / current_price
+    if shares_now is None and quote:
+        shares_now = _safe_float(quote.get("sharesOutstanding"))
     if shares_now is None and years:
         shares_now = years[-1].diluted_shares
 
@@ -704,4 +1039,11 @@ def fetch_ticker_bundle(ticker: str, history_years: int = 10) -> Optional[Ticker
         forward_revenue_growth=fwd_rev,
         forward_net_income=fwd_ni,
         reported_currency=reported_currency,
+        quote_currency=quote_ccy,
+        fmp_symbol=symbol,
+        fx_rate_applied=fx_rate,
+        fx_source=fx_source,
+        pre_window_avg_prices=pre_window,
+        capital_items=cap_vals,
+        capital_items_concepts=cap_concepts,
     )
