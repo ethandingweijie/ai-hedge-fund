@@ -10672,7 +10672,25 @@ def _compute_method_value(
             # the subject excluded; 1.0x only when the cohort does not measure, and then said.
             _pev = most_recent.get("_insurer_pev") or {}
             _m = float(_pev["value"]) if isinstance(_pev.get("value"), (int, float)) and _pev["value"] > 0 else 1.0
-            _leg_trace(kind="equity_multiple", metric="Embedded value per share (owner-accepted input)",
+            # CFA round 2, D6 (owner, 2026-12-05): the stated EV is rolled to the valuation date before the P/EV.
+            _evr = None
+            _evri = most_recent.get("_ev_roll_inputs")
+            if _evri and _switch_on("EV_ROLL_FORWARD"):
+                try:
+                    _ke_ev, _ke_ev_src = _ddm_cost_of_equity(profile_name, ticker, wacc, most_recent.get("_firm_cost_of_equity"),
+                                                             cash_flow_ccy=reported_currency)
+                    _evr = _embedded_value_roll_forward(float(ev_ps), period_label=_evri.get("period"),
+                                                        valuation_date=_evri.get("valuation_date"), cost_of_equity=_ke_ev,
+                                                        vnb_to_ev=_evri.get("vnb_to_ev"),
+                                                        dps=most_recent.get("dividends_per_share"))
+                    if _evr and _evr.get("rolled"):
+                        _evr["expected_return_source"] = _ke_ev_src
+                        ev_ps = _evr["ev_rolled"]
+                except Exception:                          # noqa: BLE001
+                    _evr = None
+            _leg_trace(ev_roll_forward=_evr)
+            _leg_trace(kind="equity_multiple", metric="Embedded value per share (owner-accepted input"
+                       + (", rolled to the valuation date)" if (_evr or {}).get("rolled") else ")"),
                        metric_value=float(ev_ps), per_share_metric=float(ev_ps), multiple=_m * sm,
                        multiple_parts={"peer_multiple": _m, "scenario_band": sm,
                                        "peer_source": (f"median P/EV, {_pev.get('cohort')} life cohort "
@@ -12019,6 +12037,61 @@ def _growth_premium_withheld(method_name: str, profile_name: str) -> Optional[st
 
 #: Profiles valued on embedded value (the life-insurance cohort P/EV and P/B legs).
 _LIFE_INSURER_PROFILES = frozenset({"Insurance", "Insurance (life)", "Life Insurance"})
+
+#: CFA round 2, D6: an EV stated more than this long before the valuation date is not rolled (flagged stale).
+_EV_ROLL_MAX_YEARS = 2.0
+
+
+def _ev_period_end(label) -> Optional[date]:
+    """The date an embedded value is stated at: '1H2026' -> 2026-06-30, '9M2026' -> 09-30, 'FY2025' -> 12-31."""
+    s = str(label or "").upper().replace(" ", "")
+    m = re.search(r"(20\d{2})", s)
+    if not m:
+        return None
+    y = int(m.group(1))
+    if re.search(r"1H|H1|HY|INTERIM|6M", s):
+        return date(y, 6, 30)
+    if re.search(r"9M|Q3", s):
+        return date(y, 9, 30)
+    if re.search(r"3M|Q1", s):
+        return date(y, 3, 31)
+    return date(y, 12, 31)
+
+
+def _embedded_value_roll_forward(ev0: float, *, period_label, valuation_date, cost_of_equity: float,
+                                 vnb_to_ev: Optional[float] = None, dps: Optional[float] = None) -> Optional[dict]:
+    """CFA round 2, D6 (owner, 2026-12-05): roll the stated EV per share to the valuation date.
+
+    EV_t = EV_0 x (1 + r)^t  [opening EV + expected return]  + (VNB_ps - DPS) x t  [new business less the
+    dividends paid out of EV]; operating and economic variances 0 (no basis to forecast them), said in the record.
+    r is the run's cost of equity; VNB_ps = VNB / group EV x EV_0. Returns None when the period or date cannot be
+    read; a record with rolled=False when the EV is stale or already at the valuation date."""
+    p_end = _ev_period_end(period_label)
+    v_date = _parse_iso_date(valuation_date) or date.today()
+    if not (isinstance(ev0, (int, float)) and ev0 > 0) or p_end is None:
+        return None
+    t = (v_date - p_end).days / 365.25
+    rec: dict = {"ev_opening": round(float(ev0), 4), "period": str(period_label), "period_end": p_end.isoformat(),
+                 "valuation_date": v_date.isoformat(), "years": round(t, 4), "rolled": False}
+    if t <= 0:
+        rec["reason"] = "EV is stated at or after the valuation date"
+        return rec
+    if t > _EV_ROLL_MAX_YEARS:
+        rec["reason"] = f"EV is {t:.1f} years old (> {_EV_ROLL_MAX_YEARS:.0f}); not rolled -- refresh the input"
+        return rec
+    r = float(cost_of_equity)
+    vnb_ps = float(vnb_to_ev) * float(ev0) if isinstance(vnb_to_ev, (int, float)) and vnb_to_ev > 0 else 0.0
+    d = float(dps) if isinstance(dps, (int, float)) and dps > 0 else 0.0
+    exp_ret = float(ev0) * ((1.0 + r) ** t - 1.0)
+    ev_t = float(ev0) + exp_ret + (vnb_ps - d) * t
+    rec.update({"rolled": True, "expected_return_rate": round(r, 6), "expected_return": round(exp_ret, 4),
+                "vnb_per_share": round(vnb_ps, 4), "vnb_added": round(vnb_ps * t, 4),
+                "dividends_per_share": round(d, 4), "dividends_paid": round(d * t, 4), "variances": 0.0,
+                "ev_rolled": round(ev_t, 4),
+                "formula": "EV_t = EV_0 x (1+Ke)^t + (VNB/share - DPS) x t; variances 0",
+                "note": ("no VNB in the input: new business not added; " if not vnb_ps else "")
+                        + "operating and economic variances are not forecast (0)"})
+    return rec
 
 
 def _peer_forward_growth(peer: dict) -> tuple[Optional[float], str]:
@@ -15781,6 +15854,9 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 if _ev_out.get("ev_per_share"):
                     most_recent["embedded_value_per_share"] = _ev_out["ev_per_share"]
                     most_recent["vnb_margin"] = _ev_out.get("vnb_margin")
+                    # CFA round 2, D6: the leg rolls this EV to the valuation date at the run's Ke.
+                    most_recent["_ev_roll_inputs"] = {"period": _ev_out.get("ev_period"), "valuation_date": end_date,
+                                                      "vnb_to_ev": _ev_out.get("vnb_to_ev")}
                     from src.markets.china import reused_input_disclosure as _cn_reuse   # A-share <- H line
                     _ev_src = _cn_reuse(_ev_e, "ev_per_share", _target_ccy, _ii_w6._fx(_target_ccy))
                     if _ev_src:
@@ -20929,6 +21005,24 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                 + ", ".join(f"{k} +{v:.3f}" for k, v in (_ddm_rec.get("rolled") or {}).items()))
             except Exception:  # noqa: BLE001
                 pass
+            # CFA round 2, D6 (owner, 2026-12-05): a life insurer is anchored on P/EV. When the Embedded Value leg
+            # prices, P/BV's weight rolls into it and book (P/BV, P/B ex-AOCI) is a cross-check, not a weighted leg.
+            # With no EV input the legs stay as they were, and the report says the anchor is missing.
+            if (profile_name or "") in _LIFE_INSURER_PROFILES and _switch_on("INSURER_PEV_ANCHOR") and any(
+                    isinstance(m, dict) and m.get("name") == "Embedded Value" for m in _eff_profile_methods):
+                _ev_leg_v = method_values.get("Embedded Value")
+                if isinstance(_ev_leg_v, (int, float)) and _ev_leg_v > 0:
+                    _eff_profile_methods, _pev_rec = _roll_leg_weight(_eff_profile_methods, "P/BV", ["Embedded Value"])
+                    if scenario == "base" and _pev_rec.get("dropped"):
+                        _pbv_x = method_values.get("P/BV")
+                        forward_flags.append(
+                            f"P/EV anchor: P/BV's weight (w={_pev_rec.get('dropped_weight', 0.0):.2f}) rolls into "
+                            f"Embedded Value; book is a cross-check"
+                            + (f" (P/BV {_pbv_x:,.2f}/share, not weighted)" if isinstance(_pbv_x, (int, float)) else ""))
+                elif scenario == "base":
+                    forward_flags.append(
+                        "P/EV anchor not available: no owner-accepted embedded value input, so the legs stay on book "
+                        "(P/B ex-AOCI / P/BV), operating P/E and DDM -- accept an embedded_value input to anchor on P/EV")
             for _lf_leg, _lf_into in (((profile_data or {}).get("leg_fallback") or {}).items()):
                 if (any(isinstance(m, dict) and m.get("name") == _lf_leg for m in _eff_profile_methods)
                         and method_values.get(_lf_leg) is None):
