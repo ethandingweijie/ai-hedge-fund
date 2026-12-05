@@ -276,7 +276,9 @@ def test_the_disclosures_payload_carries_every_item():
     assert d["benchmark"]["name"] == "S&P 500" and d["model"] == "claude-test" and "claude-test" in d["ai_disclosure"]
     assert d["as_of"] == "2026-11-21" and d["data_sources"] and d["limitations"]
     tm = d["target_methodology"]
-    assert tm["capture"] == 0.5 and "15 percentage points" in tm["text"] and "base US$1,064 (45%)" in tm["text"]
+    assert tm["capture"] == 0.5 and "15 percentage points" in tm["text"]
+    # CFA review 2026-12: the scenario values are in the table beside the text, not restated in it.
+    assert "base US$1,064" not in tm["text"] and tm["scenarios"][1]["intrinsic_value"] == pytest.approx(1063.54)
     vc = d["vs_consensus"]
     assert vc["applies"] and vc["driver"] == "cycle_normalisation"
     assert "below the Street range of US$1,200–US$3,000" in vc["text"] and "13% below consensus" in vc["text"]

@@ -501,7 +501,9 @@ def build_risks_to_rating(*, rating_label: Optional[str], spot, target, view: Op
     def _assump(case):
         a = str((scen.get(case) or {}).get("assumptions") or "").strip()
         a = re.split(r"(?<=[.;])\s", a)[0].rstrip(".;") if a else ""
-        return a[:160]
+        # CFA review 2026-12: a hard 160-character cut printed half-words ("mix shift to high-m"); a clause that
+        # does not fit is left out and the scenario text above carries it.
+        return a if len(a) <= 160 else ""
 
     def _rating_at(tr):
         if exp is None or tr is None:
@@ -552,7 +554,8 @@ def build_risks_to_rating(*, rating_label: Optional[str], spot, target, view: Op
             continue
         chk = (trap or {}).get(key) or {}
         if isinstance(chk, dict) and str(chk.get("status") or "").upper() in ("RED", "AMBER") and len(out) < 4:
-            ev = re.split(r"(?<=[.])\s", str(chk.get("evidence") or "").strip())[0][:200]
+            ev = re.split(r"(?<=[.])\s", str(chk.get("evidence") or "").strip())[0]
+            ev = ev if len(ev) <= 240 else ""           # CFA review 2026-12: never a cut sentence
             if ev:
                 out.append(f"{label} ({str(chk['status']).upper()}): {ev.rstrip('.')}.")
     return out[:4]

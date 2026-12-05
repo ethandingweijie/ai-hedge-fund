@@ -1428,6 +1428,45 @@ def _render_md_block(
 
 # ── Valuation Analysis (DCF, blend, assumptions, projection) ─────────────────
 
+def _model_notes(dcf_data: dict) -> list:
+    """The engine's forward flags for one ticker: base first, then bear and bull, deduped (owner, 2026-09-26)."""
+    notes = list((dcf_data or {}).get("forward_flags") or [])
+    for _sc in ("base", "bear", "bull"):
+        for _f in (((dcf_data or {}).get(_sc) or {}).get("forward_flags") or []):
+            if _f not in notes:
+                notes.append(_f)
+    return notes
+
+
+def _backtest_text(note) -> str:
+    """The T-1 backtest note in plain words: 'Calibration Error: ' / 'T-1 passed on outcome (blended): ' prefixes dropped."""
+    t = str(note or "").strip()
+    for pre in ("Calibration Error:", "T-1 passed on outcome (blended):"):
+        if t.startswith(pre):
+            t = t[len(pre):].strip()
+    return t.replace("T-1 blended IV", "Prior-year blended IV", 1)
+
+
+def _model_notes_appendix(result: dict, tickers, styles, page_w: float) -> list:
+    """APPENDIX -- MODEL NOTES: the engine notes moved off the valuation page (CFA review 2026-12), one bullet each."""
+    out: list = []
+    dr = result.get("dcf_range") or {}
+    multi = len(list(tickers)) > 1
+    for t in tickers:
+        notes = _model_notes(dr.get(t) or {})
+        if not notes:
+            continue
+        if multi:
+            out.append(Paragraph(f"Ticker: {t}", styles["RptSubsection"]))
+        for n in notes:
+            out.append(Paragraph(_strip(str(n)), styles["RptSource"], bulletText="•"))
+    if out:
+        out = _section_header("APPENDIX — MODEL NOTES", page_w) + [
+            Paragraph("Inputs the engine adjusted, replaced or flagged for this valuation, as recorded by the model.",
+                      styles["RptBody"]), Spacer(1, 3)] + out
+    return out
+
+
 def _section_2f(
     ticker: str,
     dcf_data: dict,
@@ -1449,18 +1488,13 @@ def _section_2f(
     base  = dcf_data.get("base", {})
     bull  = dcf_data.get("bull", {})
     wacc  = dcf_data.get("wacc", 0.0)
-    c_mac = dcf_data.get("c_macro", 0.0)
     profile  = dcf_data.get("profile", "—")
     data_src = dcf_data.get("data_source", "—")
     cal_err  = dcf_data.get("calibration_error", False)
     cal_note = dcf_data.get("calibration_note", "")
     # Owner, 2026-09-26 (audit): flags live on each scenario; the ticker level
     # carried none, so no flag ever printed. Base first, then the others, deduped.
-    fwd_flags = list(dcf_data.get("forward_flags") or [])
-    for _sc in ("base", "bear", "bull"):
-        for _f in ((dcf_data.get(_sc) or {}).get("forward_flags") or []):
-            if _f not in fwd_flags:
-                fwd_flags.append(_f)
+    fwd_flags = _model_notes(dcf_data)
     shares   = dcf_data.get("shares_outstanding", 0)
     net_debt = dcf_data.get("net_debt", None)
     revenue_base = dcf_data.get("revenue_base", 0)
@@ -1479,7 +1513,6 @@ def _section_2f(
         cal_status, cal_color = "SKIPPED", colors.black
     else:
         cal_status, cal_color = "PASS", C_GREEN
-    flag_text  = ("  |  Flags: " + "; ".join(fwd_flags)) if fwd_flags else ""
 
     ds_display = (data_src.replace("analyst", "Analyst consensus")
                           .replace("historical", "Historical CAGR")
@@ -1488,14 +1521,17 @@ def _section_2f(
     header_rows = [
         ("Profile",        _strip(profile)),
         ("Data Source",    _strip(ds_display)),
-        ("Macro modifier", f"C_macro = {c_mac:+.3f}"),
-        ("Methodology Backtest", f"{cal_status}  {_strip(cal_note[:120])}"),
+        # CFA review 2026-12: the retired macro modifier is no longer printed (no display-only figures), and the
+        # backtest note prints whole -- a 120-character cut left an unclosed bracket mid-sentence.
+        ("Methodology Backtest", f"{cal_status}  {_strip(_backtest_text(cal_note))}"),
     ]
     if reported_currency != "USD":
         fx_display = f"{dcf_data.get('source_currency') or reported_currency}→{dcf_data.get('trading_currency') or reported_currency} @ {fx_rate:.4f}  |  {_strip(fx_note[:100])}"
         header_rows.insert(1, ("Currency (FX)", fx_display))
-    if flag_text:
-        header_rows.append(("Forward flags", _strip(flag_text)))
+    if fwd_flags:
+        # CFA review 2026-12: the engine notes (500-900 words) moved off the valuation page to the Model Notes appendix.
+        header_rows.append(("Model notes", f"{len(fwd_flags)} engine notes on inputs and adjustments: see Appendix "
+                                           f"(Model notes) and the workbook."))
 
     col1 = page_w * 0.22
     col2 = page_w * 0.78
@@ -2677,8 +2713,8 @@ def _guidance_forecast_block_pdf(dcf_t: dict, styles, width: float) -> list:
                f"12-month target {float(_b['12m_price_target']):,.2f} → {float(_a['12m_price_target']):,.2f}."
                if isinstance(_b.get("intrinsic_value"), (int, float)) and isinstance(_a.get("intrinsic_value"), (int, float))
                and isinstance(_b.get("12m_price_target"), (int, float)) and isinstance(_a.get("12m_price_target"), (int, float)) else ".")), st_lb))
-    for st in fc.get("steps") or []:
-        out.append(Paragraph(f"{st.get('n')}. {_strip(str(st.get('title') or ''))}: {_strip(str(st.get('detail') or ''))[:420]}", st_l))
+    # CFA review 2026-12: the nine-step build trace (~350 words) restated this table and the lines under it; it stays
+    # on the workbook's Guidance tab.
     hdr = [Paragraph(_wh(h), st_lb) for h in ("Year", f"Revenue ({ccy or 'USD'} bn)", "Growth", "EBIT margin", "EPS", f"UFCF ({ccy or 'USD'} bn)", "FCF margin", "Phase")]
     body = [hdr]
     for r in rows:
@@ -2702,9 +2738,13 @@ def _guidance_forecast_block_pdf(dcf_t: dict, styles, width: float) -> list:
         out.append(Paragraph(f"Terminal: growth {_p(term.get('tgr'))}, ROIC {_p(term.get('roic_terminal'))}, reinvestment {_p(term.get('reinvestment_rate'))}"
                              + (f"; implied exit EV/EBITDA {float(term['implied_exit_ev_ebitda']):.1f}x" if isinstance(term.get("implied_exit_ev_ebitda"), (int, float)) else "")
                              + (f" vs peer median {float(term['peer_ev_ebitda_median']):.1f}x" if isinstance(term.get("peer_ev_ebitda_median"), (int, float)) else ""), st_l))
+    _inv = []
     for inv in fc.get("invariants") or []:
         mark = "PASS" if inv.get("ok") is True else ("FAIL" if inv.get("ok") is False else "n/a")
-        out.append(Paragraph(f"Check {inv.get('id')} {_strip(str(inv.get('name') or ''))}: {mark} — {_strip(str(inv.get('detail') or ''))[:220]}", st_l))
+        _inv.append(f"{_strip(str(inv.get('name') or ''))} {mark}"
+                    + (f" ({_strip(str(inv.get('detail') or ''))})" if inv.get("ok") is False else ""))
+    if _inv:
+        out.append(Paragraph("Checks: " + "; ".join(_inv) + ".", st_l))
     for f in fc.get("flags") or []:
         out.append(Paragraph(f"Flag: {_strip(str(f))[:220]}", st_l))
     return out
@@ -2811,11 +2851,11 @@ def _valuation_summary(dcf_t: dict, scen: dict, styles, page_w: float) -> list:
     if not sc:
         return [Paragraph("Target derivation not recorded for this run.", styles["RptBody"])]
     spot, cap = pb.get("spot"), pb.get("capture")
+    # CFA review 2026-12: one line. The capture reason is printed once, under Target methodology on page 2.
     out = [Paragraph(
-        f"12-month target = [price + capture × (intrinsic value − price)] × (1 + cost of equity − dividend yield). "
-        f"Price {_money(spot)}; capture {_cap_pct(cap)} of the gap to fair value over 12 months."
-        + (f" Why {_cap_pct(cap)}: {_strip(str(pb.get('capture_reason')))}." if pb.get("capture_reason") else "")
-        + (f" Carried one year at × {float((pb.get('carry') or {}).get('factor')):.4f} (cost of equity "
+        f"Target = [price + capture × (IV − price)] × (1 + cost of equity − dividend yield): "
+        f"price {_money(spot)}, capture {_cap_pct(cap)}."
+        + (f" Carry × {float((pb.get('carry') or {}).get('factor')):.4f} (cost of equity "
            f"{float((pb.get('carry') or {}).get('cost_of_equity')):.2%} less dividend yield "
            f"{float((pb.get('carry') or {}).get('dividend_yield') or 0.0):.2%})."
            if isinstance((pb.get("carry") or {}).get("factor"), (int, float))
@@ -2970,7 +3010,8 @@ def _disclosures_section(ticker: str, disc: dict, styles, page_w: float, multi: 
     return out
 
 
-def _decision_section(decision: dict, scen: dict, dcf_t: dict, styles, page_w: float) -> list:
+def _decision_section(decision: dict, scen: dict, dcf_t: dict, styles, page_w: float,
+                      standing_in_disclosures: bool = False) -> list:
     """Final section: the trade and the rating, as decided."""
     rv = decision.get("research_view") or {}
     er = decision.get("entry_range")
@@ -2997,11 +3038,13 @@ def _decision_section(decision: dict, scen: dict, dcf_t: dict, styles, page_w: f
     if isinstance(tsr, (int, float)):
         bm = (rv.get("benchmark") or {})
         rows.append(("12m total return", f"{tsr:+.1%}"
-                     + (f" vs {bm.get('name')} {float(bm.get('expected_return')):.1%}"
+                     + (f" vs {_strip(bm.get('name'))} {float(bm.get('expected_return')):.1%}"
                         if bm.get("name") and isinstance(bm.get("expected_return"), (int, float)) else "")))
     out = [_block_table([[Paragraph(a, styles["RptLabel"]), Paragraph(b, styles["RptValue"])] for a, b in rows],
                         [page_w * 0.26, page_w * 0.74], styles, header=False), Spacer(1, 4)]
-    for key in ("callout", "rating_definition", "disclaimer"):
+    # CFA review 2026-12: the TSR sentence is printed on page 1 and the rating definition and regulatory mapping in
+    # Section 5; printing them here as well repeated ~110 words. Only a run without Section 5 text keeps them here.
+    for key in (() if standing_in_disclosures else ("callout", "rating_definition", "disclaimer")):
         if rv.get(key):
             out.append(Paragraph(_strip(rv[key]), styles["RptSource"] if key != "callout" else styles["RptBody"]))
     return out
@@ -3540,7 +3583,7 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
     _ib_source  = (
         "Live web search + Financial Modeling Prep"
         if _used_deep else
-        "AI Hedge Fund Phase 3 Industry Specialist · Financial Modeling Prep · "
+        "Equitable Research industry analysis · Financial Modeling Prep · "
         "Sector KPI framework (internal)"
     )
 
@@ -3696,16 +3739,20 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
         # the risk manager's earlier pre-decision size, which contradicted it.
         risk      = analyst_signals.get("advanced_risk_manager", {}).get(ticker, {})
         risk_rows = []
+        # CFA review 2026-12: _kv_table escapes its cells, so these rows carry unescaped text (was printing "&gt;").
         for flag in (risk.get("level1_flags", []) + risk.get("sector_flags", [])) if risk else []:
-            risk_rows.append(["Risk Flag", _collect(flag)])
+            risk_rows.append(["Risk Flag", html.unescape(_collect(flag))])
 
-        trap_verdict = _strip(trap.get("overall_verdict", "—"))
+        trap_verdict = str(trap.get("overall_verdict", "—") or "—")
         risk_rows.append(["Value Trap Verdict", trap_verdict])
         for check_key in _TRAP_CHECKS:
             check_data = trap.get(check_key, {})
             if isinstance(check_data, dict):
-                status   = _strip(check_data.get("status", "—"))
-                evidence = _collect(check_data.get("evidence", ""))
+                status   = str(check_data.get("status", "—") or "—")
+                evidence = html.unescape(_collect(check_data.get("evidence", "")))
+                if status.upper() == "GREEN":
+                    # CFA review 2026-12: a passed check needs its finding, not the working -- first sentence only.
+                    evidence = re.split(r"(?<=[.])\s+(?=[A-Z])", evidence.strip(), maxsplit=1)[0]
                 label    = check_key.replace("_", " ").title()
                 risk_rows.append([label, f"{status} — {evidence}"])
 
@@ -3786,9 +3833,12 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
     for ticker, decision in decisions.items():
         if len(decisions) > 1:
             story.append(Paragraph(f"Ticker: {ticker}", styles["RptSubsection"]))
+        _d5 = _disclosures_for(result, ticker)
         story.extend(_decision_section(decision, scenario.get(ticker, {}),
                                        (result.get("dcf_range") or {}).get(ticker, {}),
-                                       styles, page_w))
+                                       styles, page_w,
+                                       standing_in_disclosures=bool(_d5.get("rating_definition")
+                                                                    and _d5.get("regulatory_mapping"))))
         story.append(Spacer(1, 6))
 
     # Owner, 2026-11-25 (CFA audit): data limitations and the standing disclosures.
@@ -3856,6 +3906,7 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
     # ── References: their own last page (owner, 2026-10-03) ──────────────────
     _SRC_REG.set(None)
     _src_story = _sources_section(_src_regs, styles, page_w)
+    _notes_story = _model_notes_appendix(result, list(decisions) or list(result.get("dcf_range") or {}), styles, page_w)
     if _src_story:
         # The brief was renumbered to the registry, so its old [n] references table would disagree: SOURCES replaces it.
         story.append(PageBreak())
@@ -3865,6 +3916,9 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
         story.append(PageBreak())
         story.extend(_section_header("REFERENCES", page_w))
         story.extend(_refs)
+    if _notes_story:
+        story.append(PageBreak())
+        story.extend(_notes_story)
 
     doc.build(story, canvasmaker=_NumberedCanvas)
 

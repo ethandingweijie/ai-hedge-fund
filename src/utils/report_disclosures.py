@@ -98,14 +98,8 @@ def target_methodology(dcf_t: dict, scen: dict, sym: str) -> dict:
                          + ")")
     elif method:
         parts.append(f"12-month target on {method}")
-    sc_bits = [f"{r['case']} {_money(r['intrinsic_value'], sym)}"
-               + (f" ({r['probability']:.0%})" if r["probability"] is not None else "")
-               for r in rows if r["intrinsic_value"] is not None]
-    if sc_bits:
-        parts.append("intrinsic value by scenario (probability): " + ", ".join(sc_bits))
-    t_bits = [f"{r['case']} {_money(r['target'], sym)}" for r in rows if r["target"] is not None]
-    if t_bits:
-        parts.append("12-month target by scenario: " + ", ".join(t_bits))
+    # CFA review 2026-12: the per-scenario intrinsic values, probabilities and targets are in the scenario table this
+    # paragraph sits under; restating them in prose added ~30 words. They stay in `scenarios` for the web card.
     text = ". ".join(p[:1].upper() + p[1:] for p in parts) + ("." if parts else "")
     return {"text": text or None, "rule": pb.get("rule"), "capture": cap, "capture_reason": reason or None,
             "carry": _num((pb.get("carry") or {}).get("factor")),
