@@ -527,9 +527,10 @@ async def trigger_idea_generation(
     return {"job_id": job_id, "status": "pending", "started_at": None, "deduped": False, "mode": mode}
 
 
-@router.delete("/ideas/idea-of-the-day/{idea_id}")
+@router.delete("/ideas/idea-of-the-day/{idea_id}", dependencies=[Depends(operator_gate)])
 async def delete_idea(idea_id: str):
-    """Soft-delete (preserves chat history)."""
+    """Soft-delete (preserves chat history). Admin-only (owner, 2026-12-05): the idea of the day is shared by every
+    user, so a member could otherwise remove it for everyone."""
     try:
         ok = await asyncio.to_thread(contrarian_storage.soft_delete_idea, idea_id)
         if not ok:

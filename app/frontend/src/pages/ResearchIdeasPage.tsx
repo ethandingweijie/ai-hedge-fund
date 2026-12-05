@@ -245,7 +245,7 @@ function IdeaOfTheDayCard({
               {generating ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
             </button>
           )}
-          {has && (
+          {has && canGenerate && (   // admin-only, like the server route (owner, 2026-12-05)
             <button
               ref={deleteBtnRef}
               type="button"
