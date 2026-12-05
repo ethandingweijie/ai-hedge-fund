@@ -4542,5 +4542,49 @@
   "key": "[\"src.memory.calibration.active_version\", [\"pt\"]]",
   "target": "src.memory.calibration.active_version",
   "result": null
+ },
+ {
+  "key": "[\"src.memory.calibration.apply_profile_weights\", [{\"excluded\": [], \"methods\": [{\"anchor\": true, \"implementable\": true, \"name\": \"NRR-adj DCF\", \"note\": \"DCF with NRR-weighted cohort revenue\", \"weight\": 0.35}, {\"anchor\": false, \"implementable\": true, \"name\": \"DCF\", \"note\": \"traditional FCF DCF\", \"weight\": 0.25}, {\"anchor\": false, \"implementable\": true, \"name\": \"Rev DCF (ARR)\", \"weight\": 0.2}, {\"anchor\": false, \"implementable\": true, \"name\": \"EV/NTM Revenue\", \"note\": \"sanity check \\u2014 market-anchor, demoted from 50% due to reflexivity risk\", \"weight\": 0.15}, {\"anchor\": false, \"implementable\": false, \"name\": \"TAM Pen\", \"proxy\": \"EV/Revenue\", \"weight\": 0.05}], \"rationale\": \"Intrinsic valuation anchored to DCF-family methods (80%) with EV/NTM Revenue as a 15% sanity check. Prioritizes fundamentals over market-multiple reflexivity.\"}, \"Tech\", \"Growth SaaS\", [\"active\", null]]]",
+  "target": "src.memory.calibration.apply_profile_weights",
+  "result": {
+   "excluded": [],
+   "methods": [
+    {
+     "anchor": true,
+     "implementable": true,
+     "name": "NRR-adj DCF",
+     "note": "DCF with NRR-weighted cohort revenue",
+     "weight": 0.35
+    },
+    {
+     "anchor": false,
+     "implementable": true,
+     "name": "DCF",
+     "note": "traditional FCF DCF",
+     "weight": 0.25
+    },
+    {
+     "anchor": false,
+     "implementable": true,
+     "name": "Rev DCF (ARR)",
+     "weight": 0.2
+    },
+    {
+     "anchor": false,
+     "implementable": true,
+     "name": "EV/NTM Revenue",
+     "note": "sanity check \u2014 market-anchor, demoted from 50% due to reflexivity risk",
+     "weight": 0.15
+    },
+    {
+     "anchor": false,
+     "implementable": false,
+     "name": "TAM Pen",
+     "proxy": "EV/Revenue",
+     "weight": 0.05
+    }
+   ],
+   "rationale": "Intrinsic valuation anchored to DCF-family methods (80%) with EV/NTM Revenue as a 15% sanity check. Prioritizes fundamentals over market-multiple reflexivity."
+  }
  }
 ]

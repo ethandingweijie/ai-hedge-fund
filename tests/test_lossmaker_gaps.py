@@ -310,3 +310,98 @@ def test_pton_forward_legs_price_consensus_net_of_sbc(flag):
     e = _replay("PTON", flag)["entry"]
     fl = [f for f in _flags(e) if "adds back stock-based compensation" in f]
     assert any(f.startswith("Forward P/E") for f in fl) and any(f.startswith("Forward EV/EBITDA") for f in fl)
+
+
+# ── Review fixes F1-F10 (owner "go", 2026-12-05; the reviewer's pins are tests/test_lossmaker_review.py) ─────────
+
+from src.agents.analysis import lossmaker as _lm  # noqa: E402
+
+
+def test_f9_non_finite_numbers_are_never_signals():
+    assert _lm._num(float("inf")) is None and _lm._num(float("nan")) is None and _lm._num(2.0) == 2.0
+    st = _lm.detect(latest_oe_margin=0.1, mean_oe_margin=0.1, net_income=5.0, ebit=6.0, ebitda=float("-inf"),
+                    growth=0.2)
+    assert st["is_lossmaker"] is False                      # an infinite EBITDA is not a loss signal
+
+
+def test_f9_a_burner_with_no_cash_is_runway_not_assessed_and_says_so():
+    rw = _lm.runway(cash=None, free_cash_flow=-50e6, shares=1e8, spot=10.0)
+    assert rw["assessed"] is False and rw["applied"] is False and "not assessed" in rw["reason"]
+    assert any(f.startswith("Cash runway not assessed") for f in _lm.describe({"runway": rw}))
+    assert _lm.runway(cash=None, free_cash_flow=50e6, shares=1e8, spot=10.0) is None      # no burn, no question
+
+
+@pytest.mark.parametrize("profile,industry,hit", [
+    ("Insurance (P&C)", None, True), ("Card Issuer & Consumer Lender", None, True), ("Managed Care", None, True),
+    ("Regional Bank", None, True), ("Mature SaaS", "Financial - Credit Services", True),
+    ("Mature SaaS", "Healthcare Plans", True), ("Mature SaaS", "Software - Application", False), (None, None, False)])
+def test_f3_financial_scope(profile, industry, hit):
+    assert bool(_lm.financial_reason(profile, industry)) is hit
+
+
+def test_f3_detect_puts_a_financial_out_of_scope():
+    st = _lm.detect(latest_oe_margin=-0.1, mean_oe_margin=-0.1, net_income=-1.0, ebit=-1.0, ebitda=-1.0,
+                    growth=0.4, financial="the Insurance (P&C) profile")
+    assert st["kind"] == "financial" and st["financial"]
+
+
+def test_f2_f5_phase_in_is_continuous_in_growth_and_gap():
+    w = [_lm.phase_in(growth=g, start=-0.05, target=0.20)["weight"] for g in (0.04, 0.05, 0.0501, 0.10, 0.15, 0.30)]
+    assert w[0] == w[1] == 0.0 and 0 < w[2] < 0.01 and w[3] == pytest.approx(0.5) and w[4] == w[5] == 1.0
+    g = [_lm.phase_in(growth=0.30, start=s_, target=0.20)["weight"] for s_ in (0.25, 0.20, 0.15, 0.10, -0.5)]
+    assert g == [0.0, 0.0, pytest.approx(0.5), 1.0, 1.0]
+    assert _lm.phase_in(growth=None, start=0.0, target=0.2)["weight"] == 0.0
+
+
+def test_f5_growth_is_measured_on_the_ttm_basis():
+    from types import SimpleNamespace as NS
+    li = lambda d, r: NS(**{**{f: None for f in _lm.TTM_FLOW_FIELDS}, "report_period": d, "revenue": r})  # noqa: E731
+    fy = NS(**{**{f: None for f in _lm.TTM_FLOW_FIELDS}, "report_period": "2025-12-31", "revenue": 10e9, "ebit": -1e9})
+    q8 = [li(d, r) for d, r in (("2026-09-30", 3.3e9), ("2026-06-30", 3.0e9), ("2026-03-31", 2.9e9),
+                                 ("2025-12-31", 2.8e9), ("2025-09-30", 2.6e9), ("2025-06-30", 2.5e9),
+                                 ("2025-03-31", 2.45e9), ("2024-12-31", 2.45e9))]
+    rec = _lm.ttm_base([fy], q8)["record"]
+    assert rec["growth"] == pytest.approx(12.0 / 10.0 - 1.0) and rec["growth_basis"].startswith("TTM over the prior")
+    rec4 = _lm.ttm_base([fy], q8[:4])["record"]
+    assert rec4["growth"] == pytest.approx(1.2 ** (365 / 273) - 1.0, rel=1e-6) and "annualised" in rec4["growth_basis"]
+
+
+def test_f8_secondary_listing_takes_no_path_on_its_own_market():
+    assert _lm.primary_listing("03896.HK") == "KC" and _lm.primary_listing("09868.HK") == "XPEV"
+    assert _lm.primary_listing("KC") is None
+    assert "one path decision per issuer" in _lm.secondary_listing_problem("03896.HK", "HK")
+    assert _lm.secondary_listing_problem("03896.HK", "US") is None
+    assert _lm.secondary_listing_problem("KC", "US") is None
+
+
+def test_f10_a_break_even_year_is_not_a_profitable_history():
+    assert _lm.PROFIT_HISTORY_MARGIN == 0.03
+
+
+def test_f1_blend_keeps_a_path_dcf_below_zero_at_its_own_value(monkeypatch):
+    monkeypatch.setenv("LOSSMAKER_VALUATION", "on")
+    rows = [{"name": "DCF", "weight": 0.6, "implementable": True}, {"name": "EV/Revenue", "weight": 0.4,
+                                                                    "implementable": True}]
+    flags: list = []
+    iv, bd = da._blend_methods(rows, {"DCF": -10.0, "EV/Revenue": 50.0}, 0.0, flags, 0.0,
+                               keep_nonpositive=frozenset({"DCF"}))
+    assert iv == pytest.approx(0.6 * -10.0 + 0.4 * 50.0)
+    assert any("votes at its own value" in f for f in flags)
+    iv0, _ = da._blend_methods(rows, {"DCF": -10.0, "EV/Revenue": 50.0}, 0.0, [], 0.0)
+    assert iv0 == pytest.approx(50.0)                     # without the path the old drop stands
+
+
+def test_f7_added_rows_do_not_count_toward_coverage():
+    rows = [{"name": "P/E", "weight": 0.7, "implementable": True},
+            {"name": "EV/NTM Revenue", "weight": 0.3, "implementable": True}]
+    _iv, bd = da._blend_methods(rows, {"P/E": None, "EV/NTM Revenue": 20.0}, 0.0, [], 0.0,
+                                uncounted=frozenset({"EV/NTM Revenue"}))
+    assert bd["weight_surviving"] == 0.0
+
+
+def test_f9_an_infinite_leg_prices_nothing_on_the_flag(monkeypatch):
+    rows = [{"name": "EV/EBITDA", "weight": 0.5, "implementable": True},
+            {"name": "EV/Revenue", "weight": 0.5, "implementable": True}]
+    monkeypatch.setenv("LOSSMAKER_VALUATION", "on")
+    iv, _ = da._blend_methods(rows, {"EV/EBITDA": float("inf"), "EV/Revenue": 40.0}, 0.0, [], 0.0)
+    assert iv == pytest.approx(40.0)

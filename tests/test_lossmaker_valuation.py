@@ -60,10 +60,14 @@ def test_detect_slow_grower_is_other():
     assert _detect(growth=0.04)["kind"] == "other"
 
 
-def test_detect_gaap_loss_with_positive_owner_earnings_is_other():
-    """A GAAP loss with positive owner earnings has a projectable DCF: no path, only the leg rules."""
+def test_detect_gaap_loss_with_positive_owner_earnings_phases_in_on_the_gap():
+    """Review F2 (owner, 2026-12-05): the owner-earnings sign is no longer the gate (it was a cliff). A GAAP loss with
+    positive owner earnings is pre-profit growth; the path's weight is the gap to the target over 10pp, so a margin at
+    or above the target gets none and today's DCF stands."""
     st = _detect(latest_oe_margin=0.06, mean_oe_margin=0.05)
-    assert st["is_lossmaker"] and not st["oe_negative"] and st["kind"] == "other"
+    assert st["is_lossmaker"] and not st["oe_negative"] and st["kind"] == "pre_profit_growth"
+    assert lm.phase_in(growth=0.25, start=0.06, target=0.05)["weight"] == 0.0
+    assert lm.phase_in(growth=0.25, start=0.06, target=0.11)["weight"] == pytest.approx(0.5)
 
 
 def test_detect_cyclical_from_the_cycle_measure():
@@ -168,7 +172,10 @@ def test_ramp_scales_with_the_gap_and_is_bounded():
 
 
 def test_scenarios_vary_the_ramp_not_the_target():
-    assert lm.scenario_ramps(8, horizon=10) == {"bear": 10, "base": 8, "bull": 6}
+    # Review F10: the bear may run past the horizon (up to 15 years on a 10-year projection), so a base ramp at the
+    # 10-year cap no longer leaves bear == base.
+    assert lm.scenario_ramps(8, horizon=10) == {"bear": 12, "base": 8, "bull": 6}
+    assert lm.scenario_ramps(10, horizon=10) == {"bear": 15, "base": 10, "bull": 8}
     assert lm.scenario_ramps(3, horizon=10) == {"bear": 4, "base": 3, "bull": 3}   # the bull never below the floor
 
 
@@ -200,7 +207,8 @@ def test_ttm_base_rolls_a_stale_fiscal_year():
 def test_ttm_base_leaves_an_ordinary_year_alone():
     fy = _li("2025-12-31", revenue=10.0e9, ebit=-1.0e9)
     qs = [_li(d, revenue=3.0e9) for d in ("2026-09-30", "2026-06-30", "2026-03-31", "2025-12-31")]
-    assert lm.ttm_base([fy], qs) is None                            # 12bn vs 10bn: +20%, under the 50% gap
+    # Review F5 (owner, 2026-12-05): a loss-making fiscal year with four newer quarters always rolls (no 50% gap).
+    assert lm.ttm_base([fy], qs)["record"]["ratio"] == pytest.approx(1.2)
     # a profitable fiscal year is never rolled (golden MU, a memory cyclical into its peak: 181 -> 498 if it were)
     big = [_li(d, revenue=6.0e9) for d in ("2026-09-30", "2026-06-30", "2026-03-31", "2025-12-31")]
     assert lm.ttm_base([_li("2025-12-31", revenue=10.0e9, ebit=2.0e9, net_income=1.5e9)], big) is None

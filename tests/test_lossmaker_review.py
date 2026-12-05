@@ -38,22 +38,16 @@ def _rel(a, b):
 
 # ── Cliffs (scenario 1) ─────────────────────────────────────────────────────
 
-@pytest.mark.xfail(strict=True, reason="REVIEW F2: the window-mean owner-earnings sign is a cliff: +0.016% -> DCF "
-                                       "13.07 held at the mean, -0.004% -> path to the 22% peer margin, DCF 103.47 "
-                                       "(base IV 48.83 -> 98.55, +102%)")
 def test_owner_earnings_sign_is_not_a_cliff():
     a, b = _iv(rows=saas(sbc=0.2062)), _iv(rows=saas(sbc=0.2064))
     assert _rel(_base(a), _base(b)) < 0.10
 
 
-@pytest.mark.xfail(strict=True, reason="REVIEW F5: GROWTH_MIN is a cliff: growth 9.95% -> kind other, DCF off, base "
-                                       "92.54; 10.0% -> path, base 76.70 (-17%)")
 def test_growth_threshold_is_not_a_cliff():
     a, b = _iv(rows=saas(g=0.0995)), _iv(rows=saas(g=0.10))
     assert _rel(_base(a), _base(b)) < 0.10
 
 
-@pytest.mark.xfail(strict=True, reason="REVIEW F5: STALE_BASE_GAP is a cliff: TTM x1.49 -> base 95.82, x1.51 -> 128.66")
 def test_ttm_gap_threshold_is_not_a_cliff():
     from scripts.review_lossmaker_experiments import _q
     a = _iv(rows=saas(), quarters=_q(4.81e9 * 1.49 / 4))
@@ -76,9 +70,6 @@ def test_more_cash_never_lowers_iv():
     assert ivs == sorted(ivs)
 
 
-@pytest.mark.xfail(strict=True, reason="REVIEW F1: more burn raises IV across the withdrawal boundary: FCF -65% -> "
-                                       "base 47.77 (path DCF 18.73 carries 0.55), -70% -> 83.38 (path withdrawn, DCF "
-                                       "dropped, EV/Revenue carries 0.78)")
 def test_more_burn_never_raises_iv():
     a = _iv(rows=saas(fcf=-0.65, sbc=0.05, cash=0.5e9, debt=0.0))
     b = _iv(rows=saas(fcf=-0.70, sbc=0.05, cash=0.5e9, debt=0.0))
@@ -87,8 +78,6 @@ def test_more_burn_never_raises_iv():
 
 # ── Scope (scenario 4) ──────────────────────────────────────────────────────
 
-@pytest.mark.xfail(strict=True, reason="REVIEW F4: a cyclical's loss-making trough year is rolled to a recovering TTM "
-                                       "(x1.51) and the normalisation reads it: base 28.72 -> 51.46 (+79%)")
 def test_cyclical_trough_is_not_rolled_to_ttm():
     from scripts.lossmaker_before_after import cases
     from scripts.review_lossmaker_experiments import _q
@@ -102,9 +91,6 @@ def test_cyclical_trough_is_not_rolled_to_ttm():
     assert _base(_iv(rows=c["rows"], flag="on", **kw)) == _base(_iv(rows=c["rows"], flag="off", **kw))
 
 
-@pytest.mark.xfail(strict=True, reason="REVIEW F6: the not-applicable test reads trailing EBITDA while the EV/EBITDA "
-                                       "leg prices NTM consensus EBITDA (plan E23): a valid leg is called not "
-                                       "applicable and its weight moved")
 def test_not_applicable_reads_the_denominator_the_leg_prices():
     from src.data.models import AnalystEstimates
     r = 4.81e9
@@ -116,14 +102,15 @@ def test_not_applicable_reads_the_denominator_the_leg_prices():
                             revenue_high=r * 1.5, ebitda_avg=r * 0.2, ebitda_low=r * 0.17, ebitda_high=r * 0.23,
                             ebit_avg=r * 0.086, ebit_low=r * 0.02, ebit_high=r * 0.1, eps_avg=0.5, eps_low=0.2,
                             eps_high=0.8, analyst_count_eps=12, analyst_count_revenue=12)]
-    s = _iv(rows=saas(ebitda=-0.02), fwd=fwd)
+    # Gap 9 (owner, 2026-12-05) prices consensus EBITDA net of SBC: at the default 24% SBC margin the restated NTM
+    # EBITDA is itself negative and the leg is rightly not applicable, so the case runs at a 5% SBC margin, where
+    # consensus EBITDA stays positive after SBC while trailing EBITDA is negative.
+    s = _iv(rows=saas(ebitda=-0.02, sbc=0.05), fwd=fwd)
     assert "EV/EBITDA" not in (s.get("methods_not_applicable") or [])
 
 
 # ── Robustness (scenario 5) ─────────────────────────────────────────────────
 
-# REVIEW F9 (xfail removed on cherry-pick, 2026-12-05): this already passes on feat/lossmaker-gaps -- gap 13 prices
-# EV/EBITDA on the basket's operating basis and refuses the infinite leg. The isfinite guards land with the fixes.
 def test_an_infinite_input_is_never_a_rated_value():
     rows = saas()
     rows[0].ebitda = float("inf")
@@ -150,24 +137,17 @@ needs_fixtures = pytest.mark.skipif(not REVIEW.exists(), reason="lossmaker_revie
 
 
 @needs_fixtures
-@pytest.mark.xfail(strict=True, reason="REVIEW F3: LMND (insurer, Insurance (P&C)) is detected pre_profit_growth; P/E "
-                                       "(ops) weight moves to a NEW EV/NTM Revenue row: base 13.50 -> 24.18 (+79%)")
 def test_insurer_never_moves_weight_to_a_revenue_multiple():
     on = _real("LMND", "on")
     assert "EV/NTM Revenue" not in (on.get("legs") or {})
 
 
 @needs_fixtures
-@pytest.mark.xfail(strict=True, reason="REVIEW F3: SOFI (bank holding company) gets an equity-raise runway on "
-                                       "operating cash flow that carries loan originations (23.5 months, 0.9% dilution)")
 def test_lender_gets_no_equity_runway():
     assert not (((_real("SOFI", "on").get("lossmaker") or {}).get("runway") or {}).get("applied"))
 
 
 @needs_fixtures
-@pytest.mark.xfail(strict=True, reason="REVIEW F6: CVNA's EV/EBITDA and SOFI's P/E (norm) are published as 'not "
-                                       "applicable ... renormalised' while each still carries its full weight in the "
-                                       "blend (no display-only figures)")
 def test_a_not_applicable_leg_carries_no_weight():
     for name in ("CVNA", "SOFI"):
         on = _real(name, "on")
@@ -177,9 +157,6 @@ def test_a_not_applicable_leg_carries_no_weight():
 
 
 @needs_fixtures
-@pytest.mark.xfail(strict=True, reason="REVIEW F7: Horizon Robotics (09660.HK) has 0% of its profile computable flag "
-                                       "off; flag on, 70% of the weight moves to an added EV/NTM Revenue row and the "
-                                       "name is RATED on that one leg at 100%")
 def test_moved_weight_alone_never_rates_a_name():
     on = _real("09660_HK", "on")
     legs = on.get("legs") or {}
@@ -187,9 +164,6 @@ def test_moved_weight_alone_never_rates_a_name():
 
 
 @needs_fixtures
-@pytest.mark.xfail(strict=True, reason="REVIEW F8: the same company gets the path on one listing and not the other: "
-                                       "Kingsoft Cloud 3896.HK path applied (HKSE industry basket) and rated; KC (ADR) "
-                                       "refused (ladder-picked profile basket) and unrated")
 def test_one_company_one_path_decision_across_listings():
     hk = bool((((_real("03896_HK", "on").get("lossmaker") or {}).get("path")) or {}).get("applied"))
     adr = bool((((_real("KC", "on").get("lossmaker") or {}).get("path")) or {}).get("applied"))

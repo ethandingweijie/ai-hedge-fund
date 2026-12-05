@@ -14,6 +14,8 @@ import sys
 
 import pytest
 
+from src.agents.analysis import lossmaker as lm_mod
+
 from src.memory import golden_capture as gc
 
 pytestmark = pytest.mark.skipif(not (gc.PROJECT_ROOT / "tests" / "fixtures" / "lossmaker_real").exists(),
@@ -128,12 +130,14 @@ def test_pre_revenue_miner_is_not_valued_and_says_why():
 def test_xpeng_margin_above_the_target_fades_down_over_a_gap_scaled_ramp():
     """Owner 2026-12-05: a latest margin above the peer target fades down to it (no longer cut in year 0), and the
     ramp is one year per 5pp of gap, bounded 3-10, with bear 1.5x / bull 0.75x."""
+    # Review F8 (2026-12-05): 9868.HK is XPeng's secondary line; the path is decided once per issuer, on XPEV's US
+    # basket, so the HK line no longer takes it on the HKSE auto basket (Yadea and Luyuan, two-wheeler makers, sat in
+    # it). The fade-down mechanics stay pinned on the pure function.
     p = _lm("09868_HK").get("path") or {}
-    assert p.get("applied")
-    path = p["fcf_margin_path"]
-    assert path[0] > path[-1] == pytest.approx(p["target"]["fcf_margin"], abs=1e-6)
-    assert p["scenario_ramps"] == {"bear": 4, "base": 3, "bull": 3}
-    assert [m["symbol"] for m in p["target"]["members"]] and len(p["target"]["members"]) >= 5
+    assert p.get("applied") is False and "one path decision per issuer" in str(p.get("reason"))
+    path = lm_mod.margin_path(0.062, 0.031, ramp_years=3, years=10)
+    assert path[0] > path[-1] == pytest.approx(0.031, abs=1e-9)
+    assert lm_mod.scenario_ramps(lm_mod.ramp_years(0.062, 0.031), horizon=10) == {"bear": 4, "base": 3, "bull": 3}
 
 
 def test_low_gross_margin_automaker_moves_the_weight_to_ev_gross_profit():
