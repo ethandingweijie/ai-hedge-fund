@@ -30,6 +30,7 @@ import { RoboStrategyPage } from './pages/RoboStrategyPage';
 import { MenuPage } from './pages/MenuPage';
 import { ModelAccuracyPage } from './pages/ModelAccuracyPage';
 import { CoveragePage } from './pages/CoveragePage';
+import { ComparePage } from './pages/ComparePage';
 import { ActiveRunProvider } from './contexts/active-run-context';
 import { ThemeProvider } from './contexts/theme-context';
 import { LanguageProvider } from './i18n/LanguageProvider';
@@ -95,6 +96,9 @@ export default function App() {
               serves signed-out callers system runs only (auth_gate.PUBLIC_READ_PATTERNS, billing.FREE_TIER). */}
           <Route path="/report/:runId" element={<ReportViewPage />} />
           <Route path="/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
+          {/* Compare stored reports from the landing search (2026-12-04): reads finished reports only, never runs. */}
+          {/* Public (owner, 2026-12-04): signed out, the server compares system (covered) reports only. */}
+          <Route path="/compare" element={<ComparePage />} />
           <Route path="/screener" element={<RequireAuth><ScreenerPage /></RequireAuth>} />
           <Route path="/watchlist" element={<RequireAuth><WatchlistPage /></RequireAuth>} />
           <Route path="/news" element={<RequireAuth><NewsPage /></RequireAuth>} />

@@ -30,6 +30,7 @@ const PROMPTS = [
   'Ready to stress-test a thesis?',
   'What are we valuing next?',
   'Hunting for the next compounder?',
+  'Try NVDA vs AMD to compare our reports.',
 ];
 
 const ANYTIME = ['Hello', 'Welcome back', 'Hey there', 'Good to see you'];
@@ -48,6 +49,7 @@ const PROMPTS_ZH = [
   '准备好压力测试一个论点了吗？',
   '接下来给谁估值？',
   '在寻找下一只复利股？',
+  '试试输入 NVDA vs AMD，对比我们的报告。',
 ];
 
 const ANYTIME_ZH = ['你好', '欢迎回来', '嗨', '很高兴见到你'];

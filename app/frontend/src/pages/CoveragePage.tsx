@@ -145,8 +145,16 @@ export function CoveragePage() {
       <div className={`w-full mx-auto flex flex-1 flex-col px-3 pt-3 pb-10 gap-6 ${isDesktop ? 'max-w-7xl' : 'max-w-5xl'}`}>
         <div className="flex items-center justify-between px-1">
           <span className="text-xs font-semibold text-muted-foreground">{t('Companies we cover')}</span>
-          <span className="text-xs text-muted-foreground/70">
-            {loaded ? t('{n} of {total} published', { n: published, total: rows.length }) : t('Loading…')}
+          <span className="flex items-center gap-3">
+            <span className="text-xs text-muted-foreground/70">
+              {loaded ? t('{n} of {total} published', { n: published, total: rows.length }) : t('Loading…')}
+            </span>
+            {published >= 2 && (
+              <button type="button" onClick={() => navigate('/compare')}
+                      className="h-7 px-2.5 rounded-full border border-border text-xs font-medium text-foreground hover:bg-muted">
+                {t('Compare reports')}
+              </button>
+            )}
           </span>
         </div>
 
