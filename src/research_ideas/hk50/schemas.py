@@ -105,6 +105,18 @@ class IV15Detail(BaseModel):
     iv15_negative: bool = False
     na_reason: Optional[str] = None
     flags: list[str] = Field(default_factory=list)   # every proxy, per name
+    # Trust layer (owner, 2026-12-05)
+    proxy_basis: bool = False                 # any proxy left in this name's IV15
+    proxies: list[str] = Field(default_factory=list)      # the proxies that remain, plain words
+    sourced: list[str] = Field(default_factory=list)      # what came from the annual report
+    disclosure_filing: Optional[str] = None   # HKEX annual report used (title + date)
+    return_basis: Optional[str] = None        # ROIC | RoTE | RoEV | RoE (proxy)
+    growth_cap: Optional[float] = None        # financials: return x retention
+    payout: Optional[float] = None
+    cet1_ratio: Optional[float] = None
+    embedded_value: Optional[float] = None
+    value_of_new_business: Optional[float] = None
+    estimates_currency: Optional[str] = None
 
 
 class HK50QualDimension(BaseModel):

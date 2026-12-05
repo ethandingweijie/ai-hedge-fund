@@ -77,6 +77,9 @@ class YearlyStatement:
     capex: Optional[float] = None            # capital expenditure (positive)
     dep_amort: Optional[float] = None        # depreciation & amortisation (cash-flow add-back)
     ppe_net: Optional[float] = None          # net PP&E
+    # Financials capital profile (HK50 banks / insurers, 2026-12-05)
+    dividends_paid: Optional[float] = None   # common dividends paid (positive)
+    goodwill_intangibles: Optional[float] = None
     # Derived
     avg_share_price: Optional[float] = None
 
@@ -106,6 +109,10 @@ class TickerBundle:
     # loans_held_for_settlement. Values None when not filed.
     capital_items: Optional[dict] = None
     capital_items_concepts: Optional[dict] = None
+    # Currency the FMP consensus is quoted in, detected per name (2026-12-05):
+    # "reporting" | "listing" | "ambiguous" (treated as reporting) | "n/a".
+    estimates_currency: str = "n/a"
+    estimates_ratio: Optional[float] = None    # last-FY consensus revenue / reported revenue
 
 
 # ─── FMP fetchers ──────────────────────────────────────────────────────────
@@ -831,6 +838,7 @@ _YEAR_MONEY_FIELDS = (
     "option_intrinsic_filed", "espp_intrinsic_filed", "cash_and_equivalents",
     "short_term_investments", "long_term_investments", "total_debt",
     "long_term_operating_leases", "shareholders_equity", "capex", "dep_amort", "ppe_net",
+    "dividends_paid", "goodwill_intangibles",
 )
 
 
@@ -938,6 +946,11 @@ def fetch_ticker_bundle(
             capex=_abs_or_none(_safe_float(cf_row.get("capitalExpenditure"))),
             dep_amort=_safe_float(cf_row.get("depreciationAndAmortization")),
             ppe_net=_safe_float(bal_row.get("propertyPlantEquipmentNet")),
+            dividends_paid=_abs_or_none(_safe_float(
+                cf_row.get("commonDividendsPaid") if cf_row.get("commonDividendsPaid") is not None
+                else cf_row.get("netDividendsPaid") if cf_row.get("netDividendsPaid") is not None
+                else cf_row.get("dividendsPaid"))),
+            goodwill_intangibles=_safe_float(bal_row.get("goodwillAndIntangibleAssets")),
         )
         years.append(ys)
 
@@ -997,19 +1010,37 @@ def fetch_ticker_bundle(
     # that has closed but is not yet reported (ADBE FY ends late Nov, reports
     # mid-Dec) is still Y+1 — anchoring on today skipped it and turned fwd
     # growth into a two-year number.
-    # Estimates are in the reporting currency (converted below with the rest).
-    fwd_rev = None
-    fwd_ni = None
+    # Estimate currency (2026-12-05 fix): FMP quotes some foreign-listed names'
+    # consensus in the REPORTING currency (JD, CATL, Tencent: CNY) and others
+    # in the LISTING currency (CR Beer 0291.HK: HKD; BABA ADR: USD), with no
+    # currency field. Detected per name from the consensus row for the LAST
+    # REPORTED fiscal year: its revenue / reported revenue is ~1 when the
+    # consensus is in the reporting currency and ~fx when it is in the
+    # listing currency. Converted below once the FX rate is known.
+    fwd_rev_raw = None      # Y+1 consensus revenue, consensus currency
+    fwd_ni_raw = None
+    last_fy_est_rev = None  # consensus revenue for the last reported FY
+    last_fy_est_ni = None
     try:
         last_fy_end = years[-1].report_date[:10] if years else _dt.date.today().isoformat()
-        estimates = get_analyst_estimates(symbol, end_date=last_fy_end, period="annual", limit=12)
-        if estimates and len(estimates) >= 1 and years:
-            fwd = [e for e in estimates if str(getattr(e, "period_end", "") or "")[:10] > last_fy_end] or estimates
-            last_rev = years[-1].revenue or 0
-            yr1 = fwd[0].revenue_avg   # nearest forward year (ascending-sorted)
-            if last_rev and yr1 and last_rev > 0:
-                fwd_rev = (yr1 / last_rev) - 1.0
-            fwd_ni = fwd[0].net_income_avg
+        probe_from = (_dt.date.fromisoformat(last_fy_end) - _dt.timedelta(days=40)).isoformat()
+        # Rows straight from FMP, uncapped: the shared get_analyst_estimates
+        # goes through the free-tier 5-row cap, and FMP returns newest first,
+        # so a name with 5+ forward years (BABA) lost its last-FY row and the
+        # currency test went blind. Fallback: the shared helper.
+        rows = _fetch_estimate_rows(symbol)
+        if rows is None:
+            rows = [(str(getattr(e, "period_end", "") or "")[:10], e.revenue_avg, e.net_income_avg)
+                    for e in (get_analyst_estimates(symbol, end_date=probe_from, period="annual", limit=12) or [])]
+        rows = sorted(r for r in rows if r[0] > probe_from)
+        if rows and years:
+            ym = last_fy_end[:7]
+            cur = [r for r in rows if r[0][:7] == ym]
+            fwd = [r for r in rows if r[0][:7] > ym]
+            if cur:
+                last_fy_est_rev, last_fy_est_ni = cur[0][1], cur[0][2]
+            if fwd:
+                fwd_rev_raw, fwd_ni_raw = fwd[0][1], fwd[0][2]   # nearest forward year
     except Exception:
         pass
 
@@ -1034,9 +1065,26 @@ def fetch_ticker_bundle(
         fx_rate = float(detail["rate"])
         fx_source = str(detail.get("source") or "live")
         _apply_fx(years, fx_rate)
-        if fwd_ni is not None:
-            fwd_ni *= fx_rate
         cap_vals = {k: (v * fx_rate if v is not None else None) for k, v in cap_vals.items()}
+
+    # Consensus -> listing currency. years[] are already in the listing currency.
+    # Revenue and net income are tested separately: FMP can quote BABA's
+    # consensus revenue in CNY and its net income in USD.
+    est_ccy, est_ratio = estimate_currency(last_fy_est_rev, (years[-1].revenue / fx_rate) if (
+        years and years[-1].revenue) else None, fx_rate)
+    ni_ccy, _ni_ratio = estimate_currency(last_fy_est_ni, (years[-1].net_income / fx_rate) if (
+        years and years[-1].net_income) else None, fx_rate, loose=True)
+    if ni_ccy in ("n/a", "ambiguous"):
+        ni_ccy = est_ccy
+    est_fx = 1.0 if est_ccy == "listing" else fx_rate
+    ni_fx = 1.0 if ni_ccy == "listing" else fx_rate
+    fwd_ni = fwd_ni_raw * ni_fx if fwd_ni_raw is not None else None
+    fwd_rev = None
+    last_rev = years[-1].revenue if years else None
+    if fwd_rev_raw and last_rev and last_rev > 0:
+        fwd_rev = (fwd_rev_raw * est_fx) / last_rev - 1.0
+    if ni_ccy != est_ccy:
+        est_ccy = f"revenue {est_ccy}, net income {ni_ccy}"
 
     current_price = _safe_float(quote.get("price")) if quote else None
     market_cap = _safe_float(quote.get("marketCap")) if quote else None
@@ -1066,4 +1114,61 @@ def fetch_ticker_bundle(
         pre_window_avg_prices=pre_window,
         capital_items=cap_vals,
         capital_items_concepts=cap_concepts,
+        estimates_currency=est_ccy,
+        estimates_ratio=est_ratio,
     )
+
+
+def _fetch_estimate_rows(symbol: str, limit: int = 12) -> Optional[list[tuple[str, Optional[float], Optional[float]]]]:
+    """(period_end, revenueAvg, netIncomeAvg) for every annual consensus row
+    FMP returns, uncapped. None when the call fails (caller falls back)."""
+    try:
+        from src.tools.api import _STABLE, _fmp_get
+        data = _fmp_get(f"{_STABLE}/analyst-estimates",
+                        {"symbol": symbol, "period": "annual", "limit": limit}, None, uncap=True)
+    except Exception:
+        return None
+    if not data or not isinstance(data, list):
+        return None
+    out = []
+    for r in data:
+        d = str(r.get("date") or "")[:10]
+        if d:
+            out.append((d, r.get("revenueAvg", r.get("estimatedRevenueAvg")),
+                        r.get("netIncomeAvg", r.get("estimatedNetIncomeAvg"))))
+    return out
+
+
+def estimate_currency(last_fy_est: Optional[float], last_fy_actual_reporting: Optional[float],
+                      fx_rate: float, loose: bool = False) -> tuple[str, Optional[float]]:
+    """Which currency FMP's consensus is in: ("reporting" | "listing" |
+    "ambiguous" | "n/a", ratio). ratio = last-FY consensus / reported actual
+    (reporting currency). Same currency -> 'reporting'. Otherwise the ratio is
+    compared with 1 and with fx in log distance; within 6% of one anchor and
+    closer to it than to the other decides, else 'ambiguous' (treated as
+    reporting, the historical assumption, and flagged).
+    loose (net income, whose consensus misses actuals by more than revenue's):
+    only when the two anchors are far apart (|log fx| > 0.5, e.g. CNY vs USD)
+    and the ratio is at least twice as close to one of them."""
+    import math
+    if not last_fy_est or not last_fy_actual_reporting or last_fy_actual_reporting <= 0 or last_fy_est <= 0:
+        return ("reporting" if abs(fx_rate - 1.0) < 1e-9 else "n/a"), None
+    ratio = last_fy_est / last_fy_actual_reporting
+    if abs(fx_rate - 1.0) < 1e-9:
+        return "reporting", ratio
+    d_rep = abs(math.log(ratio))
+    d_lst = abs(math.log(ratio / fx_rate))
+    if loose:
+        if abs(math.log(fx_rate)) <= 0.5:
+            return "ambiguous", ratio
+        if d_lst * 2 <= d_rep:
+            return "listing", ratio
+        if d_rep * 2 <= d_lst:
+            return "reporting", ratio
+        return "ambiguous", ratio
+    tol = math.log(1.06)
+    if d_lst < d_rep and d_lst <= tol:
+        return "listing", ratio
+    if d_rep < d_lst and d_rep <= tol:
+        return "reporting", ratio
+    return "ambiguous", ratio

@@ -22,6 +22,8 @@ Inputs, per the published division of labour:
     `capital_cycle_growth_fade_years`, and ROIC — the growth cap — fades
     linearly to the cost of capital over the 15 years (constants PROPOSED,
     sw50_constants.json).
+  * Growth guard: no usable ROIC cap (<= 0, n/a, or > 200%) -> stage-1
+    growth held at the terminal rate (lower if consensus is lower).
   TA and AICT do not influence each other.
 
 Method (one common engine):
@@ -113,9 +115,21 @@ def _stage_growth(
     aict: AICTResult,
     ta: Optional[TragicAlgebraResult] = None,
 ) -> tuple[float, float, float]:
-    """Return (g1_5, g6_10, g11_15) after the AICT haircut. ROIC caps growth."""
+    """Return (g1_5, g6_10, g11_15) after the AICT haircut. ROIC caps growth.
+
+    Growth guard (owner, 2026-12-05): when ROIC cannot act as the cap — it is
+    <= 0, not computable, or implausible (above `roic_implausible_max`, a
+    near-zero or negative capital base) — stage-1 growth is held at the
+    terminal rate instead of running on consensus revenue growth alone."""
     fwd = bundle.forward_revenue_growth
-    roic_growth = roic.roic if roic.roic and roic.roic > 0 else None
+    r = roic.roic
+    if r is None or r <= 0 or r > constant("roic_implausible_max", 2.0):
+        g1_5 = _TERMINAL_G_BASE
+        if fwd is not None:
+            g1_5 = max(min(fwd, _TERMINAL_G_BASE), _MIN_GROWTH_Y1_5)
+        g1_5 = max(g1_5 * (1.0 - aict.growth_haircut), _MIN_GROWTH_Y1_5)
+        return g1_5, _TERMINAL_G_BASE + 0.40 * (g1_5 - _TERMINAL_G_BASE), _TERMINAL_G_BASE
+    roic_growth = r
 
     if fwd is None and roic_growth is None:
         g1_5_raw = 0.05

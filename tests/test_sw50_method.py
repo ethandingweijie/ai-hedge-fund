@@ -238,7 +238,11 @@ def test_tier_table_follows_definitions_and_keeps_the_published_tier():
     # chart tier is kept as published_tier
     table = load_aict_table()
     anchors = load_anchors("2026-12-03")
-    decided = {"LULU": "Stone", "BBW": "Stone", "CHWY": "Stone", "PLTR": "Castle", "NVDA": "Chapel"}
+    decided = {"LULU": "Stone", "BBW": "Stone", "CHWY": "Stone", "PLTR": "Castle", "NVDA": "Chapel",
+               # owner 2026-12-05 sweep: definitions applied consistently
+               **{t: "Fortress" for t in ("DECK", "CROX", "SFM", "MOH", "GE", "WCN", "LLY", "AVGO", "BABA")},
+               "JD": "Castle", "MELI": "Castle", "MS": "Castle",
+               "TPW": "Stone", "U": "Chapel", "GPN": "Stone", "FOUR": "Stone"}
     for row in load_universe():
         t = row["ticker"]
         assert t in table, t

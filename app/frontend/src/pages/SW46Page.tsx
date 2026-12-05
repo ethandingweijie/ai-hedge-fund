@@ -525,7 +525,9 @@ function Legend({ footnotes, asOf }: { footnotes: string[]; asOf: string | null 
         <span className="font-semibold text-foreground">Forensic capital</span> — server and network equipment depreciated over at most 4 years;
         construction in progress charged over the life of the asset class it goes into; purchase commitments, finance leases and leases signed but not yet
         commenced count as capital. Operating leases already in service are left out of capital (unchanged treatment). Customer float is shown but kept out of
-        the ROIC base. A heavy capital-cycle phase (capex well above D&amp;A and above its own history) fades growth and ROIC toward the cost of capital in IV15.
+        the ROIC base. A heavy capital-cycle phase (capex well above D&amp;A, above its own history, and at least 8% of revenue) fades growth and
+        ROIC toward the cost of capital in IV15. Where ROIC cannot cap growth (zero or below, not computable, or above 200%) stage-1 growth is
+        held at the terminal rate.
       </div>
       {footnotes.length > 0 && (
         <ul className="list-disc ml-4">

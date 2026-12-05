@@ -20,11 +20,13 @@ lines (no estimates):
   sector peers   = median latest intensity across the cohort's names in the
                    same sector (passed in by the runner)
 
-Phases (constants in sw50_constants.json, PROPOSED until the owner accepts):
+Phases (constants in sw50_constants.json, ACCEPTED by the owner 2026-12-05):
 
   heavy     intensity >= capex_intensity_heavy AND (intensity >=
             capex_vs_own_history_heavy x own median OR asset growth >=
-            asset_growth_heavy)  -> IV15 fades ROIC and growth (iv15.py)
+            asset_growth_heavy) AND capex >= capex_revenue_floor_heavy x
+            revenue (materiality; owner 2026-12-05 after KO)
+            -> IV15 fades ROIC and growth (iv15.py)
   elevated  intensity >= 1.25 and either a step-up on own history or a sector
             in the heavy phase (context only, no fade)
   harvest   intensity < 0.8 (under-investing: supply shrinking — the cycle's
@@ -85,8 +87,16 @@ def compute_capital_cycle(
     stepped_up = (hist is not None and hist > 0 and inten >= step * hist)
     fast_assets = growth is not None and growth >= g_heavy
     sector_heavy = sector_median is not None and sector_peers >= 3 and sector_median >= peer_heavy
+    rev = latest.revenue
+    capex_rev = abs(latest.capex) / rev if (latest.capex is not None and rev and rev > 0) else None
+    floor = constant("capex_revenue_floor_heavy", 0.08)
+    material = capex_rev is None or capex_rev >= floor
 
-    if inten >= heavy_lvl and (stepped_up or fast_assets):
+    if inten >= heavy_lvl and (stepped_up or fast_assets) and not material:
+        phase = "elevated"
+        notes.append(f"capex/D&A {inten:.2f}x but capex only {capex_rev:.1%} of revenue "
+                     f"(heavy needs >= {floor:.0%}): not faded")
+    elif inten >= heavy_lvl and (stepped_up or fast_assets):
         phase = "heavy"
         notes.append(f"capex/D&A {inten:.2f}x" + (f" vs own {hist:.2f}x" if hist else "")
                      + (f", PP&E +{growth:.0%}" if growth is not None else ""))

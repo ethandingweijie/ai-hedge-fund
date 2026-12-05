@@ -17,9 +17,13 @@ Per name, the SAME code as SW50:
      HK50 tier list); every other sector is neutral: no haircut, pure Gordon
   -> IV15 (negative allowed; N/A when dE is N/A).
 
-HK filers have no 10-K and no SEC companyfacts, and the pipeline has no HKEX
-annual-report parser for the equity-award notes, the PP&E note or the lease
-note. So, flagged per name:
+Trust layer (owner, 2026-12-05): where the latest HKEX annual report has been
+read (hk50_disclosures.json, every value cited to its page) it replaces the
+proxies below — filed Omega / Cw / Ce for the years it covers, forensic
+capital for the capex-heavy names, CET1 (banks) and embedded value
+(insurers). Banks and insurers grow at return x retention (financials.py)
+instead of industrial ROIC. Each name lists what is sourced and what is still
+a proxy (`sourced`, `proxies`, `proxy_basis`). Remaining proxies, flagged:
   omega_proxy            Omega = GAAP SBC x (P_t / P_(t-2)) (no filed vest value)
   cw_estimated           Cw = SBC x 0.37 (no filed withholding line)
   forensic_unavailable   no server-life / CIP / not-yet-commenced-lease inputs
@@ -29,11 +33,15 @@ note. So, flagged per name:
 """
 from __future__ import annotations
 
+import copy
 import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
+from src.research_ideas.hk50.disclosures import apply_award_disclosures
+from src.research_ideas.hk50.disclosures import record as disclosure_record
+from src.research_ideas.hk50.financials import financials_profile
 from src.research_ideas.hk50.schemas import IV15Detail
 from src.research_ideas.sw46.aict import aict_for_tier, neutral_aict
 from src.research_ideas.sw46.capital_cycle import compute_capital_cycle, latest_intensity
@@ -117,12 +125,42 @@ def compute_hk50_iv15(
     detail.fx_rate_applied = bundle.fx_rate_applied
     detail.price = bundle.current_price
 
+    # Annual-report disclosures replace proxies (filed Omega / Cw / Ce on a
+    # copy of the bundle; forensic items via forensic_capital).
+    rec = disclosure_record(hk_ticker)
+    bundle = copy.deepcopy(bundle)
+    award_notes = apply_award_disclosures(bundle, rec) if rec else []
+    if rec:
+        detail.disclosure_filing = rec.get("filing")
+
     sector = md["sector"]
     peer_med, peer_n = (peers or {}).get(sector or "", (None, 0))
     cycle = compute_capital_cycle(bundle, sector=sector, sector_median=peer_med, sector_peers=peer_n)
     ta = compute_tragic_algebra(bundle)
     roic = compute_roic(bundle, ta, md=md)
-    iv = compute_iv(bundle, ta, roic, aict, required_return=0.15, cycle=cycle)
+    roic_for_growth = roic
+    fin: dict = {}
+    if md["capital_profile"] in ("bank", "insurer"):
+        fin = financials_profile(bundle, md["capital_profile"], rec)
+        roic_for_growth = roic.model_copy(update={"roic": fin.get("growth_cap")})
+        detail.return_basis = fin.get("return_basis")
+        detail.growth_cap = fin.get("growth_cap")
+        detail.payout = fin.get("payout")
+        detail.cet1_ratio = fin.get("cet1_ratio")
+        detail.embedded_value = fin.get("embedded_value")
+        detail.value_of_new_business = fin.get("value_of_new_business")
+        # A bank's / insurer's consensus "revenue" (net operating income,
+        # IFRS 17 insurance revenue) is not FMP's statement revenue (gross
+        # interest income, premiums), so revenue growth read across the two is
+        # noise (HSBC, ICBC, AIA all read -5%). Stage-1 growth anchors on
+        # consensus net income vs the last reported net income instead.
+        last_ni = bundle.years[-1].net_income if bundle.years else None
+        if bundle.forward_net_income and last_ni and last_ni > 0 and bundle.forward_net_income > 0:
+            bundle.forward_revenue_growth = bundle.forward_net_income / last_ni - 1.0
+            fin.setdefault("flags", []).append("fwd_growth_from_net_income")
+    else:
+        detail.return_basis = "ROIC"
+    iv = compute_iv(bundle, ta, roic_for_growth, aict, required_return=0.15, cycle=cycle)
 
     detail.forward_net_income = iv.forward_net_income
     detail.base_oe = iv.base_oe
@@ -132,7 +170,7 @@ def compute_hk50_iv15(
     detail.ta_window_years = ta.window_years
     detail.omega_filed_years = ta.filed_omega_years
     detail.omega_proxy_years = ta.proxy_omega_years
-    detail.roic = roic.roic
+    detail.roic = fin.get("return_on_capital") if fin else roic.roic
     detail.other_expense_after_tax = iv.other_expense_after_tax
     detail.capital_cycle_phase = cycle.phase
     detail.capex_intensity = cycle.intensity
@@ -166,6 +204,9 @@ def compute_hk50_iv15(
         flags.append("lt_securities_proxy")
     if bundle.forward_net_income is None:
         flags.append("forward_ni_reported")
+    est_ccy = getattr(bundle, "estimates_currency", "n/a")
+    if est_ccy not in ("reporting", "n/a"):
+        flags.append(f"estimates_currency: {est_ccy}")
     if bundle.fx_rate_applied and bundle.fx_rate_applied != 1.0:
         flags.append(f"fx_{bundle.reported_currency}_{bundle.quote_currency}")
     if ta.loss_years_excluded:
@@ -174,7 +215,52 @@ def compute_hk50_iv15(
         flags.append("capital_cycle_heavy")
     if iv.iv15_per_share is None:
         flags.append("iv15_na")
+    flags.extend(fin.get("flags") or [])
+    detail.estimates_currency = getattr(bundle, "estimates_currency", None)
+    _trust_summary(detail, ta, roic, rec, award_notes, fin, bundle)
     return detail
+
+
+def _trust_summary(detail: IV15Detail, ta, roic, rec: dict, award_notes: list[str], fin: dict,
+                   bundle: TickerBundle) -> None:
+    """Plain-words lists of what is sourced and what is still a proxy; any
+    proxy left -> proxy_basis (the page labels the name)."""
+    sourced: list[str] = []
+    proxies: list[str] = []
+    window = [y for y in ta.years if y.in_pool] if ta.years else []
+    filed = sum(1 for y in window if y.omega_basis == "filed")
+    if filed:
+        sourced.append(f"SBC cost (Omega) filed for {filed} of {len(window)} pooled years (HKEX annual report)")
+    if ta.proxy_omega_years:
+        proxies.append(f"SBC cost (Omega) price-drift proxy for {ta.proxy_omega_years} year(s)")
+    if any(n.endswith("Cw filed") for n in award_notes):
+        sourced.append("cash paid on awards (withholding / share purchases)")
+    if ta.estimated_c_years:
+        proxies.append(f"cash wage cost Cw estimated (SBC x 0.37) for {ta.estimated_c_years} year(s)")
+    if any(y.employee_cash_proceeds_source == "fmp_issuance" for y in ta.years):
+        proxies.append("option proceeds Ce from the FMP share-issuance line")
+    f = roic.forensic or {}
+    if f.get("available") and (f.get("server_life") or f.get("cip") or f.get("purchase_commitments")):
+        sourced.append("forensic capital (PP&E lives, CIP, commitments) from the annual report")
+    elif detail.capital_profile == "standard":
+        proxies.append("no forensic capital inputs (server life / CIP / commitments)")
+    lt_src = (roic.other_capital_sources or {}).get("lt_marketable_securities") or ""
+    if detail.capital_profile == "standard" and lt_src.startswith("fmp:"):
+        proxies.append("LT marketable securities = FMP long-term investments")
+    if fin:
+        if detail.capital_profile == "bank":
+            sourced.append("RoTE from statements" + ("; CET1 ratio from the annual report" if fin.get("cet1_ratio") else ""))
+            proxies.append("CET1 ratio held constant (reinvestment = RoTE x retention)")
+        elif fin.get("return_basis") == "RoEV":
+            sourced.append("embedded value / EV operating profit from the annual report")
+        elif fin.get("return_basis"):
+            proxies.append("insurer growth on RoE (no embedded-value disclosure sourced)")
+    est = getattr(bundle, "estimates_currency", "n/a")
+    if est not in ("reporting", "n/a"):
+        proxies.append(f"consensus currency detected as {est}")
+    detail.sourced = sourced
+    detail.proxies = proxies
+    detail.proxy_basis = bool(proxies)
 
 
 def hk50_peer_medians(bundles: dict[str, TickerBundle]) -> dict[str, tuple[float, int]]:

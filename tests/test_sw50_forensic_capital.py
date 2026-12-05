@@ -130,6 +130,30 @@ def test_capital_cycle_phases():
     assert sector_medians({"a": ("S", 1.0), "b": ("S", 3.0), "c": ("T", None)}) == {"S": (2.0, 2)}
 
 
+def test_heavy_phase_needs_material_capex_vs_revenue():
+    # KO case: capex steps up to 2x D&A but is ~4.5% of revenue -> not heavy
+    ys = [YearlyStatement(fiscal_year=2020 + i, report_date=f"{2020 + i}-12-31", capex=12, dep_amort=10,
+                          ppe_net=100, revenue=400) for i in range(5)]
+    ys.append(YearlyStatement(fiscal_year=2025, report_date="2025-12-31", capex=20, dep_amort=10, ppe_net=110,
+                              revenue=450))
+    r = compute_capital_cycle(TickerBundle(ticker="KO", years=ys))
+    assert r.phase == "elevated" and not r.fade
+    ys[-1] = YearlyStatement(fiscal_year=2025, report_date="2025-12-31", capex=40, dep_amort=10, ppe_net=140,
+                             revenue=450)
+    assert compute_capital_cycle(TickerBundle(ticker="X", years=ys)).phase == "heavy"
+
+
+@pytest.mark.parametrize("roic", [None, -0.25, 0.0, 61.8])
+def test_growth_guard_holds_stage1_at_terminal_without_a_usable_roic(roic):
+    from src.research_ideas.sw46.iv15 import _stage_growth
+    b = TickerBundle(ticker="X", years=[], forward_revenue_growth=0.28)
+    aict = AICTResult(tier="—", growth_haircut=0.0, terminal_multiple=0, blend_buffett_weight=0)
+    g1, g6, g11 = _stage_growth(b, ROICResult(roic=roic), aict)
+    assert g1 == pytest.approx(0.03) and g6 == pytest.approx(0.03) and g11 == pytest.approx(0.03)
+    # a usable ROIC still caps consensus growth
+    assert _stage_growth(b, ROICResult(roic=0.19), aict)[0] == pytest.approx(0.19)
+
+
 def test_heavy_phase_fades_growth_and_lowers_iv15():
     normal = growth_path(0.20, 0.098, 0.03)
     faded = growth_path(0.20, 0.098, 0.03, roic=0.25, cycle=CapitalCycleResult(phase="heavy", fade=True,
@@ -159,8 +183,14 @@ def test_hk50_metadata_covers_the_pool_and_profiles_financials():
     assert hk50_metadata("0700.HK")["capital_profile"] == "standard"
 
 
-def test_hk50_iv15_runs_the_sw50_engine_and_flags_proxies():
+def test_hk50_iv15_runs_the_sw50_engine_and_flags_proxies(monkeypatch, tmp_path):
+    from src.research_ideas.hk50 import iv15_sw50
     from src.research_ideas.hk50.iv15_sw50 import compute_hk50_iv15
+    from src.research_ideas.sw46 import forensic_capital
+    # toy numbers: keep the real 0941 annual-report disclosures out of this test
+    monkeypatch.setattr(iv15_sw50, "disclosure_record", lambda t: {})
+    monkeypatch.setattr(forensic_capital, "HK_DISCLOSURES_FILE", tmp_path / "none.json")
+    monkeypatch.setattr(forensic_capital, "_CACHE", {})
     years = [YearlyStatement(fiscal_year=2016 + i, report_date=f"{2016 + i}-12-31", net_income=100.0 + 10 * i,
                              sbc_expense=5.0, avg_share_price=50.0, revenue=1000.0, total_debt=100.0,
                              shareholders_equity=800.0, capex=60.0, dep_amort=50.0, ppe_net=400.0)
@@ -175,6 +205,129 @@ def test_hk50_iv15_runs_the_sw50_engine_and_flags_proxies():
     assert d.iv15 is not None and d.iv15 > 0 and d.p_iv15 == pytest.approx(60.0 / d.iv15)
     assert "omega_proxy_8y" in d.flags and "forensic_unavailable" in d.flags and "fx_CNY_HKD" in d.flags
     assert d.currency == "HKD"
+
+
+# ── consensus currency (2026-12-05 fix) ───────────────────────────────────────
+
+def test_estimate_rows_bypass_the_five_row_cap(monkeypatch):
+    # FMP returns newest first; through the 5-row free-tier cap BABA lost its
+    # last-FY consensus row, which the currency test needs.
+    from src.research_ideas.sw46 import data_fetch
+    from src.tools import api
+    seen = {}
+    def fake(path, params, key, uncap=False):
+        seen.update(params, uncap=uncap)
+        return [{"date": "2027-03-31", "revenueAvg": 2.0, "netIncomeAvg": 0.2},
+                {"date": "2026-03-31", "revenueAvg": 1.0, "netIncomeAvg": 0.1}]
+    monkeypatch.setattr(api, "_fmp_get", fake)
+    rows = data_fetch._fetch_estimate_rows("BABA")
+    assert seen["uncap"] is True and seen["limit"] == 12
+    assert ("2026-03-31", 1.0, 0.1) in rows
+
+
+def test_estimate_currency_detects_listing_vs_reporting():
+    from src.research_ideas.sw46.data_fetch import estimate_currency
+    # CR Beer: last-FY consensus revenue 48.18 vs reported 41.20 CNY at CNY->HKD 1.174 -> HKD
+    assert estimate_currency(48.18, 41.20, 1.174)[0] == "listing"
+    # JD: 1309.96 vs 1275.20 -> reporting currency
+    assert estimate_currency(1309.96, 1275.20, 1.174)[0] == "reporting"
+    assert estimate_currency(1.085, 1.0, 1.174)[0] == "ambiguous"     # >6% from both anchors
+    assert estimate_currency(100.0, 100.0, 1.0)[0] == "reporting"
+    # BABA net income: 12.08 (USD) vs 103.59 CNY at CNY->USD 0.14 -> listing (loose test)
+    assert estimate_currency(12.08, 103.59, 0.14, loose=True)[0] == "listing"
+    assert estimate_currency(90.0, 103.59, 0.14, loose=True)[0] == "reporting"
+    assert estimate_currency(5.0, 4.0, 1.174, loose=True)[0] == "ambiguous"   # anchors too close for NI
+
+
+# ── HK50 trust layer ──────────────────────────────────────────────────────────
+
+def _cite(v, ccy="CNY"):
+    return {"value": v, "currency": ccy, "cite": "HKEX x p.1 :: \"...\""}
+
+
+def test_award_disclosures_write_filed_omega_cw_ce():
+    from src.research_ideas.hk50.disclosures import apply_award_disclosures
+    from src.research_ideas.sw46.tragic_algebra import compute_tragic_algebra
+    years = [YearlyStatement(fiscal_year=2018 + i, report_date=f"{2018 + i}-12-31", net_income=1000.0,
+                             sbc_expense=100.0, avg_share_price=50.0, revenue=5000.0) for i in range(8)]
+    b = TickerBundle(ticker="0700.HK", years=years, reported_currency="CNY", quote_currency="HKD",
+                     fx_rate_applied=1.1)
+    rec = {"available": True, "fiscal_year_end": "2025-12-31", "values": {
+        "awards_vested_shares": {"value": 3.0, "currency": None}, "awards_vested_shares_prior": {"value": 2.0},
+        "withholding_tax_paid": _cite(10.0), "award_shares_purchased_cash": _cite(20.0),
+        "option_exercise_proceeds": _cite(5.0),
+        "options_exercised_shares": {"value": 1.0}, "options_exercised_waep": _cite(30.0, "HKD")}}
+    notes = apply_award_disclosures(b, rec)
+    y25, y24 = b.years[-1], b.years[-2]
+    assert y25.vest_value_filed == pytest.approx(150.0) and y24.vest_value_filed == pytest.approx(100.0)
+    assert y25.option_intrinsic_filed == pytest.approx(20.0)            # 1 x (50 - 30)
+    assert y25.rsu_tax_withholding == pytest.approx(33.0)               # (10 + 20) x 1.1
+    assert y25.employee_cash_proceeds == pytest.approx(5.5) and y25.employee_cash_proceeds_source == "filed"
+    assert "FY2025 omega filed (vested shares x average price)" in notes
+    assert compute_tragic_algebra(b).filed_omega_years == 2
+
+
+def test_award_units_in_ads_and_options_only_schemes():
+    from src.research_ideas.hk50.disclosures import apply_award_disclosures
+    def bundle():
+        ys = [YearlyStatement(fiscal_year=2024 + i, report_date=f"{2024 + i}-12-31", net_income=1000.0,
+                              sbc_expense=100.0, avg_share_price=50.0, revenue=5000.0) for i in range(2)]
+        return TickerBundle(ticker="X.HK", years=ys, reported_currency="CNY", quote_currency="HKD", fx_rate_applied=1.1)
+    b = bundle()
+    apply_award_disclosures(b, {"fiscal_year_end": "2025-12-31", "award_unit_shares": 8,
+                                "values": {"awards_vested_shares": {"value": 2.0}}})
+    assert b.years[-1].vest_value_filed == pytest.approx(2.0 * 8 * 50.0)
+    b = bundle()
+    opts = {"options_exercised_shares": {"value": 1.0}, "options_exercised_waep": _cite(30.0, "HKD")}
+    apply_award_disclosures(b, {"fiscal_year_end": "2025-12-31", "values": opts})
+    assert b.years[-1].vest_value_filed is None                       # awards unknown: stays proxy
+    b = bundle()
+    notes = apply_award_disclosures(b, {"fiscal_year_end": "2025-12-31", "options_only": True, "values": opts})
+    assert b.years[-1].vest_value_filed == 0.0 and b.years[-1].option_intrinsic_filed == pytest.approx(20.0)
+    assert "FY2025 omega filed (options only (no share awards))" in notes
+
+
+def test_disclosure_review_drops_non_items_and_non_compute_server_classes():
+    import importlib.util
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[1] / "scripts" / "hk50_disclosure_extract.py"
+    spec = importlib.util.spec_from_file_location("hk50_disclosure_extract", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    v = lambda x: {"value": x, "cite": "c", "currency": "CNY"}  # noqa: E731
+    tel = mod.apply_review("0728.HK", {"available": True, "values": {
+        "server_life": v(10.0), "server_gross": v(9e11), "cip": v(5e10)}})
+    assert "server_gross" not in tel["values"] and tel["forensic"]["cip"] == 5e10
+    assert "server_gross" not in tel["forensic"]
+    cm = mod.apply_review("0941.HK", {"available": True, "values": {"awards_vested_shares": v(1.6e8)}})
+    assert "awards_vested_shares" not in cm["values"] and cm["options_only"] is True
+    tx = mod.apply_review("0700.HK", {"available": True, "values": {"server_gross": v(2e11),
+                                                                   "purchase_commitments": v(20_755e6)}})
+    assert tx["values"]["server_gross"]["value"] == 2e11
+    assert tx["forensic"]["purchase_commitments"] == pytest.approx(8_591e6)
+    assert mod.apply_review("0700.HK", tx)["forensic"]["purchase_commitments"] == pytest.approx(8_591e6)
+
+
+def test_cip_without_a_compute_server_class_is_plant():
+    from src.research_ideas.sw46.forensic_capital import compute_forensic
+    util = compute_forensic("X", inputs={"cip": 450.0, "building_life": 45.0, "cip_server_share": 0.0})
+    assert util["cip_charge"] == pytest.approx(10.0) and util["cip_server_share"] == 0.0
+    hyper = compute_forensic("Y", inputs={"cip": 400.0})            # no split stated: servers (accepted default)
+    assert hyper["cip_charge"] == pytest.approx(100.0)
+
+
+def test_bank_and_insurer_growth_caps():
+    from src.research_ideas.hk50.financials import financials_profile
+    y = YearlyStatement(fiscal_year=2025, report_date="2025-12-31", net_income=100.0, shareholders_equity=1100.0,
+                        goodwill_intangibles=100.0, dividends_paid=40.0)
+    b = TickerBundle(ticker="0005.HK", years=[y])
+    bank = financials_profile(b, "bank", {"values": {"cet1_ratio": {"value": 14.6}}})
+    assert bank["return_basis"] == "RoTE" and bank["return_on_capital"] == pytest.approx(0.10)
+    assert bank["growth_cap"] == pytest.approx(0.06) and bank["cet1_ratio"] == pytest.approx(0.146)
+    ins = financials_profile(b, "insurer", {"values": {"embedded_value_opening": {"value": 1000.0},
+                                                       "ev_operating_profit": {"value": 120.0}}})
+    assert ins["return_basis"] == "RoEV" and ins["growth_cap"] == pytest.approx(0.12 * 0.6)
+    assert "insurer_roe_proxy" in financials_profile(b, "insurer", {})["flags"]
 
 
 def test_hk50_iv15_software_name_gets_aict_and_fetch_errors_are_na(monkeypatch):

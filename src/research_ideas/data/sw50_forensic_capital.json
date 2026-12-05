@@ -8,6 +8,7 @@
   "purchase_obligation_type_cite": "Commitments and Contingencies :: \"Commitments and ContingenciesPurchase Obligations. The Company has various types of purchase obligations for which no liability has been recorded in the consolidated balance sheets, as it expects to f\""
  },
  "MSFT": {
+  "owner_accepted": "owner 2026-12-05: server class 'Servers, network equipment, and software' (includes software) accepted as is",
   "available": true,
   "filing": "10-K FY2026 (FMP financial-reports-json)",
   "fiscal_year_end": "2026-06-30",
@@ -295,6 +296,7 @@
   "purchase_obligation_type": "unspecified"
  },
  "GOOG": {
+  "owner_accepted": "owner 2026-12-05: 60/40 servers/buildings split of Technical infrastructure (and of CIP) accepted as is",
   "available": true,
   "filing": "10-K FY2025 (FMP financial-reports-json)",
   "fiscal_year_end": "2025-12-31",
@@ -561,6 +563,7 @@
   "purchase_obligation_type_cite": "Subsequent Events :: \"s were made in open market transactions. In March 2026, our board of directors authorized an increase to its existing stock repurchase program for an additional amount of up to $2.0 billion of our out\""
  },
  "ORCL": {
+  "owner_accepted": "owner 2026-12-05: 'Additional operating lease commitments' 260bn accepted as leases not yet commenced",
   "available": true,
   "filing": "10-K FY2026 (FMP financial-reports-json)",
   "fiscal_year_end": "2026-05-31",

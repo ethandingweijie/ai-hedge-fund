@@ -257,6 +257,9 @@ def _process_ticker(
             flags.append("capital_cycle_heavy")
         if not roic.forensic or roic.forensic.get("available") is False:
             flags.append("forensic_inputs_unavailable")
+        est_ccy = getattr(bundle, "estimates_currency", "n/a")
+        if est_ccy not in ("reporting", "n/a"):
+            flags.append(f"estimates_currency: {est_ccy}")
         if md.get("forward_estimates_confidence") == "low":
             flags.append("forward_estimates_low_confidence")
 

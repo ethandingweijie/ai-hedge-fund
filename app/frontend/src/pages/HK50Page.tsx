@@ -413,6 +413,8 @@ export function HK50Page() {
           two independent 0-100 screens · IV15 (AICT-modulated for software / internet)
         </p>
 
+        <CoverageSummary results={cohort?.results ?? []} />
+
         {/* ── Cohort summary bar ──────────────────────────────────────────── */}
         <div className="flex flex-wrap items-center gap-4 mb-3 p-3 rounded-md border border-border bg-card">
           <Stat label="Avg Growth" value={cohort?.avg_growth != null ? cohort.avg_growth.toFixed(1) : '—'} />
@@ -659,7 +661,15 @@ export function HK50Page() {
                       <td className="px-2 py-1.5 text-right text-muted-foreground" title={`${other} score`}>
                         {screenScore(r, other).toFixed(1)}
                       </td>
-                      <td className="px-2 py-1.5 text-right">{fmtPrice(r.iv15)}</td>
+                      <td className="px-2 py-1.5 text-right"
+                          title={r.iv15_detail?.proxy_basis ? `Proxy basis: ${(r.iv15_detail.proxies ?? []).join('; ')}` : 'Sourced basis'}>
+                        {r.iv15 == null && r.iv15_detail?.na_reason ? 'N/A' : fmtPrice(r.iv15)}
+                        {r.iv15_detail?.method === 'sw50-2026-12' && r.iv15 != null && (
+                          <div className="text-[10px] text-muted-foreground leading-tight">
+                            {r.iv15_detail.proxy_basis ? 'proxy basis' : 'sourced'}
+                          </div>
+                        )}
+                      </td>
                       <td className="px-2 py-1.5 text-right">{fmtPrice(r.price)}</td>
                       <td className="px-2 py-1.5 text-right">{r.p_iv15 == null ? '—' : `${r.p_iv15.toFixed(2)}×`}</td>
                       <td className="px-2 py-1.5">
@@ -800,6 +810,38 @@ function Stat({ label, value, tone, mono = true, title }: { label: string; value
 }
 
 
+/** IV15 source coverage across the pool (owner, 2026-12-05): how many names
+ * run on annual-report disclosures and how many still carry a proxy. */
+function CoverageSummary({ results }: { results: HK50TickerResult[] }) {
+  const d = results.map((r) => r.iv15_detail).filter((x) => x && x.method === 'sw50-2026-12');
+  if (d.length === 0) return null;
+  const withIv = d.filter((x) => x.iv15 != null).length;
+  const sourced = d.filter((x) => x.iv15 != null && !x.proxy_basis).length;
+  const filing = d.filter((x) => x.disclosure_filing).length;
+  const filedOmega = d.filter((x) => (x.omega_filed_years ?? 0) > 0).length;
+  const forensic = d.filter((x) => (x.sourced ?? []).some((s) => s.startsWith('forensic'))).length;
+  const fin = d.filter((x) => x.capital_profile === 'bank' || x.capital_profile === 'insurer');
+  const finSourced = fin.filter((x) => x.return_basis === 'RoTE' || x.return_basis === 'RoEV').length;
+  return (
+    <div className="mb-3 p-3 rounded-md border border-border bg-card text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-4">
+        <Stat label="IV15 coverage" value={`${withIv} / ${d.length}`} title="Names with an IV15 (N/A = fewer than 4 profitable years or no statements)" />
+        <Stat label="Fully sourced" value={`${sourced}`} title="No proxy left in the IV15 inputs" />
+        <Stat label="Proxy basis" value={`${withIv - sourced}`} title="IV15 with at least one proxy remaining; hover the IV15 cell for the list" />
+        <Stat label="Annual report read" value={`${filing}`} title="HKEX annual report parsed; every value cited to its page" />
+        <Stat label="SBC cost filed" value={`${filedOmega}`} title="Omega on the filed basis for at least one pooled year" />
+        <Stat label="Forensic capital" value={`${forensic}`} title="PP&E lives, construction in progress, commitments sourced" />
+        <Stat label="Banks / insurers on RoTE / RoEV" value={`${finSourced} / ${fin.length}`} />
+      </div>
+      <p className="mt-2">
+        IV15 runs the SW50 method. Values read from HKEX annual reports replace the proxies; each name says which inputs are
+        sourced and which are still proxies (shown as “proxy basis” under the IV15).
+      </p>
+    </div>
+  );
+}
+
+
 // ─── Detail drawer ───────────────────────────────────────────────────────────
 
 function DetailDrawer({ ticker, initialScreen, onClose, onGenerateResearch, researching, researchMsg }: {
@@ -894,8 +936,12 @@ function DetailDrawer({ ticker, initialScreen, onClose, onGenerateResearch, rese
                   <KV label="Pooled ΔE" value={d.pooled_delta_e == null ? 'N/A' : fmtPct(d.pooled_delta_e)} highlight />
                   <KV label="TA tier" value={`${d.ta_tier ?? '—'}${d.ta_window_years ? ` · ${d.ta_window_years} profitable yrs` : ''}`} />
                   <KV label="Ω basis" value={`${d.omega_filed_years ?? 0} filed · ${d.omega_proxy_years ?? 0} proxy`} />
-                  <KV label="ROIC" value={fmtPct(d.roic ?? null)} />
+                  <KV label={d.return_basis ?? 'ROIC'} value={fmtPct(d.roic ?? null)} />
                   <KV label="Capital profile" value={d.capital_profile ?? '—'} />
+                  {d.growth_cap != null && <KV label="Growth cap (return × retention)" value={fmtPct(d.growth_cap)} />}
+                  {d.payout != null && <KV label="Dividend payout" value={fmtPct(d.payout)} />}
+                  {d.cet1_ratio != null && <KV label="CET1 ratio" value={fmtPct(d.cet1_ratio)} />}
+                  {d.value_of_new_business != null && <KV label="Value of new business" value={`${fmtNum(d.value_of_new_business / 1e9, 1)}bn`} />}
                   <KV label="Capital cycle" value={`${d.capital_cycle_phase ?? 'n/a'}${d.capex_intensity != null ? ` · capex/D&A ${d.capex_intensity.toFixed(2)}×` : ''}`} />
                   <KV label="Sector" value={d.sector ?? '—'} />
                 </div>
@@ -905,8 +951,22 @@ function DetailDrawer({ ticker, initialScreen, onClose, onGenerateResearch, rese
                     Filings in {d.reported_currency}, converted to {d.currency} at {d.fx_rate_applied.toFixed(4)} (current rate).
                   </p>
                 )}
+                <p className="text-xs mt-2 text-foreground font-semibold">
+                  {d.proxy_basis ? 'Proxy basis' : 'Sourced basis'}
+                  {d.disclosure_filing ? <span className="font-normal text-muted-foreground"> · {d.disclosure_filing}</span> : null}
+                </p>
+                {(d.sourced ?? []).length > 0 && (
+                  <ul className="text-xs text-muted-foreground list-disc ml-4">
+                    {(d.sourced ?? []).map((s) => <li key={s}>Sourced: {s}</li>)}
+                  </ul>
+                )}
+                {(d.proxies ?? []).length > 0 && (
+                  <ul className="text-xs text-muted-foreground list-disc ml-4">
+                    {(d.proxies ?? []).map((s) => <li key={s}>Proxy: {s}</li>)}
+                  </ul>
+                )}
                 {(d.flags ?? []).length > 0 && (
-                  <p className="text-xs text-muted-foreground mt-1">Proxies and flags: {(d.flags ?? []).join(' · ')}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Flags: {(d.flags ?? []).join(' · ')}</p>
                 )}
               </div>
             )}

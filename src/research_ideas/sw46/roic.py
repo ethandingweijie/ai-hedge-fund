@@ -202,6 +202,11 @@ def compute_roic(
             manual = load_purchase_obligations().get(bundle.ticker)
             if manual:
                 val, src = manual * fx, "manual:sw46_purchase_obligations.json"
+            elif forensic and forensic.get("purchase_commitments"):
+                # Annual-report capital commitments (HK50 disclosures file),
+                # cited per name; already converted at fx.
+                val = forensic["purchase_commitments"]
+                src = (forensic.get("sources") or {}).get("purchase_commitments") or "disclosures file"
         other_items[item] = float(val or 0.0)
         sources[item] = src
     other_items["leases_not_commenced"] = float(forensic.get("leases_not_commenced") or 0.0) if forensic else 0.0

@@ -2012,6 +2012,18 @@ export interface HK50IV15Detail {
   iv15_negative?: boolean;
   na_reason?: string | null;
   flags?: string[];
+  // Trust layer (owner, 2026-12-05): what is sourced vs still a proxy
+  proxy_basis?: boolean;
+  proxies?: string[];
+  sourced?: string[];
+  disclosure_filing?: string | null;
+  return_basis?: string | null;
+  growth_cap?: number | null;
+  payout?: number | null;
+  cet1_ratio?: number | null;
+  embedded_value?: number | null;
+  value_of_new_business?: number | null;
+  estimates_currency?: string | null;
 }
 
 // Qualitative overlay (dimensions 1 Policy + 5 Moat) — PARALLEL to the two

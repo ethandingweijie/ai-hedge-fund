@@ -50,6 +50,7 @@ from typing import Any, Optional
 _DATA = Path(__file__).resolve().parents[1] / "data"
 FORENSIC_FILE = _DATA / "sw50_forensic_capital.json"
 CONSTANTS_FILE = _DATA / "sw50_constants.json"
+HK_DISCLOSURES_FILE = _DATA / "hk50_disclosures.json"
 
 # ─── Parser patterns ──────────────────────────────────────────────────────
 
@@ -300,7 +301,17 @@ def load_forensic_inputs() -> dict:
             doc = json.loads(FORENSIC_FILE.read_text(encoding="utf-8"))
         except FileNotFoundError:
             doc = {}
-        _CACHE["forensic"] = {k: v for k, v in doc.items() if not k.startswith("_")}
+        out = {k: v for k, v in doc.items() if not k.startswith("_")}
+        # HK50: the forensic section of the annual-report disclosures file
+        # (hk50_disclosures.json, keyed by HK50 ticker, cited per value).
+        try:
+            hk = json.loads(HK_DISCLOSURES_FILE.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            hk = {}
+        for t, rec in hk.items():
+            if not t.startswith("_") and isinstance(rec, dict) and rec.get("forensic"):
+                out.setdefault(t, rec["forensic"])
+        _CACHE["forensic"] = out
     return _CACHE["forensic"]
 
 
@@ -324,7 +335,7 @@ def compute_forensic(ticker: str, fx: float = 1.0, inputs: Optional[dict] = None
     out.update(server_life=life, server_gross=(gross * fx if gross else None),
                building_gross=(b_gross * fx if b_gross else None), building_life=b_life)
     for k in ("server_life", "server_gross", "building_gross", "building_life", "cip",
-              "leases_not_commenced", "purchase_obligation_type"):
+              "leases_not_commenced", "purchase_obligation_type", "purchase_commitments"):
         if rec.get(f"{k}_cite"):
             out["sources"][k] = rec[f"{k}_cite"]
 
@@ -340,6 +351,10 @@ def compute_forensic(ticker: str, fx: float = 1.0, inputs: Optional[dict] = None
     if cip:
         if gross and b_gross:
             w_s = gross / (gross + b_gross)
+        elif rec.get("cip_server_share") is not None:
+            # stated per name: HK50 utilities/telcos/makers have no compute-
+            # server class, so their CIP is plant at the building/plant life
+            w_s = float(rec["cip_server_share"])
         else:
             w_s = constant("cip_server_share_default", 1.0)
         srv_life = min(life, cap) if life else cap
@@ -354,4 +369,6 @@ def compute_forensic(ticker: str, fx: float = 1.0, inputs: Optional[dict] = None
     lnc = rec.get("leases_not_commenced")
     out["leases_not_commenced"] = lnc * fx if lnc else 0.0
     out["purchase_obligation_type"] = rec.get("purchase_obligation_type") or "unspecified"
+    if rec.get("purchase_commitments"):
+        out["purchase_commitments"] = rec["purchase_commitments"] * fx
     return out

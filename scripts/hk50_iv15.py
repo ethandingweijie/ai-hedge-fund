@@ -81,11 +81,13 @@ TIER_PARAMS = {
 # NOT in this dict is treated as a non-AICT name (neutral Gordon IV15 path).
 AICT_TIER = {
     "0700.HK": "Castle",   # Tencent — dominant social / gaming / cloud platform
-    "9988.HK": "Castle",   # Alibaba — e-commerce + cloud
+    # Alibaba / JD mirror their SW50 tiers (same issuers; owner 2026-12-05 AICT
+    # sweep: BABA meets platform + owned AI + AI-aggressor -> Fortress; JD Castle).
+    "9988.HK": "Fortress", # Alibaba — e-commerce + cloud + owned frontier AI (Qwen)
     "9999.HK": "Castle",   # NetEase — gaming software
     "3690.HK": "Chapel",   # Meituan — local-services platform
     "1024.HK": "Chapel",   # Kuaishou — short-video platform
-    "9618.HK": "Chapel",   # JD.com — e-commerce platform
+    "9618.HK": "Castle",   # JD.com — e-commerce platform (as SW50 JD)
     "9626.HK": "Chapel",   # Bilibili — video / content platform
     "TCOM":    "Chapel",   # Trip.com — online-travel platform
     # ── expansion batch (50→100): SW/Internet names only (keyed by HK ticker,
