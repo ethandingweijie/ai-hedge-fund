@@ -99,11 +99,61 @@ _EBIT6 = [("A", 20.0), ("B", 10.0), ("C", 60.0), ("E", 10.0), ("F", 12.0)]   # D
 
 def test_peer_target_margin_is_the_median_member_ebit_margin_after_tax():
     t = lm.peer_target_margin(_basis(_REV6, _EBIT6), tax_rate=0.20, tax_source="US statutory rate", market="US")
-    assert [m["symbol"] for m in t["members"]] == ["A", "B", "C", "E", "F"]
-    assert t["ebit_margin"] == pytest.approx(0.25)                 # 0.25, 0.40, 0.10, 0.20, 0.25 -> 0.25
-    assert t["fcf_margin"] == pytest.approx(0.25 * 0.80)
+    assert [m["symbol"] for m in t["members"]] == ["A", "B", "C", "E", "F", "D"]
+    # D7 (owner, 2026-12-05): the full basket -- D (no EV/EBIT: a loss-maker) counts at the break-even floor.
+    assert t["ebit_margin"] == pytest.approx(0.225)                # 0.25, 0.40, 0.10, 0.20, 0.25, 0 -> 0.225
+    assert t["fcf_margin"] == pytest.approx(0.225 * 0.80)
     assert t["source"] == "peer basket" and t["status"] == "PROPOSED"
-    assert "5 profitable members of Mature SaaS (US)" in t["basis"]
+    c = t["cohort"]
+    assert (c["members"], c["profitable"], c["loss_making"]) == (6, 5, 1) and c["loss_making_members"] == ["D"]
+    assert c["profitable_median"] == pytest.approx(0.25) and c["full_median"] == pytest.approx(0.225)
+    assert "full Mature SaaS (US) basket: 6 members, 5 profitable" in t["basis"]
+    assert "profitable members alone give 25.0%" in t["basis"]
+
+
+def test_survivor_cohort_kill_switch(monkeypatch):
+    monkeypatch.setenv("LOSSMAKER_FULL_COHORT", "off")
+    t = lm.peer_target_margin(_basis(_REV6, _EBIT6), tax_rate=0.20, market="US")
+    assert t["ebit_margin"] == pytest.approx(0.25) and [m["symbol"] for m in t["members"]] == ["A", "B", "C", "E", "F"]
+    assert "survivorship" in t["basis"]
+
+
+def test_a_basket_mostly_of_loss_makers_gives_no_target():
+    rev = _REV6 + [(f"L{i}", 3.0) for i in range(6)]
+    why = []
+    assert lm.peer_target_margin(_basis(rev, _EBIT6), tax_rate=0.2, why=why) is None
+    assert "7 of 12 members are not profitable" in why[0]
+
+
+def test_sales_to_capital_is_marginal_over_the_window():
+    rows = [{"period": str(2020 + i), "revenue": 100.0 * 1.2 ** i, "capital_expenditure": -10.0,
+             "depreciation_and_amortization": 4.0, "change_in_working_capital": -1.0} for i in range(5)]
+    r = lm.sales_to_capital(rows)
+    assert r["years"] == 4 and r["net_reinvestment"] == pytest.approx(4 * 7.0)
+    assert r["value"] == pytest.approx((100 * 1.2 ** 4 - 100) / 28.0)
+    assert lm.sales_to_capital(rows[:1])["value"] is None
+    shrink = [dict(r_, revenue=100.0 - i) for i, r_ in enumerate(rows)]
+    assert "did not grow" in lm.sales_to_capital(shrink)["reason"]
+
+
+def test_ramp_reinvestment_makes_fcf_less_than_nopat_while_growing():
+    path = lm.margin_path(-0.10, 0.20, ramp_years=5, years=10)
+    g = [0.30, 0.25, 0.20, 0.15, 0.10, 0.08, 0.06, 0.05, 0.04, 0.03]
+    out, rec = lm.ramp_reinvestment(path, g, ramp_years=5, s2c_ratio=2.0, nopat_margin=0.20, ronic=0.10)
+    assert rec["applied"] and rec["sales_to_capital"] == 2.0 and rec["value_neutral"] == pytest.approx(0.5)
+    assert all(o < p for o, p in zip(out, path))
+    # year 1 carries 1/5 of its deduction (today's margin is already net of today's reinvestment); year 5 all of it
+    assert path[0] - out[0] == pytest.approx(0.30 / (1.30 * 2.0) / 5)
+    assert path[4] - out[4] == pytest.approx(0.10 / (1.10 * 2.0))
+    # a measured ratio below the value-neutral one (growth would destroy value) is floored at it
+    _o, r2 = lm.ramp_reinvestment(path, g, ramp_years=5, s2c_ratio=0.2, nopat_margin=0.20, ronic=0.10)
+    assert r2["sales_to_capital"] == pytest.approx(0.5) and "value-neutral floor" in r2["source"]
+    # unmeasured -> the value-neutral ratio
+    _o, r3 = lm.ramp_reinvestment(path, g, ramp_years=5, s2c_ratio=None, nopat_margin=0.20, ronic=0.10)
+    assert r3["sales_to_capital"] == pytest.approx(0.5) and "not measurable" in r3["source"]
+    # a shrinking year deducts nothing
+    out4, _r = lm.ramp_reinvestment(path, [-0.1] * 10, ramp_years=5, s2c_ratio=2.0, nopat_margin=0.2, ronic=0.1)
+    assert out4 == path
 
 
 def test_peer_target_margin_needs_five_profitable_members_of_one_own_basket():
@@ -498,3 +548,32 @@ def test_turnaround_margin_record_reads_like_target_margins():
     t = vc.turnaround_margin("ba", "Commercial Aerospace & Engines", doc=doc)
     assert t["ebit_margin"] == 0.078 and t["status"] == "PROPOSED" and t["source"] == "ticker"
     assert vc.turnaround_margin("GE", "Commercial Aerospace & Engines", doc=doc) is None
+
+
+def test_sales_to_capital_never_credits_a_working_capital_release():
+    """ANT / SNOW (2026-12-05): deferred revenue released more cash than capex used, so net reinvestment was negative;
+    the ladder drops the release (then D&A) rather than falling to an unmeasured ratio."""
+    rows = [{"period": str(2020 + i), "revenue": 100.0 * 1.5 ** i, "capital_expenditure": -6.0,
+             "depreciation_and_amortization": 2.0, "change_in_working_capital": 9.0} for i in range(5)]
+    r = lm.sales_to_capital(rows)
+    assert r["value"] == pytest.approx((100 * 1.5 ** 4 - 100) / 16.0) and "not credited" in r["basis"]
+    rows2 = [dict(r_, depreciation_and_amortization=8.0) for r_ in rows]
+    r2 = lm.sales_to_capital(rows2)
+    assert r2["value"] == pytest.approx((100 * 1.5 ** 4 - 100) / 24.0) and "gross capex" in r2["basis"]
+
+
+def test_a_member_without_ev_ebit_is_a_loss_maker_only_on_the_baskets_own_evidence():
+    """MU (P/E 8.6x, ROIC 50%) and PDD (P/E 8.8x) carry no EV/EBIT reading and are profitable: their margin is
+    unreadable and they leave the cohort, named. SNAP (ROIC -2%) is a loss-maker; so is a member with no ROIC and no
+    positive EV/EBITDA or P/E."""
+    cb = _basis(_REV6 + [("MU", 5.2), ("SNAP", 1.5), ("ZZ", 2.0)], _EBIT6)
+    same = {"basis": "profile", "key": "Mature SaaS", "exchange": "US"}
+    cb["roic"] = {**same, "members_used": [{"symbol": "MU", "value": 0.5}, {"symbol": "SNAP", "value": -0.02}]}
+    cb["pe"] = {**same, "members_used": [{"symbol": "MU", "value": 8.6}]}
+    t = lm.peer_target_margin(cb, tax_rate=0.2)
+    c = t["cohort"]
+    assert c["margin_unreadable"] == ["MU"] and sorted(c["loss_making_members"]) == ["D", "SNAP", "ZZ"]
+    assert "MU" in t["basis"] and c["members"] == 8
+    # a ROIC cell from ANOTHER basket is not evidence
+    cb["roic"]["key"] = "Other"
+    assert "MU" in lm.peer_target_margin(cb, tax_rate=0.2)["cohort"]["margin_unreadable"]

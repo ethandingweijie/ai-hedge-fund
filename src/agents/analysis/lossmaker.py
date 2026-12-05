@@ -99,6 +99,32 @@ TURNAROUND = "turnaround"
 #: A member EBIT margin outside this band is a data artefact, not a steady state.
 TARGET_MARGIN_BAND = (0.0, 0.60)
 
+#: CFA round 2, D7 (owner, 2026-12-05; PROPOSED). The target cohort is the FULL basket, not its profitable survivors:
+#: a LOSS-MAKING member of the basket counts at LOSS_MEMBER_MARGIN, the break-even floor (the comps store keeps no
+#: negative multiple, so its true margin cannot be read; 0% is the lenient side of it). Dropping it (the old rule)
+#: assumed every peer that starts the ramp finishes it. A member with no EV/EBIT reading is loss-making only on the
+#: evidence of the same basket's other cells: ROIC at or below zero, or -- with no ROIC reading -- no positive EV/EBITDA
+#: or P/E either. MU (P/E 8.6x, ROIC 50%) and PDD (P/E 8.8x) lack an EV/EBIT reading and are profitable: such a member's
+#: margin is unreadable and it leaves the cohort, named. LOSSMAKER_FULL_COHORT=off restores the survivor median.
+LOSS_MEMBER_MARGIN = 0.0
+#: D7: the ramp's reinvestment is read off the company's own MARGINAL sales-to-capital over its last
+#: REINVEST_HISTORY_YEARS years -- revenue added / (capex - D&A + working capital absorbed) -- and never below the
+#: value-neutral ratio RONIC / target NOPAT margin (growth that earns exactly its cost of capital, the same RONIC the
+#: value-driver terminal value uses). Unmeasurable -> the value-neutral ratio. LOSSMAKER_RAMP_REINVEST=off rolls back.
+REINVEST_HISTORY_YEARS = 4
+
+
+def _on(name: str) -> bool:
+    return os.getenv(name, "on").strip().lower() not in ("0", "false", "no", "off")
+
+
+def full_cohort_on() -> bool:
+    return _on("LOSSMAKER_FULL_COHORT")
+
+
+def ramp_reinvest_on() -> bool:
+    return _on("LOSSMAKER_RAMP_REINVEST")
+
 #: Gap 7 (2026-12-05, PROPOSED): a deep-tech name -- revenue under DEEP_TECH_REVENUE_MULT x the pre-revenue floor, or a
 #: window-mean owner-earnings margin below DEEP_TECH_OE_MEAN -- is not the business its FMP industry label describes
 #: (JOBY is not an airline; IONQ is not a mature platform). Its profile comes from DEEP_TECH_ROUTES, and only its own
@@ -482,13 +508,120 @@ def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_sourc
     if len(rows) < MIN_TARGET_PEERS:
         return _no(f"{len(rows)} profitable member(s) of {b.get('key')} carry both EV/Revenue and EV/EBIT, fewer "
                    f"than {MIN_TARGET_PEERS}")
-    m = statistics.median(r["ebit_margin"] for r in rows)
+    m_surv = statistics.median(r["ebit_margin"] for r in rows)
+    # D7: the loss-making members of the same basket (an EV/Revenue reading, no positive EV/EBIT one). A member whose
+    # positive EV/EBIT gives a margin outside the band is a data artefact and leaves the cohort altogether.
+    eb_pos = {m.get("symbol") for m in (b.get("members_used") or [])
+              if isinstance(m, dict) and (_num(m.get("value")) or 0.0) > 0}
+    same = (b.get("basis"), b.get("key"), b.get("exchange"))
+
+    def _cell(name: str) -> dict:
+        c_ = cb.get(name) or {}
+        if (c_.get("basis"), c_.get("key"), c_.get("exchange")) != same:
+            return {}
+        return {m.get("symbol"): _num(m.get("value")) for m in (c_.get("members_used") or []) if isinstance(m, dict)}
+    roic, ebitda_m, pe_m = _cell("roic"), _cell("ev_ebitda"), _cell("pe")
+
+    def _is_loss(s_: str) -> bool:
+        r_ = roic.get(s_)
+        if r_ is not None:
+            return r_ <= 0
+        return not ((ebitda_m.get(s_) or 0.0) > 0 or (pe_m.get(s_) or 0.0) > 0)
+    no_ebit = [s_ for s_, er_ in ma.items() if er_ and er_ > 0 and s_ not in eb_pos]
+    unreadable = [s_ for s_ in no_ebit if not _is_loss(s_)]
+    loss = [{"symbol": s_, "name": next((m.get("name") for m in (a.get("members_used") or [])
+                                          if isinstance(m, dict) and m.get("symbol") == s_), None) or s_,
+             "ev_revenue": round(ma[s_], 4), "ebit_margin": LOSS_MEMBER_MARGIN, "loss_making": True,
+             "evidence": (f"ROIC {roic[s_]:.1%}" if roic.get(s_) is not None else "no positive EV/EBIT, EV/EBITDA or P/E")}
+            for s_ in no_ebit if _is_loss(s_)]
+    full = full_cohort_on()
+    m = statistics.median([r["ebit_margin"] for r in rows] + ([LOSS_MEMBER_MARGIN] * len(loss) if full else []))
+    key_ = b.get('key') or 'the peer basket'
+    cohort = {"rule": ("full basket: loss-making members at the break-even floor" if full
+                       else "profitable members only (LOSSMAKER_FULL_COHORT=off)"),
+              "members": len(rows) + len(loss), "profitable": len(rows), "loss_making": len(loss),
+              "loss_making_members": [r_["symbol"] for r_ in loss], "loss_member_margin": LOSS_MEMBER_MARGIN,
+              "margin_unreadable": unreadable,
+              "profitable_median": round(m_surv, 6), "full_median": round(statistics.median(
+                  [r["ebit_margin"] for r in rows] + [LOSS_MEMBER_MARGIN] * len(loss)), 6), "status": "PROPOSED"}
+    if m <= 0:
+        return _no(f"the median EBIT margin of the full {key_} basket is {m:.1%}: {len(loss)} of "
+                   f"{len(rows) + len(loss)} members are not profitable (profitable members alone {m_surv:.1%})")
+    where = f"{key_} ({b.get('exchange') or 'subject market'})"
+    basis = (f"median EBIT margin of the full {where} basket: {len(rows) + len(loss)} members, {len(rows)} profitable "
+             f"(each EV/Revenue / EV/EBIT) and {len(loss)} not profitable, counted at {LOSS_MEMBER_MARGIN:.0%}; the "
+             f"profitable members alone give {m_surv:.1%}"
+             + (f"; {len(unreadable)} profitable on ROIC / P/E but with no EV/EBIT reading left out "
+                f"({', '.join(unreadable[:4])})" if unreadable else "") if full else
+             f"median EBIT margin of the {len(rows)} profitable members of {where}, each EV/Revenue / EV/EBIT "
+             f"({len(loss)} loss-making member(s) left out: survivorship)")
     return {"ebit_margin": round(m, 6), "tax_rate": tax, "fcf_margin": round(m * (1.0 - tax), 6),
             "source": "peer basket",
-            "basis": (f"median EBIT margin of the {len(rows)} profitable members of {b.get('key') or 'the peer basket'} "
-                      f"({b.get('exchange') or 'subject market'}), each EV/Revenue / EV/EBIT; after tax at "
-                      f"{tax:.1%}{(' (' + tax_source + ')') if tax_source else ''}"),
-            "key": b.get("key"), "exchange": b.get("exchange"), "members": rows, "status": "PROPOSED"}
+            "basis": f"{basis}; after tax at {tax:.1%}{(' (' + tax_source + ')') if tax_source else ''}",
+            "key": b.get("key"), "exchange": b.get("exchange"), "members": rows + (loss if full else []),
+            "cohort": cohort, "status": "PROPOSED"}
+
+
+def sales_to_capital(series: Iterable[dict], *, years: int = REINVEST_HISTORY_YEARS) -> dict:
+    """D7: the company's MARGINAL sales-to-capital -- revenue added over the window / net reinvestment in it (capex
+    less D&A, plus working capital absorbed: the cash-flow statement's change in working capital, negative when cash
+    is absorbed). A record with `value` None and a `reason` when the window does not measure it (revenue did not
+    grow, net reinvestment was not positive, or capex / D&A are missing)."""
+    rows = [r for r in (series or []) if isinstance(r, dict)][-(int(years) + 1):]
+    if len(rows) < 2:
+        return {"value": None, "reason": "fewer than two fiscal years on file"}
+    r0, r1 = _num(rows[0].get("revenue")), _num(rows[-1].get("revenue"))
+    reinv, capex_net, capex_gross, wc_missing = 0.0, 0.0, 0.0, 0
+    for r in rows[1:]:
+        cx, da = _num(r.get("capital_expenditure")), _num(r.get("depreciation_and_amortization"))
+        if cx is None or da is None:
+            return {"value": None, "reason": f"capex or D&A missing for {r.get('period') or 'a year'} in the window"}
+        cwc = _num(r.get("change_in_working_capital"))
+        wc_missing += cwc is None
+        reinv += abs(cx) - da - (cwc or 0.0)
+        capex_net += abs(cx) - da
+        capex_gross += abs(cx)
+    rec = {"years": len(rows) - 1, "from": rows[0].get("period"), "to": rows[-1].get("period"),
+           "delta_revenue": None if (r0 is None or r1 is None) else r1 - r0, "net_reinvestment": reinv,
+           "working_capital_missing_years": wc_missing}
+    if r0 is None or r1 is None or r1 <= r0:
+        return {**rec, "value": None, "reason": "revenue did not grow over the window"}
+    # A growing company whose working capital RELEASED cash (deferred revenue, payables) still needs the capital its
+    # growth uses: the ladder drops the release first, then D&A, and reads gross capex last -- each a larger charge.
+    for amt, basis in ((reinv, "revenue added / (capex - D&A + working capital absorbed)"),
+                       (capex_net, "revenue added / (capex - D&A); working capital released cash and is not credited"),
+                       (capex_gross, "revenue added / gross capex; capex did not exceed D&A and working capital "
+                                     "released cash, so neither is credited")):
+        if amt > 0:
+            return {**rec, "value": (r1 - r0) / amt, "basis": basis, "reason": None}
+    return {**rec, "value": None, "reason": "no capex on file in the window"}
+
+
+def ramp_reinvestment(path: list, growth: list, *, ramp_years: int, s2c_ratio: Optional[float],
+                      nopat_margin: float, ronic: float) -> tuple[list, dict]:
+    """D7: the path's FCF margin net of the reinvestment its growth needs. Year t's FCF target is the NOPAT target less
+    g_t / ((1 + g_t) x S/C) of revenue; the path reaches that target as it reaches the margin (the start margin is
+    already net of today's reinvestment, so the deduction phases in with the ramp: x min(t, n) / n). S/C is the measured
+    marginal ratio, never below the value-neutral RONIC / NOPAT margin; the value-neutral ratio when unmeasured.
+    A shrinking year releases nothing here (growth below zero deducts zero)."""
+    neutral = (float(ronic) / float(nopat_margin)) if (nopat_margin and nopat_margin > 0 and ronic and ronic > 0) else None
+    sc = _num(s2c_ratio)
+    if sc is not None and sc > 0:
+        used, src = ((sc, "measured marginal sales-to-capital") if (neutral is None or sc >= neutral) else
+                     (neutral, f"value-neutral floor (measured {sc:.2f} would have growth destroy value)"))
+    elif neutral is not None:
+        used, src = neutral, "value-neutral RONIC / NOPAT margin (sales-to-capital not measurable)"
+    else:
+        return list(path), {"applied": False, "reason": "no positive target NOPAT margin or RONIC"}
+    n = max(int(ramp_years), 1)
+    ded = []
+    for t, (m_, g_) in enumerate(zip(path, list(growth) + [growth[-1] if growth else 0.0] * len(path)), start=1):
+        g = max(float(g_ or 0.0), 0.0)
+        ded.append(g / ((1.0 + g) * used) * min(t, n) / n)
+    out = [m_ - d_ for m_, d_ in zip(path, ded)]
+    return out, {"applied": True, "sales_to_capital": round(used, 4), "source": src,
+                 "value_neutral": None if neutral is None else round(neutral, 4), "ronic": round(float(ronic), 4),
+                 "deduction": [round(d_, 6) for d_ in ded], "status": "PROPOSED"}
 
 
 def ramp_years(start: float, target: float, *, per_year: float = RAMP_PP_PER_YEAR,

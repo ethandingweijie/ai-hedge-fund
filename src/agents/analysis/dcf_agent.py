@@ -19226,6 +19226,10 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                                   "scenario_ramps": _lm_sramps,
                                                   "fcf_margin_path": [round(x, 6) for x in _lm_paths["base"]],
                                                   "fcf_margin_paths": {sc: [round(x, 6) for x in v] for sc, v in _lm_paths.items()},
+                                                  # CFA round 2, D7: the ramp's reinvestment, measured once and
+                                                  # deducted per scenario in the loop (its own growth schedule).
+                                                  **({"reinvestment": {"sales_to_capital": _lmk.sales_to_capital(series)}}
+                                                     if _lmk.ramp_reinvest_on() else {}),
                                                   "replaced": {"fcf_margin_base": round(float(fcf_margin_base), 6),
                                                                "dcf_family_disabled": bool(_dcf_family_disabled),
                                                                "fcf_floor": float(fcf_floor)}}
@@ -19829,11 +19833,36 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             # LOSSMAKER_VALUATION (default OFF): the path to profitability runs this scenario's own ramp. A guidance
             # forecast that holds the margin at history (no guided margin) gives way to it; a guided margin governs.
             _lm_pth = ((_lossmaker or {}).get("path") or {})
+            _lm_tnr = None                                 # D7: the path's terminal NOPAT / FCF ratio, this scenario
             if _lm_pth.get("applied") and (_lm_pth.get("fcf_margin_paths") or {}).get(scenario):
                 if _gf_margin_sched is None or (_gf and str(_gf.get("margin_source") or "").startswith("held at history")):
                     if _gf_margin_sched is not None:
                         _lm_pth.setdefault("replaced_forecast_margin", _gf.get("margin_source"))
                     _gf_margin_sched = list(_lm_pth["fcf_margin_paths"][scenario])
+                    _lm_nopat_sched = list(_gf_margin_sched)
+                    # CFA round 2, D7 (owner, 2026-12-05): FCF is NOPAT less the reinvestment growth needs -- the path
+                    # no longer credits a still-growing company with zero reinvestment through the ramp.
+                    _lm_rv = _lm_pth.get("reinvestment")
+                    if isinstance(_lm_rv, dict) and _growth_schedule:
+                        from src.agents.analysis import lossmaker as _lmk_rv
+                        _lm_ronic = float(wacc) + float(most_recent.get("_terminal_ronic_spread") or 0.0)
+                        _gf_margin_sched, _lm_rvr = _lmk_rv.ramp_reinvestment(
+                            _gf_margin_sched, list(_growth_schedule),
+                            ramp_years=int((_lm_pth.get("scenario_ramps") or {}).get(scenario) or _lm_pth.get("ramp_years") or 1),
+                            s2c_ratio=(_lm_rv.get("sales_to_capital") or {}).get("value"),
+                            nopat_margin=float((_lm_pth.get("target") or {}).get("fcf_margin") or 0.0), ronic=_lm_ronic)
+                        _lm_rv.setdefault("by_scenario", {})[scenario] = _lm_rvr
+                        if scenario == "base" and _lm_rvr.get("applied"):
+                            _lm_sc_rec = _lm_rv.get("sales_to_capital") or {}
+                            ticker_forward_flags.append(
+                                f"Loss-maker path: FCF is the NOPAT margin less the reinvestment growth needs, at "
+                                f"sales-to-capital {_lm_rvr['sales_to_capital']:.2f} ({_lm_rvr['source']}"
+                                + (f"; measured {_lm_sc_rec['value']:.2f} over {_lm_sc_rec.get('years')} years"
+                                   if isinstance(_lm_sc_rec.get("value"), (int, float)) else
+                                   (f"; {_lm_sc_rec.get('reason')}" if _lm_sc_rec.get("reason") else ""))
+                                + f"): year 1 {_lm_rvr['deduction'][0]:.1%}, year 5 {_lm_rvr['deduction'][min(4, len(_lm_rvr['deduction']) - 1)]:.1%}"
+                                f" of revenue; the terminal value prices its own reinvestment at RONIC {_lm_rvr['ronic']:.1%} "
+                                f"(CFA round 2 D7, PROPOSED; LOSSMAKER_VALUATION)")
                     # Review F2 / F5 (owner, 2026-12-05): below a full phase-in weight the schedule is today's plus
                     # weight x (path - today's), so the value moves continuously from today's treatment to the path.
                     # Where today's treatment has no DCF (the OE<=0 cascade disabled it), the DCF legs carry the
@@ -19845,6 +19874,12 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         _lm_tsch = ([m_ + _lm_md_t for m_ in _lm_tsrc] if _lm_tsrc else
                                     [float(_lm_today_state["fcf_margin_base"]) + _lm_md_t] * len(_gf_margin_sched))
                         _gf_margin_sched = [t_ + _lm_phw * (p_ - t_) for t_, p_ in zip(_lm_tsch, _gf_margin_sched)]
+                        _lm_nopat_sched = [t_ + _lm_phw * (p_ - t_) for t_, p_ in zip(_lm_tsch, _lm_nopat_sched)]
+                    # D7: the terminal value rests on the final year's NOPAT-basis margin; its own (1 - g / RONIC)
+                    # prices the perpetuity's reinvestment, so the ramp's deduction is not charged twice.
+                    if (_gf_margin_sched and _lm_nopat_sched and _gf_margin_sched[-1] > 0
+                            and _lm_nopat_sched[-1] > 0 and _lm_nopat_sched[-1] != _gf_margin_sched[-1]):
+                        _lm_tnr = _lm_nopat_sched[-1] / _gf_margin_sched[-1]
                 else:
                     _lm_pth.setdefault("guided_margin_governs", {})[scenario] = _gf.get("margin_source")
             # Owner, 2026-10-04 (D6): with no guidance forecast, a cascaded loss-maker runs the fade path.
@@ -20238,7 +20273,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 "timing": _dcf_timing_ctx,                # D2: dated, mid-year (None = whole years)
                 "terminal_multiplier": _loe_tv_mult,      # audit E12: every DCF-family leg carries it, not only "DCF"
                 # Owner, 2026-11-25: the guidance path's terminal year on NOPAT (value-driver TV)
-                "terminal_nopat_ratio": (((_gf or {}).get("terminal") or {}).get("nopat_to_ufcf")) if _gf else None,
+                "terminal_nopat_ratio": (_lm_tnr if _lm_tnr is not None else
+                                         ((((_gf or {}).get("terminal") or {}).get("nopat_to_ufcf")) if _gf else None)),
                 "terminal_ronic_spread": float(most_recent.get("_terminal_ronic_spread") or 0.0),   # owner, 2026-11-25 (moat)
                 "guided_years": (int((_gf or {}).get("horizon_years") or 0) if _gf else 0),   # audit I3: overlays start after
             }
@@ -20862,8 +20898,9 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         )
 
                 # Gap 13 (2026-12-05): an EV/EBITDA leg whose EBITDA was restated onto the basket's operating basis, or
-                # stood down, says so (in each scenario's own flags; one line per leg).
-                for _cv_m, _cv_t in (leg_inputs or {}).items():
+                # stood down, says so (in each scenario's own flags; one line per leg). In leg-name order: leg_inputs fills in
+                # completion order, so the lines swapped between identical runs.
+                for _cv_m, _cv_t in sorted((leg_inputs or {}).items(), key=lambda kv: str(kv[0])):
                     _cv_r = (_cv_t or {}).get("ebitda_conversion") if isinstance(_cv_t, dict) else None
                     if _cv_r and _cv_m not in profile_data.get("excluded", []):
                         forward_flags.append(_ebitda_conversion_flag(_cv_m, _cv_r))
