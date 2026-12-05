@@ -117,9 +117,12 @@ def test_meituan_is_a_profitable_history_loss_not_pre_profit():
 
 
 def test_pre_revenue_miner_is_not_valued_and_says_why():
-    """GMTL (pre-revenue tungsten developer): nothing to divide by -- no fabricated value, a stated skip."""
-    r = _replay("GMTL", "on")
+    """GMTL (pre-revenue tungsten developer): nothing to divide by -- no fabricated value. Flag off: the stated skip.
+    Flag on (gap 1, 2026-12-05): an explicit Unrated state naming Project NAV and its pending input."""
+    r = _replay("GMTL", "off")
     assert not r["entry"] and "insufficient_history" in str(r["skip"])
+    rs = (_replay("GMTL", "on")["entry"] or {}).get("rating_state") or {}
+    assert rs.get("code") == "pre_revenue" and "Project NAV" in rs.get("reason", "") and not rs.get("indicative_iv")
 
 
 def test_xpeng_margin_above_the_target_fades_down_over_a_gap_scaled_ramp():

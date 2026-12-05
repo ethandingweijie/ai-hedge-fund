@@ -2256,5 +2256,74 @@
     "dividendPerShare": 0
    }
   ]
+ },
+ {
+  "key": "[\"src.tools.api._fmp_get\", [\"https://financialmodelingprep.com/stable/profile\", {\"symbol\": \"PPTA\"}, [\"api_key\", \"<redacted>\"]]]",
+  "target": "src.tools.api._fmp_get",
+  "result": [
+   {
+    "symbol": "PPTA",
+    "price": 17.74,
+    "marketCap": 2219234972,
+    "beta": 0.694,
+    "lastDividend": 0,
+    "range": "13.29-37.37",
+    "change": 0.39,
+    "changePercentage": 2.24784,
+    "volume": 1362788,
+    "averageVolume": 1395525,
+    "companyName": "Perpetua Resources Corp.",
+    "currency": "USD",
+    "cik": "0001526243",
+    "isin": "CA7142661031",
+    "cusip": "714266103",
+    "exchangeFullName": "NASDAQ Capital Market",
+    "exchange": "NASDAQ",
+    "industry": "Other Precious Metals",
+    "website": "https://www.perpetuaresources.com",
+    "description": "Perpetua Resources Corp. is an American company engaged in mineral exploration activities, primarily seeking out deposits of gold, silver, and antimony across the United States. Its most significant holding is the Stibnite gold project, located in Valley County, Idaho, which the company fully owns. Established in 2011, the firm is headquartered in Boise, Idaho. The company formally adopted the name Perpetua Resources Corp. in February 2021, having previously been known as Midas Gold Corp.",
+    "ceo": "Jonathan Cherry",
+    "sector": "Basic Materials",
+    "country": "US",
+    "fullTimeEmployees": "47",
+    "phone": "208 901 3060",
+    "address": "405 S 8th Street, Suite 201",
+    "city": "Boise",
+    "state": "ID",
+    "zip": "83702",
+    "image": "https://images.financialmodelingprep.com/symbol/PPTA.png",
+    "ipoDate": "2021-02-18",
+    "defaultImage": false,
+    "isEtf": false,
+    "isActivelyTrading": true,
+    "isAdr": false,
+    "isFund": false
+   }
+  ]
+ },
+ {
+  "key": "[\"src.tools.api._fmp_get\", [\"https://financialmodelingprep.com/stable/quote\", {\"symbol\": \"PPTA\"}, \"<redacted>\"]]",
+  "target": "src.tools.api._fmp_get",
+  "result": [
+   {
+    "symbol": "PPTA",
+    "name": "Perpetua Resources Corp.",
+    "price": 17.74,
+    "changePercentage": 2.24784,
+    "change": 0.39,
+    "volume": 1362788,
+    "dayLow": 16.97,
+    "dayHigh": 17.835,
+    "yearHigh": 37.37,
+    "yearLow": 13.29,
+    "marketCap": 2219234972,
+    "priceAvg50": 18.3631,
+    "priceAvg200": 23.9484,
+    "exchange": "NASDAQ",
+    "open": 17.35,
+    "previousClose": 17.35,
+    "timestamp": 1796418001
+   }
+  ]
  }
 ]

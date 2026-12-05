@@ -795,6 +795,95 @@ def alt_manager_prompt(company: str, ticker: str, anchors: dict) -> str:
     )
 
 
+class ProjectStudy(BaseModel):
+    """One development project's latest FILED technical study (NI 43-101, JORC, S-K 1300 technical report summary).
+    Loss-maker gap 1 (2026-12-05): the project NAV of a pre-revenue resource developer."""
+    project: str = Field(description="Project name as the company names it, e.g. 'Thacker Pass'")
+    commodity: str = Field(description="Main commodity, e.g. 'lithium carbonate', 'tungsten (APT)', 'gold-antimony'")
+    study_type: Literal["PEA", "PFS", "FS"] = Field(
+        description="The study the figures come from: Preliminary Economic Assessment (PEA / scoping), Pre-Feasibility "
+                    "(PFS) or Feasibility / Definitive Feasibility (FS, DFS, BFS)")
+    study_date: str = Field(description="Effective or publication date of the study, YYYY-MM[-DD]")
+    stage: Literal["study", "permitted", "financed", "construction"] = Field(
+        description="Where the project stands TODAY: 'study' (study only), 'permitted' (key permits / record of "
+                    "decision granted), 'financed' (construction funding committed), 'construction' (being built)")
+    after_tax_npv: Cited = Field(description="AFTER-TAX net present value of the project at the study's base case, 100% "
+                                             "basis, in the study's currency and scale")
+    discount_rate: CitedRatio = Field(description="The discount rate that NPV is stated at, decimal (0.08 for NPV8%)")
+    after_tax_irr: Optional[CitedRatio] = Field(default=None, description="After-tax IRR at the base case, decimal")
+    initial_capex: Optional[Cited] = Field(default=None, description="Initial (pre-production) capital cost, 100% basis")
+    mine_life_years: Optional[float] = Field(default=None, description="Life of mine / operation in years")
+    years_to_production: Optional[float] = Field(
+        default=None, description="Years from the study date to first production (construction period) as the study states it")
+    price_assumption: Optional[str] = Field(
+        default=None, description="The commodity price deck the base case uses, as printed, e.g. 'US$24,000/t LCE flat'")
+    ownership_pct: float = Field(description="The listed company's economic interest in the project TODAY, decimal "
+                                             "(1.0 if wholly owned; after any joint-venture sell-down)")
+    npv_sensitivity: Optional[str] = Field(
+        default=None, description="The study's own NPV sensitivity to the commodity price, as printed (e.g. '+10% "
+                                  "price: NPV US$6.9bn')")
+
+
+class ProjectNavInputs(BaseModel):
+    """Loss-maker gap 1 (2026-12-05): a pre-revenue resource developer's projects, each from its latest filed study."""
+    as_of: str = Field(description="Date the inputs were read, e.g. '2026-12-05'")
+    projects: list[ProjectStudy]
+    corporate_ga: Optional[Cited] = Field(default=None, description="Corporate general and administrative expense for the "
+                                                                     "latest fiscal year, as reported")
+    committed_funding: Optional[Cited] = Field(
+        default=None, description="Undrawn committed project financing (loans, government loans, JV funding) towards "
+                                  "the initial capex, total, as the company states it")
+    notes: Optional[str] = None
+
+
+def project_nav_prompt(company: str, ticker: str, anchors: dict) -> str:
+    return (
+        f"You are collecting PROJECT inputs for the pre-revenue resource developer {company} ({ticker}).\n"
+        "For each development project, report the figures of its LATEST FILED technical study (NI 43-101, JORC or "
+        "SEC S-K 1300 technical report summary; a PEA / scoping study, a pre-feasibility or a feasibility study -- "
+        "say which, with its date): the AFTER-TAX NPV at the base case on a 100% project basis and the discount rate "
+        "it is stated at, the after-tax IRR, the initial capital cost, the mine life, the years to first production, "
+        "the commodity price deck the base case uses and the study's own NPV sensitivity to price as printed. State "
+        "where each project stands today (study only, permitted, financed, under construction) and the company's "
+        "economic interest after any joint-venture sell-down. Also report corporate G&A for the latest fiscal year and "
+        "any undrawn committed project financing. Cite every number from the technical report, the annual report / "
+        f"10-K / 20-F or a company announcement. Do NOT value the company.\n{_AMOUNT_RULE}\n"
+        f"Fixed anchors from FMP (do not contradict): {json.dumps(anchors)}"
+    )
+
+
+def project_nav_to_engine(data: dict, fx_to_ccy: Callable[[str], Optional[float]]) -> dict:
+    """Accepted project_nav input -> {projects: [...], corporate_ga, committed_funding} in the target currency
+    (full units); ratios as decimals. A project without a cited NPV and rate is listed under `dropped`."""
+    d = data or {}
+    out: dict = {"as_of": d.get("as_of"), "projects": [], "dropped": []}
+
+    def _ratio(c):
+        if isinstance(c, dict) and isinstance(c.get("value"), (int, float)):
+            v = float(c["value"])
+            return v / 100.0 if v > 1.0 else v
+        return None
+    for p in d.get("projects") or []:
+        npv = amount(p.get("after_tax_npv"), fx_to_ccy)
+        r = _ratio(p.get("discount_rate"))
+        own = p.get("ownership_pct")
+        own = (float(own) / 100.0 if isinstance(own, (int, float)) and own > 1.0 else own)
+        if npv is None or r is None or not (0.0 < r < 0.30) or not isinstance(own, (int, float)) or not (0.0 < own <= 1.0):
+            out["dropped"].append({"project": p.get("project"), "reason": "no cited after-tax NPV, rate or ownership"})
+            continue
+        out["projects"].append({
+            "project": p.get("project"), "commodity": p.get("commodity"), "study_type": p.get("study_type"),
+            "study_date": p.get("study_date"), "stage": p.get("stage"), "npv": npv, "study_rate": r,
+            "irr": _ratio(p.get("after_tax_irr")), "capex": amount(p.get("initial_capex"), fx_to_ccy),
+            "life": p.get("mine_life_years"), "build_years": p.get("years_to_production"),
+            "price_assumption": p.get("price_assumption"), "ownership": float(own),
+            "npv_sensitivity": p.get("npv_sensitivity"),
+            "source_url": (p.get("after_tax_npv") or {}).get("source_url")})
+    out["corporate_ga"] = amount(d.get("corporate_ga"), fx_to_ccy)
+    out["committed_funding"] = amount(d.get("committed_funding"), fx_to_ccy)
+    return out
+
+
 def nav_prompt(company: str, ticker: str, anchors: dict) -> str:
     return (
         f"You are collecting NET ASSET VALUE inputs for the property company or REIT {company} ({ticker}).\n"
@@ -925,6 +1014,7 @@ INDUSTRY_INPUT_SCHEMAS: dict = {
     "alt_manager": AltManagerInputs,
     "nav": NavInputs,                        # Wave 8 (owner, 2026-09-27)
     "ppa": PpaPortfolio,                     # Wave 10 renewables (owner methodology, 2026-10-03)
+    "project_nav": ProjectNavInputs,         # Loss-maker gap 1 (2026-12-05): pre-revenue resource developers
 }
 
 _INDUSTRY_ASK = {
@@ -950,6 +1040,7 @@ _INDUSTRY_ASK = {
     "alt_manager": "its forward fee-related and distributable earnings with cited P/DE and P/FRE ranges (see alt_manager_prompt)",
     "nav": "its published NAV / RNAV per share and the stated cap rate (see nav_prompt)",
     "ppa": "its operating renewable portfolio and contract terms for the PPA project-finance DCF (see ppa_prompt)",
+    "project_nav": "its development projects from their latest filed technical studies (see project_nav_prompt)",
     "fcf_guidance": (
         "management's most recent FREE CASH FLOW GUIDANCE for the NEXT fiscal year and its REVENUE "
         "guidance for the same year, exactly as stated (give the midpoint of each range and quote "
@@ -982,6 +1073,7 @@ _OVERLAY_ASK = {
     "alt_manager": "distributable earnings",
     "nav": "net asset value",
     "ppa": "contracted generation",           # NO_OVERLAY: listed for the schema census only
+    "project_nav": "project after-tax NPV",   # NO_OVERLAY: listed for the schema census only
     "fcf_guidance": "free cash flow",
     "rate_base": "regulated rate base",
     "maintenance_capex": "maintenance (sustaining) capital expenditure",

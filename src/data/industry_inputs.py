@@ -32,7 +32,8 @@ STORE_PATH = Path(__file__).resolve().parent / "industry_inputs.json"
 KINDS = ("pv10", "backlog", "maintenance_capex", "rate_base", "fcf_guidance", "sotp", "pipeline",
          "embedded_value", "alt_manager",   # Wave 6 (owner, 2026-09-27)
          "nav",                             # Wave 8 (owner, 2026-09-27): published NAV / RNAV per share and cap rate
-         "ppa")                             # Wave 10 renewables (owner methodology, 2026-10-03): the operating portfolio and its PPAs
+         "ppa",                             # Wave 10 renewables (owner methodology, 2026-10-03): the operating portfolio and its PPAs
+         "project_nav")                     # Loss-maker gap 1 (2026-12-05): a pre-revenue developer's filed project studies
 
 #: Kinds that ARE guidance. Everywhere else a figure for a year that has not
 #: ended fails its period check; here one for a year that HAS ended does.
@@ -59,7 +60,7 @@ RESERVE_MEASURE_REMARK = (
 #: proved reserves at trailing SEC prices; a forward price deck applied to it
 #: would report a rigid measure as a forward one. Price decks belong on the DCF
 #: and NAV curves, where the audit trail can separate price from reserve life.
-NO_OVERLAY = ("pv10", "sotp", "pipeline", "embedded_value", "alt_manager", "nav", "ppa")
+NO_OVERLAY = ("pv10", "sotp", "pipeline", "embedded_value", "alt_manager", "nav", "ppa", "project_nav")
 
 #: Checks whose failure blocks acceptance (owner, 2026-09-24, item 4): a
 #: pre-fill whose segments sum to more than the group can only be rebuilt.
@@ -104,6 +105,9 @@ BOUNDS = {
     # handful of Phase 3 assets on a large pharma is a fraction of revenue; a
     # commercial biotech's pipeline can be several times its current sales.
     "pipeline": ("revenue", 0.02, 8.0),
+    # Attributable after-tax project NPV (unrisked, at the study rate) / market cap: developers trade at 0.1x to
+    # 1x of it, so the ratio runs 1x to 10x; 0.2x-30x keeps a bn-for-mn read (1000x) out. Loss-maker gap 1, 2026-12-05.
+    "project_nav": ("market_cap", 0.2, 30.0),
 }
 
 #: Ratios a rate order can plausibly carry. An allowed ROE outside 6-14% or an equity

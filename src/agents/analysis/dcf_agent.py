@@ -4496,6 +4496,76 @@ def _non_operating_gap(row: dict) -> Optional[float]:
 _INTEREST_HEAVY_SHARE = 0.20
 
 
+_PRE_REVENUE_ROW_FIELDS = ("revenue", "free_cash_flow", "operating_cash_flow", "shares_outstanding", "total_debt",
+                           "cash_and_equivalents", "short_term_investments", "research_and_development",
+                           "operating_expense", "minority_interest", "preferred_equity", "capital_expenditure")
+
+
+def _prerevenue_entry(ticker: str, line_items: list, series: list, sector: Optional[str], end_date: str,
+                      api_key: Optional[str]) -> Optional[dict]:
+    """Loss-maker gap 1 (2026-12-05, LOSSMAKER_VALUATION): the entry for a name the history check would skip because
+    it has no (or one) revenue year and its latest revenue is under the pre-revenue floor. None otherwise."""
+    from src.agents.analysis import lossmaker as _lmk_pr
+    from src.agents.analysis import prerevenue as _pr
+    li0 = line_items[0]
+    rev0 = _safe(getattr(li0, "revenue", None)) or 0.0
+    if rev0 >= _lmk_pr.PRE_REVENUE_FLOOR:
+        return None
+    row = {k: _safe(getattr(li0, k, None)) for k in _PRE_REVENUE_ROW_FIELDS}
+    row["report_period"] = getattr(li0, "report_period", None)
+    ccy = (getattr(li0, "currency", None) or "USD").upper()
+    try:                                                   # today's cash, debt and shares (flows stay annual)
+        _refresh_balance_sheet_from_latest_quarter(ticker, row, end_date, api_key, sector)
+    except Exception:                                      # noqa: BLE001
+        pass
+    try:
+        industry = str(_company_industry(ticker) or "")
+    except Exception:                                      # noqa: BLE001
+        industry = ""
+    is_bio = bool(is_biopharma_sector(sector) or is_biopharma_sector(industry)
+                  or any(w in industry.lower() for w in ("drug", "biotech")))
+    spot = None
+    if ccy == "USD" and not (_is_hk_ticker(ticker) or _is_sg_ticker(ticker)):
+        try:                                               # the issue price of the raise (same quote the engine reads)
+            from src.tools.api import _fmp_get as _fq, _STABLE as _fs
+            _q = (_fq(f"{_fs}/quote", {"symbol": _fmp_quote_symbol(ticker)}, api_key) or [{}])[0]
+            spot = _safe(_q.get("price"))
+            spot = spot if spot and spot > 0 else None
+        except Exception:                                  # noqa: BLE001
+            spot = None
+    from src.data import industry_inputs as _ii
+    from src.agents.industry import gemini_params as _gp
+
+    def _status(kind: str) -> dict:
+        try:
+            acc = _ii.accepted_entry(ticker, kind)
+            e = acc or _ii.entry(ticker, kind)
+        except Exception:                                  # noqa: BLE001
+            return {}
+        if not e:
+            return {}
+        st = "accepted" if acc else ((_ii.review_for(ticker, kind, e) or {}).get("status") or "pending")
+        return {"status": st, "built_at": e.get("built_at"), "model": e.get("model"), "ok": e.get("ok"),
+                "failed_checks": [c.get("check") for c in (e.get("checks") or []) if c.get("ok") is False]}
+    proj = None
+    rnpv_fn = None
+    acc_nav = _ii.accepted_entry(ticker, "project_nav") if not is_bio else None
+    if acc_nav:
+        proj = _gp.project_nav_to_engine(_ii.canonical_data(acc_nav), _ii._fx(ccy))
+    acc_pipe = _ii.accepted_entry(ticker, "pipeline") if is_bio else None
+    if acc_pipe and row.get("shares_outstanding"):
+        _assets, _ = _gp.pipeline_to_engine_assets(_ii.canonical_data(acc_pipe))
+        _nd = (row.get("total_debt") or 0.0) - (row.get("cash_and_equivalents") or 0.0) - (row.get("short_term_investments") or 0.0)
+
+        def rnpv_fn(sc):
+            return _compute_rnpv(pipeline_assets=_assets, most_recent=dict(row), shares=float(row["shares_outstanding"]),
+                                 net_debt=_nd, wacc=PRE_APPROVAL_BIOTECH_WACC, profile_name="Pre-approval Biotech",
+                                 scenario=sc)
+    return _pr.entry(ticker=ticker, sector=sector, industry=industry, is_biopharma=is_bio, row=row, spot=spot,
+                     currency=ccy, revenue=rev0, years_with_revenue=len(series), input_status=_status,
+                     project_inputs=proj, rnpv_fn=rnpv_fn)
+
+
 def _accepted_inputs_used(ticker: str) -> list[dict]:
     """[{kind, period, source_url}] for every owner-accepted industry input on file for this ticker."""
     out: list[dict] = []
@@ -14552,6 +14622,20 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             except Exception:                              # noqa: BLE001
                 pass
         if len(series) < _MIN_HISTORY_YEARS:
+            # Loss-maker gap 1 (2026-12-05, LOSSMAKER_VALUATION): a pre-revenue name is not skipped silently; it gets
+            # an Unrated entry naming the method that applies and the state of its review-gated input. Off: unchanged.
+            _pre_e = None
+            try:
+                from src.agents.analysis import lossmaker as _lmk_pre
+                if _lmk_pre.enabled() and line_items:
+                    _pre_e = _prerevenue_entry(ticker, line_items, series, sector, end_date, api_key)
+            except Exception as _pre_exc:                  # noqa: BLE001
+                _log.warning("[dcf] %s: pre-revenue entry failed: %s", ticker, _pre_exc)
+                _pre_e = None
+            if _pre_e:
+                progress.update_status(agent_id, ticker, "Pre-revenue — Unrated")
+                dcf_range[ticker] = _pre_e
+                continue
             progress.update_status(agent_id, ticker,
                                    f"Insufficient history ({len(series)} yr) — skipping")
             state["data"].setdefault("dcf_skip_reasons", {})[ticker] = (

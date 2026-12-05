@@ -233,3 +233,22 @@ def test_wolf_flag_on_publishes_no_revenue_multiple_and_flag_off_is_unchanged():
     assert ((off.get("rating_state") or {}).get("indicative_iv") or {}).get("base") == pytest.approx(104.60)
     assert not off.get("methods_not_applicable")
 
+
+# ── Item 5 (gap 1): pre-revenue names get an explicit Unrated state (LOSSMAKER_VALUATION) ─────────────────────
+
+@pytest.mark.parametrize("name,method", [("VKTX", "rNPV (Pipeline)"), ("GMTL", "Project NAV"),
+                                         ("PPTA", "Project NAV"), ("LAC", "Project NAV")])
+def test_pre_revenue_flag_on_names_the_method_and_the_pending_input(name, method):
+    r = _replay(name, "on")
+    rs = (r["entry"] or {}).get("rating_state") or {}
+    assert r["skip"] is None and rs.get("state") == "unrated" and rs.get("code") == "pre_revenue"
+    assert method in rs["reason"] and "PROPOSED (pending), not accepted" in rs["reason"]
+    assert not rs.get("indicative_iv")
+    assert all(((r["entry"] or {}).get(s) or {}).get("intrinsic_value") is None for s in ("bear", "base", "bull"))
+
+
+@pytest.mark.parametrize("name", ["VKTX", "PPTA", "LAC"])
+def test_pre_revenue_flag_off_is_the_same_skip(name):
+    r = _replay(name, "off")
+    assert not r["entry"] and r["skip"] == "insufficient_history: only_0_years_min_2"
+

@@ -92,7 +92,13 @@ WAVE8 = {
 WAVE10 = {
     "ppa": ["00916.HK", "BEPI", "ENLT", "BEPC", "CWEN", "XIFR", "ORA"],
 }
-WAVES = {"1": WAVE1, "2": WAVE2, "3": WAVE3, "5": WAVE5, "6": WAVE6, "8": WAVE8, "10": WAVE10}
+#: Loss-maker gap 1 (2026-12-05): the pre-revenue names -- project NAV for the resource developers, the pipeline
+#: pre-fill for the biotechs with none. Pending until the owner accepts; never auto-accepted.
+WAVE_LM = {
+    "project_nav": ["GMTL", "PPTA", "LAC"],
+    "pipeline": ["VKTX", "SMMT", "CRSP"],
+}
+WAVES = {"1": WAVE1, "2": WAVE2, "3": WAVE3, "5": WAVE5, "6": WAVE6, "8": WAVE8, "10": WAVE10, "lm": WAVE_LM}
 
 
 def sotp_profile_tickers() -> list[str]:
@@ -290,6 +296,40 @@ def build_one(ticker: str, kind: str) -> dict:
         checks.append(_url_check(_urls))
         preview = {k: eng.get(k) for k in ("capacity_mw", "generation_gwh", "contracted_pct", "remaining_ppa_years",
                                            "avg_ppa_price", "merchant_price", "project_debt", "project_debt_cost", "tax_equity")}
+        return {"basis": "actual", "data": data, "company": ctx["company"],
+                "fmp_context_usd": ctx, "anchors": anchors, "value_usd": headline, "checks": checks,
+                "engine_preview": preview, "ok": all(c["ok"] is not False for c in checks),
+                "grounding_urls": out.get("grounding_urls") or [],
+                "model": out.get("model") or gp.model_name(), "secs": round(time.time() - t0, 1),
+                "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    if kind == "project_nav":
+        # Loss-maker gap 1 (2026-12-05): each development project's latest filed study (after-tax NPV and its rate,
+        # IRR, capex, life, stage, the company's interest). Headline = attributable after-tax NPV at the study rate.
+        anchors = {"reported_currency": (ctx.get("reported_currency") or "USD"),
+                   "market_cap_usd_bn": round((ctx.get("market_cap") or 0) / 1e9, 3),
+                   "revenue_latest_usd_bn": round((ctx.get("revenue") or 0) / 1e9, 3)}
+        out = gp.generate(gp.project_nav_prompt(ctx["company"], ticker, anchors), schema=schema, grounded=True,
+                          timeout=300.0)
+        data = out.get("json")
+        if not isinstance(data, dict):
+            raise gp.GeminiParseError(f"{ticker}/{kind}: no structured answer")
+        data, _urls = gp.canonicalize_citations(data)
+        eng = gp.project_nav_to_engine(data, ii._fx("USD"))
+        headline = sum(p["npv"] * p["ownership"] for p in eng["projects"]) or None
+        checks = ii.reconcile("project_nav", headline, ctx)
+        checks.append({"check": "projects with a cited NPV and rate", "ok": bool(eng["projects"]),
+                       "detail": f"{len(eng['projects'])} usable; dropped {eng['dropped'] or 'none'}"})
+        _rates = [p["study_rate"] for p in eng["projects"]]
+        checks.append({"check": "study discount rate in 5-12%", "ok": all(0.05 <= r <= 0.12 for r in _rates) if _rates else None,
+                       "detail": ", ".join(f"{r:.1%}" for r in _rates) or "none"})
+        _restatable = [p["project"] for p in eng["projects"] if p.get("irr") and p.get("capex") and p.get("life")]
+        checks.append({"check": "IRR, capex and life stated (rate restatement)",
+                       "ok": (len(_restatable) == len(eng["projects"])) if eng["projects"] else None,
+                       "detail": f"{len(_restatable)} of {len(eng['projects'])} restatable"})
+        checks.append(_url_check(_urls))
+        preview = {"projects": [{k: p.get(k) for k in ("project", "study_type", "stage", "npv", "study_rate", "irr",
+                                                         "capex", "life", "ownership")} for p in eng["projects"]],
+                   "corporate_ga": eng.get("corporate_ga"), "committed_funding": eng.get("committed_funding")}
         return {"basis": "actual", "data": data, "company": ctx["company"],
                 "fmp_context_usd": ctx, "anchors": anchors, "value_usd": headline, "checks": checks,
                 "engine_preview": preview, "ok": all(c["ok"] is not False for c in checks),
