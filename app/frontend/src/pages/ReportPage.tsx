@@ -442,7 +442,8 @@ export function ReportPage() {
     const el = searchInputRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, 192)}px`;
+    // Empty: one row, whatever the placeholder would wrap to (owner, 2026-12-05: "starts with one row").
+    el.style.height = ticker ? `${Math.min(el.scrollHeight, 192)}px` : '';
   }, [ticker]);
   // Voice input (owner, 2026-12-05): spoken words go through the same path as typed ones.
   const typedRef                          = useRef<(raw: string) => void>(() => {});
@@ -1324,9 +1325,56 @@ export function ReportPage() {
             <LandingGreeting name={user?.name ?? user?.email ?? 'friend'} paused={ticker.trim().length > 0} />
           </div>
 
+          {/* Pulse — instant recall of past research on this ticker (M2 C2).
+              Fires on debounced ticker input, never auto-runs the pipeline.
+              Suppressed while the autocomplete dropdown is open so it never
+              renders half-hidden behind it (fetch keeps running). */}
+          {ask ? (
+            <AskCard question={ask.q} nonce={ask.nonce}
+                     onOpenReport={(id) => navigate(`/report/${id}`)}
+                     onUpdate={(t, askId) => startRun(t, askId)}
+                     onClose={() => setAsk(null)} />
+          ) : (
+            <PulseCard ticker={isQuestion || isCompare || bareAnalyse ? '' : resolvedUpper} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
+          )}
+
+          {/* Popular marquee tape: each chip carries the company logo (P0-3, 2026-12-03) */}
+          <PopularMarquee
+            items={v2Popular}
+            onPick={(sym) => { setTicker(sym); setTimeout(() => { const f = document.querySelector('form'); if (f) (f as HTMLFormElement).requestSubmit(); }, 0); }}
+          />
+
+          <div className="flex-1" />
+
+          {/* Composer at the bottom, as in the Claude app (owner, 2026-12-05): one row to start, grows as you type.
+              Cues sit above it; the company list opens upward. The landing advisory footer is gone (owner). */}
+          <div className="pb-4">
+          {/* Compare mode cue: says what Enter will do, and that it costs nothing. */}
+          {isCompare && compareSugg.length === 0 && (
+            <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
+              {bareCompare(ticker)
+                ? tr('Add two or more names, e.g. compare NVDA AMD, or a peer set such as China AI.')
+                : tr('Compares our latest stored reports side by side. No new analysis, no credits.')}
+            </p>
+          )}
+          {speech.error && !speech.listening && (
+            <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
+              {speech.error === 'denied'
+                ? tr('Microphone access is off. Allow it for this site in your browser settings to speak a search.')
+                : speech.error === 'no-speech' ? tr('Didn’t catch that. Tap the mic and try again.')
+                : tr('Voice input isn’t available right now. Type your search instead.')}
+            </p>
+          )}
+          {/* "analyse" alone: say what to add (owner, 2026-12-05). */}
+          {bareAnalyse && (
+            <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
+              {tr('Add a ticker or company, e.g. analyse NVDA or analyse Tencent.')}
+            </p>
+          )}
+
           {/* Search composer (owner, 2026-12-05): full width, grows as you type; mic and a blue send arrow sit under
               the text. The arrow carries what Enter will do (analyse / compare / ask / search) as its label. */}
-          <form onSubmit={handleSubmit} className="px-4 mt-6">
+          <form onSubmit={handleSubmit} className="px-4 mt-2">
             <div
               ref={searchBarRef}
               className="relative rounded-3xl border border-border bg-card/90 shadow-sm transition-colors focus-within:bg-card focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10"
@@ -1357,7 +1405,7 @@ export function ReportPage() {
                 }}
                 onFocus={() => { if (suggestions.length > 0) setShowSugg(true); }}
                 onBlur={() => setTimeout(() => setShowSugg(false), 150)}
-                placeholder={speech.listening ? tr('Listening… say a ticker, a company, a comparison or a question') : tr('Ticker, company, or ask about a market development…')}
+                placeholder={speech.listening ? tr('Listening… say a ticker, a company, a comparison or a question') : tr('Ticker, company or market question')}
                 aria-label={tr('Ticker, company, or ask about a market development…')}
                 className={`block w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] leading-6 max-h-48 overflow-y-auto focus:outline-none placeholder:text-muted-foreground/70 text-foreground ${tickerLike ? 'uppercase placeholder:normal-case' : ''}`}
                 maxLength={400}
@@ -1418,7 +1466,7 @@ export function ReportPage() {
               </div>
               {/* Compare-mode dropdown: only names with a stored report, so every pick can be compared. */}
               {isCompare && compareSugg.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-border bg-card shadow-lg max-h-80 overflow-y-auto z-20">
+                <div className="absolute bottom-full left-0 right-0 mb-2 rounded-lg border border-border bg-card shadow-lg max-h-80 overflow-y-auto z-20">
                   {compareSugg.map((n) => (
                     <button
                       key={n.ticker}
@@ -1438,7 +1486,7 @@ export function ReportPage() {
               )}
               {/* Autocomplete dropdown */}
               {!isCompare && showSugg && suggestions.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-border bg-card shadow-lg max-h-80 overflow-y-auto z-20">
+                <div className="absolute bottom-full left-0 right-0 mb-2 rounded-lg border border-border bg-card shadow-lg max-h-80 overflow-y-auto z-20">
                   {suggestions.map((s, i) => {
                     const market   = suggestionMarket(s);
                     const isEtf    = s.type === 'etf';
@@ -1483,66 +1531,6 @@ export function ReportPage() {
               )}
             </div>
           </form>
-          {/* Compare mode cue: says what Enter will do, and that it costs nothing. */}
-          {isCompare && compareSugg.length === 0 && (
-            <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
-              {bareCompare(ticker)
-                ? tr('Add two or more names, e.g. compare NVDA AMD, or a peer set such as China AI.')
-                : tr('Compares our latest stored reports side by side. No new analysis, no credits.')}
-            </p>
-          )}
-          {speech.error && !speech.listening && (
-            <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
-              {speech.error === 'denied'
-                ? tr('Microphone access is off. Allow it for this site in your browser settings to speak a search.')
-                : speech.error === 'no-speech' ? tr('Didn’t catch that. Tap the mic and try again.')
-                : tr('Voice input isn’t available right now. Type your search instead.')}
-            </p>
-          )}
-          {/* "analyse" alone: say what to add (owner, 2026-12-05). */}
-          {bareAnalyse && (
-            <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
-              {tr('Add a ticker or company, e.g. analyse NVDA or analyse Tencent.')}
-            </p>
-          )}
-
-          {/* Pulse — instant recall of past research on this ticker (M2 C2).
-              Fires on debounced ticker input, never auto-runs the pipeline.
-              Suppressed while the autocomplete dropdown is open so it never
-              renders half-hidden behind it (fetch keeps running). */}
-          {ask ? (
-            <AskCard question={ask.q} nonce={ask.nonce}
-                     onOpenReport={(id) => navigate(`/report/${id}`)}
-                     onUpdate={(t, askId) => startRun(t, askId)}
-                     onClose={() => setAsk(null)} />
-          ) : (
-            <PulseCard ticker={isQuestion || isCompare || bareAnalyse ? '' : resolvedUpper} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
-          )}
-
-          {/* Popular marquee tape: each chip carries the company logo (P0-3, 2026-12-03) */}
-          <PopularMarquee
-            items={v2Popular}
-            onPick={(sym) => { setTicker(sym); setTimeout(() => { const f = document.querySelector('form'); if (f) (f as HTMLFormElement).requestSubmit(); }, 0); }}
-          />
-
-          <div className="flex-1" />
-
-          {/* Footer hint + legal line (owner, 2026-12-03). Landing state only: this whole frame renders when no run
-              is active. The frame's own pb-24 already clears the floating bottom nav and safe area on mobile. */}
-          <div className="px-6 pb-6 text-center">
-            <p className="text-xs text-muted-foreground/70 leading-relaxed">
-              {tr('Results stream in over 4-6 minutes · US · CN · HK · SG · JP · KR')}
-            </p>
-            <p className="mt-2 text-[11px] text-muted-foreground/60 leading-relaxed max-w-md mx-auto">
-              {tr('Research and valuations are for information only and are not investment advice.')}
-            </p>
-            <nav aria-label={tr('Legal')} className="mt-1 text-[11px] text-muted-foreground/60">
-              <a href="#/legal/terms" className="hover:text-foreground hover:underline underline-offset-2">{tr('Terms')}</a>
-              <span aria-hidden="true"> · </span>
-              <a href="#/legal/privacy" className="hover:text-foreground hover:underline underline-offset-2">{tr('Privacy')}</a>
-              <span aria-hidden="true"> · </span>
-              <a href="#/legal/refunds" className="hover:text-foreground hover:underline underline-offset-2">{tr('Refunds')}</a>
-            </nav>
           </div>
         </div>
       </div>
