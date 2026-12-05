@@ -5364,7 +5364,7 @@ def _three_statements_payload(fc: Optional[dict], ctx: Optional[dict], profile_n
 def _dcf_margins_from_model(fc: Optional[dict], ctx: Optional[dict]) -> Optional[dict]:
     """CFA round 2, D2 (owner, 2026-12-05): the DCF's explicit-year FCFF is read off the three-statement model.
 
-    FCFF_t = EBIT_t x (1 - t) + D&A_t - capex_t - change in NWC_t (+ the forecast's recurring associates' income, as
+    FCFF (each year) = EBIT x (1 - tax) + D&A - capex - change in NWC (+ the forecast's recurring associates' income, as
     the forecast path carried it). SBC is already an expense inside EBIT and is NOT added back (owner: full SBC).
     A cash-conversion gate the forecast applied to a year (guidance_forecast invariant 2) is carried onto that year.
 
@@ -21526,6 +21526,9 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 if _m.get("name") not in _base_used and _m.get("name") not in ("Excess Capital", "CET1 Capital")
                 and not ((profile_name or "") in _PIPELINE_ADDON_PROFILES and _m.get("name") in ("rNPV (Pipeline)", "rNPV")
                          and (most_recent.get("_pipeline_addon") or {}).get("base"))
+                # CFA round 2, D6: P/BV computed and is a cross-check under the P/EV anchor, not a failure
+                and not ((profile_name or "") in _LIFE_INSURER_PROFILES and _m.get("name") == "P/BV"
+                         and "Embedded Value" in _base_used and _switch_on("INSURER_PEV_ANCHOR"))
             ]
 
         # ── rNPV per-asset audit (Biopharma only) ────────────────────────
