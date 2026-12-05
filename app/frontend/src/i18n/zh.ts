@@ -767,9 +767,15 @@ export const ZH: Record<string, string> = {
   'This browser does not support push alerts. Your notifications are listed below.': '此浏览器不支持推送提醒。您的通知列在下方。',
   'Push alerts are not available yet. Your notifications are listed below.': '推送提醒暂不可用。您的通知列在下方。',
   // Owner, 2026-12-02: filing watcher line under the rating.
-  'New since this report': '本报告之后的新公告',
+  'New since this report': '本报告之后的新动态',
   '{n} material filing': '{n} 份重大公告',
   '{n} material filings': '{n} 份重大公告',
+  // Owner, 2026-12-05: material news events (press-reported, not filings) in the same line.
+  '{n} material news event': '{n} 起重大新闻事件',
+  '{n} material news events': '{n} 起重大新闻事件',
+  'Material event (news)': '重大事件（新闻）',
+  'Reported by': '报道来源',
+  'source': '来源',
   'not in our numbers yet': '尚未纳入我们的预测',
   'Update analysis': '更新分析',
   'High impact': '影响重大',

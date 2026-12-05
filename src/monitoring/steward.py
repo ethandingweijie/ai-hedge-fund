@@ -578,9 +578,20 @@ def material_filings_after(ticker: str, run_at: Optional[str], severity: str = "
                         "AND severity = ? AND filed_at > ? ORDER BY filed_at DESC LIMIT 5",
                         [ticker.upper(), severity, str(run_at)[:19]]) or []
     except Exception:                                      # noqa: BLE001 -- no watcher table yet
-        return []
+        rows = []
     cols = ("source", "form", "title", "filed_at", "why")
-    return [{c: _row_get(r, c, i) for i, c in enumerate(cols)} for r in rows]
+    out = [{c: _row_get(r, c, i) for i, c in enumerate(cols)} for r in rows]
+    # Owner, 2026-12-05: a high-severity material NEWS event (news_event_watcher, news_events) proposes too.
+    try:
+        if os.environ.get("NEWS_EVENT_WATCH", "on").strip().lower() not in ("0", "off", "false", "no"):
+            nrows = db.query("SELECT headline, filed_at, why FROM news_events WHERE ticker = ? AND material = 1 "
+                             "AND severity = ? AND filed_at > ? ORDER BY filed_at DESC LIMIT 5",
+                             [ticker.upper(), severity, str(run_at)[:19].replace(" ", "T")]) or []
+            out += [{"source": "News event", "form": "", "title": _row_get(r, "headline", 0),
+                     "filed_at": _row_get(r, "filed_at", 1), "why": _row_get(r, "why", 2), "kind": "news"} for r in nrows]
+    except Exception:                                      # noqa: BLE001 -- no news-event table yet
+        pass
+    return sorted(out, key=lambda f: str(f.get("filed_at") or ""), reverse=True)[:5]
 
 
 def rerun_causes(v: dict, *, comps_age: Callable[[str], Optional[float]], scopes: list[dict], ready: dict,
@@ -599,11 +610,18 @@ def rerun_causes(v: dict, *, comps_age: Callable[[str], Optional[float]], scopes
                                   f"comps are fresh now ({age:.1f} days)"})
     if v.get("macro_fallback"):
         causes.append({"code": "macro_fallback", "why": "the macro regime was the LLM fallback default (parse fix a9c43fb4)"})
-    if filings:
-        f0 = filings[0]
+    regs = [f for f in filings or [] if f.get("kind") != "news"]
+    news = [f for f in filings or [] if f.get("kind") == "news"]
+    if regs:
+        f0 = regs[0]
         causes.append({"code": "material_filing",
-                       "why": f"{len(filings)} high-severity filing(s) since the report, latest {f0.get('source')} "
+                       "why": f"{len(regs)} high-severity filing(s) since the report, latest {f0.get('source')} "
                               f"{str(f0.get('filed_at'))[:10]}: {str(f0.get('why') or f0.get('title'))[:160]}"})
+    if news:
+        n0 = news[0]
+        causes.append({"code": "material_news_event",
+                       "why": f"{len(news)} high-severity material news event(s) since the report, latest "
+                              f"{str(n0.get('filed_at'))[:10]}: {str(n0.get('why') or n0.get('title'))[:160]}"})
     for s in scopes:
         shipped = _parse_ts(s.get("shipped_at"))
         if not shipped or not at or at >= shipped or not _scope_ready(s, ready):

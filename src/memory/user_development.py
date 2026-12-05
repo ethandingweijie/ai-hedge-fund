@@ -48,8 +48,10 @@ def review_needed(delta: Optional[dict], prior_target, new_target) -> Optional[d
 
 def source_block(dev: dict) -> str:
     """The development as search-result text: what the amend synthesis reads in place of a fresh search."""
-    head = ("REGULATORY FILING(S) since the prior report (primary source; the filer's own words)"
-            if dev.get("kind") == "filing" else "USER-RAISED DEVELOPMENT (verified against the sources below)")
+    kind = dev.get("kind")
+    head = ("REGULATORY FILING(S) since the prior report (primary source; the filer's own words)" if kind == "filing" else
+            "MATERIAL NEWS EVENT since the prior report (reported by the outlets below; state only what they report)"
+            if kind == "news_event" else "USER-RAISED DEVELOPMENT (verified against the sources below)")
     lines = [f"{head}: {dev.get('headline') or ''}",
              f"Date: {dev.get('date') or 'unknown'}"]
     if dev.get("summary"):
@@ -68,15 +70,18 @@ def merge(delta: Optional[dict], dev: dict) -> dict:
     d = dict(delta or {})
     d.setdefault("events", [])
     filing = dev.get("kind") == "filing"
+    news = dev.get("kind") == "news_event"
     ev = {"headline": str(dev.get("headline") or "")[:200], "date": str(dev.get("date") or "")[:10],
           "relevance": str(dev.get("relevance") or dev.get("summary") or "")[:300],
-          "source": "filing" if filing else "user_question"}
+          "source": "filing" if filing else "news_event" if news else "user_question"}
     d["events"] = [ev] + [e for e in (d.get("events") or []) if isinstance(e, dict)][:_MAX_EVENTS - 1]
     d["material"] = True
     prior_snips = str(d.get("snippets") or "").strip()
     d["snippets"] = source_block(dev) + (("\n\n" + prior_snips) if prior_snips else "")
     prior_verdict = str(d.get("verdict") or "").strip()
-    d["verdict"] = (f"{'Filed since the prior report' if filing else 'User-raised development'}: {ev['headline']}"
+    lead = ("Filed since the prior report" if filing else "Reported since the prior report" if news
+            else "User-raised development")
+    d["verdict"] = (f"{lead}: {ev['headline']}"
                     + (f". {prior_verdict}" if prior_verdict else ""))
     rec = {"headline": ev["headline"], "date": ev["date"],
            "sources": [s for s in (dev.get("sources") or []) if isinstance(s, dict)][:6]}
@@ -85,6 +90,11 @@ def merge(delta: Optional[dict], dev: dict) -> dict:
         # path; the user-development review rule (target move > 20% -> Under Review) applies to it as well.
         d["filing_development"] = rec
         d.setdefault("user_development", {**rec, "ask_id": None, "kind": "filing"})
+    elif news:
+        # Owner, 2026-12-05 (news event watcher): a press-reported event judged material against the last report. Same
+        # amend path and review rule as a filing; a filing or a reader's question already on the delta keeps the lead.
+        d["news_event_development"] = rec
+        d.setdefault("user_development", {**rec, "ask_id": None, "kind": "news_event"})
     else:
         d["user_development"] = {"ask_id": dev.get("ask_id"), **rec}
     return d
@@ -106,6 +116,11 @@ def research_brief(delta: Optional[dict]) -> str:
     if not ud.get("headline"):
         return ""
     srcs = "; ".join(f"{s.get('title') or s.get('url')}" for s in ud.get("sources") or [] if isinstance(s, dict))[:600]
+    if ud.get("kind") == "news_event":
+        return (f"\nMATERIAL NEWS EVENT ({ud.get('date') or 'recent'}): {ud['headline']}. Sources: {srcs}. "
+                f"Research what the reporting establishes and its effect on revenue, margins, guidance, legal and "
+                f"regulatory risk; separate reported fact from commentary, and say plainly whether it changes the "
+                f"thesis.\n")
     if ud.get("kind") == "filing":
         return (f"\nNEW REGULATORY FILING ({ud.get('date') or 'recent'}): {ud['headline']}. Sources: {srcs}. "
                 f"Read the filing: research its effect on revenue, margins, guidance, capital and risk, state the "
