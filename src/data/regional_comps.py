@@ -380,6 +380,8 @@ PROFILE_PEER_BASKETS: dict[str, dict[str, tuple[str, ...]]] = {
                                     "US": ("BABA", "PDD", "JD", "BIDU", "NTES", "TCOM")},
     # Wave 8c (owner verdict C1): the Tier-1 landlords' own median carries their P/B and so the P/NAV read
     # on a published NAV; the broad HKSE diversified label sat at 0.30x with small-cap illiquidity in it.
+    # Owner, 2026-12-05: SG hotel owner-operators (Hotel Grand Central, Bonvests, Stamford Land, Far East Orchard).
+    "Hotel Owner-Operator (SG)": {"SES": ("H18.SI", "B28.SI", "H07.SI", "O10.SI")},
     "Landlord / Investment Property (HK)": {"HKSE": ("00016.HK", "01113.HK", "01997.HK", "01972.HK", "00012.HK", "00101.HK", "00014.HK", "00017.HK")},
     # Owner, 2026-11-25 (premium-franchise review, option A): a membership warehouse club prices on the
     # membership / scale grocers, not FMP's "Discount Stores" label (TGT, DG, DLTR, OLLI: 18.4x P/E against
@@ -406,7 +408,8 @@ BASKET_FLOORS: dict[str, int] = {
     "Consumer Technology Ecosystem: Hardware": 3,   # SONY, Xiaomi, Logitech, Garmin, Nintendo (owner, 2026-12-04)
     "Consumer Technology Ecosystem: Services": 4,   # MSFT, GOOGL, META, V, MA, SPGI (owner, 2026-11-25)
     "Memory / DRAM-NAND": 3,                        # MU, Kioxia, Nanya + the other Korean maker (owner, 2026-11-28)
-    "Korean Tech Hardware": 4,                      # Samsung's non-memory peers (owner, 2026-11-28)
+    "Korean Tech Hardware": 4,
+    "Hotel Owner-Operator (SG)": 3,                 # H18, B28, H07, O10 -- the SG hotel owners (owner, 2026-12-05)                      # Samsung's non-memory peers (owner, 2026-11-28)
 }
 
 

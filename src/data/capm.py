@@ -102,7 +102,7 @@ PROFILE_INDUSTRY: dict[str, str] = {
     "Consumer Durables": "Furn/Home Furnishings", "Automotive & EV": "Auto & Truck",
     "Online Gaming / Sports Betting": "Hotel/Gaming", "Travel & Dining": "Restaurant/Dining",
     "Restaurants": "Restaurant/Dining", "Casinos & Integrated Resorts": "Hotel/Gaming",
-    "Lodging (Asset-Light)": "Hotel/Gaming", "Hotel Owner-Operator (HK)": "Hotel/Gaming",
+    "Lodging (Asset-Light)": "Hotel/Gaming", "Hotel Owner-Operator (HK)": "Hotel/Gaming", "Hotel Owner-Operator (SG)": "Hotel/Gaming",
     "Online Travel": "Business & Consumer Services", "Cruise Lines": "Recreation", "Auto Parts & Suppliers": "Auto Parts",
     "Leisure Products & Brands": "Recreation",
     # Industrials

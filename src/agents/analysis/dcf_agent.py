@@ -500,6 +500,10 @@ _TRAILING_PE_NONRECURRING_MULTIPLE = 2.0
 _REPORTED_EARNINGS_PROFILES: frozenset[str] = frozenset({"Trading House (Sogo Shosha)"})
 #: Profiles whose "P/B (ROE vs CoE)" leg reads the ten-year MEDIAN reported ROE (owner, 2026-12-02).
 _PB_ROE_MEDIAN_PROFILES: frozenset[str] = frozenset({"Trading House (Sogo Shosha)"})
+#: Owner, 2026-12-06 (option C): the justified P/B on these profiles reads ROE from the normalised net income over
+#: book -- the business as it now earns -- not the five-year mean reported ROE. Banyan Tree's mean carried the 2020-21
+#: COVID losses (0.9% against ~5.5% since its 2023 shift to fees and residences) and pinned the leg to the 0.3x floor.
+_PB_ROE_NORMALISED_PROFILES: frozenset[str] = frozenset({"Hotel Owner-Operator (SG)"})
 
 
 def _trailing_pe_earnings(most_recent: dict, net_income: Optional[float], shares: float,
@@ -11928,6 +11932,11 @@ def _compute_method_value(
                            "is off"
                            if profile_name in _PB_ROE_MEDIAN_PROFILES else ""))
             _roe_pb = float(_roe5) if isinstance(_roe5, (int, float)) else float(_ni_pb) / float(total_equity)
+            if profile_name in _PB_ROE_NORMALISED_PROFILES:
+                _roe_src = (f"normalised net income / book equity "
+                            f"({most_recent.get('_normalized_net_income_basis') or 'normalised'}; owner 2026-12-06, "
+                            f"the business as it now earns, not the five-year mean reported ROE)")
+                _roe_pb = float(_ni_pb) / float(total_equity)
         _sg = -1.0 if sm < 1.0 else (1.0 if sm > 1.0 else 0.0)
         _roe_s = _roe_pb * (1.0 + _sg * _BANK_SCENARIO_ROE_SHIFT)
         _ke_s = float(_ke_pb)

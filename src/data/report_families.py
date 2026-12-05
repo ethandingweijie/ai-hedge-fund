@@ -100,7 +100,7 @@ REPORT_FAMILIES: dict[str, dict] = {
         "profiles": ["Packaged Consumer & Lifestyle (SG)", "Agribusiness & Food (SG)", "Food & Beverage", "Agribusiness & Food Processing",
                      "Grocery & Discount Retail", "Tobacco", "Apparel / Athletic Wear", "Household / Personal", "Traditional Retail",
                      "Luxury Goods", "Consumer Growth", "Membership / Subscription Retail", "Consumer Durables", "Automotive & EV",
-                     "Online Gaming / Sports Betting", "Travel & Dining", "Local Services & Instant Retail", "Restaurants", "Casinos & Integrated Resorts", "Lodging (Asset-Light)", "Hotel Owner-Operator (HK)", "Online Travel", "Cruise Lines", "Auto Parts & Suppliers", "Leisure Products & Brands"],
+                     "Online Gaming / Sports Betting", "Travel & Dining", "Local Services & Instant Retail", "Restaurants", "Casinos & Integrated Resorts", "Lodging (Asset-Light)", "Hotel Owner-Operator (HK)", "Hotel Owner-Operator (SG)", "Online Travel", "Cruise Lines", "Auto Parts & Suppliers", "Leisure Products & Brands"],
         "rows": ["revenue", "ebit_m", "fcf", "net_debt", "dps"],
         "exposition": ["Forward P/E against the NTM basket", "DDM at cost of equity where declared", "EV/EBITDA (norm) for cyclicals"],
         "skeleton": ["rating", "forward multiple against the basket", "volume/price and margin", "payout", "risk"],

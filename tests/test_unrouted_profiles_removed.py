@@ -21,7 +21,7 @@ def test_the_profiles_are_gone_and_managed_care_has_one_home():
     names = {p for ps in P.values() for p in ps}
     assert not set(REMOVED) & names
     assert "Managed Care" not in P["Biopharma"] and "Managed Care" in P["HealthcareServices"]
-    assert sum(len(v) for v in P.values()) == 153   # 2026-12-05: +2 loss-maker deep-tech profiles (Pre-revenue Aerospace / eVTOL, Quantum Computing / Pre-revenue Hardware; LOSSMAKER_VALUATION, no normalised or trailing P/E leg); 2026-12-02: +1 Trading House (Sogo Shosha) (owner, Japan rec. 4); 2026-11-28: +1 Money Center Bank (JP) and +1 Memory-led Tech Conglomerate (SOTP) (owner); 2026-10-10: +1 Consumer Technology Ecosystem (owner: AAPL is not a hyperscaler); 2026-10-06: +2 biopharma method profiles; 135 after the removal; +10 with Wave 10 (owner, 2026-09-27)
+    assert sum(len(v) for v in P.values()) == 154   # 2026-12-05: +1 Hotel Owner-Operator (SG) (owner, option A); 2026-12-05: +2 loss-maker deep-tech profiles (Pre-revenue Aerospace / eVTOL, Quantum Computing / Pre-revenue Hardware; LOSSMAKER_VALUATION, no normalised or trailing P/E leg); 2026-12-02: +1 Trading House (Sogo Shosha) (owner, Japan rec. 4); 2026-11-28: +1 Money Center Bank (JP) and +1 Memory-led Tech Conglomerate (SOTP) (owner); 2026-10-10: +1 Consumer Technology Ecosystem (owner: AAPL is not a hyperscaler); 2026-10-06: +2 biopharma method profiles; 135 after the removal; +10 with Wave 10 (owner, 2026-09-27)
 
 
 def test_the_sector_defaults_point_at_real_profiles():

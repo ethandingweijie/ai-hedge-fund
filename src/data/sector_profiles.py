@@ -3471,6 +3471,27 @@ INDUSTRY_VALUATION_PROFILES: dict[str, dict[str, dict]] = {
             "excluded": ['P/BV'],
             "rationale": "SG specialised accommodation and co-living (Centurion, Wee Hur, LHN). A hybrid of an owned asset book and an operating business, so RNAV carries the freehold while EV/EBITDA prices the operations. Primary metrics: PBWA and PBSA bed capacity, average occupancy, RevPAB, net gearing.",
         },
+        "Hotel Owner-Operator (SG)": {
+            # Owner, 2026-12-05 (option A): Banyan Tree, Hotel Properties and Far East Orchard leave Property
+            # Developer (SG), whose cap-rate NAV read their EBITDA (residence sales, management fees) as rent at a
+            # 6.6% REIT yield (B58: S$2.53/share, 2.8x book, every scenario above spot). SG hotel owners trade on
+            # their real estate: book at the SG hotel owners' median P/B anchors until an RNAV input is accepted.
+            # EV/EBITDA is not weighted -- the basket's freehold-hotel EBITDA is a different basis from fee and
+            # residence EBITDA (13x on B58's EBITDA gave S$2.00/share).
+            "methods": [
+                {"name": "RNAV (published)", "weight": 0.50, "anchor": True, "implementable": True, "scenario_invariant": True,
+                 "fallback": "P/BV", "no_forward_pe_fallback": True,
+                 "note": "the published RNAV once an input is accepted; until then book at the SG hotel owners' median P/B"},
+                # Owner, 2026-12-06 (sanity check): not the basket P/E. The SG hotel owners earn 2-4% on book and
+                # trade at 0.4x, so their P/E (~17x) on B58's ~5% ROE implied ~1.05x book beside a 0.40x P/B leg.
+                # Book at the company's own ROE against its cost of equity keeps the two legs on one basis and
+                # still credits fee and residence earnings.
+                {"name": "P/B (ROE vs CoE)", "weight": 0.30, "anchor": False, "implementable": True},
+                {"name": "DDM",              "weight": 0.20, "anchor": False, "implementable": True},
+            ],
+            "excluded": ["DCF", "EV/EBITDA", "P/E (norm)"],
+            "rationale": "SG hotel owner-operators (Banyan Tree, Hotel Properties, Far East Orchard): owned resorts and hotels plus management fees and branded residences. Priced on their real estate -- a published RNAV when accepted, book at the SG hotel owners' median P/B until then -- with normalised earnings and the dividend beside it. Primary metrics: RevPAR, owned vs managed keys, residence sales backlog, net gearing.",
+        },
         "Real Estate Agency (SG)": {
             "methods": [
                 {"name": "Forward P/E",     "weight": 0.5, "anchor": True, "implementable": True},
