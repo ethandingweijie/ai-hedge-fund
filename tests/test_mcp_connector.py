@@ -485,3 +485,127 @@ def test_zero_weight_methods_are_not_listed_as_legs_and_peer_lists_are_clean(cli
     pe = next(x for x in v["legs"] if x["method"] == "Forward P/E")
     assert pe["multiple_derivation"]["members_used"] == [{"symbol": "MSFT", "name": "Microsoft Corporation",
                                                           "value": 30.12}]
+
+
+# ── Loss-maker presentation (connector sweep 2026-12-05) ─────────────────────────────────────────────────────
+
+_LM = {"state": {"kind": "pre_profit_growth"},
+       "not_applicable": [{"method": "P/E", "weight": 0.2, "denominator": "net income (TTM)", "denominator_value": -1e9,
+                           "moved_to": "EV/NTM Revenue"}],
+       "path": {"applied": True, "start": -0.2, "ramp_years": 7,
+                "target": {"ebit_margin": 0.22, "source": "peer basket", "status": "PROPOSED",
+                           "basis": "median EBIT margin of 5 peers", "members": [{"symbol": "CRM"}]}},
+       "runway": {"runway_months": 14.0, "annual_burn": 2.0e9, "burn_basis": "operating cash flow less maintenance capex",
+                  "threshold_months": 24, "applied": True, "raise": 1.67e9, "issue_price": 27.89, "dilution": 0.03}}
+
+
+def _lossmaker_payload(ticker, *, dcf_weight=0.0):
+    p = _payload(ticker)
+    e = p["data"]["dcf_range"][ticker]
+    e["lossmaker"], e["methods_not_applicable"] = _LM, _LM["not_applicable"]
+    e["base"]["method_iv_table"]["P/E"] = -4.0
+    e["base"]["effective_weights"] = [{"method": "DCF (2-stage)", "value_key": "DCF (2-stage)", "weight": dcf_weight},
+                                      {"method": "Forward P/E", "value_key": "Forward P/E", "weight": 1.0 - dcf_weight}]
+    e["base"]["profile_weights"] = [{"name": "EV/Revenue", "weight": 0.6}, {"name": "P/E", "weight": 0.4}]
+    p["data"]["decisions"] = p["decisions"]
+    return p
+
+
+def test_loss_maker_valuation_states_not_applicable_runway_and_path(client):
+    _insert_payload("LMKR", _lossmaker_payload("LMKR"))
+    v = _call(client, _token(), "get_valuation", {"ticker": "LMKR"})["structuredContent"]
+    lm = v["loss_maker"]
+    na = lm["methods_not_applicable"][0]
+    assert na["weight"] == 0 and na["reason"].startswith("does not apply to a loss-making company")
+    assert "could not be computed" not in json.dumps(v)
+    assert all(c["method"] != "P/E" for c in v.get("cross_checks") or [])          # no display-only value
+    assert lm["path_to_profitability"]["status"] == "PROPOSED" and lm["path_to_profitability"]["peers"] == ["CRM"]
+    assert "14 months" in lm["cash_runway"] and "1.67bn" in lm["cash_runway"] and "3.0% dilution" in lm["cash_runway"]
+    # the DCF carries no weight: its figures are not published (NIO published -36.29 beside a zero weight)
+    assert "dcf" not in v and "no weight" in v["dcf_note"]
+    assert "reinvestment" not in lm["path_to_profitability"]          # no D7 record -> nothing invented
+
+
+def test_loss_maker_path_states_ramp_reinvestment(client):
+    """CFA round 2 D7: the path's FCF is NOPAT less growth reinvestment, stated with its sales-to-capital."""
+    p = _lossmaker_payload("LMKR2")
+    lm_ = json.loads(json.dumps(_LM))
+    lm_["path"]["reinvestment"] = {"by_scenario": {"base": {
+        "applied": True, "sales_to_capital": 1.85, "source": "measured marginal sales-to-capital",
+        "deduction": [0.01, 0.02, 0.03, 0.04, 0.05, 0.05], "status": "PROPOSED"}}}
+    p["data"]["dcf_range"]["LMKR2"]["lossmaker"] = lm_
+    _insert_payload("LMKR2", p)
+    v = _call(client, _token(), "get_valuation", {"ticker": "LMKR2"})["structuredContent"]
+    r = v["loss_maker"]["path_to_profitability"]["reinvestment"]
+    assert "sales-to-capital 1.85" in r and "5.0% of revenue by year 5" in r and "PROPOSED" in r
+
+
+def test_weighted_dcf_is_still_published(client):
+    _insert_payload("LMKD", _lossmaker_payload("LMKD", dcf_weight=0.5))
+    v = _call(client, _token(), "get_valuation", {"ticker": "LMKD"})["structuredContent"]
+    assert v["dcf"]["value_per_share"] == 150.0 and "dcf_note" not in v
+
+
+def test_unrated_loss_maker_lists_the_intended_methods_and_no_per_share_figure(client):
+    p = _lossmaker_payload("LMKU")
+    e = p["data"]["dcf_range"]["LMKU"]
+    e["rating_state"] = {"state": "unrated", "code": "insufficient_methods",
+                         "reason": "only 0% of the profile's intended method weight could be computed"}
+    p["decisions"]["LMKU"]["research_view"].update({"rating_label": "Unrated — too little of the method set could be "
+                                                                    "computed", "target_12m": None,
+                                                    "intrinsic_value": None})
+    _insert_payload("LMKU", p)
+    v = _call(client, _token(), "get_valuation", {"ticker": "LMKU"})["structuredContent"]
+    assert [m["method"] for m in v["intended_methods"]] == ["EV/Revenue", "P/E"]
+    assert "27.89" not in json.dumps(v) and "intrinsic_value" not in v
+    assert v["loss_maker"]["methods_not_applicable"][0]["weight"] == 0
+
+
+def test_pre_revenue_name_states_method_input_status_and_runway(client):
+    p = _lossmaker_payload("PRVN")
+    e = p["data"]["dcf_range"]["PRVN"]
+    e["lossmaker"] = {"kind": "pre_revenue", "method": "Project NAV", "cash_runway_months": 105.6,
+                      "input": {"kind": "project_nav", "status": "pending"},
+                      "balance_sheet": {"annual_burn": 6.0e6, "cash": 5.3e7}}
+    e["methods_not_applicable"] = []
+    e["rating_state"] = {"state": "unrated", "code": "pre_revenue", "reason": "latest revenue 0.0m"}
+    p["decisions"]["PRVN"]["research_view"].update({"rating_label": "Unrated — pre-revenue", "target_12m": None,
+                                                    "intrinsic_value": None})
+    _insert_payload("PRVN", p)
+    v = _call(client, _token(), "get_valuation", {"ticker": "PRVN"})["structuredContent"]
+    assert v["loss_maker"] == {"kind": "pre-revenue", "method": "Project NAV",
+                               "input": "project_nav: PROPOSED (pending owner review)",
+                               "cash_runway": "106 months of cash at the latest burn of 6.0m a year"}
+
+
+def test_loss_maker_reasons_read_plainly(client):
+    p = _lossmaker_payload("LMKR2")
+    lm = dict(_LM)
+    lm["path"] = {"applied": False, "reason": "no market-derived steady-state margin (EV/EBIT: one path decision per "
+                                              "issuer; an industry or profile basket of at least 5 profitable members "
+                                              "from this market is needed) and no owner-set target; the DCF keeps "
+                                              "today's treatment"}
+    lm["runway"] = {"assessed": False, "applied": False, "annual_burn": 5e7,
+                    "reason": "no cash balance on file, so the runway is not assessed and no raise is priced"}
+    p["data"]["dcf_range"]["LMKR2"]["lossmaker"] = lm
+    p["data"]["dcf_range"]["LMKR2"]["ttm_base"] = {"applied": True, "fiscal_year_end": "2025-12-31",
+                                                   "quarters": ["2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"]}
+    _insert_payload("LMKR2", p)
+    lmo = _call(client, _token(), "get_valuation", {"ticker": "LMKR2"})["structuredContent"]["loss_maker"]
+    assert lmo["kind"] == "pre-profit grower"
+    r = lmo["path_to_profitability"]["reason"]
+    assert "today's treatment" not in r and "at least 5 profitable members" not in r and not r.endswith("…")
+    assert lmo["cash_runway"].startswith("not assessed: no cash balance on file")
+    assert "trailing twelve months to 2026-09-30" in lmo["valuation_base"]
+
+
+def test_financial_loss_maker_says_it_is_outside_the_path(client):
+    p = _lossmaker_payload("FINL")
+    p["data"]["dcf_range"]["FINL"]["lossmaker"] = {
+        "state": {"kind": "financial"}, "path": None, "not_applicable": [], "runway": None,
+        "out_of_scope": "the Insurance (P&C) profile (a bank, insurer, lender or managed-care business)"}
+    p["data"]["dcf_range"]["FINL"]["methods_not_applicable"] = []
+    _insert_payload("FINL", p)
+    lmo = _call(client, _token(), "get_valuation", {"ticker": "FINL"})["structuredContent"]["loss_maker"]
+    assert lmo["kind"] == "financial (outside the loss-maker path)" and "cash_runway" not in lmo
+    assert "no equity-raise runway" in lmo["not_on_the_loss_maker_path"]

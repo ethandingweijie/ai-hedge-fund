@@ -733,6 +733,159 @@ def _dcf(entry: dict) -> Optional[dict]:
     return {k: v for k, v in out.items() if v not in (None, [], {})}
 
 
+def _dcf_weighted(entry: dict) -> bool:
+    """True when a DCF-family leg carries weight in the answer (connector sweep 2026-12-05: NIO published a -36.29 DCF
+    with its full projection while the DCF carried no weight -- a display-only figure)."""
+    for w in _l(_d(entry.get("base")).get("effective_weights")):
+        if isinstance(w, dict) and "DCF" in str(w.get("method") or "") and _num(w.get("weight"), 3):
+            return True
+    return False
+
+
+def _money(v) -> Optional[str]:
+    f = _num(v, 0)
+    if f is None:
+        return None
+    return f"{f / 1e9:,.2f}bn" if abs(f) >= 1e8 else f"{f / 1e6:,.1f}m"
+
+
+#: The engine's loss-maker kinds in a reader's words.
+_LM_KIND = {"pre_profit_growth": "pre-profit grower", "profitable_history": "loss after a profitable history",
+            "turnaround": "turnaround", "structural_decline": "structural decline", "cyclical": "cyclical at a loss",
+            "other": "loss-maker (no path to a peer margin)", "financial": "financial (outside the loss-maker path)",
+            "biopharma": "biopharma (risk-adjusted pipeline NPV)"}
+
+
+def _path_reason(reason) -> Optional[str]:
+    """The path's not-applied reason without the engine's boilerplate clause (connector sweep 2026-12-05: the reason
+    ran to 300 characters and was cut mid-word)."""
+    s = str(reason or "")
+    s = re.sub(r"; an industry or profile basket of at least \d+ profitable members from this market is needed", "", s)
+    s = s.replace("no market-derived steady-state margin (", "no market-derived target margin (")
+    s = s.replace("the DCF keeps today's treatment", "the DCF is projected as for any other company")
+    return s or None
+
+
+def _reinvest_text(p: dict) -> Optional[str]:
+    """CFA round 2 D7: the base case's FCF on the path is NOPAT less the reinvestment growth needs."""
+    r = _d(_d(_d(p.get("reinvestment")).get("by_scenario")).get("base"))
+    if not r.get("applied") or not isinstance(r.get("sales_to_capital"), (int, float)):
+        return None
+    d = [x for x in _l(r.get("deduction")) if isinstance(x, (int, float))]
+    yr5 = f", {d[min(4, len(d) - 1)]:.1%} of revenue by year 5" if d else ""
+    return _text(f"free cash flow is the target margin less the reinvestment growth needs: sales-to-capital "
+                 f"{r['sales_to_capital']:.2f} ({r.get('source')}){yr5} ({str(r.get('status') or 'PROPOSED')})", 240)
+
+
+def _phase_text(ph: dict) -> dict:
+    """The path's phase-in weight when it is below full (PROPOSED), with its basis in one line."""
+    w = _num(ph.get("weight"), 6) if ph else None
+    if w is None or w >= 1:
+        return {}
+    lo, hi = (list(ph.get("growth_band") or []) + [None, None])[:2]
+    return {"weight_pct": _pct(w),
+            "weight_basis": (f"phased in on revenue growth ({_pct(lo)}% to {_pct(hi)}%) and on the gap between the start "
+                             f"margin and the target (full at {_pct(ph.get('gap_full'))} points); the DCF is "
+                             f"today's treatment plus this share of the move to the path ({ph.get('status') or 'PROPOSED'})")}
+
+
+def _pre_revenue(lm: dict) -> dict:
+    """A pre-revenue name (gap 1): the method that applies, the state of its review-gated input, and the runway. The
+    name is Unrated (owner rule), so no per-share figure is published here."""
+    inp = _d(lm.get("input"))
+    st = str(inp.get("status") or "").lower()
+    status = {"accepted": "ACCEPTED", "pending": "PROPOSED (pending owner review)"}.get(st, "none on file")
+    bs = _d(lm.get("balance_sheet"))
+    m = _num(lm.get("cash_runway_months"), 1)
+    out = {"kind": "pre-revenue", "method": lm.get("method"),
+           "input": (f"{inp.get('kind') or 'input'}: {status}" if inp else "none on file"),
+           "cash_runway": ((f"{m:.0f} months of cash at the latest burn of {_money(bs.get('annual_burn'))} a year"
+                            if m is not None else "not assessed (no burn or no reported cash)"))}
+    if lm.get("method") is None:
+        out["method"] = "none applies"
+    return {k: v for k, v in out.items() if v not in (None, "")}
+
+
+def _loss_maker(entry: dict, values: bool = True) -> Optional[dict]:
+    """The loss-maker record (LOSSMAKER_VALUATION), stated for a reader: what kind of loss-maker, which methods do not
+    apply and why (weight 0, no value), the path target and where it came from, and the cash runway in plain words.
+    `values=False` (unrated / withheld) leaves out every per-share figure."""
+    lm = _d(entry.get("lossmaker"))
+    if not lm:
+        return None
+    if lm.get("kind") == "pre_revenue":
+        return _pre_revenue(lm)
+    st = _d(lm.get("state"))
+    out: dict = {"kind": _LM_KIND.get(str(st.get("kind") or ""), str(st.get("kind") or "").replace("_", " ") or None)}
+    if lm.get("out_of_scope"):
+        out["not_on_the_loss_maker_path"] = _text(
+            f"{lm.get('out_of_scope')}: valued on its own profile's methods, with no path to a peer margin, no moved "
+            "weight and no equity-raise runway", 300)
+    tb = _d(entry.get("ttm_base") or lm.get("ttm_base"))
+    if tb.get("applied") and tb.get("quarters"):
+        out["valuation_base"] = (f"the trailing twelve months to {_l(tb.get('quarters'))[-1]}, not the fiscal year to "
+                                 f"{tb.get('fiscal_year_end')} (a loss-making year with four newer quarters; PROPOSED)")
+    elif tb.get("withdrawn"):
+        out["valuation_base"] = _text(f"the fiscal year to {tb.get('fiscal_year_end')}, not rolled to the trailing "
+                                      f"twelve months: {tb.get('withdrawn')}", 240)
+    na = []
+    for r in _l(lm.get("not_applicable")):
+        if not isinstance(r, dict):
+            continue
+        why = r.get("kept_reason") or (f"{r.get('denominator')} is at or below zero" if r.get("denominator") else None)
+        na.append({k: v for k, v in {
+            "method": r.get("method"), "weight": 0,
+            "reason": _text(f"does not apply to a loss-making company: {why}" if why
+                            else "does not apply to a loss-making company", 260),
+            "weight_moved_to": r.get("moved_to")}.items() if v not in (None, "")})
+    for r in _l(_d(lm.get("own_basket_only")).get("refused")):
+        if isinstance(r, dict):
+            na.append({"method": r.get("method"), "weight": 0,
+                       "reason": _text(f"not priced: {r.get('detail')}", 260)})
+    if na:
+        out["methods_not_applicable"] = na
+    p = _d(lm.get("path"))
+    tg = _d(p.get("target"))
+    if p.get("applied") and tg:
+        ph = _d(p.get("phase_in"))
+        out["path_to_profitability"] = {k: v for k, v in {
+            "target_ebit_margin_pct": _pct(tg.get("ebit_margin")), "years_to_target": p.get("ramp_years"),
+            "start_margin_pct": _pct(p.get("start")), "source": tg.get("source"),
+            "status": tg.get("status"), "basis": _text(tg.get("basis"), 400),
+            "peers": [m.get("symbol") for m in _l(tg.get("members")) if isinstance(m, dict)] or None,
+            "reinvestment": _reinvest_text(p),
+            **_phase_text(ph)}.items()
+            if v is not None}
+    elif p:
+        out["path_to_profitability"] = {"applied": False, "reason": _text(_path_reason(p.get("reason")), 300)}
+    rw = _d(lm.get("runway"))
+    if rw and rw.get("assessed") is False:
+        out["cash_runway"] = _text(f"not assessed: {rw.get('reason')}", 200)
+    elif rw:
+        s = (f"{rw.get('runway_months'):.0f} months of cash at the current burn of {_money(rw.get('annual_burn'))} a year "
+             f"({rw.get('burn_basis')})" if isinstance(rw.get("runway_months"), (int, float)) else None)
+        if s and rw.get("applied"):
+            s += (f"; under {rw.get('threshold_months'):.0f} months, so a raise of {_money(rw.get('raise'))} is priced in"
+                  + (f" at {rw.get('issue_price'):.2f} a share" if values and rw.get("issue_price") else "")
+                  + f" ({float(rw.get('dilution') or 0):.1%} dilution)")
+        elif s:
+            s += "; no raise is priced in"
+        out["cash_runway"] = s
+    elif lm.get("out_of_scope"):
+        pass
+    elif lm:
+        out["cash_runway"] = ("no cash burn: operating cash flow covered maintenance capex in the latest year, so no "
+                              "raise is priced in")
+    if lm.get("turnaround"):
+        t = _d(lm.get("turnaround"))
+        out["turnaround_margin"] = {k: v for k, v in {"ebit_margin_pct": _pct(t.get("ebit_margin")),
+                                                     "status": t.get("status"),
+                                                     "basis": _text(t.get("basis"), 200)}.items() if v is not None}
+    if lm.get("unit_economics_bridge"):
+        out["unit_economics_bridge"] = lm.get("unit_economics_bridge")
+    return {k: v for k, v in out.items() if v not in (None, [], {})}
+
+
 def _share_pct(v) -> Optional[float]:
     """A share stored as a fraction (0.48) or already in percent (48.0)."""
     f = _num(v, 6)
@@ -776,7 +929,11 @@ def get_valuation(user, ticker) -> dict:
         # Same rule as the app: an unrated or withheld report publishes no values (owner, 2026-12-04).
         rating, reason = _split_rating(rv.get("rating_label") or dec.get("rating_label"))
         base = _d(entry.get("base"))
-        methods = [{"method": w.get("method"), "weight": _num(w.get("weight"), 3)}
+        # The profile's INTENDED method set (connector sweep 2026-12-05: XPeng listed "P/BV 100%" -- the one leg that
+        # survived -- under a rationale that says EV/Revenue anchors the cohort).
+        methods = [{"method": p.get("name"), "weight": _num(p.get("weight"), 3)}
+                   for p in _l(base.get("profile_weights")) if isinstance(p, dict) and _num(p.get("weight"), 3)] or [
+                   {"method": w.get("method"), "weight": _num(w.get("weight"), 3)}
                    for w in _l(base.get("effective_weights")) if isinstance(w, dict) and _num(w.get("weight"), 3)]
         out = {**head, "rating": rating if rating in ("Unrated", "Withheld") else "Unrated",
                "rating_reason": _text(reason or _d(entry.get("rating_state")).get("reason"), 300),
@@ -785,6 +942,7 @@ def get_valuation(user, ticker) -> dict:
                "price_at_report": _num(rv.get("price") if rv.get("price") is not None
                                        else _d(entry.get("pt_bridge")).get("spot")),
                "intended_methods": methods or None,
+               "loss_maker": _loss_maker(entry, values=False),
                "scenarios": _scenarios(entry, data, key, values=False) or None,
                "note": ("This report is unrated: no intrinsic value, target, method values or DCF are published "
                         "until the issue in rating_reason is resolved."),
@@ -805,8 +963,10 @@ def get_valuation(user, ticker) -> dict:
                 leg["bucket"] = w.get("bucket")
             weighted.append(leg)
     used = {x.get("method") for x in weighted}
+    # A method that does not apply to a loss-maker carries no value anywhere (no display-only figure).
+    _na = {r.get("method") for r in _l(entry.get("methods_not_applicable")) if isinstance(r, dict)}
     cross = [{"method": m, "value": _num(v)} for m, v in table.items()
-             if m not in used and v is not None and not (m == "DCF" and "DCF (2-stage)" in used)]
+             if m not in used and m not in _na and v is not None and not (m == "DCF" and "DCF (2-stage)" in used)]
     pt = _d(entry.get("pt_bridge"))
     cons = _d(entry.get("consensus_pt"))
     out = {
@@ -823,7 +983,10 @@ def get_valuation(user, ticker) -> dict:
         "legs": weighted,
         "cross_checks": cross or None,
         "scenarios": _scenarios(entry, data, key),
-        "dcf": _dcf(entry),
+        "dcf": _dcf(entry) if _dcf_weighted(entry) else None,
+        "dcf_note": (None if (_dcf_weighted(entry) or (_dcf(entry) or {}).get("value_per_share") is None) else
+                     "The DCF carries no weight in this valuation, so its figures are not published."),
+        "loss_maker": _loss_maker(entry),
         "sotp": _sotp(entry),
         "consensus_target": {k: _num(v) for k, v in cons.items() if v is not None} or None,
         "disclaimer": DISCLAIMER,
