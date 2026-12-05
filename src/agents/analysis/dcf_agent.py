@@ -8386,6 +8386,13 @@ def _compute_residual_income_2stage(
     # Floor at 50% of TBV to prevent deep pathological discounts when
     # current ROE is transiently negative (e.g. 2020 COVID year for US banks)
     floor = bank_m.get("tbv_per_share") or (bvps_0 * 0.85)
+    # CFA review 2026-12-05 (C7): the inputs the leg was computed from, so the Excel export rebuilds it
+    # (BVPS + sum of discounted (ROE - CoE) x B + persistence terminal). Recording only: the value is unchanged.
+    _leg_trace(kind="residual_income", bvps_0=float(bvps_0), roe_current=float(roe_current),
+               target_roe=float(target_roe), cost_of_equity=float(coe), fade_years=int(fade_years),
+               retention=float(retention), persistence=float(_RI_PERSISTENCE),
+               floor_basis=float(floor), floor_share=0.50, scenario_sign=_sg,
+               terminal_applied=bool(coe > 0 and (1.0 + coe - _RI_PERSISTENCE) > 0))
     return max(v_per_share, floor * 0.50)
 
 
@@ -9036,7 +9043,8 @@ def _multiples_trace(peer: Optional[dict]) -> dict:
             fields[name]["exchange"] = b.get("exchange")
         if b.get("subject_excluded") is not None:              # plan 1F.3
             fields[name]["subject_excluded"] = b.get("subject_excluded")
-        for _k in ("members_used", "excluded_no_market_cap", "value_with_subject"):  # plan EN8: frozen into the run
+        for _k in ("members_used", "excluded_no_market_cap", "value_with_subject",  # plan EN8: frozen into the run
+                   "members_median", "median_source"):  # CFA review 2026-12-05 (M14): provenance only
             if b.get(_k):
                 fields[name][_k] = b.get(_k)
     age = peer.get("_comp_age_days")
@@ -21646,6 +21654,9 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     "rule": "target = [spot + capture x (IV - spot)] x (1 + Ke - dividend yield)",
                     "spot": float(_spot_for_cap),
                     "capture": _max_capture,
+                    # CFA review 2026-12-05 (I13): the rule's base share before the unanimity bonus, so the Excel
+                    # export recomputes the capture by the rule. Recording only.
+                    "capture_base": _base_capture,
                     "capture_source": _capture_source,
                     "capture_reason": _capture_reason,
                     "carry": _carry,

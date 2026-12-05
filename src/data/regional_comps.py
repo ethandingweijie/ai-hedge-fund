@@ -2420,6 +2420,17 @@ def get_regional_multiples(
                 out["members_trimmed"] = [{"symbol": m_.get("symbol"), "name": m_.get("name"), "value": v_}
                                           for m_, v_ in sm["trimmed"]]
         frozen = kept if changed else inband
+        if not changed and frozen:
+            # CFA review 2026-12-05 (M14): nothing was excluded, so the rung prices the STORED basket median, while
+            # the members frozen below are today's in-band names. When their median differs, say so -- recording
+            # only, the priced value is unchanged -- so the export does not present the members as the source.
+            try:
+                _mm = round(statistics.median(float(_cell(m_)["value"]) for m_ in frozen), 4)
+                if abs(_mm - float(row["value"])) > 1e-4 * max(1.0, abs(float(row["value"]))):
+                    out["members_median"] = _mm
+                    out["median_source"] = "stored basket median (members re-screened since the store was written)"
+            except (TypeError, ValueError, statistics.StatisticsError):
+                pass
         out.update(_ev_basis_note(field, [m_.get("metrics") for m_ in frozen]))
         out["members_used"] = [{"symbol": m_.get("symbol"), "name": m_.get("name"), "market_cap": m_.get("market_cap"),
                                 "value": float(_cell(m_)["value"])} for m_ in frozen]
