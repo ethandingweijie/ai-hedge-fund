@@ -404,10 +404,15 @@ def test_sec_facts_reads_undrawn_committed_credit():
 def test_member_ev_gross_profit_is_ev_revenue_over_gross_margin():
     from src.data.regional_comps import FIELDS, ev_gross_profit_from_ttm
     assert "ev_gross_profit" in FIELDS
-    assert ev_gross_profit_from_ttm(0.8, {"grossProfitMarginTTM": 0.20}) == {"gross_margin": 0.20,
-                                                                          "ev_gross_profit": pytest.approx(4.0)}
+    ok = {"grossProfitMarginTTM": 0.20, "operatingProfitMarginTTM": 0.05}
+    assert ev_gross_profit_from_ttm(0.8, ok) == {"gross_margin": 0.20, "operating_margin": 0.05,
+                                                 "ev_gross_profit": pytest.approx(4.0)}
     assert ev_gross_profit_from_ttm(0.8, {"grossProfitMarginTTM": -0.05}) == {"gross_margin": -0.05}
     assert ev_gross_profit_from_ttm(None, {}) == {}
+    # Guard (owner, 2026-12-05): a member losing money at the operating line does not price gross profit.
+    loss = {"grossProfitMarginTTM": 0.18, "operatingProfitMarginTTM": -0.04}
+    assert "ev_gross_profit" not in ev_gross_profit_from_ttm(0.8, loss)
+    assert "ev_gross_profit" not in ev_gross_profit_from_ttm(0.8, {"grossProfitMarginTTM": 0.18})
 
 
 def test_flag_off_never_shows_the_gross_profit_multiple(monkeypatch):
@@ -425,3 +430,61 @@ def test_flag_off_never_shows_the_gross_profit_multiple(monkeypatch):
     assert "ev_gross_profit" not in off and "ev_gross_profit" not in off["_comp_basis"] and off["ev_revenue"] == 0.3
     monkeypatch.setenv(lm.FLAG, "on")
     assert sp.get_sector_peer_multiples("Consumer", exchange="HKSE")["ev_gross_profit"] == 3.3
+
+
+# ── Owner decisions of 2026-12-05 (second round): guard, burn, profitable history, owner ramp, turnaround ────────
+
+def test_evgp_leave_one_out_guard_refuses_a_median_one_member_decides():
+    """XPeng's pre-guard HK basket: leaving one member out moved the median 1.14x..2.79x (2.44x)."""
+    cell = {"key": "Auto - Manufacturers", "members_used": [{"symbol": s_, "value": v_} for s_, v_ in (
+        ("1211", 3.85), ("0175", 0.49), ("2333", 5.10), ("9927", 0.56), ("9866", 0.27), ("1585", 1.73), ("2451", 6.29))]}
+    st = lm.evgp_stability(cell)
+    assert st["ratio"] == pytest.approx(2.79 / 1.145, rel=1e-3)
+    assert "unstable" in lm.evgp_stability_problem(cell)
+    us = {"key": "Auto - Manufacturers", "members_used": [{"symbol": str(i), "value": v_} for i, v_ in enumerate(
+        (5.88, 17.22, 9.96, 7.59, 3.53, 1.93, 4.14, 4.80, 5.46))]}
+    assert lm.evgp_stability_problem(us) is None
+
+
+def test_runway_burn_is_operating_cash_flow_less_maintenance_capex():
+    """CRWV: free cash flow -20.4bn is growth capex; burn is OCF less maintenance capex (D&A capped at capex)."""
+    assert lm.runway(cash=5.6e9, free_cash_flow=-20.4e9, shares=5.6e8, spot=48.0, operating_cash_flow=4.0e9,
+                     maintenance_capex=3.0e9, maintenance_source="D&A") is None
+    r = lm.runway(cash=1.0e9, free_cash_flow=-9.0e9, shares=1e8, spot=10.0, operating_cash_flow=-1.0e9,
+                  maintenance_capex=0.5e9, maintenance_source="D&A")
+    assert r["annual_burn"] == pytest.approx(1.5e9) and r["burn_basis"].startswith("operating cash flow")
+    r2 = lm.runway(cash=1.0e9, free_cash_flow=-2.0e9, shares=1e8, spot=10.0)
+    assert r2["annual_burn"] == pytest.approx(2.0e9) and r2["burn_basis"] == "free cash flow"
+
+
+def test_profitable_history_weight_goes_to_normalised_legs_never_revenue():
+    methods = [{"name": "P/E", "weight": 0.25}, {"name": "FCF Yield", "weight": 0.10}, {"name": "EV/Revenue", "weight": 0.15},
+               {"name": "EV/EBITDA", "weight": 0.50}]
+    den = {"net_income": -0.27e9, "fcf": -4.9e9, "normalized_net_income": 2.0e9, "ebitda": 9e9}
+    rows, na = lm.not_applicable_legs(methods, den, kind="profitable_history")
+    by = {r["name"]: r for r in rows}
+    assert by["P/E (norm)"]["weight"] == pytest.approx(0.25)
+    assert by["EV/Revenue"]["weight"] == pytest.approx(0.15)                 # untouched
+    fy = next(r for r in na if r["method"] == "FCF Yield")
+    assert fy["moved_to"] is None and "never a revenue multiple" in fy["kept_reason"]
+
+
+def test_owner_set_ramp_still_varies_by_scenario():
+    assert lm.scenario_ramps(5, horizon=10) == {"bear": 8, "base": 5, "bull": 4}
+
+
+def test_structural_decline_with_an_owner_through_cycle_margin_is_a_turnaround():
+    cyc = {"loss_making_mid_cycle": True}
+    base = dict(latest_oe_margin=0.0005, mean_oe_margin=-0.03, net_income=2e9, ebit=5e9, ebitda=7e9, growth=0.08,
+                cycle=cyc, profitable_years=2)
+    assert lm.detect(**base)["kind"] == "structural_decline"
+    assert lm.detect(**base, turnaround_margin={"ebit_margin": 0.078})["kind"] == lm.TURNAROUND
+
+
+def test_turnaround_margin_record_reads_like_target_margins():
+    from src.data import valuation_constants as vc
+    doc = {"turnaround_margins": {"profiles": {}, "tickers": {"BA": {"ebit_margin": 0.078, "status": "PROPOSED",
+                                                                       "basis": "own 2009-2018 median"}}}}
+    t = vc.turnaround_margin("ba", "Commercial Aerospace & Engines", doc=doc)
+    assert t["ebit_margin"] == 0.078 and t["status"] == "PROPOSED" and t["source"] == "ticker"
+    assert vc.turnaround_margin("GE", "Commercial Aerospace & Engines", doc=doc) is None

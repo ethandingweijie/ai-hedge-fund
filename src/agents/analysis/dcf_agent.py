@@ -9288,6 +9288,11 @@ def _compute_method_value(
         _m0 = (float(ebit) / float(revenue_base)) if isinstance(ebit, (int, float)) else 0.0
         _m0 = max(min(_m0, _tm["ebit_margin"]), -0.5)
         _n, _tgt, _tax = _tm["ramp_years"], _tm["ebit_margin"], _tm["tax_rate"]
+        # LOSSMAKER_VALUATION (owner, 2026-12-05: RKLB): on the path the scenario margin shift is off, and bear / bull
+        # vary the owner's ramp instead (1.5x / 0.75x of it). Off, `_lossmaker` is absent and nothing changes.
+        _lmp_tm = ((most_recent.get("_lossmaker") or {}).get("path") or {})
+        if _lmp_tm.get("applied") and (_lmp_tm.get("target") or {}).get("source") == "owner-set":
+            _n = int((_lmp_tm.get("scenario_ramps") or {}).get(scenario) or _n)
         _ebit_path = [(_m0 + (_tgt - _m0) * min(t, _n) / _n) for t in range(1, _PROJECTION_YEARS + 1)]
         _pj = projection or {}
         _md = _pj.get("margin_delta_absolute") or 0.0
@@ -14360,7 +14365,19 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         _lm_ttm: Optional[dict] = None
         try:
             from src.agents.analysis import lossmaker as _lmk_ttm
-            if _lmk_ttm.enabled() and line_items:
+            # Not for a biopharma or a name under the pre-revenue floor (owner, 2026-12-05: CRSP's collaboration revenue
+            # went 3.5m FY -> 25.2m TTM and the roll lifted it over the 10m floor the rNPV route reads).
+            _ttm_rev0 = getattr(line_items[0], "revenue", None) if line_items else None
+            _ttm_ok = isinstance(_ttm_rev0, (int, float)) and _ttm_rev0 >= _lmk_ttm.PRE_REVENUE_FLOOR
+            if _ttm_ok and _lmk_ttm.enabled():
+                try:
+                    from src.data.regional_comps import get_fmp_classification as _gfc_ttm
+                    _ttm_ind = str((_gfc_ttm(ticker) or {}).get("industry") or "")
+                except Exception:                          # noqa: BLE001
+                    _ttm_ind = ""
+                _ttm_ok = not (is_biopharma_sector(sector) or is_biopharma_sector(_ttm_ind)
+                               or "drug" in _ttm_ind.lower())
+            if _lmk_ttm.enabled() and line_items and _ttm_ok:
                 # The same fields the annual request named (a LineItem carries every requested field).
                 _fy_fields = [k_ for k_ in (line_items[0].model_dump() if hasattr(line_items[0], "model_dump")
                                             else vars(line_items[0]))
@@ -18650,12 +18667,15 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                               if isinstance(_lm_last.get(_oe_basis_field), (int, float)) and _lm_last.get("revenue")
                               else None)
                 _lm_growth = growth_base if isinstance(growth_base, (int, float)) else revenue_cagr
+                from src.data import valuation_constants as _vc_ta
+                _lm_ta = _vc_ta.turnaround_margin(ticker, profile_name)
                 _lm_state = _lmk.detect(
                     latest_oe_margin=_lm_latest, mean_oe_margin=float(_fcf_margin_for_classify),
                     net_income=most_recent.get("net_income"), ebit=most_recent.get("ebit"),
                     ebitda=most_recent.get("ebitda"), growth=_lm_growth, cycle=_cyc,
                     biopharma=bool(is_biopharma_sector(sector) or (profile_name or "") in _PIPELINE_ADDON_PROFILES),
-                    profitable_years=sum(1 for r_ in (series or []) if isinstance(r_.get("ebit"), (int, float)) and r_["ebit"] > 0))
+                    profitable_years=sum(1 for r_ in (series or []) if isinstance(r_.get("ebit"), (int, float)) and r_["ebit"] > 0),
+                    turnaround_margin=_lm_ta)
                 if _lm_state["is_lossmaker"] and _lm_state["kind"] != "biopharma":
                     _lossmaker = {"state": _lm_state, "path": None, "not_applicable": [], "runway": None,
                                   "flag": _lmk.FLAG, **({"ttm_base": _lm_ttm} if _lm_ttm else {})}
@@ -18664,8 +18684,21 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     # The profile basket is the subject's own only when the profile was assigned (router, lookup,
                     # override), not picked by the classifier ladder from financial shape (GRAB -> Mature SaaS).
                     _lm_profile_own = (_routing_trace.get("winner") != "ladder")
+                    # 1b. Turnaround (owner, 2026-12-05: BA): normalised EBIT at the owner-set through-cycle margin of
+                    # current revenue prices the normalised earnings legs (EV/EBIT (norm)); never a peer margin.
+                    if _lm_state["kind"] == _lmk.TURNAROUND and _lm_ta:
+                        _lm_rev_ta = most_recent.get("revenue")
+                        if isinstance(_lm_rev_ta, (int, float)) and _lm_rev_ta > 0:
+                            _lm_ne = float(_lm_ta["ebit_margin"]) * float(_lm_rev_ta)
+                            _lossmaker["turnaround"] = {
+                                "ebit_margin": float(_lm_ta["ebit_margin"]), "band": _lm_ta.get("band"),
+                                "basis": _lm_ta.get("basis"), "status": _lm_ta.get("status"),
+                                "revenue": float(_lm_rev_ta), "normalized_ebit": _lm_ne,
+                                "replaced_normalized_ebit": most_recent.get("normalized_ebit")}
+                            most_recent["normalized_ebit"] = _lm_ne
                     # 2. Path-to-profitability DCF (pre-profit growth only).
-                    if _lm_state["kind"] == "pre_profit_growth":
+                    if (_lm_state["kind"] == "pre_profit_growth"
+                            and ticker not in (state["data"].get("_lossmaker_suppress_path") or ())):
                         from src.data import valuation_constants as _vc_lm
                         _lm_tax, _lm_tax_src = _company_tax_rate(series, ticker, reported_currency)
                         if "statutory" in _lm_tax_src:
@@ -18691,9 +18724,9 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         else:
                             _lm_start = _lm_latest if _lm_latest is not None else float(_fcf_margin_for_classify)
                             _lm_ramp = int(_lm_tgt.get("ramp_years") or _lmk.ramp_years(_lm_start, _lm_tgt["fcf_margin"]))
-                            _lm_sramps = ({sc: _lm_ramp for sc in ("bear", "base", "bull")}
-                                          if _lm_tgt.get("ramp_years") else
-                                          _lmk.scenario_ramps(_lm_ramp, horizon=_PROJECTION_YEARS))
+                            # Owner, 2026-12-05 (RKLB): an owner-set record keeps its base ramp; bear / bull vary it
+                            # with the same multipliers as a market target.
+                            _lm_sramps = _lmk.scenario_ramps(_lm_ramp, horizon=_PROJECTION_YEARS)
                             _lm_paths = {sc: _lmk.margin_path(_lm_start, _lm_tgt["fcf_margin"], ramp_years=r_,
                                                               years=_PROJECTION_YEARS) for sc, r_ in _lm_sramps.items()}
                             _lossmaker["path"] = {"applied": bool(_lm_tgt), "start": round(_lm_start, 6),
@@ -18743,6 +18776,17 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     if _lm_gp and _lm_gp_pos:
                         _lm_rev_block = _lmk.basket_problem(_lm_cb.get("ev_gross_profit"), market=_lm_mkt,
                                                            profile_is_own=_lm_profile_own)
+                        if not _lm_rev_block:
+                            # Owner-approved guard (2026-12-05): the median must not hang on one member.
+                            _lm_gpc = _lm_cb.get("ev_gross_profit")
+                            _lm_gps = _lmk.evgp_stability(_lm_gpc)
+                            _lossmaker["ev_gross_profit_basket"] = {
+                                "key": (_lm_gpc or {}).get("key"), "exchange": (_lm_gpc or {}).get("exchange"),
+                                "median": (_lm_gpc or {}).get("value"),
+                                "members": [{"symbol": m_.get("symbol"), "value": m_.get("value")}
+                                            for m_ in ((_lm_gpc or {}).get("members_used") or []) if isinstance(m_, dict)],
+                                "leave_one_out": _lm_gps, "max_ratio": _lmk.EVGP_LOO_MAX, "status": "PROPOSED"}
+                            _lm_rev_block = _lmk.evgp_stability_problem(_lm_gpc)
                         if _lm_rev_block:
                             _lm_rev_block = (f"no qualifying EV/Gross profit basket for this low-gross-margin business "
                                              f"(gross margin below {_lmk.LOW_GROSS_MARGIN:.0%}): {_lm_rev_block}")
@@ -18771,9 +18815,23 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                 + float(most_recent.get("short_term_investments") or 0.0))
                     _lm_ff = (((state["data"].get("filing_facts") or {}).get(ticker) or {}).get("liquidity") or {})
                     _lm_und = (_lm_ff.get("undrawn_credit") or {})
+                    # Burn (owner, 2026-12-05: CRWV) = operating cash flow less maintenance capex: the accepted
+                    # maintenance capex when recorded, else D&A capped at total capex (the engine's existing proxy,
+                    # as the Distributable CF Yield leg uses).
+                    _lm_mx = most_recent.get("maintenance_capex_accepted")
+                    _lm_mx_src = "accepted maintenance capex"
+                    if not isinstance(_lm_mx, (int, float)):
+                        _lm_da = most_recent.get("depreciation_and_amortization")
+                        _lm_cx = most_recent.get("capital_expenditure")
+                        _lm_mx = (min(abs(float(_lm_da)), abs(float(_lm_cx))) if isinstance(_lm_da, (int, float))
+                                  and isinstance(_lm_cx, (int, float)) else
+                                  (abs(float(_lm_da)) if isinstance(_lm_da, (int, float)) else None))
+                        _lm_mx_src = "D&A as maintenance capex, capped at total capex"
                     _lossmaker["runway"] = _lmk.runway(
                         cash=_lm_cash if (most_recent.get("cash_and_equivalents") is not None) else None,
                         free_cash_flow=most_recent.get("free_cash_flow"), shares=shares, spot=_spot_price,
+                        operating_cash_flow=most_recent.get("operating_cash_flow"), maintenance_capex=_lm_mx,
+                        maintenance_source=_lm_mx_src,
                         undrawn_credit=_lm_und.get("value"),
                         undrawn_source=(f"{_lm_und.get('concept')}, {_lm_und.get('form') or 'filing'} "
                                         f"{_lm_und.get('period_end') or ''}".strip() if _lm_und else None))
@@ -22800,6 +22858,37 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             + f" | profile: {profile_name} | C_macro {c_macro:+.2f} "
             f"| source: {data_source}{cal_tag}"
         )
+
+    # LOSSMAKER_VALUATION (owner, 2026-12-05: IONQ). A withdrawn path restores the flag-off DCF state: the name is
+    # valued again with the path suppressed, so no figure computed on the path (a negative DCF that would otherwise
+    # become an unrated name's only indicative value) survives into the answer. The withdrawn record is kept.
+    try:
+        from src.agents.analysis import lossmaker as _lmk_rr
+        if _lmk_rr.enabled() and not state["data"].get("_lossmaker_suppress_path"):
+            for _t_rr, _e_rr in list(dcf_range.items()):
+                _p_rr = (((_e_rr or {}).get("lossmaker") or {}).get("path") or {})
+                if not _p_rr.get("withdrawn"):
+                    continue
+                _st_rr = {**state, "data": {**state["data"], "tickers": [_t_rr], "_lossmaker_suppress_path": [_t_rr]}}
+                _new_rr = ((run_dcf_agent(_st_rr)["data"].get("dcf_range") or {}).get(_t_rr))
+                if not _new_rr:
+                    continue
+                if isinstance(_new_rr.get("lossmaker"), dict):
+                    _new_rr["lossmaker"]["path"] = {**_p_rr, "restored": "the flag-off DCF treatment (valued again "
+                                                                         "without the path)"}
+                _line_rr = (f"Path to profitability not used: {_p_rr.get('reason')}; the DCF keeps today's treatment")
+                for _sc_rr in ("bear", "base", "bull"):
+                    _fl_rr = (_new_rr.get(_sc_rr) or {}).get("forward_flags")
+                    if isinstance(_fl_rr, list) and _line_rr not in _fl_rr:
+                        _fl_rr.append(_line_rr)
+                if isinstance(_new_rr.get("gate_evaluations"), list):
+                    _new_rr["gate_evaluations"].append({
+                        "gate_id": "GATE_LOSSMAKER_PATH", "metric": "fcf_margin_base",
+                        "basis": f"withdrawn: {_p_rr.get('reason')}; re-valued without the path",
+                        "applied": _p_rr.get("applied"), "carries_weight": False})
+                dcf_range[_t_rr] = _new_rr
+    except Exception as _rr_exc:                           # noqa: BLE001
+        _log.warning("[dcf] loss-maker withdrawn-path re-run failed: %s", _rr_exc)
 
     # D2: the last ticker's stakes never outlive the run (a reused worker thread keeps its context).
     _BRIDGE_NON_OPERATING_ASSETS.set(0.0)

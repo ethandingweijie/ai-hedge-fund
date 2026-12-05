@@ -1432,15 +1432,22 @@ def mcap_in_listing_currency(symbol: str, mcap: Optional[float], reported_ccy: O
 
 
 def ev_gross_profit_from_ttm(ev_revenue: Optional[float], ratios_row: dict) -> dict:
-    """{gross_margin, ev_gross_profit} for one member: its TTM gross margin (ratios-ttm grossProfitMarginTTM) and
-    EV/Revenue over it (one EV, so the ratio is EV / gross profit). Empty when either is missing; no EV/GP when the
-    gross margin is not positive (owner, 2026-12-05: the loss-maker path's EV/Gross profit leg)."""
+    """{gross_margin, operating_margin, ev_gross_profit} for one member: its TTM gross margin (ratios-ttm
+    grossProfitMarginTTM) and EV/Revenue over it (one EV, so the ratio is EV / gross profit). Empty when the gross
+    margin is missing; no EV/GP when the gross margin is not positive or the member is not profitable at the operating
+    line (operatingProfitMarginTTM missing or <= 0) (owner, 2026-12-05: the loss-maker path's EV/Gross profit leg)."""
     gm = _safe_float((ratios_row or {}).get("grossProfitMarginTTM"))
+    om = _safe_float((ratios_row or {}).get("operatingProfitMarginTTM"))
     out: dict = {}
     if gm is None:
         return out
     out["gross_margin"] = gm
-    if gm > 0 and isinstance(ev_revenue, (int, float)) and ev_revenue > 0:
+    if om is not None:
+        out["operating_margin"] = om
+    # Owner, 2026-12-05 (EV/GP guard): only a member with a positive TTM operating margin prices gross profit. A
+    # loss-making peer's EV/GP is its own loss-maker story (NIO 0.27x, XPeng 4.15x): left in, the HK auto median was
+    # 1.73x for XPeng and 3.85x for NIO from the same basket, depending on which of the two sat in it.
+    if gm > 0 and (om is not None and om > 0) and isinstance(ev_revenue, (int, float)) and ev_revenue > 0:
         out["ev_gross_profit"] = float(ev_revenue) / gm
     return out
 

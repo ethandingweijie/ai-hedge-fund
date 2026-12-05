@@ -1,7 +1,7 @@
 {
   "ticker": "LCID",
-  "captured_at": "2026-12-04T22:45:40+00:00",
-  "commit": "bf8777a140fbb9fb7b50c851a36c3c4f37c71562",
+  "captured_at": "2026-12-04T23:55:47+00:00",
+  "commit": "e8d34919eedaea8acfdf9c4a1a50df7f9f624841",
   "end_date": "2026-12-04",
   "state_source": "lookup_tables",
   "source_run_id": null,

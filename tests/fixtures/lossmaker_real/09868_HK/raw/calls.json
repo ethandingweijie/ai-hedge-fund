@@ -2322,8 +2322,8 @@
    },
    {
     "symbol": "IDRTWD",
-    "price": 0.001791,
-    "change": 9e-06,
+    "price": 0.00179653,
+    "change": 1.452552e-05,
     "volume": 0
    },
    {
@@ -2353,7 +2353,7 @@
    {
     "symbol": "USDHKD",
     "price": 7.8346,
-    "change": 0.000899741421,
+    "change": 0.000899691912,
     "volume": 16942
    },
    {
@@ -2448,8 +2448,8 @@
    },
    {
     "symbol": "ZARGBP",
-    "price": 0.04429188,
-    "change": -0.000143614585,
+    "price": 0.04426581,
+    "change": -0.000169690778,
     "volume": 125912
    },
    {
@@ -2484,8 +2484,8 @@
    },
    {
     "symbol": "USDSHP",
-    "price": 0.7694,
-    "change": -0.0007,
+    "price": 0.7698,
+    "change": -0.0003,
     "volume": 0
    },
    {
@@ -2616,8 +2616,8 @@
    },
    {
     "symbol": "MXNCNY",
-    "price": 0.33766,
-    "change": -0.00024,
+    "price": 0.33716,
+    "change": -0.00074,
     "volume": 0
    },
    {
@@ -2640,8 +2640,8 @@
    },
    {
     "symbol": "XAUGBP",
-    "price": 2921.678,
-    "change": 43.614,
+    "price": 2921.579,
+    "change": 43.515,
     "volume": 700439
    },
    {
@@ -2670,8 +2670,8 @@
    },
    {
     "symbol": "KRWTWD",
-    "price": 0.025089,
-    "change": 9.1e-05,
+    "price": 0.02509788,
+    "change": 9.9881739e-05,
     "volume": 0
    },
    {
@@ -2892,8 +2892,8 @@
    },
    {
     "symbol": "CADNZD",
-    "price": 1.30644,
-    "change": 0.00548974,
+    "price": 1.30635,
+    "change": 0.0054044,
     "volume": 133367
    },
    {
@@ -3054,8 +3054,8 @@
    },
    {
     "symbol": "ZARIDR",
-    "price": 1057.29,
-    "change": -3.28,
+    "price": 1058.31305,
+    "change": -2.25695,
     "volume": 0
    },
    {
@@ -3486,8 +3486,8 @@
    },
    {
     "symbol": "EURDKK",
-    "price": 7.47262,
-    "change": -0.00018,
+    "price": 7.4733,
+    "change": 0.0005,
     "volume": 3002
    },
    {
@@ -3672,8 +3672,8 @@
    },
    {
     "symbol": "CHFCAD",
-    "price": 1.6686,
-    "change": -0.00821138,
+    "price": 1.66973,
+    "change": -0.00708354,
     "volume": 119825
    },
    {
@@ -3684,8 +3684,8 @@
    },
    {
     "symbol": "ZARHKD",
-    "price": 0.45002,
-    "change": 0.00332475,
+    "price": 0.44976,
+    "change": 0.00306163,
     "volume": 0
    },
    {
@@ -3756,8 +3756,8 @@
    },
    {
     "symbol": "USDZAC",
-    "price": 1741.31,
-    "change": 3.45,
+    "price": 1742.33,
+    "change": 4.47,
     "volume": 0
    },
    {
@@ -3786,8 +3786,8 @@
    },
    {
     "symbol": "MYRIDR",
-    "price": 4399.27832,
-    "change": -23.02168,
+    "price": 4397.8,
+    "change": -24.5,
     "volume": 0
    },
    {
@@ -3948,8 +3948,8 @@
    },
    {
     "symbol": "ZARAUD",
-    "price": 0.08713,
-    "change": 0.0003,
+    "price": 0.08718016,
+    "change": 0.000350157796,
     "volume": 0
    },
    {
@@ -3972,14 +3972,14 @@
    },
    {
     "symbol": "NZDAUD",
-    "price": 0.8166,
-    "change": 0.00137818,
+    "price": 0.81745,
+    "change": 0.00223246,
     "volume": 303669
    },
    {
     "symbol": "MYRCNY",
-    "price": 1.59279,
-    "change": 0.000187856585,
+    "price": 1.5922,
+    "change": -0.0004,
     "volume": 0
    },
    {
@@ -4116,8 +4116,8 @@
    },
    {
     "symbol": "DKKEUR",
-    "price": 0.13382,
-    "change": 0.000101872382,
+    "price": 0.13381,
+    "change": 8.9695851e-05,
     "volume": 3002
    },
    {
@@ -4164,8 +4164,8 @@
    },
    {
     "symbol": "SEKEUR",
-    "price": 0.08911274,
-    "change": -0.000173452513,
+    "price": 0.08905909,
+    "change": -0.000227101898,
     "volume": 75040
    },
    {
@@ -4182,14 +4182,14 @@
    },
    {
     "symbol": "TWDTHB",
-    "price": 1.02764,
-    "change": 0.000738704589,
+    "price": 1.0266,
+    "change": -0.000304908605,
     "volume": 0
    },
    {
     "symbol": "SGDSEK",
-    "price": 7.9975,
-    "change": -0.03785556,
+    "price": 8.03471,
+    "change": -0.000645617513,
     "volume": 0
    },
    {
@@ -4206,8 +4206,8 @@
    },
    {
     "symbol": "BBDGBP",
-    "price": 0.3845,
-    "change": -0.00045,
+    "price": 0.38519,
+    "change": 0.000243174377,
     "volume": 0
    },
    {
@@ -4218,8 +4218,8 @@
    },
    {
     "symbol": "ZARCAD",
-    "price": 0.08174142,
-    "change": 0.000141419195,
+    "price": 0.08169935,
+    "change": 9.9346405e-05,
     "volume": 0
    },
    {
@@ -4230,8 +4230,8 @@
    },
    {
     "symbol": "MYRTWD",
-    "price": 7.93021,
-    "change": 0.03211412,
+    "price": 7.9004,
+    "change": 0.0023,
     "volume": 0
    },
    {
@@ -4290,8 +4290,8 @@
    },
    {
     "symbol": "ZARKES",
-    "price": 7.424,
-    "change": -0.023,
+    "price": 7.47686,
+    "change": 0.02985912,
     "volume": 0
    },
    {
@@ -4416,8 +4416,8 @@
    },
    {
     "symbol": "HKDGBP",
-    "price": 0.09829942,
-    "change": -5.0579967e-05,
+    "price": 0.09830908,
+    "change": -4.0916241e-05,
     "volume": 80536
    },
    {
@@ -4434,8 +4434,8 @@
    },
    {
     "symbol": "AEDAUD",
-    "price": 0.41305,
-    "change": 0.00249,
+    "price": 0.4144,
+    "change": 0.00384471,
     "volume": 0
    },
    {
@@ -4526,7 +4526,7 @@
     "symbol": "CADUSD",
     "price": 0.7022,
     "change": 0.0017,
-    "volume": 251966
+    "volume": 0
    },
    {
     "symbol": "USDLRD",
@@ -4536,8 +4536,8 @@
    },
    {
     "symbol": "GBPCAD",
-    "price": 1.84825,
-    "change": -0.00185,
+    "price": 1.84838,
+    "change": -0.00172,
     "volume": 282212
    },
    {
@@ -4554,8 +4554,8 @@
    },
    {
     "symbol": "DKKSGD",
-    "price": 0.18765,
-    "change": 0.00028,
+    "price": 0.18763,
+    "change": 0.00026,
     "volume": 0
    },
    {
@@ -4572,8 +4572,8 @@
    },
    {
     "symbol": "ZARPLN",
-    "price": 0.23536,
-    "change": -0.000656049091,
+    "price": 0.236,
+    "change": -1.6709889e-05,
     "volume": 0
    },
    {
@@ -4626,20 +4626,20 @@
    },
    {
     "symbol": "SGDZAR",
-    "price": 13.4406,
-    "change": 0.0183,
+    "price": 13.55014,
+    "change": 0.12784,
     "volume": 0
    },
    {
     "symbol": "AEDCAD",
-    "price": 0.38702,
-    "change": -0.00206992,
+    "price": 0.3883,
+    "change": -0.00078564345,
     "volume": 0
    },
    {
     "symbol": "AUDDKK",
-    "price": 4.54525,
-    "change": -0.03195206,
+    "price": 4.5436,
+    "change": -0.0336,
     "volume": 0
    },
    {
@@ -4728,8 +4728,8 @@
    },
    {
     "symbol": "HKDSEK",
-    "price": 1.32749,
-    "change": 0.00689237,
+    "price": 1.3217,
+    "change": 0.0011,
     "volume": 0
    },
    {
@@ -4740,8 +4740,8 @@
    },
    {
     "symbol": "GBPHKD",
-    "price": 10.173,
-    "change": 0.0107,
+    "price": 10.172,
+    "change": 0.0097,
     "volume": 80536
    },
    {
@@ -4800,8 +4800,8 @@
    },
    {
     "symbol": "EGPPKR",
-    "price": 5.096,
-    "change": -0.018,
+    "price": 5.13452,
+    "change": 0.02052454,
     "volume": 0
    },
    {
@@ -4884,8 +4884,8 @@
    },
    {
     "symbol": "ZARSEK",
-    "price": 0.59,
-    "change": -0.001,
+    "price": 0.59677,
+    "change": 0.00576553,
     "volume": 0
    },
    {
@@ -5532,8 +5532,8 @@
    },
    {
     "symbol": "TWDIDR",
-    "price": 558.34729,
-    "change": -1.55271,
+    "price": 556.63,
+    "change": -3.27,
     "volume": 0
    },
    {
@@ -5544,8 +5544,8 @@
    },
    {
     "symbol": "CADAUD",
-    "price": 1.0667,
-    "change": 0.00780422,
+    "price": 1.0666,
+    "change": 0.00770422,
     "volume": 140204
    },
    {
@@ -5712,8 +5712,8 @@
    },
    {
     "symbol": "ZARMYR",
-    "price": 0.24,
-    "change": 0.0005,
+    "price": 0.24053,
+    "change": 0.00102916,
     "volume": 0
    },
    {
@@ -5796,8 +5796,8 @@
    },
    {
     "symbol": "BRLCOP",
-    "price": 614.7415,
-    "change": -5.0585,
+    "price": 611.3,
+    "change": -8.5,
     "volume": 0
    },
    {
@@ -5832,8 +5832,8 @@
    },
    {
     "symbol": "KYDGBP",
-    "price": 0.93853,
-    "change": -0.0011,
+    "price": 0.94011,
+    "change": 0.000484693993,
     "volume": 0
    },
    {
@@ -5934,8 +5934,8 @@
    },
    {
     "symbol": "CADGBP",
-    "price": 0.5405,
-    "change": -1.1323712e-05,
+    "price": 0.5404,
+    "change": -0.000111323712,
     "volume": 282212
    },
    {
@@ -6024,8 +6024,8 @@
    },
    {
     "symbol": "HKDNZD",
-    "price": 0.23701,
-    "change": 0.00058,
+    "price": 0.23702,
+    "change": 0.00059,
     "volume": 50895
    },
    {
@@ -6138,8 +6138,8 @@
    },
    {
     "symbol": "NZDHKD",
-    "price": 4.21923,
-    "change": -0.00586874,
+    "price": 4.21905,
+    "change": -0.00604676,
     "volume": 50895
    },
    {
@@ -6342,8 +6342,8 @@
    },
    {
     "symbol": "EURSEK",
-    "price": 11.22174,
-    "change": 0.0218,
+    "price": 11.2285,
+    "change": 0.02856,
     "volume": 75040
    },
    {
@@ -6354,8 +6354,8 @@
    },
    {
     "symbol": "GBPBBD",
-    "price": 2.60078,
-    "change": 0.00304027,
+    "price": 2.5961,
+    "change": -0.00163997,
     "volume": 0
    },
    {
@@ -6552,8 +6552,8 @@
    },
    {
     "symbol": "INRTWD",
-    "price": 0.35592,
-    "change": 0.00212255,
+    "price": 0.3554,
+    "change": 0.0016,
     "volume": 0
    },
    {
@@ -6564,8 +6564,8 @@
    },
    {
     "symbol": "ZACUSD",
-    "price": 0.0005742803,
-    "change": -1.14003e-06,
+    "price": 0.0005739441,
+    "change": -1.47623e-06,
     "volume": 0
    },
    {
@@ -6804,14 +6804,14 @@
    },
    {
     "symbol": "KESZAR",
-    "price": 0.1347,
-    "change": 0.00118228,
+    "price": 0.13375,
+    "change": 0.00023,
     "volume": 0
    },
    {
     "symbol": "IDRMYR",
-    "price": 0.00022738642,
-    "change": 1.38642e-06,
+    "price": 0.00022731001,
+    "change": 1.31001e-06,
     "volume": 0
    },
    {
@@ -6894,8 +6894,8 @@
    },
    {
     "symbol": "COPBRL",
-    "price": 0.0016267,
-    "change": 1.3276315e-05,
+    "price": 0.00163586,
+    "change": 2.2434322e-05,
     "volume": 0
    },
    {
@@ -6930,8 +6930,8 @@
    },
    {
     "symbol": "TWDKRW",
-    "price": 39.85811,
-    "change": -0.1451,
+    "price": 39.844,
+    "change": -0.1592,
     "volume": 0
    },
    {
@@ -7218,8 +7218,8 @@
    },
    {
     "symbol": "AUDAED",
-    "price": 2.42101,
-    "change": -0.01468318,
+    "price": 2.4131,
+    "change": -0.02259758,
     "volume": 0
    },
    {
@@ -7476,8 +7476,8 @@
    },
    {
     "symbol": "CADKRW",
-    "price": 926.14,
-    "change": -2.36511,
+    "price": 931.0987,
+    "change": 2.59359,
     "volume": 0
    },
    {
@@ -7496,7 +7496,7 @@
     "symbol": "USDGBP",
     "price": 0.76981,
     "change": -0.0011,
-    "volume": 309713
+    "volume": 0
    },
    {
     "symbol": "GBPGHS",
@@ -7518,8 +7518,8 @@
    },
    {
     "symbol": "AUDCAD",
-    "price": 0.93606,
-    "change": -0.00832,
+    "price": 0.93613,
+    "change": -0.00825,
     "volume": 140204
    },
    {
@@ -7536,8 +7536,8 @@
    },
    {
     "symbol": "GBPKYD",
-    "price": 1.0655,
-    "change": 0.00124735,
+    "price": 1.0637,
+    "change": -0.000548693635,
     "volume": 0
    },
    {
@@ -7614,8 +7614,8 @@
    },
    {
     "symbol": "USDNZD",
-    "price": 1.8588,
-    "change": 0.0052,
+    "price": 1.8584,
+    "change": 0.0048,
     "volume": 153483
    },
    {
@@ -7674,14 +7674,14 @@
    },
    {
     "symbol": "NOKEUR",
-    "price": 0.09313146,
-    "change": -0.000646906379,
+    "price": 0.09311854,
+    "change": -0.000659828055,
     "volume": 219301
    },
    {
     "symbol": "CADHKD",
-    "price": 5.506,
-    "change": 0.01560154,
+    "price": 5.5054,
+    "change": 0.01499529,
     "volume": 36942
    },
    {
@@ -7705,7 +7705,7 @@
    {
     "symbol": "HKDUSD",
     "price": 0.12764,
-    "change": -1.466e-05,
+    "change": -1.4659193e-05,
     "volume": 16942
    },
    {
@@ -7872,8 +7872,8 @@
    },
    {
     "symbol": "SEKSGD",
-    "price": 0.12504,
-    "change": 0.000399074711,
+    "price": 0.12446,
+    "change": -0.00018,
     "volume": 0
    },
    {
@@ -8034,8 +8034,8 @@
    },
    {
     "symbol": "PABGBP",
-    "price": 0.7695,
-    "change": -0.00091,
+    "price": 0.77071,
+    "change": 0.000302909441,
     "volume": 0
    },
    {
@@ -8082,8 +8082,8 @@
    },
    {
     "symbol": "EURBAM",
-    "price": 1.95124,
-    "change": 0.00503,
+    "price": 1.95271,
+    "change": 0.00147,
     "volume": 0
    },
    {
@@ -8112,8 +8112,8 @@
    },
    {
     "symbol": "HKDDKK",
-    "price": 0.88073,
-    "change": -0.00073,
+    "price": 0.88075,
+    "change": -0.00071,
     "volume": 0
    },
    {
@@ -8178,8 +8178,8 @@
    },
    {
     "symbol": "SEKHKD",
-    "price": 0.7533,
-    "change": -0.0006,
+    "price": 0.7566,
+    "change": 0.00270135,
     "volume": 0
    },
    {
@@ -8364,14 +8364,14 @@
    },
    {
     "symbol": "ZARSGD",
-    "price": 0.07439591,
-    "change": -7.8121934e-05,
+    "price": 0.0738,
+    "change": -0.000674027183,
     "volume": 0
    },
    {
     "symbol": "CADZAR",
-    "price": 12.2337,
-    "change": -0.02120196,
+    "price": 12.24,
+    "change": -0.01490196,
     "volume": 0
    },
    {
@@ -8580,8 +8580,8 @@
    },
    {
     "symbol": "PKREGP",
-    "price": 0.19476,
-    "change": 0.00037,
+    "price": 0.19623,
+    "change": 0.00184234,
     "volume": 0
    },
    {
@@ -8616,8 +8616,8 @@
    },
    {
     "symbol": "SARAED",
-    "price": 0.97811,
-    "change": -0.00016,
+    "price": 0.98338,
+    "change": 0.00511086,
     "volume": 0
    },
    {
@@ -8670,8 +8670,8 @@
    },
    {
     "symbol": "ZARDKK",
-    "price": 0.3956,
-    "change": -0.0015,
+    "price": 0.39634,
+    "change": -0.000762161627,
     "volume": 0
    },
    {
@@ -8730,14 +8730,14 @@
    },
    {
     "symbol": "EURNOK",
-    "price": 10.73751,
-    "change": 0.07407,
+    "price": 10.739,
+    "change": 0.07556,
     "volume": 219301
    },
    {
     "symbol": "HKDCAD",
-    "price": 0.18162,
-    "change": -0.00047,
+    "price": 0.18164,
+    "change": -0.00045,
     "volume": 36942
    },
    {
@@ -8850,8 +8850,8 @@
    },
    {
     "symbol": "INRPKR",
-    "price": 2.97415,
-    "change": 0.0056546,
+    "price": 2.9672,
+    "change": -0.0013,
     "volume": 0
    },
    {
@@ -9066,8 +9066,8 @@
    },
    {
     "symbol": "SHPUSD",
-    "price": 1.29988,
-    "change": 0.0011817,
+    "price": 1.29904,
+    "change": 0.0003373,
     "volume": 0
    },
    {
@@ -9330,8 +9330,8 @@
    },
    {
     "symbol": "HKDTHB",
-    "price": 4.3363,
-    "change": -0.01152609,
+    "price": 4.36681,
+    "change": 0.01898614,
     "volume": 0
    },
    {
@@ -9384,8 +9384,8 @@
    },
    {
     "symbol": "CADAED",
-    "price": 2.58385,
-    "change": 0.0137458,
+    "price": 2.5753,
+    "change": 0.0052,
     "volume": 0
    },
    {
@@ -9498,8 +9498,8 @@
    },
    {
     "symbol": "DKKAUD",
-    "price": 0.22001,
-    "change": 0.00138776,
+    "price": 0.22009,
+    "change": 0.00146755,
     "volume": 0
    },
    {
@@ -9740,7 +9740,7 @@
     "symbol": "EURHKD",
     "price": 8.4817,
     "change": 0.01009,
-    "volume": 83344
+    "volume": 0
    },
    {
     "symbol": "AUDIDR",
@@ -9786,8 +9786,8 @@
    },
    {
     "symbol": "ZARUSD",
-    "price": 0.05744287,
-    "change": -0.000136006937,
+    "price": 0.05740924,
+    "change": -0.000169644002,
     "volume": 66138
    },
    {
@@ -9828,8 +9828,8 @@
    },
    {
     "symbol": "HKDCNY",
-    "price": 0.85172,
-    "change": 0.00141621,
+    "price": 0.8509,
+    "change": 0.0006,
     "volume": 0
    },
    {
@@ -9882,8 +9882,8 @@
    },
    {
     "symbol": "THBHKD",
-    "price": 0.229,
-    "change": -0.0015,
+    "price": 0.23061,
+    "change": 0.000111350691,
     "volume": 0
    },
    {
@@ -9936,14 +9936,14 @@
    },
    {
     "symbol": "CADSEK",
-    "price": 7.2839,
-    "change": 0.0317,
+    "price": 7.2779,
+    "change": 0.0257,
     "volume": 0
    },
    {
     "symbol": "CADCHF",
-    "price": 0.59846,
-    "change": 0.00118,
+    "price": 0.5989,
+    "change": 0.00162,
     "volume": 119825
    },
    {
@@ -9966,8 +9966,8 @@
    },
    {
     "symbol": "CADDKK",
-    "price": 4.8457,
-    "change": 0.0083,
+    "price": 4.844,
+    "change": 0.0066,
     "volume": 0
    },
    {
@@ -10026,8 +10026,8 @@
    },
    {
     "symbol": "GBPDKK",
-    "price": 8.95927,
-    "change": 0.00108,
+    "price": 8.9638,
+    "change": 0.00561,
     "volume": 0
    },
    {
@@ -10045,7 +10045,7 @@
    {
     "symbol": "USDSVC",
     "price": 8.75,
-    "change": -5.4687e-08,
+    "change": 0,
     "volume": 0
    },
    {
@@ -10074,8 +10074,8 @@
    },
    {
     "symbol": "CADMYR",
-    "price": 2.94638,
-    "change": 0.02847596,
+    "price": 2.9374,
+    "change": 0.0195,
     "volume": 0
    },
    {
@@ -10116,8 +10116,8 @@
    },
    {
     "symbol": "EURXOF",
-    "price": 655.7377,
-    "change": -0.2193,
+    "price": 655.957,
+    "change": 0,
     "volume": 0
    },
    {
@@ -10134,8 +10134,8 @@
    },
    {
     "symbol": "AUDHKD",
-    "price": 5.15943,
-    "change": -0.02647373,
+    "price": 5.15916,
+    "change": -0.02673991,
     "volume": 87893
    },
    {
@@ -10164,8 +10164,8 @@
    },
    {
     "symbol": "TWDINR",
-    "price": 2.8096,
-    "change": -0.0136,
+    "price": 2.81373,
+    "change": -0.00946899,
     "volume": 0
    },
    {
@@ -10188,8 +10188,8 @@
    },
    {
     "symbol": "ZARTHB",
-    "price": 1.9511,
-    "change": 0.00216217,
+    "price": 1.95351,
+    "change": 0.00456872,
     "volume": 0
    },
    {
@@ -10206,8 +10206,8 @@
    },
    {
     "symbol": "GBPZAR",
-    "price": 22.5775,
-    "change": 0.07297,
+    "price": 22.5908,
+    "change": 0.08627,
     "volume": 125912
    },
    {
@@ -10242,8 +10242,8 @@
    },
    {
     "symbol": "HKDZAR",
-    "price": 2.2221,
-    "change": -0.02105837,
+    "price": 2.2234,
+    "change": -0.01975837,
     "volume": 0
    },
    {
@@ -10344,8 +10344,8 @@
    },
    {
     "symbol": "SGDNZD",
-    "price": 1.43,
-    "change": -0.00474081,
+    "price": 1.43699,
+    "change": 0.00224726,
     "volume": 25310
    },
    {
@@ -10374,8 +10374,8 @@
    },
    {
     "symbol": "XOFEUR",
-    "price": 0.001525,
-    "change": 0,
+    "price": 0.00152449,
+    "change": -5.09828e-07,
     "volume": 0
    },
    {
@@ -10398,8 +10398,8 @@
    },
    {
     "symbol": "DKKNOK",
-    "price": 1.4357,
-    "change": 0.0096,
+    "price": 1.43823,
+    "change": 0.0121281,
     "volume": 0
    },
    {
@@ -10446,8 +10446,8 @@
    },
    {
     "symbol": "AEDSAR",
-    "price": 1.02238,
-    "change": 0.0045799,
+    "price": 1.0169,
+    "change": -0.0009,
     "volume": 0
    },
    {
@@ -10470,8 +10470,8 @@
    },
    {
     "symbol": "NZDCAD",
-    "price": 0.76544,
-    "change": -0.00323,
+    "price": 0.76549,
+    "change": -0.00318,
     "volume": 133367
    },
    {
@@ -10494,8 +10494,8 @@
    },
    {
     "symbol": "GBPSEK",
-    "price": 13.4674,
-    "change": 0.0362,
+    "price": 13.4585,
+    "change": 0.0273,
     "volume": 0
    },
    {
@@ -10542,8 +10542,8 @@
    },
    {
     "symbol": "PKRINR",
-    "price": 0.33623,
-    "change": -2e-05,
+    "price": 0.33702,
+    "change": 0.000768064168,
     "volume": 0
    },
    {
@@ -10590,8 +10590,8 @@
    },
    {
     "symbol": "KRWCAD",
-    "price": 0.00107975,
-    "change": 1.750362e-06,
+    "price": 0.001074,
+    "change": -4e-06,
     "volume": 0
    },
    {
@@ -10694,7 +10694,7 @@
     "symbol": "HKDEUR",
     "price": 0.1179,
     "change": -0.000140424312,
-    "volume": 83344
+    "volume": 0
    },
    {
     "symbol": "IDRAUD",
@@ -10716,8 +10716,8 @@
    },
    {
     "symbol": "USDZAR",
-    "price": 17.4086,
-    "change": 0.04112081,
+    "price": 17.4188,
+    "change": 0.05132081,
     "volume": 66138
    },
    {
@@ -10776,8 +10776,8 @@
    },
    {
     "symbol": "SEKCAD",
-    "price": 0.1363,
-    "change": -0.00153978,
+    "price": 0.1374,
+    "change": -0.000437502412,
     "volume": 0
    },
    {
@@ -10836,8 +10836,8 @@
    },
    {
     "symbol": "CADBMD",
-    "price": 0.7001,
-    "change": 0.0016,
+    "price": 0.7,
+    "change": 0.0015,
     "volume": 0
    },
    {
@@ -10866,14 +10866,14 @@
    },
    {
     "symbol": "AUDSGD",
-    "price": 0.8504,
-    "change": -0.00594,
+    "price": 0.85304,
+    "change": -0.00330148,
     "volume": 30012
    },
    {
     "symbol": "DKKCAD",
-    "price": 0.20612,
-    "change": -0.00032,
+    "price": 0.20613,
+    "change": -0.00031,
     "volume": 0
    },
    {
@@ -10909,7 +10909,7 @@
    {
     "symbol": "SVCUSD",
     "price": 0.11429,
-    "change": 3.5715e-05,
+    "change": 3.5714286e-05,
     "volume": 0
    },
    {
@@ -10956,8 +10956,8 @@
    },
    {
     "symbol": "HKDAUD",
-    "price": 0.19385,
-    "change": 0.00123,
+    "price": 0.19383,
+    "change": 0.00121,
     "volume": 87893
    },
    {
@@ -11052,8 +11052,8 @@
    },
    {
     "symbol": "BMDCAD",
-    "price": 1.42837,
-    "change": -0.00327185,
+    "price": 1.42857,
+    "change": -0.0030678,
     "volume": 0
    },
    {
@@ -11558,7 +11558,7 @@
     "symbol": "NADZAR",
     "price": 1,
     "change": 0,
-    "volume": 11639
+    "volume": 12018
    },
    {
     "symbol": "KESGBP",

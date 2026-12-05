@@ -66,10 +66,22 @@ OWN_BASKET_BASES = ("industry", "profile")
 #: PROPOSED (2026-12-05): the latest fiscal year is stale as a valuation base when trailing-twelve-month revenue
 #: differs from it by at least this share (ANT: FY2025 4.6bn against TTM 35.3bn). The flows then roll to TTM.
 STALE_BASE_GAP = 0.50
+#: The engine's pre-revenue floor (dcf_agent `is_pre_revenue`, revenue < 10m in the statement currency). A fiscal year
+#: under it is never rolled to TTM (owner, 2026-12-05: CRSP), nor is a biopharma (lumpy milestone revenue).
+PRE_REVENUE_FLOOR = 10_000_000
 #: PROPOSED (2026-12-05): a loss-maker whose own gross margin is below this is a low-gross-margin business
 #: (automakers, hardware); its not-applicable weight moves to EV/Gross profit instead of EV/Revenue.
 LOW_GROSS_MARGIN = 0.25
 GROSS_PROFIT_LEG = "EV/Gross Profit"
+#: PROPOSED (2026-12-05, owner-approved guard): the EV/Gross profit median must be stable to one member. Leaving out
+#: each member in turn, the highest leave-one-out median over the lowest may not exceed this ratio. The basket itself
+#: is already screened at refresh to members with a positive TTM operating margin (`ev_gross_profit_from_ttm`), which
+#: is what made the HK auto median 1.73x for XPeng and 3.85x for NIO from one basket (NIO 0.27x and XPeng 4.15x were
+#: each other's members). Derivation in docs/LOSSMAKER_VALUATION.md section 3C.
+EVGP_LOO_MAX = 1.75
+#: Owner, 2026-12-05: a structural decline with an owner-set through-cycle margin record (valuation_constants
+#: `turnaround_margins`) is a turnaround, valued on that margin (BA).
+TURNAROUND = "turnaround"
 #: A member EBIT margin outside this band is a data artefact, not a steady state.
 TARGET_MARGIN_BAND = (0.0, 0.60)
 
@@ -118,7 +130,7 @@ def _num(v: Any) -> Optional[float]:
 def detect(*, latest_oe_margin: Optional[float], mean_oe_margin: Optional[float],
            net_income: Optional[float], ebit: Optional[float], ebitda: Optional[float],
            growth: Optional[float], cycle: Optional[dict] = None, biopharma: bool = False,
-           profitable_years: Optional[int] = None) -> dict:
+           profitable_years: Optional[int] = None, turnaround_margin: Optional[dict] = None) -> dict:
     """The loss-maker state, read off the numbers.
 
     `signals` names every earnings line at or below zero. `is_lossmaker` is any of them. `oe_negative` (the
@@ -129,6 +141,8 @@ def detect(*, latest_oe_margin: Optional[float], mean_oe_margin: Optional[float]
       profitable_history  -- at least PROFIT_HISTORY_YEARS years of operating profit in the window (`profitable_years`):
                              a loss after a profitable history (competitive spending, a downturn) is not pre-profit
                              and is never put on the path to a peer margin; today's DCF treatment
+      turnaround          -- a structural decline with an owner-set through-cycle margin (`turnaround_margin`, owner
+                             2026-12-05: BA): normalised earnings at that margin, never a peer margin
       pre_profit_growth   -- growth >= GROWTH_MIN with the owner-earnings margin <= 0: path-to-profitability DCF
       other               -- a loss-maker none of the above describes: today's DCF treatment
     """
@@ -150,7 +164,7 @@ def detect(*, latest_oe_margin: Optional[float], mean_oe_margin: Optional[float]
     elif c.get("cyclical") or c.get("data_cyclical"):
         kind = "cyclical"
     elif c.get("structural_decline") or c.get("loss_making_mid_cycle"):
-        kind = "structural_decline"
+        kind = TURNAROUND if turnaround_margin else "structural_decline"
     elif profitable_years is not None and profitable_years >= PROFIT_HISTORY_YEARS:
         kind = "profitable_history"
     elif sig["owner_earnings_margin_le0"] and growth is not None and growth >= GROWTH_MIN:
@@ -186,6 +200,32 @@ def basket_problem(cell: Optional[dict], *, market: Optional[str] = None, min_me
     if n < min_members:
         return f"the {c.get('key')} basket has {n} member(s), fewer than {min_members}"
     return None
+
+
+def evgp_stability_problem(cell: Optional[dict], *, max_ratio: float = EVGP_LOO_MAX) -> Optional[str]:
+    """Why an EV/Gross profit basket's median is not stable enough to price a leg, or None.
+
+    Leave each member out in turn and take the median of the rest: when the highest of those medians exceeds the
+    lowest by more than `max_ratio`, one member decides the multiple (PROPOSED guard, owner 2026-12-05). The record
+    carries the leave-one-out range either way via `evgp_stability`."""
+    st = evgp_stability(cell)
+    if st is None:
+        return None
+    if st["ratio"] > max_ratio:
+        return (f"the {(cell or {}).get('key')} EV/Gross profit median is unstable: leaving one member out moves it "
+                f"between {st['low']:.2f}x and {st['high']:.2f}x ({st['ratio']:.2f}x, limit {max_ratio:.2f}x)")
+    return None
+
+
+def evgp_stability(cell: Optional[dict]) -> Optional[dict]:
+    """{low, high, ratio, n} of the leave-one-out medians of a basket cell's member values, or None (< 3 members)."""
+    vals = sorted(float(m["value"]) for m in ((cell or {}).get("members_used") or [])
+                  if isinstance(m, dict) and isinstance(m.get("value"), (int, float)) and m["value"] > 0)
+    if len(vals) < 3:
+        return None
+    meds = [statistics.median(vals[:i] + vals[i + 1:]) for i in range(len(vals))]
+    lo, hi = min(meds), max(meds)
+    return {"low": lo, "high": hi, "ratio": (hi / lo) if lo > 0 else float("inf"), "n": len(vals)}
 
 
 def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_source: str = "",
@@ -376,7 +416,9 @@ def not_applicable_legs(methods: Iterable[dict], denominators: dict, *, kind: Op
     """(new method rows, not-applicable records).
 
     A row whose leg divides by a denominator that is known and <= 0 is not applicable. Its weight (and anchor) moves:
-      * for a cyclical, to the normalised leg when that leg's own denominator is positive (it is added if absent);
+      * for a cyclical or a profitable history (owner, 2026-12-05: INTC, CRWD), to the normalised leg when that
+        leg's own denominator is positive (it is added if absent); a profitable history with no positive normalised
+        leg keeps today's treatment (renormalised), never a revenue multiple;
       * with `gross_profit` (a low-gross-margin loss-maker), to GROSS_PROFIT_LEG (added if absent);
       * otherwise to the profile's revenue legs pro rata (REVENUE_LEGS), or to a new `revenue_leg` row.
     `revenue_block` (the reason no qualifying revenue / gross-profit basket exists) keeps today's treatment for
@@ -400,7 +442,7 @@ def not_applicable_legs(methods: Iterable[dict], denominators: dict, *, kind: Op
             continue
         w = float(m.get("weight") or 0.0)
         dest = None
-        if kind == "cyclical" and name in NORMALISED_LEG:
+        if kind in ("cyclical", "profitable_history", TURNAROUND) and name in NORMALISED_LEG:
             nk = LEG_DENOMINATOR.get(NORMALISED_LEG[name])
             nd = _num(denominators.get(nk))
             if nd is not None and nd > 0:
@@ -408,9 +450,13 @@ def not_applicable_legs(methods: Iterable[dict], denominators: dict, *, kind: Op
         rec = {"method": name, "weight": round(w, 6), "denominator": _DENOM_LABEL.get(den_key, den_key),
                "denominator_value": den, "per_share": den_key in _PER_SHARE_DENOMS, "reason": "not_applicable",
                "moved_to": dest or "revenue multiple"}
-        if not dest and revenue_block:
+        _block = revenue_block
+        if not dest and kind in ("profitable_history", TURNAROUND):
+            _block = (f"a {kind.replace('_', ' ')} is valued on its normalised earnings, never a revenue multiple, and no "
+                      "positive normalised leg prices this one")
+        if not dest and _block:
             # Today's treatment: the row stays and drops on its own; its weight is renormalised, not moved.
-            rec.update({"moved_to": None, "kept_reason": revenue_block})
+            rec.update({"moved_to": None, "kept_reason": _block})
             keep.append(m)
             out_na.append(rec)
             continue
@@ -458,11 +504,15 @@ def not_applicable_legs(methods: Iterable[dict], denominators: dict, *, kind: Op
 def runway(*, cash: Optional[float], free_cash_flow: Optional[float], shares: Optional[float],
            spot: Optional[float], threshold_months: float = RUNWAY_THRESHOLD_MONTHS,
            issue_discount: float = ISSUE_DISCOUNT, undrawn_credit: Optional[float] = None,
-           undrawn_source: Optional[str] = None) -> Optional[dict]:
+           undrawn_source: Optional[str] = None, operating_cash_flow: Optional[float] = None,
+           maintenance_capex: Optional[float] = None, maintenance_source: Optional[str] = None) -> Optional[dict]:
     """Months of liquidity at the latest year's burn, and the raise priced in when it is short.
 
-    Burn is the latest year's REPORTED free cash flow when negative (cash out the door; SBC is non-cash). With no
-    burn there is no runway question (None). Liquidity is cash plus short-term investments plus, where the filing
+    Burn (owner, 2026-12-05: CRWV) is operating cash flow less MAINTENANCE capex when negative: growth capex is a
+    choice a company funds with debt or defers, not burn that forces an equity raise (CRWV's 20.4bn of free-cash
+    outflow was GPU capex). `maintenance_capex` is the caller's measure (the engine's accepted maintenance capex,
+    else D&A capped at total capex), named by `maintenance_source`. Without operating cash flow the latest year's
+    reported free cash flow stands in. SBC is non-cash either way. With no burn there is no runway question (None). Liquidity is cash plus short-term investments plus, where the filing
     states it (owner, 2026-12-05), the undrawn capacity of committed credit facilities (`undrawn_credit`, named by
     `undrawn_source`). Under the threshold the company raises enough to restore it:
         raise      = burn x threshold / 12 - liquidity
@@ -470,6 +520,11 @@ def runway(*, cash: Optional[float], free_cash_flow: Optional[float], shares: Op
     and each per-share value v becomes (v x N + raise) / (N + new_shares) -- see `apply_dilution`.
     """
     f, c, n, p = _num(free_cash_flow), _num(cash), _num(shares), _num(spot)
+    ocf, mx = _num(operating_cash_flow), _num(maintenance_capex)
+    basis = "free cash flow"
+    if ocf is not None and mx is not None:
+        f = ocf - abs(mx)
+        basis = f"operating cash flow less maintenance capex ({maintenance_source or 'maintenance capex'})"
     if f is None or f >= 0 or c is None or not n or n <= 0:
         return None
     u = _num(undrawn_credit)
@@ -477,7 +532,7 @@ def runway(*, cash: Optional[float], free_cash_flow: Optional[float], shares: Op
     burn = -f
     liquidity = max(c, 0.0) + u
     months = liquidity / burn * 12.0
-    rec = {"cash": c, "annual_burn": burn, "runway_months": round(months, 1),
+    rec = {"cash": c, "annual_burn": burn, "burn_basis": basis, "runway_months": round(months, 1),
            "threshold_months": threshold_months, "short": months < threshold_months,
            "raise": 0.0, "new_shares": 0.0, "issue_price": None, "dilution": 0.0, "applied": False}
     if u > 0:
@@ -545,6 +600,11 @@ def describe(rec: dict) -> list[str]:
                    f"so the burn years are projected as they are")
     elif p and p.get("reason"):
         out.append(f"Path to profitability not applied: {p['reason']}")
+    ta = rec.get("turnaround")
+    if ta:
+        out.append(f"Turnaround: normalised EBIT at the owner-set through-cycle margin {ta['ebit_margin']:.1%} of revenue "
+                   f"({ta['normalized_ebit'] / 1e9:,.2f}bn on {ta['revenue'] / 1e9:,.2f}bn; {ta.get('basis')}; "
+                   f"{ta.get('status') or 'owner-set'}) prices the normalised earnings legs")
     for r in rec.get("not_applicable") or []:
         if r.get("moved_to"):
             out.append(f"Not applicable: {r['method']} ({r['denominator']} {_den(r)} <= 0); its weight "
@@ -558,6 +618,7 @@ def describe(rec: dict) -> list[str]:
         _u = (f" (cash and short-term investments plus {rw['undrawn_credit'] / 1e6:,.0f}m undrawn committed credit, "
               f"{rw.get('undrawn_source')}; cash alone {rw.get('cash_only_runway_months', 0):.0f} months)"
               if rw.get("undrawn_credit") else "")
+        _u = _u + (f"; burn is {rw['burn_basis']}" if str(rw.get("burn_basis") or "").startswith("operating") else "")
         if rw.get("applied"):
             out.append(f"Cash runway {rw['runway_months']:.0f} months{_u} (< {rw['threshold_months']:.0f}): a raise of "
                        f"{rw['raise'] / 1e6:,.0f}m at {rw['issue_price']:,.2f} ({rw['dilution']:.1%} dilution) is priced "

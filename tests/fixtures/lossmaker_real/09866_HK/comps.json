@@ -1,5 +1,5 @@
 {
- "comp_age_days": 6.85,
+ "comp_age_days": 6.9,
  "fields": {
   "ev_ebit": {
    "basis": "industry",
@@ -305,18 +305,6 @@
      "value": 5.095165160955669
     },
     {
-     "market_cap": 70162220000.0,
-     "name": "XPeng Inc.",
-     "symbol": "9868.HK",
-     "value": 4.1489096776319725
-    },
-    {
-     "market_cap": 56272433000.0,
-     "name": "Seres Group Co.,Ltd",
-     "symbol": "9927.HK",
-     "value": 0.5552578070844949
-    },
-    {
      "market_cap": 25814733000.0,
      "name": "Yadea Group Holdings Ltd.",
      "symbol": "1585.HK",
@@ -329,10 +317,9 @@
      "value": 6.288147303406272
     }
    ],
-   "peer_count": 7,
-   "subject_excluded": true,
+   "peer_count": 5,
    "value": 3.8502,
-   "value_with_subject": 3.26886
+   "value_with_subject": 3.181368
   },
   "ev_ocf": {
    "basis": "sector",

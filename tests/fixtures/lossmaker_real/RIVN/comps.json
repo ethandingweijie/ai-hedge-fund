@@ -347,28 +347,10 @@
      "value": 7.587128818980438
     },
     {
-     "market_cap": 43783463000.0,
-     "name": "Honda Motor Co., Ltd.",
-     "symbol": "HMC",
-     "value": 3.5315437712470614
-    },
-    {
      "market_cap": 11265069000.0,
      "name": "Stellantis N.V.",
      "symbol": "STLA",
      "value": 1.931862469416126
-    },
-    {
-     "market_cap": 8816069000.0,
-     "name": "XPeng Inc.",
-     "symbol": "XPEV",
-     "value": 4.141453342491024
-    },
-    {
-     "market_cap": 3539782000.0,
-     "name": "Harley-Davidson, Inc.",
-     "symbol": "HOG",
-     "value": 4.804809899363837
     },
     {
      "market_cap": 1786157700.0,
@@ -377,10 +359,9 @@
      "value": 5.45735728961113
     }
    ],
-   "peer_count": 9,
-   "subject_excluded": true,
-   "value": 5.4574,
-   "value_with_subject": 5.131126
+   "peer_count": 6,
+   "value": 6.7327,
+   "value_with_subject": 8.213316
   },
   "ev_ocf": {
    "basis": "industry",

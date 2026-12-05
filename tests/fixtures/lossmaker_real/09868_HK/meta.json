@@ -1,7 +1,7 @@
 {
   "ticker": "09868.HK",
-  "captured_at": "2026-12-04T22:48:24+00:00",
-  "commit": "bf8777a140fbb9fb7b50c851a36c3c4f37c71562",
+  "captured_at": "2026-12-04T23:56:50+00:00",
+  "commit": "e8d34919eedaea8acfdf9c4a1a50df7f9f624841",
   "end_date": "2026-12-03",
   "state_source": "prod_web_run",
   "source_run_id": "249c8617-37cc-4fa1-a0ff-9d798bb85e94",

@@ -1403,7 +1403,9 @@ def test_normalized_ebit_is_computed_for_every_name_and_read_by_nothing():
     # its one reader. Two occurrences: the write, and that branch's read.
     # THREE since 2026-11-12: a second WRITE -- the cycle measure rebuilds it on the ten-year mid-cycle margin for
     # cyclical profiles (src/agents/analysis/cycle.py). Still one reader.
-    assert src.count('"normalized_ebit"') == 3, "normalized_ebit gained a reader beyond EV/EBIT (norm)"
+    # 2026-12-05 (LOSSMAKER_VALUATION turnaround, flag-gated, owner: BA): + one read, one write and one record key --
+    # the owner-set through-cycle margin x revenue replaces it so that EV/EBIT (norm) prices it. Still one reader leg.
+    assert src.count('"normalized_ebit"') == 6, "normalized_ebit gained a reader beyond EV/EBIT (norm)"
     # THREE since 2026-09-20: the segment SOTP reconciles its estimated segment
     # EBITDA to this figure, so the parts sum to the company's own normalised
     # earnings. Phillips 66's segments summed to $16.6bn of EBITDA against the

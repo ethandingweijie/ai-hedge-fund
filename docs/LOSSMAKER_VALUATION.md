@@ -79,20 +79,40 @@ It is published as `methods_not_applicable`, with its denominator and value. The
 - **Destination legs the profile excludes.** A not-applicable weight never moves to a leg the profile excludes (China Internet Platform excludes EV/NTM Revenue). The record says so and the weight is renormalised.
 - **P/E (norm) denominator.** P/E (norm) is judged on what the leg prices: the memory through-cycle EPS, else the normalised net income without pre-profit ramp years (non-cyclical, non-bank), else the 5-year mean.
 
-**Proposed constants (owner sets them; all PROPOSED):**
+**Second round of 2026-12-05 (owner "go" on the stress-test recommendations; section 6). Behind the same flag:**
+- **A withdrawn path restores the flag-off DCF state (IONQ).**
+  - When the path is withdrawn, the name is valued again in the same run with the path suppressed (`state["data"]["_lossmaker_suppress_path"]`).
+  - Nothing computed on the path, such as a negative DCF that an unrated name would otherwise publish as its indicative value, survives.
+  - The withdrawn record (`path.withdrawn`, `path.restored`), a "Path to profitability not used" line and the gate record are kept.
+- **No TTM roll for a biopharma or a fiscal year under the pre-revenue floor (CRSP).** "Biopharma" means the sector, or an FMP industry that is biotech, pharmaceutical or drug. The floor is `PRE_REVENUE_FLOOR`, the engine's own 10m.
+- **Runway burn is operating cash flow less maintenance capex (CRWV).**
+  - Maintenance capex is the accepted figure where one is recorded. Otherwise it is D&A capped at total capex, the proxy the Distributable CF Yield leg already uses.
+  - Without operating cash flow, reported FCF stands in. The flag names the basis.
+- **`profitable_history` and `turnaround` never move a not-applicable weight to a revenue multiple (INTC, CRWD).**
+  - The weight goes to the normalised spelling (P/E (norm), EV/EBITDA (norm)) when its denominator is positive.
+  - Otherwise the leg stays and is renormalised as today.
+- **An owner-set target record keeps its base ramp, and bear / bull vary it 1.5× / 0.75× (RKLB: 8 / 5 / 4).** `Rev DCF (Target Margin)` reads the scenario's ramp on the path.
+- **`turnaround` kind (BA).** A structural decline with a `valuation_constants.json["turnaround_margins"]` record (`turnaround_margin()`, the same shape as `target_margins`) is a turnaround.
+  - Its normalised EBIT becomes the owner-set through-cycle EBIT margin × current revenue, which prices EV/EBIT (norm).
+  - It is published as `lossmaker.turnaround` with the margin, its basis and the replaced figure. It never gets a peer margin.
+- **EV/Gross profit guard.** The store field is computed only for members with a positive TTM operating margin. At valuation, the leave-one-out median ratio must be ≤ `EVGP_LOO_MAX`, and the record publishes the basket, its members and the range (`lossmaker.ev_gross_profit_basket`).
+
+**Constants (owner sets them):**
 
 | constant | proposed value | basis |
 |---|---|---|
-| `RAMP_PP_PER_YEAR`, `RAMP_MIN_YEARS`, `RAMP_MAX_YEARS` | 5pp per year, 3-10 years | owner rule 2026-12-05 ("about 1 year per 5pp, bounded") |
+| `RAMP_PP_PER_YEAR`, `RAMP_MIN_YEARS`, `RAMP_MAX_YEARS` | 5pp per year, 3-10 years | **ACCEPTED 2026-12-05** |
 | `RAMP_YEARS` | 7 | kept only as the default when no gap is known |
-| `SCENARIO_RAMP` | bear 1.5x, base 1.0x, bull 0.75x | owner rule 2026-12-05 (bear/bull vary the ramp) |
+| `SCENARIO_RAMP` | bear 1.5x, base 1.0x, bull 0.75x | **ACCEPTED 2026-12-05**; applies to an owner-set ramp too |
 | `GROWTH_MIN` | 10% | unchanged |
-| `PROFIT_HISTORY_YEARS` | 2 | Meituan / CRWD: two window years of EBIT > 0 |
+| `PROFIT_HISTORY_YEARS` | 2 | **ACCEPTED 2026-12-05** |
 | `RUNWAY_THRESHOLD_MONTHS` | 24 | unchanged |
 | `ISSUE_DISCOUNT` | 10% | unchanged |
-| `MIN_TARGET_PEERS`, `MIN_BASKET_MEMBERS` | 5 | owner rule 2026-12-05 |
-| `STALE_BASE_GAP` | 50% | ANT 7.7x; the 14 goldens' FY/TTM ratios are all inside it once scoped to a loss-making year |
-| `LOW_GROSS_MARGIN` | 25% | US auto TTM gross margin median 14.8% (16), HKSE auto 13.7% (15); every member below 25% but Ferrari (section 3C) |
+| `MIN_TARGET_PEERS`, `MIN_BASKET_MEMBERS` | 5 | **ACCEPTED 2026-12-05** |
+| `STALE_BASE_GAP` | 50% | **ACCEPTED 2026-12-05**; never for a biopharma or a fiscal year under `PRE_REVENUE_FLOOR` (10m, the engine's own) |
+| `LOW_GROSS_MARGIN` | 25% | **ACCEPTED 2026-12-05** (US auto median 14.8%, HKSE 13.7%) |
+| `EVGP_LOO_MAX` | 1.75 | PROPOSED: screened baskets 1.29 (US) and 1.60 (HK); the unscreened XPeng basket 2.44 fails (section 3C) |
+| `turnaround_margins` BA | 7.8% EBIT | PROPOSED: Boeing's own 2009-2018 median (section 6) |
 | member margin band | (0, 60%) | unchanged |
 
 ## 3. Before / after
@@ -165,7 +185,7 @@ An earlier draft read the *latest* owner-earnings year as a signal. That flagged
 
 The golden set holds no loss-maker, so Part A is the only evidence of the path's effect. Before switching the flag on, the owner should run real names through it: CRWD, SNOW, RIVN, LCID, PLTR's history, and an HK/SG pre-profit name. Use a live local run on :8004 with the flag on, or record new golden fixtures for them (`scripts/record_golden_fixtures.py`, which needs live keys). Part C does this for ten names.
 
-### C. Real names (re-recorded 2026-12-05)
+### C. Real names (re-recorded 2026-12-05; second owner round applied)
 
 **How these were recorded.**
 - Ten names are in `tests/fixtures/lossmaker_real/`: the eight from 2026-12-04, plus Meituan (03690.HK) and Guardian Metal (GMTL). They were all re-recorded on 2026-12-05 with the fixes in place. The 14 goldens are untouched.
@@ -175,6 +195,7 @@ The golden set holds no loss-maker, so Part A is the only evidence of the path's
   - EV/Gross profit: the scratch copy was given the new `ev_gross_profit` field for the US and HKSE *Auto − Manufacturers* industry baskets, computed by the new refresh code (`ev_gross_profit_from_ttm`) from live `ratios-ttm` rows. Production's store has no such field until its next weekly refresh, so in production today these legs would have no basket and the weight would be renormalised.
 - ANT, NIO, XPeng and Meituan freeze their LLM inputs from the latest production `web_runs` row (2026-12-03). The others have no production run.
 - The replay now also restores that run's archived guidance-forecast block (`archived_state_patch`, defect 4).
+- RIVN, LCID, NIO and XPeng were re-recorded again after the EV/Gross profit guard changed the store field (below).
 - Every replay has 0 misses. Reproduce with `python scripts/lossmaker_before_after.py --real`. `tests/test_lossmaker_real.py` pins the defects on these fixtures, one fresh interpreter per replay.
 
 **Results.** Spot is in the trading currency. `w @ v` means the leg's weight and its per-share value.
@@ -182,21 +203,21 @@ The golden set holds no loss-maker, so Part A is the only evidence of the path's
 | name (profile) | spot | flag | rating | IV bear / base / bull | 12m target bear / base / bull | DCF w | legs (w @ v) |
 |---|---|---|---|---|---|---|---|
 | CRWD (Cybersecurity) | 267.31 | off | rated | 21.79 / 28.60 / 35.43 | 199.74 / 202.36 / 205.00 | 0.65 | DCF (FCF+) .35 @10.88, NRR-adj .29 @10.88, EV/Rev .24 @58.23, EV/EBITDA .12 @66.81 |
-| | | on | rated | 25.01 / **33.05** / 40.96 | 200.98 / 204.08 / 207.13 | 0.55 | DCF .30, NRR .25 @10.88, EV/Rev .35 @58.23, EV/EBITDA .10 @66.81; P/E not applicable |
+| | | on | rated | **identical** (21.79 / 28.60 / 35.43) | identical | 0.65 | P/E not applicable; `profitable_history` with no positive normalised leg, so its weight is renormalised as today (was +16% on EV/Revenue before the second round) |
 | SNOW (Growth SaaS) | 293.19 | off | rated | 69.45 / 92.13 / 109.15 | 237.22 / 245.99 / 252.56 | 0 | EV/NTM Rev, EV/Rev, Fwd P/E (DCF family off) |
 | | | on | rated | 44.55 / **71.96** / 94.41 | 227.60 / 238.19 / 246.87 | 0.80 | NRR-adj .35, DCF .25, Rev DCF (ARR) .20 all @64.28; EV/NTM Rev .15 @110.26, EV/Rev .05 @79.98 |
 | RIVN (Auto & EV) | 12.31 | off | rated | 3.78 / 4.03 / 5.65 | 8.93 / 9.07 / 9.97 | 0 | EV/Rev .50 @4.83, P/BV .29 @4.72, EV/EBITDA .21 @1.22 |
-| | | on | rated | 3.31 / **4.13** / 4.95 | 8.67 / 9.12 / 9.58 | 0 | EV/Rev .50 @4.83, P/BV .29 @4.72, **EV/Gross Profit .21 @1.71**; no path (sector basket) |
+| | | on | rated | 3.33 / **4.16** / 4.99 | 9.14 (base) | 0 | EV/Rev .50 @4.83, P/BV .29 @4.72, **EV/Gross Profit .21 @1.84**; no path (sector basket) |
 | LCID (Auto & EV) | 2.73 | off | **Unrated** (20%) | — (indicative 2.30 / 3.07 / 3.83) | — | 0 | P/BV 1.00 @3.07; EV/Rev dropped (≤ 0) |
-| | | on | **Unrated** (20%) | — (indicative 2.46 / 2.54 / 2.62) | — | 0 | P/BV 1.00 @2.54 after 89.5% dilution; EV/EBITDA kept out (gross profit < 0) |
+| | | on | **Unrated** (20%) | — (indicative 2.45 / 2.54 / 2.64) | — | 0 | P/BV 1.00 @2.54 after 88.2% dilution; EV/EBITDA kept out (gross profit < 0) |
 | ANT (Mature SaaS) | 126.00 | off | rated | −29.95 / 4.74 / 61.84 | 0.32 / 92.29 / 114.37 | 0 | Fwd P/E 1.00 @4.74 |
 | | | on | rated | 28.86 / **33.30** / 74.12 | 85.52 / 87.98 / 110.52 | 0.30 | Fwd P/E .35 @5.57, DCF (2-stage) .30 @64.92, EV/NTM Rev .35 @33.94; on TTM flows |
 | GRAB (ladder → Mature SaaS) | 2.79 | off | rated | 2.16 / 2.73 / 3.92 | 2.82 / 3.04 / 3.49 | 0.30 | Fwd P/E .35 @2.83, DCF .30 @3.14, EV/EBITDA .20 @3.70, FCF Yield .15 @0.41 |
 | | | on | rated | **identical** | identical | 0.30 | identical; path refused (ladder basket) |
 | 09866.HK NIO (Auto & EV) | 20.02 | off | rated | 17.83 / 19.89 / 22.10 | 21.16 / 21.95 / 22.80 | 0 | EV/Rev .64 @29.57, P/BV .36 @2.94 |
-| | | on | rated | 21.72 / **24.54** / 27.37 | 22.89 / 24.37 / 25.85 | 0 | EV/Rev .50 @30.67, P/BV .29 @3.23, **EV/Gross Profit .21 @38.65**; path withdrawn (guided margin governs) |
+| | | on | rated | 20.90 / **23.52** / 26.32 | 23.60 (base) | 0 | EV/Rev .50 @29.57, P/BV .29 @2.94, **EV/Gross Profit .21 @36.83**; path withdrawn (guided margin governs), name re-valued without it |
 | 09868.HK XPeng (Auto & EV) | 32.48 | off | **Unrated** (20%) | — (indicative 21.12 / 28.16 / 34.92) | — | 0 | P/BV 1.00 @28.16 (prod 2026-12-03: Unrated, indicative 28.26) |
-| | | on | rated | 14.32 / **20.18** / 26.94 | 25.89 / 29.13 / 32.87 | 0.44 | DCF .44 @21.18, P/BV .30 @28.16, **EV/Gross Profit .26 @9.32** |
+| | | on | rated | 17.91 / **24.96** / 32.92 | 33.02 (base) | 0.44 | DCF .44 @21.18, P/BV .30 @28.16, **EV/Gross Profit .26 @27.78** |
 | 03690.HK Meituan (China Internet Platform) | 64.95 | off | rated | 21.16 / 26.24 / 30.40 | 48.20 / 51.04 / 53.37 | 0.46 | DCF .46 @23.15, EV/EBITDA (norm) .31 @30.63, P/E (norm) .23 @26.60 (prod: 56.79 with SOTP (analyst), see below) |
 | | | on | rated | **identical** | identical | 0.46 | identical; kind `profitable_history`, runway 82 months |
 | GMTL (pre-revenue tungsten) | — | off / on | **not valued** | — | — | — | `insufficient_history: only_1_years_min_2` in both modes |
@@ -207,27 +228,34 @@ The golden set holds no loss-maker, so Part A is the only evidence of the path's
 |---|---|---|---|---|
 | CRWD | `profitable_history` (NI, EBIT; 2 window years EBIT > 0, OE mean +5.3%) | none (kind never gets the path) | — | no burn |
 | SNOW | `pre_profit_growth` (all four; OE mean −20.0%, latest −13.3%, growth 22%) | US industry *Software − Application*, 8 profitable members: SAP 29.5, SHOP 16.7, CRM 29.2, UBER 9.0, ADP 27.1, NOW 14.1, ADBE 36.5, CDNS 32.1 → median EBIT 28.1%; × (1 − 21% US statutory, domicile US) → FCF **22.2%** | −13.3% → 22.2%: gap 35.5pp → **8y** (10 / 8 / 6) | no burn |
-| RIVN | `pre_profit_growth` (all four; OE mean −185%) | **refused**: EV/EBIT comes from the *Consumer Cyclical* sector basket (32 members), not an industry/profile basket. The previous TM/RACE/GM intersection is gone | — (DCF stays off as today) | 26.5 months: none |
-| LCID | `other` (all four; growth 7.4% < 10%) | none (growth) | — | **2.9 months** (cash 0.94bn): raise 6.72bn at 2.48, **89.5% dilution** |
+| RIVN | `pre_profit_growth` (all four; OE mean −185%) | **refused**: EV/EBIT comes from the *Consumer Cyclical* sector basket (32 members), not an industry/profile basket. The previous TM/RACE/GM intersection is gone | — (DCF stays off as today) | 42.2 months (burn = OCF less maintenance capex, 1.56bn; was 26.5 on FCF): none |
+| LCID | `other` (all four; growth 7.4% < 10%) | none (growth) | — | **3.3 months** (cash 0.94bn, burn 3.41bn = OCF less maintenance capex): raise 5.89bn at 2.48, **88.2% dilution** |
 | ANT | `pre_profit_growth` (all four on the TTM row; latest −16.8%) | US profile *Mature SaaS*, 6: CRM 29.2, NOW 14.1, ADBE 36.5, INTU 30.8, ADSK 26.7, WDAY 12.2 → 28.0% × (1 − 21%) → **22.1%** | −16.8% → 22.1%: 38.9pp → **8y** (10 / 8 / 6) | 572 months: none |
 | GRAB | `pre_profit_growth` (OE only; OE mean −10.7%; 1 year EBIT > 0) | **refused**: *Mature SaaS* was picked by the classifier's fallback ladder (FMP industry "Software − Application"), not assigned | — (today's cascade: median of positive years 13.6%) | no burn |
 | NIO | `pre_profit_growth` (all four; OE mean −20.9%, latest −3.4%) | HKSE industry *Auto − Manufacturers*, 5: 1211 BYD 4.5, 0175 Geely 4.1, 2333 GWM 3.4, 1585 Yadea 7.0, 2451 Luyuan 1.5 → 4.1% × (1 − 25% CN statutory, domicile CN) → 3.1%. **Withdrawn**: the guidance forecast carries a guided margin in every scenario, and it governs | — | 248 months: none |
 | XPeng | `pre_profit_growth` (OE, NI, EBIT; OE mean −20.0%, latest **+6.2%**) | same HK basket → **3.1%** | +6.2% → 3.1% **fading down**: 3.1pp → 3y floor (4 / 3 / 3) | no burn |
-| Meituan | `profitable_history` (NI, EBIT, EBITDA in the latest year; 2 window years EBIT > 0; OE mean +0.13%) | none | — | 82 months: none |
+| Meituan | `profitable_history` (NI, EBIT, EBITDA in the latest year; 2 window years EBIT > 0; OE mean +0.13%) | none | — | 92 months: none |
 | GMTL | not reached (skipped before the agent's valuation) | — | — | — |
 
-**EV/Gross profit derivation (Q7). The multiple comes from the current market basket. Each value is restated onto the subject's EV basis and the subject is excluded.**
+**EV/Gross profit derivation (Q7) and its guard (owner, 2026-12-05).** The multiple is the median of the subject's own-market industry basket. Each value is restated onto the subject's EV basis and the subject is excluded.
 
-| subject | basket (own market, industry) | members: EV/Gross profit | median |
-|---|---|---|---|
-| RIVN | US *Auto − Manufacturers*, 9 | TM 5.88, RACE 17.22, GM 9.96, F 7.59, HMC 3.53, STLA 1.93, XPEV 4.14, HOG 4.80, BLBD 5.46 | **5.46x** |
-| LCID | same, 10 (adds RIVN 27.01) | — | 5.67x (unused: LCID's gross profit is negative) |
-| NIO | HKSE *Auto − Manufacturers*, 7 | 1211 3.85, 0175 0.49, 2333 5.10, 9868 4.15, 9927 0.56, 1585 1.73, 2451 6.29 | **3.85x** |
-| XPeng | same, 7 (with 9866 instead of 9868) | 1211 3.85, 0175 0.49, 2333 5.10, 9927 0.56, 9866 0.27, 1585 1.73, 2451 6.29 | **1.73x** |
+- **Guard part 1, at refresh:** only members with a positive TTM operating margin (`operatingProfitMarginTTM` > 0, read from the `ratios-ttm` call the refresh already makes) carry an EV/Gross profit.
+- **Guard part 2, at valuation (`EVGP_LOO_MAX` = 1.75, PROPOSED):** leave each member out in turn; the highest leave-one-out median may not exceed the lowest by more than 1.75×.
+- **Why part 1.** Before the guard, the HK median was **1.73× for XPeng and 3.85× for NIO from the same basket**. Each was the other's member: NIO at 0.27× and XPeng at 4.15× were loss-makers' own multiples.
 
-The trigger is a gross margin below `LOW_GROSS_MARGIN` = 25% (PROPOSED). The market evidence is the same two baskets' TTM gross margins:
-- US auto: median 14.8% (16 members). Every member is below 25% except Ferrari (52.2%).
-- HKSE auto: median 13.7% (15 members). The highest is Seres at 24.3%.
+| subject | basket | members after the guard: EV/Gross profit | median | leave-one-out range (ratio) |
+|---|---|---|---|---|
+| NIO and XPeng (same) | HKSE *Auto − Manufacturers* | 1211 BYD 3.85, 0175 Geely 0.49, 2333 GWM 5.10, 1585 Yadea 1.73, 2451 Luyuan 6.29 | **3.85×** | 2.79-4.47 (1.60) |
+| RIVN and LCID (same) | US *Auto − Manufacturers* | TM 5.88, RACE 17.22, GM 9.96, F 7.59, STLA 1.93, BLBD 5.46 | **6.73×** | 5.88-7.59 (1.29) |
+
+- **How 1.75 was set.**
+  - The two screened baskets measure 1.60 and 1.29.
+  - The unscreened XPeng basket measures 2.44 (0.27-6.29, with NIO in it) and fails.
+  - The unscreened NIO basket measures 1.43, which shows that the operating-margin screen, not the ratio, removes the leave-one-out disagreement.
+- **Who drops out.** The screen removes TSLA (a store outlier anyway), HMC (no TTM operating margin on FMP), XPEV, HOG, RIVN and LCID from the US basket, and the NEV makers and other loss-makers from the HK one.
+- **Trigger.** A gross margin below `LOW_GROSS_MARGIN` = 25% (ACCEPTED 2026-12-05). The evidence is the two baskets' TTM gross margins:
+  - US auto: median 14.8% (16 members). Every member is below 25% except Ferrari (52.2%).
+  - HKSE auto: median 13.7% (15). The highest is Seres at 24.3%.
 
 **Root causes of the four defects, and what changed.**
 1. **ANT's stale base.** The engine anchors every flow on the last annual row by design; only the balance sheet is refreshed quarterly.
@@ -259,7 +287,7 @@ The trigger is a gross margin below `LOW_GROSS_MARGIN` = 25% (PROPOSED). The mar
 - **That treatment was wrong in spirit and fragile.** Meituan earned EBIT in two of the window years, and a small further loss would have sent it down the pre-profit path to a peer margin.
 - **The rule (generic, not per ticker).** New kind `profitable_history`: at least 2 window years with EBIT > 0 (`PROFIT_HISTORY_YEARS`, PROPOSED). It ranks after cyclical and structural decline, and before pre-profit growth. It never gets the path. A company that has already been profitable is valued on its own normalised history, not converged to a peer median.
 - **Meituan is now `profitable_history`.** Its legs are already normalised (EV/EBITDA (norm), P/E (norm)), so nothing is not-applicable. The runway is 82 months, and **the valuation is identical** flag off and on.
-- The same rule moved CRWD (2 profitable EBIT years) and BN4.SI from `other` to `profitable_history`. Neither changes in value from that.
+- The same rule moved CRWD (2 profitable EBIT years) and BN4.SI from `other` to `profitable_history`. Since the second round (owner, 2026-12-05) a `profitable_history` name's not-applicable weight goes to a positive normalised leg, else it is renormalised as today, never to a revenue multiple. CRWD is therefore identical flag off and on.
 - **Replay vs production (56.79).**
   - Production's base includes the `SOTP (analyst)` leg at 115.04 with weight 0.35.
   - The SOTP assumptions are an LLM-extracted block that the archive does not keep, so the replay reports that leg as unavailable and the base is 26.24.
@@ -276,25 +304,40 @@ The trigger is a gross margin below `LOW_GROSS_MARGIN` = 25% (PROPOSED). The mar
   - Until then, an explicit "not valued: pre-revenue developer" state is correct. See section 6 for the archetype test.
 
 **Concerns that remain (not fixed):**
-1. **The EV/Gross profit median is fragile in a 7-member HK basket.**
-   - XPeng's basket excludes XPeng and includes NIO, giving a 1.73x median. NIO's basket excludes NIO and includes XPeng, giving 3.85x. One member changes the multiple 2.2×.
-   - Two net-cash Chinese OEMs (Geely 0.49x, NIO 0.27x) sit far below the rest.
-   - This also feeds XPeng's EV/GP leg at 9.32 against a 32.48 spot.
-   - PROPOSED: a dispersion guard (refuse a basket whose IQR / median exceeds a market-derived bound), or a minimum of 8 members for this leg. Owner decision.
-2. **The multiples move on NIO.**
-   - With the flag on, EV/Revenue goes 29.57 → 30.67 and P/BV 2.94 → 3.23.
-   - The growth premium is withheld at 1.0 rather than the 0.91 discount from the old projection's forward ROIC.
-   - This is unchanged from 2026-12-04 and still means section 2's "the multiples do not move" holds only when the flag-off premium is 1.0.
-3. **ANT, CRWD and SNOW remain far below spot** (IV/spot 0.26, 0.12, 0.25).
+1. **EV/Gross profit fragility: FIXED 2026-12-05** by the guard above. NIO and XPeng now read the same 3.85×.
+2. **The multiples moved on NIO: RESOLVED by the re-run.** The withdrawn path now re-values NIO without it, so EV/Revenue (29.57) and P/BV (2.94) equal the flag-off figures. The growth premium no longer changes.
+3. **ANT, CRWD and SNOW remain far below spot** (IV/spot 0.26, 0.11, 0.25).
    - CRWD's is the owner's full-SBC DCF.
    - ANT's Forward P/E on consensus EPS (0.35 weight at 5.57) is the remaining drag.
    - None is a path defect.
-4. **The undrawn-credit runway is not exercised here.** Every replay pins `FILING_FACTS` off, so no recorded name reads the filed liquidity block. LCID, the one name short of runway, is therefore valued on cash only here; a live run with `FILING_FACTS=on` would add any tagged undrawn facility.
-5. **EV/Gross profit exists only in the scratch store.** Production gets the field at the next weekly comps refresh after this ships. Until then, RIVN, NIO and XPeng would renormalise instead.
+4. **The undrawn-credit runway is not exercised here.** Every replay pins `FILING_FACTS` off, so no recorded name reads the filed liquidity block. LCID and IONQ, the names short of runway, are therefore valued on cash only here; a live run with `FILING_FACTS=on` would add any tagged undrawn facility.
+5. **EV/Gross profit (with the guard) exists only in the scratch store.** Production gets the field at the next weekly comps refresh after this ships. Until then, RIVN, NIO and XPeng would renormalise instead.
 
 ## 4. Open questions for the owner
 
 Answered on 2026-12-05 (owner "go"): questions 3, 5, 6 (revolver half) and 7 below are decided and built. The rest stay open.
+
+**Second round, decided 2026-12-05 (owner "go" on the Phase-2 recommendations). All of it is built behind the flag:**
+- **D1. Constants ACCEPTED:**
+  - EV/Gross profit trigger: gross margin below 25%
+  - EV/Gross profit multiple: the own-market industry-basket median, restated to the subject's basis
+  - ramp: 5pp per year, bounded to 3-10 years
+  - scenario ramps: bear 1.5×, bull 0.75×
+  - stale-base gap: 50%
+  - minimum profitable members: 5
+  - `profitable_history`: 2 years
+
+  With them, a **guard on the EV/Gross profit median**:
+  - members must be profitable at the operating line (screened at refresh)
+  - the leave-one-out median ratio must stay ≤ `EVGP_LOO_MAX` = 1.75 (PROPOSED; derivation in section 3C)
+- **D2. Runway burn** = operating cash flow less maintenance capex: the accepted maintenance capex, else D&A capped at total capex. Undrawn committed facilities count. (CRWV)
+- **D3. `profitable_history`:** a not-applicable weight goes to the normalised legs when normalised earnings are positive, otherwise it is renormalised. It never goes to a revenue multiple. (INTC, CRWD)
+- **D4. Owner target-margin record:** keeps its base ramp, and bear / bull vary it 1.5× / 0.75×. (RKLB: 8 / 5 / 4)
+- **D5. New `turnaround` kind** on an owner-set through-cycle margin (`turnaround_margins`). BA's 7.8% is PROPOSED from its own 2009-2018 history (section 6).
+- **Bugs (no decision needed):**
+  - A withdrawn path restores the flag-off DCF state (IONQ).
+  - No TTM roll for biopharma or below the pre-revenue floor (CRSP).
+- **Next (not in this round, owner):** gap 7 (deep-tech routing), gap 9 (consensus forward legs adding SBC back; would move flag-off values) and gap 11 (listing guard).
 
 1. **Steady-state margin.** *Open.* The market target now needs an industry or profile basket of at least 5 own-market members (owner rule, 2026-12-05). Is "median EBIT margin of the profitable members, after tax" still the right statistic? Alternatives:
    - a top-quartile margin, for category leaders
@@ -328,7 +371,7 @@ Files: `src/agents/analysis/lossmaker.py` (new), `src/agents/analysis/dcf_agent.
 
 No valuation method was built for this section. Where a method is missing, it is listed as a **proposed build**. GMTL, SNOW and the section-3C names reuse their fixtures. Reproduce with `python scripts/lossmaker_before_after.py --real`.
 
-Every replay has 0 misses except BA. BA's live run asked FRED for the BBB spread, and its replay asks for the high-yield series (the synthetic rating differs between the live and replayed inputs). BA carries no DCF weight, so the figures are equal to the live run's (indicative 53.56 / 92.52 / 133.41 in both).
+Re-run on 2026-12-05 after the second owner round (all six decisions built). Every replay has 0 misses except BA. BA's live run asked FRED for the BBB spread, and its replay asks for the high-yield series (the synthetic rating differs between the live and replayed inputs). BA carries no DCF weight, so the figures are equal to the live run's (indicative 53.56 / 92.52 / 133.41 in both).
 
 **Diagnostics.**
 - **A. Runway and dilution loop.** Cash plus short-term investments, the latest year's burn (reported FCF), runway months, the raise and the new shares. *Fail:* the loop prices a raise that the business would not make in that form, or misses liquidity it has.
@@ -345,21 +388,21 @@ IV is bear / base / bull, flag off → on. "12m" is the base 12-month target. Sp
 |---|---|---|---|---|---|---|---|---|---|---|
 | Biotech | VKTX | not reached | — | not valued | — | — | — | — | no revenue | `insufficient_history: only_0_years` (no revenue year): never reaches the biopharma rNPV route |
 | | SMMT (Pre-approval Biotech) | not reached | rNPV unavailable | indicative 0.79 both | — | Unrated (revenue 0.7m < 10m floor) | — | — | no revenue | no accepted pipeline inputs, so no rNPV |
-| | CRSP (Pre-approval Biotech) | not reached | rNPV unavailable | indicative 16.88 → 17.48 | — | Unrated | — | — | **−226%** (TTM, collaboration revenue) | no rNPV; **flag on, the stale-base roll lifts TTM revenue to 25.2m (×7.17 the FY's 3.5m), past the 10m floor**, so the reason changes to "0% computed" |
+| | CRSP (Pre-approval Biotech) | not reached | rNPV unavailable | indicative 16.88 both | — | Unrated (revenue 3.5m < 10m floor) | — | — | **−226%** (TTM, collaboration revenue) | no rNPV (no pipeline inputs). **Fixed 2026-12-05:** a biopharma or a fiscal year under the 10m floor is never rolled to TTM. Before the fix, TTM revenue of 25.2m (×7.17) crossed the floor and the reason changed to "0% computed" |
 | Junior miners | GMTL | not reached | — | not valued | — | — | — | — | no revenue | `only_1_years` (section 3C) |
 | | PPTA | not reached | — | not valued | — | — | — | — | no revenue | `only_0_years` |
 | | LAC | not reached | — | not valued | — | — | — | — | no revenue | `only_0_years` |
 | Hyper-growth SaaS / AI infra | SNOW (Growth SaaS) | `pre_profit_growth` | NRR-adj DCF .35, DCF .25, Rev DCF (ARR) .20 @64.28; EV/NTM Rev .15, EV/Rev .05 | 69.45 / 92.13 / 109.15 → 44.55 / **71.96** / 94.41 | 245.99 → 238.19 (spot 293.19) | rated | no burn (FCF > 0) | pass on; **off: Fwd P/E .40 (SBC 34.1% of revenue)** | 66% | path to 22.2% over 8y from the US *Software − Application* basket (section 3C) |
 | | DDOG (Growth SaaS) | not a loss-maker (OE mean > 0) | DCF family .80 @16.67, EV/NTM Rev .15, EV/Rev .05 | 20.06 / 28.31 / 35.23 both | 145.13 (spot 186.54) | rated | — | pass (full-SBC DCF; SBC 21.9%) | 80% | IV/spot 0.15 is the full-SBC DCF (owner decision, as CRWD) |
 | | NBIS (AI Infra / Neocloud) | not a loss-maker | DCF .45 @77.27, EV/EBITDA .25 @123.73 (EV/Rev 0.00 dropped) | 58.18 / 88.88 / 107.06 both | 107.58 (spot 101.65) | rated | — | pass | 78% | — |
-| | CRWV (AI Infra / Neocloud) | `pre_profit_growth` (OE, NI) | EV/Rev .64, EV/EBITDA .36; path withdrawn (DCF < 0) | 180.32 / 180.32 / 215.43 → 101.83 / **122.21** / 142.31 | 130.35 → 97.28 (spot 47.94) | rated | **fail:** burn 20.4bn (mostly debt-funded GPU capex) on 5.6bn cash = **3.3 months**; raise 35.3bn at 43.15 = **59.5% dilution** | pass (SBC 12.3%) | 68% | the runway reads growth capex as an equity call. The roll to TTM (×1.93) moves EV/Rev 23.21 → 71.65. The withdrawn target came from *Software − Infrastructure* (MSFT 52%, PLTR 51%, ORCL 37% ...), not a GPU cloud |
-| Deep-tech | JOBY (**Airlines**) | `other` (growth −6.6%) | P/BV 1.00; n/a Fwd EV/EBITDA, P/E (norm), weight renormalised | indicative 3.73 → 3.90 | — | Unrated (30%) | 33.6 months: none | — (SBC 239% of revenue) | 29% (FY −30%) | routed to *Airlines* by industry map. The cyclical normalisation gives **normalised NI −246.7bn**, a nonsense figure that now prints in the n/a flag |
-| | RKLB (Defense Tech & Space) | `pre_profit_growth` | EV/Fwd Rev .45 @11.21, Rev DCF (Target Margin) .35 @20.91, EV/Rev .20 @11.80 | 10.82 / 14.72 / 29.11 → 13.97 / **14.72** / 15.53 | 38.43 → 38.43 (spot 55.93) | rated | 172 months: none | pass (SBC 11.8%) | 34% | **owner-set record used** (16.5% EBIT, 15-18%, ×(1 − 21%) = 13.0% FCF; ramp 5). But the owner's ramp also sets bear and bull (5 / 5 / 5) and `md_abs = 0`, so **the bull collapses from 29.11 to 15.53** |
-| | IONQ (**Mature Platform**) | `pre_profit_growth` | none; path withdrawn | indicative 2.54 → **−7.52** | — | Unrated; on: "the only figure ... is not positive (−7.52)" | **17.4 months**: raise 379m at 27.89, 3.0% dilution | — (SBC 240%) | 22% | a withdrawn path's negative DCF still reaches the unrated indicative (display rule broken). Mature Platform basket (META, SPOT, UBER, EBAY, BKNG) |
+| | CRWV (AI Infra / Neocloud) | `pre_profit_growth` (OE, NI) | EV/Rev .64 @113.52, EV/EBITDA .36 @463.10; path withdrawn (DCF < 0), re-valued without it | 180.32 / 180.32 / 215.43 → 188.06 / **238.37** / 288.00 | 130.35 → 163.70 (spot 47.94) | rated | **pass since 2026-12-05:** burn = OCF less maintenance capex is not negative, so there is no raise (before: FCF burn 20.4bn, 3.3 months, 59.5% dilution) | pass (SBC 12.3%) | 68% | the roll to TTM (×1.93) lifts EV/Revenue 23.21 → 113.52 through leverage (EV less ~41bn net debt). **EV/EBITDA at 463.10 per share (9.7× spot) is a pre-existing figure, the same flag off.** The withdrawn target came from *Software − Infrastructure* (MSFT 52%, PLTR 51%, ORCL 37% ...), not a GPU cloud |
+| Deep-tech | JOBY (**Airlines**) | `other` (growth −6.6%) | P/BV 1.00; n/a Fwd EV/EBITDA, P/E (norm), weight renormalised | indicative 3.73 → 3.90 | — | Unrated (30%) | 38.5 months (OCF less maintenance capex): none | — (SBC 239% of revenue) | 29% (FY −30%) | routed to *Airlines* by the industry map. The cyclical normalisation gives **normalised NI −246.7bn**, a nonsense figure that now prints in the n/a flag |
+| | RKLB (Defense Tech & Space) | `pre_profit_growth` | EV/Fwd Rev .45 @11.21, Rev DCF (Target Margin) .35 @20.91, EV/Rev .20 @11.80 | 10.82 / 14.72 / 29.11 → 12.83 / **14.72** / 15.73 | 38.43 → 38.43 (spot 55.93) | rated | 264 months: none | pass (SBC 11.8%) | 34% | **owner-set record used** (16.5% EBIT, 15-18%, ×(1 − 21%) = 13.0% FCF). **Since 2026-12-05** bear and bull vary the owner's 5-year ramp (8 / 5 / 4 years). On the path the profile's margin shift is off, so the bull no longer carries it (off: 29.11); ramp variation alone gives a narrower spread |
+| | IONQ (**Mature Platform**) | `pre_profit_growth` | none; path withdrawn, re-valued without it | indicative 2.54 → 1.32 | — | Unrated (0%) | **17.4 months**: raise 379m at 27.89, 3.0% dilution | — (SBC 240%) | 22% | **Fixed 2026-12-05:** the withdrawn path restores the flag-off DCF state (before: "the only figure ... is not positive (−7.52)", indicative −7.52). 1.32 vs 2.54 is the TTM base and the dilution. Mature Platform basket (META, SPOT, UBER, EBAY, BKNG) |
 | Cyclical trough | WOLF (IDM / Foundry) | `other` | EV/Rev 1.00 @104.60 (n/a FCF Yield, renormalised) | indicative 104.60 both | — | Unrated (10%) | 31.4 months: none | — | **fail: −21.9% TTM GM priced on EV/Revenue** (indicative only) | revenue multiple on negative unit economics; no gross-margin path |
 | | AA (Base Metals) | not a loss-maker | EV/EBITDA (norm) 1.00 @63.47 | 47.21 / 63.47 / 79.72 both | 55.16 (spot 37.18) | rated | — | pass | 24% | — |
-| | BA (Commercial Aerospace & Engines) | **`structural_decline`** | EV/EBITDA 1.00 @92.52 | indicative 53.56 / 92.52 / 133.41 both | — | Unrated (25%) | 132 months: none | pass | 9% | EV/EBIT (norm), SOTP (analyst), P/E unavailable (see below) |
-| Distressed | INTC (IDM / Foundry) | `profitable_history` (4 profitable EBIT years) | EV/EBITDA .35 @50.07, DCF .20 @4.26, **EV/Rev .45 @108.71**; n/a P/E, FCF Yield → EV/Rev | 45.00 / 45.00 / 51.57 → 63.80 / **67.30** / 81.15 | 58.25 → 70.66 (spot 58.51) | rated | 131 months: none | pass | 43% | **0.35 of weight moves to a revenue multiple worth 1.86× spot: +50% base** |
+| | BA (Commercial Aerospace & Engines) | **`turnaround`** (was `structural_decline`) | EV/EBIT (norm) .55 @141.62, EV/EBITDA .45 @92.52 | indicative 53.56 / 92.52 / 133.41 → **rated** 77.94 / **119.30** / 161.54 | — → 162.57 (spot 169.49) | Unrated (25%) → rated | 280 months: none | pass | 9% | **Built 2026-12-05:** normalised EBIT at the owner-set through-cycle margin 7.8% (PROPOSED) × revenue 89.46bn = 6.98bn prices EV/EBIT (norm) on the basket's 19.70× |
+| Distressed | INTC (IDM / Foundry) | `profitable_history` (4 profitable EBIT years) | EV/EBITDA .54 @50.07, DCF .31 @4.26, EV/Rev .15 @108.71; n/a P/E, FCF Yield (renormalised) | 45.00 / 45.00 / 51.57 → **identical** | 58.25 → 58.25 (spot 58.51) | rated | 323 months: none | pass | 43% | **Fixed 2026-12-05:** no positive normalised leg prices P/E or FCF Yield, so the weight is renormalised as today (before: 0.35 moved to EV/Revenue at 1.86× spot, +50% base) |
 | | PTON (Leisure Products) | not a loss-maker (FCF > 0) | Fwd P/E .40 @5.20, Fwd EV/EBITDA .40 @6.78, FCF Yield .20 @9.12 | 5.71 / 6.62 / 7.58 both | 6.85 (spot 5.93) | rated | — | **fail: 0.80 of weight on consensus forward legs (SBC 8.1%)** | 61% | — |
 | | WBA | **stale, delisted** (taken private 2025) | (Forward P/E .64, EV/EBITDA .36, profile *Managed Care*) | (9.43 / 29.04 / 39.79) | — | — | — | — | — | FMP still serves statements to 2025-05-31, a last quote of 11.98 and **no price history**. The engine valued it anyway (`TICKER_SECTOR_LOOKUP` routes it to Managed Care). **Excluded from the matrix as not listed**; the fixture is not committed |
 
@@ -376,23 +419,35 @@ IV is bear / base / bull, flag off → on. "12m" is the base 12-month target. Sp
   - Five years of negative mean owner earnings.
   - Repeated equity raises and margin erosion.
   - There is no evidence in the data that the slide has turned.
-- **Recommendation.** Neither kind prices BA well. It is an *operational turnaround*: valued on a recovery to an owner-set through-cycle margin over a production ramp, the way RKLB uses an owner record. Proposed: a `target_margins` record for Commercial Aerospace and a `turnaround` kind that uses it. Owner decision.
+- **Decision (owner, 2026-12-05): a `turnaround` kind** on an owner-set through-cycle margin, wired through `valuation_constants.json["turnaround_margins"]` (same shape as `target_margins`; `turnaround_margin()`).
+- **The margin, PROPOSED (not picked silently): 7.8% EBIT.**
+
+  | source | EBIT margin |
+  |---|---|
+  | Boeing's own **2009-2018 median** (FMP annual statements: 3.0, 7.8, 8.5, 7.8, 7.6, 8.2, 7.7, 6.5, 11.1, 11.9) | **7.8%** (interquartile 7.6-8.5%) |
+  | 2006-2018 median | 7.8% |
+  | US Aerospace & Defense large cohort: GE 22.0, RTX 13.0, LMT 11.1, GD 10.5, HWM 27.6, NOC 13.5, TDG 45.2, HONA 19.1 | median 16.3% |
+  | its primes RTX / LMT / GD / NOC | median 12.2% |
+
+  The own-history figure is proposed. The basket is lifted by component and engine makers whose aftermarket margins Boeing's airframe business does not earn.
+- **The result.** Normalised EBIT = 7.8% × 89.46bn = 6.98bn. That prices EV/EBIT (norm) at 141.62 on the basket's 19.70×, so BA is **rated at 119.30 base** (bear 77.94, bull 161.54) against a 169.49 spot. Before, it was Unrated (25%).
 
 ### Ranked gaps and PROPOSED fixes
 
-| # | gap (names) | evidence | PROPOSED fix | owner decision? |
+| # | gap (names) | evidence | fix | status (2026-12-05) |
 |---|---|---|---|---|
-| 1 | **Pre-revenue names are never valued** (VKTX, PPTA, LAC, GMTL; SMMT and CRSP without pipeline inputs) | `insufficient_history` before any method; the biotech rNPV runs only on accepted pipeline inputs | **Proposed builds:** (a) project NAV for developers: the filed study's after-tax NPV, risked by stage, less G&A, plus cash, with dilution through the runway; (b) auto-proposed pipeline inputs for biotechs with none. Until built, publish an explicit "not valued: pre-revenue" state instead of a skip | yes (new methods, stage-risk table) |
-| 2 | **A withdrawn path still leaks a negative DCF** (IONQ) | flag on: unrated with "the only figure ... is not positive (−7.52)" and indicative −7.52; flag off: DCF disabled | when the path is withdrawn, the DCF family returns to its flag-off state (disabled) before the blend and rating; until then the flag must stay off | no (flag-only defect, breaks the owner's display rule) |
-| 3 | **The stale-base roll fires on lumpy biotech revenue** (CRSP) | TTM 25.2m vs FY 3.5m crosses the 10m pre-revenue floor | do not roll biopharma, or any name whose fiscal-year revenue is under the pre-revenue floor | no (scope of the PROPOSED roll) |
-| 4 | **Runway reads debt-funded growth capex as an equity raise** (CRWV) | burn 20.4bn = FCF after growth capex; 59.5% dilution priced | burn = operating cash flow less maintenance capex (D&A proxy), and count committed undrawn facilities incl. delayed-draw term loans (`FILING_FACTS=on`) | yes (burn definition) |
-| 5 | **profitable_history n/a weight goes to a revenue multiple** (INTC +50%, CRWD +16%) | INTC EV/Revenue 108.71 vs spot 58.51 takes 0.35 more weight | for `profitable_history`, move the weight to the normalised spelling when positive (the cyclical rule), else renormalise; never to a revenue multiple | yes |
-| 6 | **An owner-set ramp flattens the scenarios** (RKLB bull 29.11 → 15.53) | the record's ramp sets all three scenarios and `md_abs = 0` | apply `SCENARIO_RAMP` to the owner's ramp too (5y → bear 8 / bull 4), or keep the profile's margin multiplier when the target is owner-set | yes |
-| 7 | **Deep-tech routes to the wrong profile and basket** (JOBY → Airlines, IONQ → Mature Platform, CRWV → Software − Infrastructure target) | normalised NI −246.7bn (JOBY); META/BKNG margins as IONQ's target; MSFT/PLTR as a GPU cloud's | refuse industry-map routing and peer-margin targets for names whose revenue is below the pre-revenue floor × 10 or whose OE mean is below −100%; route to an owner-set target record (the RKLB model) or no path | yes (new profile / records) |
-| 8 | **A revenue multiple prices negative unit economics** (WOLF) | EV/Revenue 104.60 on −21.9% gross margin (indicative only) | extend the LCID rule: TTM gross profit ≤ 0 means no revenue multiple. **Proposed build:** a gross-margin inflection path (unit-economics bridge) | rule: no; build: yes |
-| 9 | **Consensus forward legs add SBC back** (PTON 0.80, ANT 0.35, GRAB 0.35, SNOW off 0.40) | adjusted consensus EPS/EBITDA excludes SBC | restate consensus to a GAAP basis: subtract the latest year's SBC per share (after tax for EPS) before the multiple | yes |
-| 10 | **EV/Gross profit median is fragile in a small basket** (NIO 3.85x vs XPeng 1.73x from the same 8 HK names) | section 3C | dispersion guard (IQR / median bound derived from the basket's own history) or a minimum of 8 members for this leg | yes |
-| 11 | **Delisted names are still valued** (WBA) | stale statements, no EOD history, last quote 11.98 | listing guard: no EOD price in 30 days (or FMP `isActivelyTrading` false) → "not listed", no value | no |
-| 12 | **BA has no turnaround treatment** | Unrated; indicative 92.52 on EV/EBITDA alone | `turnaround` kind on an owner-set through-cycle margin (above) | yes |
+| 1 | **Pre-revenue names are never valued** (VKTX, PPTA, LAC, GMTL; SMMT and CRSP without pipeline inputs) | `insufficient_history` before any method; the biotech rNPV runs only on accepted pipeline inputs | **Proposed builds:** (a) project NAV for developers: the filed study's after-tax NPV, risked by stage, less G&A, plus cash, with dilution through the runway; (b) auto-proposed pipeline inputs for biotechs with none. Until built, publish an explicit "not valued: pre-revenue" state instead of a skip | open: owner decision (new methods, stage-risk table) |
+| 2 | **A withdrawn path leaked a negative DCF** (IONQ) | unrated with "the only figure ... is not positive (−7.52)" | a withdrawn path re-values the name with the path suppressed (`_lossmaker_suppress_path`), so the flag-off DCF state stands; the withdrawn record and a flag line are kept | **built** |
+| 3 | **The stale-base roll fired on lumpy biotech revenue** (CRSP) | TTM 25.2m vs FY 3.5m crossed the 10m floor | no roll for a biopharma (sector or FMP industry) or a fiscal year under `PRE_REVENUE_FLOOR` (10m, the engine's own) | **built** |
+| 4 | **Runway read debt-funded growth capex as an equity raise** (CRWV) | FCF burn 20.4bn; 59.5% dilution priced | burn = operating cash flow less maintenance capex: the accepted maintenance capex where recorded, else **D&A capped at total capex** (the proxy the Distributable CF Yield leg already uses); undrawn committed facilities count (`FILING_FACTS=on`) | **built** (owner decision 2) |
+| 5 | **profitable_history n/a weight went to a revenue multiple** (INTC +50%, CRWD +16%) | INTC EV/Revenue 108.71 vs spot 58.51 | to the normalised spelling when its denominator is positive, else renormalised; never a revenue multiple (also for `turnaround`) | **built** (owner decision 3): INTC and CRWD equal flag off |
+| 6 | **An owner-set ramp flattened the scenarios** (RKLB) | the record's ramp set all three scenarios | the owner's base ramp stays; bear / bull × 1.5 / 0.75 (8 / 5 / 4 years), read by `Rev DCF (Target Margin)` too | **built** (owner decision 4) |
+| 7 | **Deep-tech routes to the wrong profile and basket** (JOBY → Airlines, IONQ → Mature Platform, CRWV → Software − Infrastructure target) | normalised NI −246.7bn (JOBY); META/BKNG margins as IONQ's target; MSFT/PLTR as a GPU cloud's | refuse industry-map routing and peer-margin targets for names whose revenue is under 10× the pre-revenue floor or whose OE mean is below −100%; route to an owner-set target record (the RKLB model) or no path | **next** (owner: not in this round) |
+| 8 | **A revenue multiple prices negative unit economics** (WOLF) | EV/Revenue 104.60 on −21.9% gross margin (indicative only) | extend the LCID rule: TTM gross profit ≤ 0 means no revenue multiple. **Proposed build:** a gross-margin inflection path (unit-economics bridge) | open |
+| 9 | **Consensus forward legs add SBC back** (PTON 0.80, ANT 0.35, GRAB 0.35, SNOW off 0.40) | adjusted consensus EPS/EBITDA excludes SBC | restate consensus to a GAAP basis: subtract the latest year's SBC per share (after tax for EPS) before the multiple. This changes flag-off values for profitable names too | **next** (owner: not in this round) |
+| 10 | **The EV/Gross profit median was fragile** (NIO 3.85× vs XPeng 1.73×) | section 3C | members must be profitable at the operating line (refresh), and the leave-one-out ratio ≤ `EVGP_LOO_MAX` 1.75 (PROPOSED; derivation in 3C) | **built** (owner decision 1): both read 3.85× |
+| 11 | **Delisted names are still valued** (WBA) | stale statements, no EOD history, last quote 11.98 | listing guard: no EOD price in 30 days (or FMP `isActivelyTrading` false) → "not listed", no value | **next** (owner: not in this round) |
+| 12 | **BA had no turnaround treatment** | Unrated; indicative 92.52 on EV/EBITDA alone | `turnaround` kind: a structural decline with a `turnaround_margins` record is valued on normalised EBIT at that margin × revenue | **built** (owner decision 5); the margin (7.8%) is PROPOSED |
+| 13 | **CRWV's EV/EBITDA leg is 463.10 per share (9.7× spot)**, flag off and on | pre-existing | investigate the EBITDA / net-debt basis for a lease-heavy GPU cloud | new, open |
 
 No new multiple is proposed in this section. The only market-derived multiple in the build is EV/Gross profit, derived in section 3C.
