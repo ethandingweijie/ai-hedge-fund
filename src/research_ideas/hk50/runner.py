@@ -33,6 +33,11 @@ from scripts.hk50_iv15 import (
     build_inputs, stage1_growth, iv15 as _iv15_calc, piv_score,
 )
 
+from src.research_ideas.hk50.iv15_sw50 import (
+    compute_hk50_iv15,
+    fetch_hk50_bundle,
+    hk50_peer_medians,
+)
 from src.research_ideas.hk50.schemas import (
     HK50CohortResult, HK50TickerResult, IV15Detail, MetricResult,
 )
@@ -45,9 +50,18 @@ from src.research_ideas.hk50.universe import get_ticker_metadata, list_tickers
 logger = logging.getLogger(__name__)
 
 
-def _compute_iv15(hk_ticker: str, rep: str) -> IV15Detail:
-    """Full IV15 build-up. AICT-modulated for SW/Internet names (keyed by the HK
-    ticker), neutral Gordon for everyone else. Mirrors scripts.hk50_combined."""
+def _compute_iv15(hk_ticker: str, rep: str, bundle=None, peers=None) -> IV15Detail:
+    """IV15 on the SW50 engine (owner decision 8, 2026-12-05): issuance-basis
+    Omega, positive-NI pooled dE, ROIC capital rules, forensic layer where
+    sourced, capital-cycle signal vs sector peers, AICT for software /
+    internet names only. See src/research_ideas/hk50/iv15_sw50.py."""
+    return compute_hk50_iv15(hk_ticker, rep, bundle=bundle, peers=peers)
+
+
+def _compute_iv15_method_e(hk_ticker: str, rep: str) -> IV15Detail:
+    """LEGACY (pre-2026-12-05) Method-E IV15 — kept only for before/after
+    comparisons. AICT-modulated for SW/Internet names (keyed by the HK
+    ticker), neutral Gordon for everyone else."""
     if hk_ticker in AICT_TIER:
         tier = AICT_TIER[hk_ticker]
         haircut, mult, wA = TIER_PARAMS[tier]
@@ -93,7 +107,7 @@ def _compute_iv15(hk_ticker: str, rep: str) -> IV15Detail:
     return detail
 
 
-def _process_ticker(hk_ticker: str) -> HK50TickerResult | dict:
+def _process_ticker(hk_ticker: str, bundle=None, peers=None) -> HK50TickerResult | dict:
     """Returns HK50TickerResult on success, or {ticker, reason} on failure."""
     md = get_ticker_metadata(hk_ticker)
     rep = md["report_ticker"]
@@ -107,7 +121,7 @@ def _process_ticker(hk_ticker: str) -> HK50TickerResult | dict:
         backfill_from_hk_listing(hk_ticker, rep, r)
         g, _gc = score_growth(r)
         d, _dc = score_div(r)
-        detail = _compute_iv15(hk_ticker, rep)
+        detail = _compute_iv15(hk_ticker, rep, bundle=bundle, peers=peers)
 
         metrics = {
             m: MetricResult(value=r[m].value, source=r[m].source)
@@ -164,8 +178,21 @@ def run_hk50(
     results: list[HK50TickerResult] = []
     failed: list[dict] = []
 
+    # Pass 1: SW50-engine bundles for every name, so the capital-cycle signal
+    # can compare each name with its HK50 sector peers.
+    def _bundle(t: str):
+        try:
+            return t, fetch_hk50_bundle(t, get_ticker_metadata(t)["report_ticker"])
+        except Exception as exc:  # noqa: BLE001  (FX refusal etc. -> IV15 N/A later)
+            logger.warning("HK50 bundle %s failed: %s", t, exc)
+            return t, None
+
     with ThreadPoolExecutor(max_workers=max_workers) as ex:
-        futures = {ex.submit(_process_ticker, t): t for t in tickers}
+        bundles = {t: b for t, b in ex.map(_bundle, tickers)}
+    peers = hk50_peer_medians({t: b for t, b in bundles.items() if b is not None})
+
+    with ThreadPoolExecutor(max_workers=max_workers) as ex:
+        futures = {ex.submit(_process_ticker, t, bundles.get(t), peers): t for t in tickers}
         for fut in as_completed(futures):
             out = fut.result()
             if isinstance(out, HK50TickerResult):

@@ -1,0 +1,16 @@
+{
+  "_comment": "Historical SW50 calibration anchors: Cassandra Unchained / Scion (Michael Burry) June 2026 write-ups, as previously hard-coded in src/research_ideas/sw46/_calibrate_burry.py. Kept as history; superseded by 2026-12-03.json. pooled_delta_e_pct null = published as N/A.",
+  "as_of": "2026-06-04",
+  "source": "Cassandra Unchained (Michael Burry / Scion) software write-ups, June 2026, supplied by the owner",
+  "rows": [
+    { "ticker": "ADBE", "tier": "Chapel", "pooled_delta_e_pct": 88.3 },
+    { "ticker": "INTU", "tier": "Castle", "pooled_delta_e_pct": 75.4 },
+    { "ticker": "ADSK", "tier": "Chapel", "pooled_delta_e_pct": 103.5 },
+    { "ticker": "NOW",  "tier": "Chapel", "pooled_delta_e_pct": -78.5 },
+    { "ticker": "U",    "tier": "Castle", "pooled_delta_e_pct": null },
+    { "ticker": "ZS",   "tier": "Chapel", "pooled_delta_e_pct": null },
+    { "ticker": "PANW", "tier": "Castle", "pooled_delta_e_pct": null },
+    { "ticker": "CRWD", "tier": "Castle", "pooled_delta_e_pct": null },
+    { "ticker": "DOCU", "tier": "Stone",  "pooled_delta_e_pct": null }
+  ]
+}

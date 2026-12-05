@@ -182,9 +182,14 @@ async def list_research_ideas():
         "id": "sw46",
         "name": "Burry - SW50 Screener",
         "blurb": (
-            "Cassandra Unchained / Scion methodology: Tragic Algebra owner "
-            "earnings, fully-adjusted ROIC, AI Competitive Threat tiering, "
-            "and IV15 (15-year / 15% required-return hybrid intrinsic value)."
+            "Replication of Michael Burry's Cassandra Unchained / Scion screen, "
+            "updated to the 3 Dec 2026 ranking of 60 covered names including "
+            "the Generals. SBC cost on the issuance basis (Tragic Algebra, "
+            "TT / NEAR-TT / NOT-TT), fully adjusted ROIC that keeps restricted "
+            "and regulated cash in the capital base, the five-tier AI "
+            "Competitive Threat ladder, and IV15 (the price that returns 15% a "
+            "year over 15 years; can be negative). Shown beside his published "
+            "figures; research only, not used by our valuation engine."
         ),
         "ticker_count": len(sw46_list_tickers()),
         "last_run_at": latest_sw46.get("created_at") if latest_sw46 else None,
@@ -262,7 +267,8 @@ async def list_research_ideas():
         "blurb": (
             "A 50-name China/Hong Kong universe scored by two independent "
             "0-100 screens — High Growth and High Dividend — and valued with "
-            "the IV15 engine (AICT-modulated for software / internet names). "
+            "the SW50 IV15 method (Tragic Algebra owner earnings, fully "
+            "adjusted ROIC, capital cycle; AICT for software / internet names). "
             "Toggle between the Growth and Dividend rankings."
         ),
         "ticker_count": len(hk50_list_tickers()),
@@ -752,11 +758,29 @@ async def remove_from_shortlist(idea_id: str):
 # ─── SW46 endpoints ────────────────────────────────────────────────────────
 
 
+def _sw50_anchor_meta() -> dict:
+    """As-of date, footnotes and rows of the latest published anchor set."""
+    try:
+        from src.research_ideas.sw46.universe import load_anchor_set
+        aset = load_anchor_set()
+        return {
+            "anchor_as_of": aset.get("as_of"),
+            "anchor_source": aset.get("source"),
+            "anchor_footnotes": list(aset.get("footnotes") or []),
+            "anchor_rows": list(aset.get("rows") or []),
+        }
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("sw50 anchor meta unavailable: %s", exc)
+        return {"anchor_as_of": None, "anchor_source": None, "anchor_footnotes": [], "anchor_rows": []}
+
+
 @router.get("/ideas/sw46")
 async def get_sw46_cohort():
-    """Most-recent persisted SW46 cohort snapshot."""
+    """Most-recent persisted SW46 cohort snapshot, plus the dated published
+    anchor set (the investor's own ranking) the run is compared against."""
     try:
         latest = await asyncio.to_thread(sw46_storage.get_latest_sw46_run)
+        anchor = _sw50_anchor_meta()
         if not latest:
             # Empty shape (UI shows "No runs yet — click Refresh").
             return {
@@ -766,8 +790,12 @@ async def get_sw46_cohort():
                 "ticker_count": 0,
                 "failed_tickers": [],
                 "results": [],
+                "method_version": None,
+                **anchor,
             }
-        return latest
+        results = latest.get("results") or []
+        is_new = any("window_years" in (r.get("tragic_algebra") or {}) for r in results)
+        return {**latest, "method_version": "2026-12" if is_new else "legacy", **anchor}
     except Exception as exc:
         tb = traceback.format_exc()
         logger.exception("get_sw46_cohort failed: %s", exc)
@@ -810,8 +838,9 @@ async def get_sw46_ticker(ticker: str):
 async def refresh_sw46(history_years: int = 10, max_workers: int = 6):
     """
     Trigger a fresh cohort run. Synchronous (returns once persisted) —
-    full run takes ~2-3 min for 46 tickers on FMP free tier due to per-year
-    avg-price calls. Frontend should display a spinner.
+    the 60-name run takes several minutes (per-year avg-price calls, up to
+    four as-reported 10-K pulls and one SEC companyfacts pull per US filer).
+    Frontend should display a spinner.
     """
     try:
         cohort = await asyncio.to_thread(

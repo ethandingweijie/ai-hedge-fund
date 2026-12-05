@@ -84,6 +84,39 @@ class IV15Detail(BaseModel):
     price: Optional[float] = None
     p_iv15: Optional[float] = None
     valuation_points: Optional[int] = None   # Vpts on the P/IV15 ladder (max 35)
+    # ── SW50 method (owner decision 8, 2026-12-05: HK50 mirrors SW50) ────────
+    method: str = "method_e"                 # "sw50-2026-12" | legacy "method_e"
+    reported_currency: Optional[str] = None
+    fx_rate_applied: Optional[float] = None
+    forward_net_income: Optional[float] = None   # listing ccy (total)
+    base_oe: Optional[float] = None          # forward NI x pooled dE - recurring other expense (total)
+    pooled_delta_e: Optional[float] = None   # positive-NI years only
+    ta_tier: Optional[str] = None            # NOT-TT | NEAR-TT | TT | N/A
+    ta_window_years: Optional[int] = None
+    omega_filed_years: Optional[int] = None
+    omega_proxy_years: Optional[int] = None
+    roic: Optional[float] = None             # fully adjusted ROIC
+    capital_profile: Optional[str] = None
+    other_expense_after_tax: Optional[float] = None
+    capital_cycle_phase: Optional[str] = None
+    capex_intensity: Optional[float] = None
+    sector: Optional[str] = None
+    growth_path: list[float] = Field(default_factory=list)
+    iv15_negative: bool = False
+    na_reason: Optional[str] = None
+    flags: list[str] = Field(default_factory=list)   # every proxy, per name
+    # Trust layer (owner, 2026-12-05)
+    proxy_basis: bool = False                 # any proxy left in this name's IV15
+    proxies: list[str] = Field(default_factory=list)      # the proxies that remain, plain words
+    sourced: list[str] = Field(default_factory=list)      # what came from the annual report
+    disclosure_filing: Optional[str] = None   # HKEX annual report used (title + date)
+    return_basis: Optional[str] = None        # ROIC | RoTE | RoEV | RoE (proxy)
+    growth_cap: Optional[float] = None        # financials: return x retention
+    payout: Optional[float] = None
+    cet1_ratio: Optional[float] = None
+    embedded_value: Optional[float] = None
+    value_of_new_business: Optional[float] = None
+    estimates_currency: Optional[str] = None
 
 
 class HK50QualDimension(BaseModel):

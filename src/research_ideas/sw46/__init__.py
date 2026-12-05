@@ -1,18 +1,25 @@
 """
 src/research_ideas/sw46/
 =========================
-Software-46 cohort valuation, Cassandra Unchained / Scion methodology.
+SW50 ("Burry - SW50 Screener"; package keeps its historical sw46 name):
+an attributed replication of Michael Burry's Cassandra Unchained / Scion
+screen, method as published 2026-12-03, over the 60 names of his composite
+value ranking (incl. "the Generals"). A research idea only — nothing here
+feeds the main valuation engine.
 
 Layers (deterministic Python, no LLM):
-  tragic_algebra.py  -- SBC truth: Omega = G + C + B + dS*P, OE = N + G - Omega, dE = OE / N
-  roic.py            -- fully-adjusted ROIC
-  aict.py            -- 5-tier AI Competitive Threat ladder (v1: JSON table)
-  iv15.py            -- 15-yr / 15% RR hybrid DDM + Buffett terminal multiple
-  composite_score.py -- 100-pt Shareholder / Quality / Valuation bucket score
+  tragic_algebra.py  -- SBC cost on the issuance basis: Omega = C + V,
+                        C = Cw - Ce, V = I x P, OE = N + G - Omega,
+                        pooled dE = sum(OE)/sum(N) over 4-11 yrs; TT / NEAR-TT / NOT-TT
+  roic.py            -- fully adjusted ROIC (freely-deployable-cash rule, other capital)
+  aict.py            -- 5-tier AI Competitive Threat ladder + owned-vs-borrowed rule
+  iv15.py            -- 15-yr / 15% hybrid DCF + Buffett terminal multiple (may be negative)
+  composite_score.py -- our 100-pt Shareholder / Quality / Valuation score
 
 Glue:
-  schemas.py    -- pydantic output models
-  universe.py   -- SW46 ticker list loader
-  data_fetch.py -- FMP wrappers for TA-specific line items + share count / price
+  schemas.py    -- pydantic output models (incl. the published anchor row)
+  universe.py   -- universe, AICT table, sourced inputs, dated anchor sets
+  data_fetch.py -- FMP + as-reported 10-K + SEC companyfacts fetchers, FX
   runner.py     -- orchestrator (cohort run, ThreadPoolExecutor parallel)
+  _calibrate_burry.py -- ours vs published table (never persists)
 """

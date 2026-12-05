@@ -1,42 +1,54 @@
 """
 src/research_ideas/sw46/iv15.py
 ================================
-Intrinsic-value calc with three required-return sensitivities (IV15 / IV12 /
-IV18) plus the implied-LT-return solver (IVB).
+IV15 — hybrid discounted cash flow / Buffett value: the price that returns a
+15% CAGR over 15 years (Cassandra Unchained / Scion, 2026-12-03). Also the
+IV12 / IV18 sensitivities and the implied-LT-return solver (IVB).
+
+Inputs, per the published division of labour:
+  * Tragic Algebra drives owners' earnings: pooled dE (earnings-weighted
+    sum(OE)/sum(N) over the positive-net-income years of the last 4-11) is
+    applied to forward GAAP net income,
+        base OE = forward NI x pooled dE - recurring other expense (after tax)
+    and the "recurring economic owners' earnings" adjustment removes the
+    forensic items (server-life cap, construction in progress — see
+    forensic_capital.py / roic.py).
+  * AICT drives the valuation factors: growth haircut, terminal multiple and
+    the DCF / Buffett blend weight.
+  * ROIC is the base for long-term growth: stage-1 growth is the lower of
+    consensus revenue growth and fully adjusted ROIC.
+  * Capital cycle (Heretic's Guide): in the heavy-investment phase the growth
+    path fades linearly from the stage-1 rate to terminal growth by year
+    `capital_cycle_growth_fade_years`, and ROIC — the growth cap — fades
+    linearly to the cost of capital over the 15 years (constants PROPOSED,
+    sw50_constants.json).
+  * Growth guard: no usable ROIC cap (<= 0, n/a, or > 200%) -> stage-1
+    growth held at the terminal rate (lower if consensus is lower).
+  TA and AICT do not influence each other.
 
 Method (one common engine):
-  A. Multi-stage DDM (years 1-5, 6-10, 11-15) + Gordon terminal at year 15.
-  B. Same OE projection, but terminal = Year-15 OE × AICT-tier-multiple
-     (no Gordon).
+  A. Multi-stage DCF of owners' earnings (years 1-5, 6-10, 11-15) + Gordon
+     terminal at year 15.
+  B. Same OE projection, terminal = Year-15 OE x AICT-tier multiple.
   Blend per AICT tier (`blend_buffett_weight`).
 
-Base OE resolution (priority order):
-  1. latest_owner_earnings  (if positive — the article's default)
-  2. median_owner_earnings  (median of positive-OE years; smooths inflection
-                             companies that just turned profitable)
-  3. forward_margin         (latest revenue × (1 + forward growth) × tier-target
-                             OE margin — for companies still in losses but with
-                             a credible margin runway, per article's "Growth
-                             Companies Inflecting to Profitability" section)
-                             NOT YET IMPLEMENTED — see _resolve_base_oe "Known
-                             limitation" below. The enum value is reserved
-                             (schemas.py) but the code never emits it.
-  4. None                   (true negative — IV undefined)
+Negative IV15: when base OE is negative IV15 is NEGATIVE and is shown as such
+("neg."), not dropped. Losses are not compounded: a negative base is projected
+flat (zero growth, zero terminal growth).
 
-IVB: binary-search for the required return r such that IV_total(r) equals
-the current market cap (price × shares). Returns the implied LT annual return.
-
-Constants:
-  - required return defaults: r in {0.12, 0.15, 0.18}
-  - terminal growth (Gordon)  g_T_base = 0.03
+IV15 N/A (owner decision 2, 2026-12-05): when pooled dE is undefined (fewer
+than 4 positive-net-income years) there is no IV15 — no default retention, no
+invented value. The score gives it no valuation points and labels it.
 """
 from __future__ import annotations
 
 from typing import Optional
 
 from src.research_ideas.sw46.data_fetch import TickerBundle
+from src.research_ideas.sw46.forensic_capital import constant
 from src.research_ideas.sw46.schemas import (
     AICTResult,
+    CapitalCycleResult,
     IV15Result,
     ROICResult,
     TragicAlgebraResult,
@@ -48,129 +60,76 @@ _TERMINAL_G_BASE = 0.03
 _MAX_GROWTH_Y1_5 = 0.30
 _MIN_GROWTH_Y1_5 = -0.05
 
-# Owner-retention determines what fraction of forward GAAP NI accrues to
-# shareholders after SBC drag. Three sources, in order of fidelity:
-#
-#  1. Use the company's actual pooled ΔE when it's in a "trustworthy" band
-#     (0.20 .. 1.05). This is the most accurate per-company signal — the
-#     Tragic Algebra calculation is bespoke to the company's history.
-#  2. For TT* (negative-ΔE) names, use a TIGHT tier floor. These companies
-#     have demonstrated heavy SBC abuse; forward NI alone is not credible.
-#  3. For unknown / weird-positive ΔE (inflection companies), default to a
-#     middle tier-keyed retention.
-_DEFAULT_RETENTION = {
-    "Fortress": 0.85, "Castle": 0.70, "Chapel": 0.55, "Stone": 0.40, "Wood": 0.20,
-}
-_TT_RETENTION = {  # used when pooled ΔE ≤ 0 (Tragic Tier — known SBC abuser)
-    "Fortress": 0.50, "Castle": 0.35, "Chapel": 0.25, "Stone": 0.18, "Wood": 0.10,
-}
-
-# Extra growth haircut layered ON TOP of AICT haircut, keyed by TA tier.
-# NOTE (2026-06): Method E now charges unfunded SBC directly in the owner-earnings
-# base, so this is only a RESIDUAL margin-trajectory haircut — NOT the primary SBC
-# penalty. The TT* cut was halved 0.50 -> 0.25 to stop double-penalising SBC, which
-# had suppressed the TT* cluster ~25-40% below Burry's published IV15
-# (PANW/PCTY/CRM/NOW). Not-TT/N/A names are unaffected by this lever.
-_TA_GROWTH_HAIRCUT = {
-    "Not-TT": 0.00,
-    "Near-TT": 0.20,
-    "TT*":    0.25,
-    "N/A":    0.10,
-}
+# Other-expense items that are recurring and so reduce the IV15 earnings base.
+# normalised_tax is excluded: forward consensus NI is already at a forward tax rate.
+_RECURRING_OTHER_EXPENSE = ("forensic_depreciation", "forensic_amortisation", "cyclical_adjustment")
 
 
-def _owner_retention(ta: TragicAlgebraResult, aict: AICTResult) -> float:
-    """
-    Resolve owner-retention by TA tier (NOT by raw ΔE value alone):
+def _owner_retention(ta: TragicAlgebraResult, aict: AICTResult) -> tuple[Optional[float], str]:
+    """(retention, source). Pooled dE as published; None when dE is N/A."""
+    if ta.pooled_delta_e is not None and ta.ta_tier != "N/A":
+        return ta.pooled_delta_e, "pooled_de"
+    return None, "na"
 
-      - Pooled ΔE out-of-band (None / ≤0 / >1.05): math is unreliable
-        (typically TT* with negative-over-negative, or inflection companies
-        with weird ΔE arithmetic). Fall to the tight TT_RETENTION tier
-        floor — Cassandra explicitly treats these as Tragic Tier.
-      - TT*  → TT_RETENTION tier floor.
-      - Near-TT → min(ΔE + 0.20, 0.85), floored at TT_RETENTION. Additive
-        uplift (not multiplicative) so PAYC-style 0.64 gets 0.84.
-      - Not-TT → full ΔE retention (clean SBC discipline earns trust).
-    """
-    tier = ta.ta_tier
-    pooled = ta.pooled_delta_e
 
-    # Out-of-band ΔE — treat as TT* regardless of nominal tier
-    if pooled is None or pooled <= 0 or pooled > 1.05:
-        return _TT_RETENTION.get(aict.tier, 0.25)
-
-    if tier == "TT*":
-        return _TT_RETENTION.get(aict.tier, 0.25)
-    if tier == "Near-TT":
-        floor = _TT_RETENTION.get(aict.tier, 0.25)
-        return max(floor, min(pooled + 0.20, 0.85))
-    if tier == "Not-TT":
-        return pooled
-    # N/A / Inflection — fall to default tier retention
-    return _DEFAULT_RETENTION.get(aict.tier, 0.55)
+def _recurring_other_expense(roic: ROICResult) -> float:
+    items = roic.other_expense_items or {}
+    return float(sum(items.get(k, 0.0) for k in _RECURRING_OTHER_EXPENSE))
 
 
 def _resolve_base_oe(
     bundle: TickerBundle,
     ta: TragicAlgebraResult,
     aict: AICTResult,
-) -> tuple[Optional[float], str]:
-    """
-    Returns (base_oe, source_label). source_label in {"latest","median",
-    "forward_ni","none"}.
-
-    Priority:
-      1. Forward NI × owner-retention IF forward NI is positive AND larger
-         than the latest year's OE (forward-looking valuation basis).
-      2. Latest OE if positive (TTM-anchored fallback).
-      3. Median of positive-OE years (smooths inflection).
-      4. Forward NI × retention even if smaller (last-resort positive).
-      5. None.
-
-    Known limitation (deeply unprofitable / early-inflection names):
-      When a name has no positive trailing OE, the only positive source left
-      is `forward_ni × owner_retention`. For these names forward NI is a thin
-      consensus Y+1 number (data_fetch.py: estimates[0].net_income_avg,
-      non-GAAP) and owner_retention is the TIGHT TT*/Wood floor (0.10–0.20 via
-      _TT_RETENTION) because they're flagged SBC-heavy / Tragic-Tier. Thin NI ×
-      a 0.10–0.20 floor → a tiny base_oe, which the multi-stage DDM turns into
-      an implausibly small per-share IV15 anchor (observed: AI ≈ $0.27,
-      ASAN ≈ $0.72, U ≈ $0.80). This is a METHODOLOGY GAP, not an arithmetic /
-      units bug — profitable large-caps scale correctly (e.g. MSFT ≈ $537).
-      Treat sub-$1 anchors on loss-making names as "IV not meaningful," not as
-      a literal fair value. The intended fix is the priority-3 `forward_margin`
-      path (revenue × (1 + fwd growth) × tier-target OE margin; see module
-      docstring), which is reserved in the schema enum but NOT implemented here
-      — left as-is by decision (2026-06-03); engine intentionally unchanged.
-    """
+    roic: Optional[ROICResult] = None,
+) -> tuple[Optional[float], str, dict]:
+    """(base_oe, source, detail). Base OE = forward GAAP NI x pooled dE -
+    recurring other expense. Forward NI is consensus Y+1; the latest reported
+    GAAP NI is used when no consensus exists. None when dE is N/A."""
+    retention, ret_src = _owner_retention(ta, aict)
     fwd_ni = bundle.forward_net_income
-    retention = _owner_retention(ta, aict)
-    fwd_base = (fwd_ni * retention) if (fwd_ni is not None and fwd_ni > 0) else None
-
-    latest_oe = ta.latest_owner_earnings
-    median_oe = ta.median_owner_earnings
-
-    if fwd_base is not None:
-        if latest_oe is None or fwd_base > (latest_oe or 0):
-            return fwd_base, "forward_ni"
-    if latest_oe is not None and latest_oe > 0:
-        return latest_oe, "latest"
-    if median_oe is not None and median_oe > 0:
-        return median_oe, "median"
-    if fwd_base is not None:
-        return fwd_base, "forward_ni"
-    return None, "none"
+    ni_src = "consensus"
+    if fwd_ni is None:
+        fwd_ni = next((y.net_income for y in reversed(bundle.years) if y.net_income is not None), None)
+        ni_src = "latest_reported"
+    other = _recurring_other_expense(roic) if roic is not None else 0.0
+    detail = {"forward_net_income": fwd_ni, "ni_source": ni_src, "retention": retention,
+              "retention_source": ret_src, "other_expense_after_tax": other}
+    if retention is None:
+        detail["na_reason"] = f"pooled dE N/A ({ta.ta_tier_reason or 'undefined'})"
+        return None, "none", detail
+    if fwd_ni is None:
+        detail["na_reason"] = "no forward or reported net income"
+        return None, "none", detail
+    base = fwd_ni * retention - other
+    # Negative NI x negative dE would read as a positive base; a loss-maker's
+    # SBC cost cannot turn its losses into owners' earnings.
+    if fwd_ni < 0 and retention < 0:
+        base = fwd_ni * abs(retention) - other
+    return base, "pooled_de_forward", detail
 
 
 def _stage_growth(
     bundle: TickerBundle,
     roic: ROICResult,
     aict: AICTResult,
-    ta: TragicAlgebraResult,
+    ta: Optional[TragicAlgebraResult] = None,
 ) -> tuple[float, float, float]:
-    """Return (g1_5, g6_10, g11_15) after AICT + TA-tier haircuts."""
+    """Return (g1_5, g6_10, g11_15) after the AICT haircut. ROIC caps growth.
+
+    Growth guard (owner, 2026-12-05): when ROIC cannot act as the cap — it is
+    <= 0, not computable, or implausible (above `roic_implausible_max`, a
+    near-zero or negative capital base) — stage-1 growth is held at the
+    terminal rate instead of running on consensus revenue growth alone."""
     fwd = bundle.forward_revenue_growth
-    roic_growth = roic.roic if roic.roic and roic.roic > 0 else None
+    r = roic.roic
+    if r is None or r <= 0 or r > constant("roic_implausible_max", 2.0):
+        g1_5 = _TERMINAL_G_BASE
+        if fwd is not None:
+            g1_5 = max(min(fwd, _TERMINAL_G_BASE), _MIN_GROWTH_Y1_5)
+        g1_5 = max(g1_5 * (1.0 - aict.growth_haircut), _MIN_GROWTH_Y1_5)
+        return g1_5, _TERMINAL_G_BASE + 0.40 * (g1_5 - _TERMINAL_G_BASE), _TERMINAL_G_BASE
+    roic_growth = r
 
     if fwd is None and roic_growth is None:
         g1_5_raw = 0.05
@@ -181,16 +140,33 @@ def _stage_growth(
     else:
         g1_5_raw = min(min(fwd, roic_growth), _MAX_GROWTH_Y1_5)
 
-    # Stack AICT haircut + TA-tier haircut (multiplicative).
-    # TT* names get a deep cut — Cassandra docks them for SBC trajectories
-    # that imply forecast margins won't actually arrive.
-    ta_haircut = _TA_GROWTH_HAIRCUT.get(ta.ta_tier, 0.10)
-    combined_haircut_factor = (1.0 - aict.growth_haircut) * (1.0 - ta_haircut)
-    g1_5 = max(g1_5_raw * combined_haircut_factor, _MIN_GROWTH_Y1_5)
-
+    g1_5 = max(g1_5_raw * (1.0 - aict.growth_haircut), _MIN_GROWTH_Y1_5)
     g6_10 = _TERMINAL_G_BASE + 0.40 * (g1_5 - _TERMINAL_G_BASE)
     g11_15 = _TERMINAL_G_BASE
     return g1_5, g6_10, g11_15
+
+
+def growth_path(
+    g1_5: float, g6_10: float, g11_15: float,
+    roic: Optional[float] = None,
+    cycle: Optional[CapitalCycleResult] = None,
+) -> list[float]:
+    """Year 1..15 growth. Normal: 5/5/5 steps. Heavy capital-cycle phase:
+    linear fade from g1 to terminal by year N, each year capped at ROIC
+    fading linearly to the cost of capital over 15 years."""
+    if not (cycle and cycle.fade):
+        return [g1_5] * 5 + [g6_10] * 5 + [g11_15] * 5
+    n = max(2, int(constant("capital_cycle_growth_fade_years", 10)))
+    coc = cycle.cost_of_capital if cycle.cost_of_capital is not None else constant(
+        "capital_cycle_cost_of_capital", 0.10)
+    path = []
+    for t in range(1, 16):
+        g = g1_5 + (g11_15 - g1_5) * min(t - 1, n - 1) / (n - 1)
+        if roic is not None and roic > 0:
+            roic_t = roic + (coc - roic) * t / 15.0
+            g = min(g, roic_t)
+        path.append(g)
+    return path
 
 
 def compute_iv(
@@ -199,51 +175,54 @@ def compute_iv(
     roic: ROICResult,
     aict: AICTResult,
     required_return: float = _DEFAULT_REQUIRED_RETURN,
+    cycle: Optional[CapitalCycleResult] = None,
 ) -> IV15Result:
-    """Intrinsic value at the requested annualised required return."""
-    base_oe, src = _resolve_base_oe(bundle, ta, aict)
-    if base_oe is None or base_oe <= 0:
-        return IV15Result(
-            base_oe=base_oe,
-            base_oe_source=src,
-            required_return_used=required_return,
-            shares_outstanding=bundle.shares_outstanding,
-        )
+    """Intrinsic value at the requested annualised required return (may be negative)."""
+    base_oe, src, detail = _resolve_base_oe(bundle, ta, aict, roic)
+    common = dict(
+        base_oe=base_oe,
+        base_oe_source=src,
+        forward_net_income=detail.get("forward_net_income"),
+        retention_used=detail.get("retention"),
+        retention_source=detail.get("retention_source"),
+        other_expense_after_tax=detail.get("other_expense_after_tax") or 0.0,
+        required_return_used=required_return,
+        shares_outstanding=bundle.shares_outstanding,
+        na_reason=detail.get("na_reason"),
+    )
+    if base_oe is None:
+        return IV15Result(**common)
 
-    g1_5, g6_10, g11_15 = _stage_growth(bundle, roic, aict, ta)
+    fade = False
+    if base_oe > 0:
+        g1_5, g6_10, g11_15 = _stage_growth(bundle, roic, aict, ta)
+        g_T = _TERMINAL_G_BASE
+        path = growth_path(g1_5, g6_10, g11_15, roic.roic, cycle)
+        fade = bool(cycle and cycle.fade)
+    else:
+        g1_5 = g6_10 = g11_15 = 0.0
+        g_T = 0.0
+        path = [0.0] * 15
 
-    # Project OE year-by-year.
     oe_series: list[float] = []
     cur = base_oe
-    for yr in range(1, 16):
-        if yr <= 5:
-            cur *= 1.0 + g1_5
-        elif yr <= 10:
-            cur *= 1.0 + g6_10
-        else:
-            cur *= 1.0 + g11_15
+    for g in path:
+        cur *= 1.0 + g
         oe_series.append(cur)
 
     r = required_return
     discount = [(1.0 + r) ** yr for yr in range(1, 16)]
     pv_oe = sum(oe / d for oe, d in zip(oe_series, discount))
 
-    # Valuation A — DDM with Gordon terminal at year 15.
-    g_T = _TERMINAL_G_BASE
     oe_15 = oe_series[-1]
     if r - g_T <= 0:
         tv_gordon = oe_15 * 25.0
     else:
         tv_gordon = oe_15 * (1.0 + g_T) / (r - g_T)
-    pv_tv_gordon = tv_gordon / discount[-1]
-    iv_ddm = pv_oe + pv_tv_gordon
+    iv_ddm = pv_oe + tv_gordon / discount[-1]
 
-    # Valuation B — Buffett: terminal = OE_15 × AICT-tier-multiple.
-    tv_buffett = oe_15 * aict.terminal_multiple
-    pv_tv_buffett = tv_buffett / discount[-1]
-    iv_buffett = pv_oe + pv_tv_buffett
+    iv_buffett = pv_oe + (oe_15 * aict.terminal_multiple) / discount[-1]
 
-    # Blend per AICT tier.
     w_b = aict.blend_buffett_weight
     iv_total = (1.0 - w_b) * iv_ddm + w_b * iv_buffett
 
@@ -255,14 +234,13 @@ def compute_iv(
         iv15_per_share=iv_per_share,
         iv15_ddm_total=iv_ddm,
         iv15_buffett_total=iv_buffett,
-        base_oe=base_oe,
-        base_oe_source=src,
-        required_return_used=required_return,
         growth_year1_5=g1_5,
         growth_year6_10=g6_10,
         growth_year11_15=g11_15,
-        terminal_multiple_used=aict.terminal_multiple,
-        shares_outstanding=shares,
+        terminal_multiple_used=aict.terminal_multiple if w_b > 0 else None,
+        capital_cycle_fade=fade,
+        growth_path=path,
+        **common,
     )
 
 
@@ -271,9 +249,10 @@ def compute_iv15(
     ta: TragicAlgebraResult,
     roic: ROICResult,
     aict: AICTResult,
+    cycle: Optional[CapitalCycleResult] = None,
 ) -> IV15Result:
     """Back-compat: defaults to 15% required return."""
-    return compute_iv(bundle, ta, roic, aict, required_return=_DEFAULT_REQUIRED_RETURN)
+    return compute_iv(bundle, ta, roic, aict, required_return=_DEFAULT_REQUIRED_RETURN, cycle=cycle)
 
 
 def solve_ivb(
@@ -285,24 +264,22 @@ def solve_ivb(
     hi: float = 0.30,
     tol: float = 1e-3,
     max_iter: int = 50,
+    cycle: Optional[CapitalCycleResult] = None,
 ) -> Optional[float]:
     """
     Solve for the required return r such that IV_total(r) == current market cap.
 
     Returns the implied LT annualised return at current price.
-      - lo (0.1%)  if IV at lo is still below price (market implies near-zero return)
-      - hi (30%)   if IV at hi is still above price (market implies > 30% return)
-      - None       if shares / price missing, or base_oe is None at any try
-
-    IV is monotonically DECREASING in r, so:
-      IV(lo) >  target  > IV(hi)   normal interior case
+      - lo (0.1%)  if IV at lo is still below price (incl. negative IV)
+      - hi (30%)   if IV at hi is still above price
+      - None       if shares / price missing, or IV15 is N/A
     """
     if not bundle.current_price or not bundle.shares_outstanding:
         return None
     target = bundle.current_price * bundle.shares_outstanding
 
     def iv_total(rr: float) -> Optional[float]:
-        res = compute_iv(bundle, ta, roic, aict, required_return=rr)
+        res = compute_iv(bundle, ta, roic, aict, required_return=rr, cycle=cycle)
         return res.iv15_total
 
     iv_at_lo = iv_total(lo)
@@ -310,9 +287,9 @@ def solve_ivb(
     if iv_at_lo is None or iv_at_hi is None:
         return None
     if iv_at_lo < target:
-        return lo  # even 0.1% RR can't justify the price
+        return lo
     if iv_at_hi > target:
-        return hi  # 30%+ implied return — clip ceiling
+        return hi
 
     for _ in range(max_iter):
         mid = (lo + hi) / 2.0

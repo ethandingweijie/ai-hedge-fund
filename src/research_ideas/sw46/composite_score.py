@@ -39,10 +39,14 @@ from src.research_ideas.sw46.schemas import (
 # ─── Sub-component scoring tables ─────────────────────────────────────────
 
 _TA_TIER_POINTS = {
+    "NOT-TT": 8.0,
+    "NEAR-TT": 4.0,
+    "TT": 0.0,
+    "N/A": 0.0,
+    # pre-2026-12 labels
     "Not-TT": 8.0,
     "Near-TT": 4.0,
     "TT*": 0.0,
-    "N/A": 0.0,
 }
 
 _AICT_TIER_POINTS = {
@@ -187,9 +191,14 @@ def compute_composite(
     quality = min(quality_raw, 35.0)
 
     p_iv15: Optional[float] = None
+    iv15_negative = iv15.iv15_per_share is not None and iv15.iv15_per_share <= 0
+    # Owner decision 2 (2026-12-05): IV15 N/A (pooled dE undefined) earns no
+    # valuation points — neither the bracket points nor the -2 penalty that a
+    # negative or >10x P/IV15 gets — and is labelled, not ranked as bottom.
+    iv15_na = iv15.iv15_per_share is None
     if bundle.current_price and iv15.iv15_per_share and iv15.iv15_per_share > 0:
         p_iv15 = bundle.current_price / iv15.iv15_per_share
-    pts_p_iv15 = _score_p_iv15(p_iv15)
+    pts_p_iv15 = 0.0 if iv15_na else _score_p_iv15(p_iv15)
     valuation = min(pts_p_iv15, 35.0)
 
     total = shareholder + quality + valuation
@@ -207,4 +216,6 @@ def compute_composite(
         pts_growth=pts_growth,
         pts_p_iv15=pts_p_iv15,
         p_iv15=p_iv15,
+        iv15_negative=iv15_negative,
+        iv15_na=iv15_na,
     )

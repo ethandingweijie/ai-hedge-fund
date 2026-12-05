@@ -1,0 +1,2739 @@
+{
+ "_comment": "HK50 annual-report disclosures (owner, 2026-12-05). Built by scripts/hk50_disclosure_extract.py from each name's latest Annual Report on HKEXnews (PDF). An LLM proposes each number with page + verbatim quote; a value is kept only if the quote is on that page and contains the printed number (rejected ones listed). Every kept value cites filing, page and quote. A reviewer pass (REVIEW in the script; 'reviewed' per record) drops numbers that are real but not the item and corrects derived figures. Server life/gross are kept only for names with a compute-server class. 'forensic' uses the sw50_forensic_capital.json schema. Money in the report's currency and units multiplied out.",
+ "0002.HK": {
+  "available": true,
+  "filing": "HKEX 0002 2025 Annual Report (Integrated Report) (with linked 2025 Sustainability Report,  (11/03/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0311/2026031100298.pdf",
+  "pages": 256,
+  "values": {
+   "building_life": {
+    "value": 60.0,
+    "printed": "60",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0002 2025 Annual Report (Integrated Report) (with linked 2025 Sustainability Report,  (11/03/2026) p.183 :: \"power stations 35 years 20 – 50 years Ash lagoon 35 years 20 – 40 years Other buildings and civil structures 60 years 8 – 45 years Generating plants 25 – 50 years* 10 – 41\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0311/2026031100298.pdf",
+    "page": 183
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 60.0,
+   "building_life_cite": "HKEX 0002 2025 Annual Report (Integrated Report) (with linked 2025 Sustainability Report,  (11/03/2026) p.183 :: \"power stations 35 years 20 – 50 years Ash lagoon 35 years 20 – 40 years Other buildings and civil structures 60 years 8 – 45 years Generating plants 25 – 50 years* 10 – 41\"",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  }
+ },
+ "0003.HK": {
+  "available": true,
+  "filing": "HKEX 0003 Annual Report ( 31MB ) (28/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801254.pdf",
+  "pages": 240,
+  "values": {
+   "sbc_expense": {
+    "value": 63900000.0,
+    "printed": "63.9",
+    "unit": "HK$'M",
+    "currency": "HKD",
+    "cite": "HKEX 0003 Annual Report ( 31MB ) (28/04/2026) p.210 :: \"cial assets at FVOCI – 0.1 Dividend income from investments in securities (123.0) (149.7) Share-based payment 63.9 – Exchange differences 212.6 (28.4) Tax paid (1,788.8) (2,2\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801254.pdf",
+    "page": 210
+   },
+   "award_shares_purchased_cash": {
+    "value": 40206000.0,
+    "printed": "40,206,000",
+    "unit": "HK$",
+    "currency": "HKD",
+    "cite": "HKEX 0003 Annual Report ( 31MB ) (28/04/2026) p.207 :: \"the market at an average price of approximately HK$3.46 per share (2024: N/A), with an aggregate amount of HK$40,206,000. During the year ended 31st December 2025, 11,600,000 share\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801254.pdf",
+    "page": 207
+   },
+   "building_life": {
+    "value": 40.0,
+    "printed": "40",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0003 Annual Report ( 31MB ) (28/04/2026) p.132 :: \"to its residual value over its estimated useful life as follows: Production plant and related equipment 10 – 40 years Vehicles, office furniture and equipment 5 – 15 years\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801254.pdf",
+    "page": 132
+   },
+   "cip": {
+    "value": 6809100000.0,
+    "printed": "6,809.1",
+    "unit": "HK$’M",
+    "currency": "HKD",
+    "cite": "HKEX 0003 Annual Report ( 31MB ) (28/04/2026) p.172 :: \"4 1,500.5 267.1 1,243.0 41,295.9 Net book value At 31st December 2025 18,238.4 43,637.9 1,373.0 1,766.8 121.5 6,809.1 71,946.7 At 31st December 2024 19,194.3 40,877.2 1,235.9 1,\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801254.pdf",
+    "page": 172
+   },
+   "purchase_commitments": {
+    "value": 2840100000.0,
+    "printed": "2,840.1",
+    "unit": "HK$’M",
+    "currency": "HKD",
+    "cite": "HKEX 0003 Annual Report ( 31MB ) (28/04/2026) p.208 :: \"M Contracts had been entered into but not brought into the consolidated financial statements at 31st December 2,840.1 3,418.0 (b) Share of capital expenditures for property, pla\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801254.pdf",
+    "page": 208
+   }
+  },
+  "rejected": [
+   {
+    "item": "building_gross",
+    "why": "number + label not found together on the page",
+    "year": "current",
+    "page": 172,
+    "printed": "33,223.0",
+    "unit": "HK$’M",
+    "multiplier": 1000000,
+    "currency": "HKD",
+    "quote": "Cost\nAt 31st December 2025\n33,223.0\n62,790.2\n5,521.4\n3,267.3\n388.6\n8,052.1\n113,242.6"
+   }
+  ],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 40.0,
+   "building_life_cite": "HKEX 0003 Annual Report ( 31MB ) (28/04/2026) p.132 :: \"to its residual value over its estimated useful life as follows: Production plant and related equipment 10 – 40 years Vehicles, office furniture and equipment 5 – 15 years\"",
+   "cip": 6809100000.0,
+   "cip_cite": "HKEX 0003 Annual Report ( 31MB ) (28/04/2026) p.172 :: \"4 1,500.5 267.1 1,243.0 41,295.9 Net book value At 31st December 2025 18,238.4 43,637.9 1,373.0 1,766.8 121.5 6,809.1 71,946.7 At 31st December 2024 19,194.3 40,877.2 1,235.9 1,\"",
+   "currency": "HKD",
+   "purchase_commitments": 2840100000.0,
+   "purchase_commitments_cite": "HKEX 0003 Annual Report ( 31MB ) (28/04/2026) p.208 :: \"M Contracts had been entered into but not brought into the consolidated financial statements at 31st December 2,840.1 3,418.0 (b) Share of capital expenditures for property, pla\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "11.6M shares were GRANTED (not vested); the option exercise is in subsidiary Towngas Smart Energy shares, not Towngas",
+   "changes": [
+    "dropped awards_vested_shares",
+    "dropped option_exercise_proceeds",
+    "dropped options_exercised_shares"
+   ]
+  }
+ },
+ "0005.HK": {
+  "available": true,
+  "filing": "HKEX 0005 Annual Report and Accounts 2025 (with employee share plans) ( 12MB ) (27/03/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032700187.pdf",
+  "pages": 377,
+  "values": {},
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null,
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "both counts come from a single plan row (sharesave / director table), not the group",
+   "changes": [
+    "dropped awards_vested_shares",
+    "dropped options_exercised_shares"
+   ]
+  }
+ },
+ "0006.HK": {
+  "available": true,
+  "filing": "HKEX 0006 Annual Report 2025 ( 16MB ) (21/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0421/2026042100656.pdf",
+  "pages": 147,
+  "values": {
+   "building_life": {
+    "value": 60.0,
+    "printed": "60",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0006 Annual Report 2025 ( 16MB ) (21/04/2026) p.90 :: \"method over their estimated useful lives as follows: Years Interests in buildings situated on leasehold land 60 Furniture and fixtures, sundry plant and equipment 10 Compu\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0421/2026042100656.pdf",
+    "page": 90
+   },
+   "building_gross": {
+    "value": 1000000.0,
+    "printed": "1",
+    "unit": "$ million",
+    "currency": "HKD",
+    "cite": "HKEX 0006 Annual Report 2025 ( 16MB ) (21/04/2026) p.105 :: \"tal Ownership interests in leasehold land held for own use Other properties leased for own use Total Cost: At 1 January 2024 1 9 10 13 9 32 Additions – – – – 3 3 Disposal\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0421/2026042100656.pdf",
+    "page": 105
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 60.0,
+   "building_life_cite": "HKEX 0006 Annual Report 2025 ( 16MB ) (21/04/2026) p.90 :: \"method over their estimated useful lives as follows: Years Interests in buildings situated on leasehold land 60 Furniture and fixtures, sundry plant and equipment 10 Compu\"",
+   "building_gross": 1000000.0,
+   "building_gross_cite": "HKEX 0006 Annual Report 2025 ( 16MB ) (21/04/2026) p.105 :: \"tal Ownership interests in leasehold land held for own use Other properties leased for own use Total Cost: At 1 January 2024 1 9 10 13 9 32 Additions – – – – 3 3 Disposal\"",
+   "currency": "HKD",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "",
+   "changes": [
+    "dropped server_life (no compute-server class)"
+   ]
+  }
+ },
+ "0016.HK": {
+  "available": true,
+  "filing": "HKEX 0016 2025/26 Annual Report ( 37MB ) (08/10/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1008/2026100800338.pdf",
+  "pages": 235,
+  "values": {
+   "sbc_expense": {
+    "value": 20000000.0,
+    "printed": "20",
+    "unit": "HK$ million",
+    "currency": "HKD",
+    "cite": "HKEX 0016 2025/26 Annual Report ( 37MB ) (08/10/2026) p.193 :: \"sts (including directors’ emoluments and retirement schemes contributions) 10,329 10,559 Share-based payments 20 9 Auditors’ remuneration 28 31 Loss on disposal of financia\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1008/2026100800338.pdf",
+    "page": 193
+   },
+   "sbc_expense_prior": {
+    "value": 9000000.0,
+    "printed": "9",
+    "unit": "HK$ million",
+    "currency": "HKD",
+    "cite": "HKEX 0016 2025/26 Annual Report ( 37MB ) (08/10/2026) p.193 :: \"(including directors’ emoluments and retirement schemes contributions) 10,329 10,559 Share-based payments 20 9 Auditors’ remuneration 28 31 Loss on disposal of financial\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1008/2026100800338.pdf",
+    "page": 193
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2026-06-30",
+  "forensic": null
+ },
+ "0386.HK": {
+  "available": true,
+  "filing": "HKEX 0386 2025 Annual Report ( 12MB ) (22/03/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0322/2026032200057.pdf",
+  "pages": 222,
+  "values": {},
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "0669.HK": {
+  "available": true,
+  "filing": "HKEX 0669 Annual Report 2025 ( 34MB ) (30/03/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0330/2026033000598.pdf",
+  "pages": 184,
+  "values": {
+   "sbc_expense": {
+    "value": 6528000.0,
+    "printed": "6,528,000",
+    "unit": "US$",
+    "currency": "USD",
+    "cite": "HKEX 0669 Annual Report 2025 ( 34MB ) (30/03/2026) p.83 :: \"to any participants is in excess of the 1% individual limit. (13) The group recognized a total expenses of US$6,528,000 (2024: US$8,752,000) for the year ended December 31, 2025 i\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0330/2026033000598.pdf",
+    "page": 83
+   },
+   "sbc_expense_prior": {
+    "value": 8752000.0,
+    "printed": "8,752,000",
+    "unit": "US$",
+    "currency": "USD",
+    "cite": "HKEX 0669 Annual Report 2025 ( 34MB ) (30/03/2026) p.83 :: \"is in excess of the 1% individual limit. (13) The group recognized a total expenses of US$6,528,000 (2024: US$8,752,000) for the year ended December 31, 2025 in relation to share\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0330/2026033000598.pdf",
+    "page": 83
+   },
+   "options_exercised_shares": {
+    "value": 405000.0,
+    "printed": "(405,000)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 0669 Annual Report 2025 ( 34MB ) (30/03/2026) p.83 :: \"(5) Total for employees 1,880,000 150,000 (60,000) — 1,970,000 Total for all categories 20,925,000 1,525,000 (405,000) — 22,045,000 (5) Three equal batches of share options be v\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0330/2026033000598.pdf",
+    "page": 83
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "0700.HK": {
+  "available": true,
+  "filing": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+  "pages": 282,
+  "values": {
+   "sbc_expense": {
+    "value": 1550000000.0,
+    "printed": "1,550",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.136 :: \"injections – – – – – – – 141 141 Employee share option schemes: – value of employee services – 1,494 – – 56 – 1,550 48 1,598 – proceeds from shares issued, net of withholding\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 136
+   },
+   "sbc_expense_prior": {
+    "value": 1962000000.0,
+    "printed": "1,962",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.138 :: \"Transactions with equity holders Employee share option schemes: – value of employee services – 1,917 – – 45 – 1,962 38 2,000 – proceeds from shares issued, net of withholding\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 138
+   },
+   "awards_vested_shares": {
+    "value": 46300435.0,
+    "printed": "(46,300,435)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.254 :: \"5 2024 At beginning of the year 125,329,046 132,989,249 Granted 43,862,442 62,829,798 Vested and transferred (46,300,435) (63,940,569) Lapsed/forfeited (4,852,339) (6,549,432) At e\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 254
+   },
+   "awards_vested_shares_prior": {
+    "value": 63940569.0,
+    "printed": "(63,940,569)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.254 :: \"inning of the year 125,329,046 132,989,249 Granted 43,862,442 62,829,798 Vested and transferred (46,300,435) (63,940,569) Lapsed/forfeited (4,852,339) (6,549,432) At end of the yea\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 254
+   },
+   "award_shares_purchased_cash": {
+    "value": 4869000000.0,
+    "printed": "(4,869)",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.140 :: \"come tax for share option schemes (954) (105) Payments for shares purchased/withheld for share award schemes (4,869) (3,420) Proceeds from issuance of additional equity intere\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 140
+   },
+   "award_shares_purchased_cash_prior": {
+    "value": 3420000000.0,
+    "printed": "(3,420)",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.140 :: \"for share option schemes (954) (105) Payments for shares purchased/withheld for share award schemes (4,869) (3,420) Proceeds from issuance of additional equity interests of n\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 140
+   },
+   "withholding_tax_paid": {
+    "value": 954000000.0,
+    "printed": "(954)",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.140 :: \"xercise of share options 2,721 1,932 Payments for withholding individual income tax for share option schemes (954) (105) Payments for shares purchased/withheld for share awa\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 140
+   },
+   "withholding_tax_paid_prior": {
+    "value": 105000000.0,
+    "printed": "(105)",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.140 :: \"e of share options 2,721 1,932 Payments for withholding individual income tax for share option schemes (954) (105) Payments for shares purchased/withheld for share award sch\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 140
+   },
+   "option_exercise_proceeds": {
+    "value": 2721000000.0,
+    "printed": "2,721",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.140 :: \"shares (73,312) (102,331) Proceeds from issuance of ordinary shares as a result of exercise of share options 2,721 1,932 Payments for withholding individual income tax for sh\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 140
+   },
+   "option_exercise_proceeds_prior": {
+    "value": 1932000000.0,
+    "printed": "1,932",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.140 :: \"s (73,312) (102,331) Proceeds from issuance of ordinary shares as a result of exercise of share options 2,721 1,932 Payments for withholding individual income tax for share op\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 140
+   },
+   "options_exercised_shares": {
+    "value": 38389585.0,
+    "printed": "38,389,585",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.252 :: \"025 and 2024, no options were granted to any director of the Company. During the year ended 31 December 2025, 38,389,585 options (2024: 22,893,680 options) were exercised and the r\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 252
+   },
+   "options_exercised_shares_prior": {
+    "value": 22893680.0,
+    "printed": "22,893,680",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.252 :: \"ere granted to any director of the Company. During the year ended 31 December 2025, 38,389,585 options (2024: 22,893,680 options) were exercised and the right to receive 20,638,401\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 252
+   },
+   "options_exercised_waep": {
+    "value": 346.45,
+    "printed": "346.45",
+    "unit": "HKD per share",
+    "currency": "HKD",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.251 :: \"cise price Number of options At 1 January 2025 HKD349.18 109,221,125 Granted HKD532.42 7,281,034 Exercised HKD346.45 (38,389,585) Lapsed/forfeited HKD373.80 (405,804) At 31 Dec\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 251
+   },
+   "server_life": {
+    "value": 10.0,
+    "printed": "10",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.151 :: \"their estimated useful lives, as follows: Buildings 20 ~ 50 years* Computer and other operating equipment 2 ~ 10 years Furniture and office equipment 2 ~ 5 years Motor vehi\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 151
+   },
+   "server_gross": {
+    "value": 231377000000.0,
+    "printed": "231,377",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.215 :: \"2 (21) (6) – 14 9 Closing net book amount 27,034 120,299 729 53 1,790 149,905 At 31 December 2025 Cost 35,320 231,377 3,006 152 5,397 275,252 Accumulated depreciation and impair\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 215
+   },
+   "building_life": {
+    "value": 50.0,
+    "printed": "50",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.151 :: \"llocate their cost net of their residual values over their estimated useful lives, as follows: Buildings 20 ~ 50 years* Computer and other operating equipment 2 ~ 10 years\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 151
+   },
+   "building_gross": {
+    "value": 35320000000.0,
+    "printed": "35,320",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.215 :: \"ences 22 (21) (6) – 14 9 Closing net book amount 27,034 120,299 729 53 1,790 149,905 At 31 December 2025 Cost 35,320 231,377 3,006 152 5,397 275,252 Accumulated depreciation an\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 215
+   },
+   "cip": {
+    "value": 9670000000.0,
+    "printed": "9,670",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.132 :: \",905 80,185 Land use rights 18 22,339 23,117 Right-of-use assets 19 17,367 17,679 Construction in progress 20 9,670 12,302 Investment properties 950 801 Intangible assets 21 2\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 132
+   },
+   "purchase_commitments": {
+    "value": 8591000000.0,
+    "printed": "20,755 - 12,164",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.265 :: \"ldings 5,237 2,937 Capital investments in investees 12,164 9,298 Purchase of other capital assets 3,354 2,470 20,755 14,705 Except for the capital commitments disclosed above,\" [reviewed: capital commitments 20,755 less 'Capital investments in investees' 12,164 (equity investment, not capex capacity)] [reviewed: capital commitments 20,755 less 'Capital investments in investees' 12,164 (equity investment, not capex capacity)]",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+    "page": 265,
+    "derived": "capital commitments 20,755 less 'Capital investments in investees' 12,164 (equity investment, not capex capacity)"
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "server_life": 10.0,
+   "server_life_cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.151 :: \"their estimated useful lives, as follows: Buildings 20 ~ 50 years* Computer and other operating equipment 2 ~ 10 years Furniture and office equipment 2 ~ 5 years Motor vehi\"",
+   "server_gross": 231377000000.0,
+   "server_gross_cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.215 :: \"2 (21) (6) – 14 9 Closing net book amount 27,034 120,299 729 53 1,790 149,905 At 31 December 2025 Cost 35,320 231,377 3,006 152 5,397 275,252 Accumulated depreciation and impair\"",
+   "currency": "CNY",
+   "building_life": 50.0,
+   "building_life_cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.151 :: \"llocate their cost net of their residual values over their estimated useful lives, as follows: Buildings 20 ~ 50 years* Computer and other operating equipment 2 ~ 10 years\"",
+   "building_gross": 35320000000.0,
+   "building_gross_cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.215 :: \"ences 22 (21) (6) – 14 9 Closing net book amount 27,034 120,299 729 53 1,790 149,905 At 31 December 2025 Cost 35,320 231,377 3,006 152 5,397 275,252 Accumulated depreciation an\"",
+   "cip": 9670000000.0,
+   "cip_cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.132 :: \",905 80,185 Land use rights 18 22,339 23,117 Right-of-use assets 19 17,367 17,679 Construction in progress 20 9,670 12,302 Investment properties 950 801 Intangible assets 21 2\"",
+   "purchase_commitments": 8591000000.0,
+   "purchase_commitments_cite": "HKEX 0700 ANNUAL REPORT 2025 ( 4MB ) (09/04/2026) p.265 :: \"ldings 5,237 2,937 Capital investments in investees 12,164 9,298 Purchase of other capital assets 3,354 2,470 20,755 14,705 Except for the capital commitments disclosed above,\" [reviewed: capital commitments 20,755 less 'Capital investments in investees' 12,164 (equity investment, not capex capacity)] [reviewed: capital commitments 20,755 less 'Capital investments in investees' 12,164 (equity investment, not capex capacity)]",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "capital commitments exclude RMB12,164m committed to investees",
+   "changes": [
+    "set purchase_commitments"
+   ]
+  }
+ },
+ "0728.HK": {
+  "available": true,
+  "filing": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042701620.pdf",
+  "pages": 251,
+  "values": {
+   "sbc_expense": {
+    "value": 305000000.0,
+    "printed": "305",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026) p.240 :: \"19) As at 31 December 770,325,888 816,175,100 For the year ended 31 December 2025, compensation expense of RMB305 million (2024: RMB1,930 million) was recognised by the Grou\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042701620.pdf",
+    "page": 240
+   },
+   "sbc_expense_prior": {
+    "value": 1930000000.0,
+    "printed": "1,930",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026) p.240 :: \"770,325,888 816,175,100 For the year ended 31 December 2025, compensation expense of RMB305 million (2024: RMB1,930 million) was recognised by the Group in respect of share ap\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042701620.pdf",
+    "page": 240
+   },
+   "building_life": {
+    "value": 30.0,
+    "printed": "30",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026) p.160 :: \"idual value, as follows: Depreciable lives primarily range from Residual rate Buildings and improvements 8 to 30 years 3% Communications network plant and equipment 5 to 10\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042701620.pdf",
+    "page": 160
+   },
+   "building_gross": {
+    "value": 119224000000.0,
+    "printed": "119,224",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026) p.182 :: \"75 65,052 2,263 70,890 Retirement and disposal (847) (46,558) (2,217) (49,622) Balance as at 31 December 2025 119,224 950,225 31,102 1,100,551 Accumulated depreciation and impai\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042701620.pdf",
+    "page": 182
+   },
+   "cip": {
+    "value": 56481000000.0,
+    "printed": "56,481",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026) p.148 :: \"RMB ASSETS Non-current assets Property, plant and equipment, net 4 416,183 427,079 Construction in progress 5 56,481 58,801 Right-of-use assets 6 58,103 69,068 Goodwill 7 30,91\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042701620.pdf",
+    "page": 148
+   },
+   "purchase_commitments": {
+    "value": 16771000000.0,
+    "printed": "16,771",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026) p.218 :: \"racted for but not provided Property 2,193 3,214 Telecommunications network plant and equipment 14,578 17,012 16,771 20,226 Contingent liabilities (a) The Group, with the assis\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042701620.pdf",
+    "page": 218
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 30.0,
+   "building_life_cite": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026) p.160 :: \"idual value, as follows: Depreciable lives primarily range from Residual rate Buildings and improvements 8 to 30 years 3% Communications network plant and equipment 5 to 10\"",
+   "building_gross": 119224000000.0,
+   "building_gross_cite": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026) p.182 :: \"75 65,052 2,263 70,890 Retirement and disposal (847) (46,558) (2,217) (49,622) Balance as at 31 December 2025 119,224 950,225 31,102 1,100,551 Accumulated depreciation and impai\"",
+   "currency": "CNY",
+   "cip": 56481000000.0,
+   "cip_cite": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026) p.148 :: \"RMB ASSETS Non-current assets Property, plant and equipment, net 4 416,183 427,079 Construction in progress 5 56,481 58,801 Right-of-use assets 6 58,103 69,068 Goodwill 7 30,91\"",
+   "purchase_commitments": 16771000000.0,
+   "purchase_commitments_cite": "HKEX 0728 ANNUAL REPORT 2025 ( 16MB ) (27/04/2026) p.218 :: \"racted for but not provided Property 2,193 3,214 Telecommunications network plant and equipment 14,578 17,012 16,771 20,226 Contingent liabilities (a) The Group, with the assis\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "",
+   "changes": [
+    "dropped server_gross (no compute-server class)",
+    "dropped server_life (no compute-server class)"
+   ]
+  }
+ },
+ "0762.HK": {
+  "available": true,
+  "filing": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801719.pdf",
+  "pages": 218,
+  "values": {
+   "sbc_expense": {
+    "value": 118000000.0,
+    "printed": "118",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.155 :: \",863 2,009 Contributions to housing fund 4,904 4,726 Other housing benefits 13 14 Share-based compensation 42 118 247 66,551 64,931\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801719.pdf",
+    "page": 155
+   },
+   "sbc_expense_prior": {
+    "value": 247000000.0,
+    "printed": "247",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.155 :: \"2,009 Contributions to housing fund 4,904 4,726 Other housing benefits 13 14 Share-based compensation 42 118 247 66,551 64,931\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801719.pdf",
+    "page": 155
+   },
+   "awards_vested_shares": {
+    "value": 0.0,
+    "printed": "0",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.202 :: \"ear ended 31 December 2025, with the fulfillment of the vesting conditions, the Phase II Restricted Shares of 0 (2024: 314,488,200) were approved for unlocking after the e\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801719.pdf",
+    "page": 202
+   },
+   "awards_vested_shares_prior": {
+    "value": 314488200.0,
+    "printed": "314,488,200",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.202 :: \"31 December 2025, with the fulfillment of the vesting conditions, the Phase II Restricted Shares of 0 (2024: 314,488,200) were approved for unlocking after the expiry of the Lock-U\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801719.pdf",
+    "page": 202
+   },
+   "building_life": {
+    "value": 30.0,
+    "printed": "30",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.120 :: \"ir residual values over their estimated useful lives, as follows: Depreciable life Residual rate Buildings 10–30 years 3% Telecommunications equipment 5–10 years 0–3% Offic\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801719.pdf",
+    "page": 120
+   },
+   "building_gross": {
+    "value": 91789000000.0,
+    "printed": "91,789",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.165 :: \"ransfer to other assets — — — — (2,369) (2,369) Disposals (311) (16,408) (878) (407) (3) (18,007) End of year 91,789 915,722 21,746 3,322 30,591 1,063,170 Accumulated depreciat\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801719.pdf",
+    "page": 165
+   },
+   "cip": {
+    "value": 30497000000.0,
+    "printed": "30,497",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.165 :: \"ear (51,286) (647,729) (16,165) (2,285) (94) (717,559) Net book value: End of year 40,503 267,993 5,581 1,037 30,497 345,611 Beginning of year 37,442 271,657 5,238 962 36,231 3\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801719.pdf",
+    "page": 165
+   },
+   "purchase_commitments": {
+    "value": 72450000000.0,
+    "printed": "72,450",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.210 :: \"d and buildings Equipment Total Land and buildings Equipment Total Authorised and contracted for 8,159 64,291 72,450 4,461 50,314 54,775 8,159 64,291 72,450 4,461 50,314 54,775\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801719.pdf",
+    "page": 210
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 30.0,
+   "building_life_cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.120 :: \"ir residual values over their estimated useful lives, as follows: Depreciable life Residual rate Buildings 10–30 years 3% Telecommunications equipment 5–10 years 0–3% Offic\"",
+   "building_gross": 91789000000.0,
+   "building_gross_cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.165 :: \"ransfer to other assets — — — — (2,369) (2,369) Disposals (311) (16,408) (878) (407) (3) (18,007) End of year 91,789 915,722 21,746 3,322 30,591 1,063,170 Accumulated depreciat\"",
+   "currency": "CNY",
+   "cip": 30497000000.0,
+   "cip_cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.165 :: \"ear (51,286) (647,729) (16,165) (2,285) (94) (717,559) Net book value: End of year 40,503 267,993 5,581 1,037 30,497 345,611 Beginning of year 37,442 271,657 5,238 962 36,231 3\"",
+   "purchase_commitments": 72450000000.0,
+   "purchase_commitments_cite": "HKEX 0762 2025 Annual Report ( 8MB ) (28/04/2026) p.210 :: \"d and buildings Equipment Total Land and buildings Equipment Total Authorised and contracted for 8,159 64,291 72,450 4,461 50,314 54,775 8,159 64,291 72,450 4,461 50,314 54,775\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "",
+   "changes": [
+    "dropped server_gross (no compute-server class)",
+    "dropped server_life (no compute-server class)"
+   ]
+  }
+ },
+ "0788.HK": {
+  "available": true,
+  "filing": "HKEX 0788 Annual Report 2025 ( 15MB ) (17/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041700365.pdf",
+  "pages": 204,
+  "values": {
+   "building_life": {
+    "value": 30.0,
+    "printed": "30",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0788 Annual Report 2025 ( 15MB ) (17/04/2026) p.127 :: \"over their estimated useful lives as follows: Estimated residual value (%) Estimated useful life Buildings 3% 30 years Towers and DAS 0 – 3% 10 – 20 years Shelters and anci\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041700365.pdf",
+    "page": 127
+   },
+   "building_gross": {
+    "value": 15405000000.0,
+    "printed": "15,405",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0788 Annual Report 2025 ( 15MB ) (17/04/2026) p.163 :: \"1 26,532 Additions 2,226 8 6 223 262 2,725 Disposals (1) (1,156) (1,511) (5,380) (65) (8,113) Closing balance 15,405 255,123 129,868 98,295 4,025 502,716 Accumulated depreciati\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041700365.pdf",
+    "page": 163
+   },
+   "cip": {
+    "value": 11676000000.0,
+    "printed": "11,676",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0788 Annual Report 2025 ( 15MB ) (17/04/2026) p.118 :: \"illion Assets Non-current assets Property, plant and equipment 14 184,099 192,770 Construction in progress 15 11,676 12,718 Right-of-use assets 16 31,873 32,247 Deferred income\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041700365.pdf",
+    "page": 118
+   },
+   "purchase_commitments": {
+    "value": 2003000000.0,
+    "printed": "2,003",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0788 Annual Report 2025 ( 15MB ) (17/04/2026) p.181 :: \"31 December 2025 As at 31 December 2024 RMB million RMB million Authorised and contracted for: Within 1 year 2,003 2,245 (b) Non-cancellable leases payment related to short-t\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041700365.pdf",
+    "page": 181
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 30.0,
+   "building_life_cite": "HKEX 0788 Annual Report 2025 ( 15MB ) (17/04/2026) p.127 :: \"over their estimated useful lives as follows: Estimated residual value (%) Estimated useful life Buildings 3% 30 years Towers and DAS 0 – 3% 10 – 20 years Shelters and anci\"",
+   "building_gross": 15405000000.0,
+   "building_gross_cite": "HKEX 0788 Annual Report 2025 ( 15MB ) (17/04/2026) p.163 :: \"1 26,532 Additions 2,226 8 6 223 262 2,725 Disposals (1) (1,156) (1,511) (5,380) (65) (8,113) Closing balance 15,405 255,123 129,868 98,295 4,025 502,716 Accumulated depreciati\"",
+   "currency": "CNY",
+   "cip": 11676000000.0,
+   "cip_cite": "HKEX 0788 Annual Report 2025 ( 15MB ) (17/04/2026) p.118 :: \"illion Assets Non-current assets Property, plant and equipment 14 184,099 192,770 Construction in progress 15 11,676 12,718 Right-of-use assets 16 31,873 32,247 Deferred income\"",
+   "purchase_commitments": 2003000000.0,
+   "purchase_commitments_cite": "HKEX 0788 Annual Report 2025 ( 15MB ) (17/04/2026) p.181 :: \"31 December 2025 As at 31 December 2024 RMB million RMB million Authorised and contracted for: Within 1 year 2,003 2,245 (b) Non-cancellable leases payment related to short-t\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "",
+   "changes": [
+    "dropped server_gross (no compute-server class)",
+    "dropped server_life (no compute-server class)"
+   ]
+  }
+ },
+ "0836.HK": {
+  "available": true,
+  "filing": "HKEX 0836 Annual Report 2025 ( 10MB ) (28/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801637.pdf",
+  "pages": 387,
+  "values": {
+   "building_life": {
+    "value": 45.0,
+    "printed": "45",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0836 Annual Report 2025 ( 10MB ) (28/04/2026) p.264 :: \"struction in progress are depreciated on a straight- line basis over the following useful lives: Buildings 18–45 years 樓宇 18至45年 Power generating plant and equipment 15–20\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801637.pdf",
+    "page": 264
+   },
+   "building_gross": {
+    "value": 60101663000.0,
+    "printed": "60,101,663",
+    "unit": "HK$'000",
+    "currency": "HKD",
+    "cite": "HKEX 0836 Annual Report 2025 ( 10MB ) (28/04/2026) p.264 :: \"mount 年末賬面淨值 32,713,694 200,228,466 1,127,905 44,715,328 278,785,393 At 31 December 2025 於2025年12月31日 Cost 成本 60,101,663 331,805,245 3,132,492 46,590,363 441,629,763 Impairment 減值\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801637.pdf",
+    "page": 264
+   },
+   "cip": {
+    "value": 44715328000.0,
+    "printed": "44,715,328",
+    "unit": "HK$'000",
+    "currency": "HKD",
+    "cite": "HKEX 0836 Annual Report 2025 ( 10MB ) (28/04/2026) p.264 :: \"（附註13） (56,003) (286,770) (2,465) – (345,238) Closing net book amount 年末賬面淨值 32,713,694 200,228,466 1,127,905 44,715,328 278,785,393 At 31 December 2025 於2025年12月31日 Cost 成本 60,101\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801637.pdf",
+    "page": 264
+   },
+   "purchase_commitments": {
+    "value": 24457489000.0,
+    "printed": "24,457,489",
+    "unit": "HK$'000",
+    "currency": "HKD",
+    "cite": "HKEX 0836 Annual Report 2025 ( 10MB ) (28/04/2026) p.357 :: \"— property, plant and equipment — 物業、廠房及設備 24,455,368 27,600,167 — right-of-use assets — 使用權資產 2,121 192,903 24,457,489 27,793,070 51. CONTINGENT LIABILITIES In addition, there we\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042801637.pdf",
+    "page": 357
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 45.0,
+   "building_life_cite": "HKEX 0836 Annual Report 2025 ( 10MB ) (28/04/2026) p.264 :: \"struction in progress are depreciated on a straight- line basis over the following useful lives: Buildings 18–45 years 樓宇 18至45年 Power generating plant and equipment 15–20\"",
+   "building_gross": 60101663000.0,
+   "building_gross_cite": "HKEX 0836 Annual Report 2025 ( 10MB ) (28/04/2026) p.264 :: \"mount 年末賬面淨值 32,713,694 200,228,466 1,127,905 44,715,328 278,785,393 At 31 December 2025 於2025年12月31日 Cost 成本 60,101,663 331,805,245 3,132,492 46,590,363 441,629,763 Impairment 減值\"",
+   "currency": "HKD",
+   "cip": 44715328000.0,
+   "cip_cite": "HKEX 0836 Annual Report 2025 ( 10MB ) (28/04/2026) p.264 :: \"（附註13） (56,003) (286,770) (2,465) – (345,238) Closing net book amount 年末賬面淨值 32,713,694 200,228,466 1,127,905 44,715,328 278,785,393 At 31 December 2025 於2025年12月31日 Cost 成本 60,101\"",
+   "purchase_commitments": 24457489000.0,
+   "purchase_commitments_cite": "HKEX 0836 Annual Report 2025 ( 10MB ) (28/04/2026) p.357 :: \"— property, plant and equipment — 物業、廠房及設備 24,455,368 27,600,167 — right-of-use assets — 使用權資產 2,121 192,903 24,457,489 27,793,070 51. CONTINGENT LIABILITIES In addition, there we\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  }
+ },
+ "0857.HK": {
+  "available": true,
+  "filing": "HKEX 0857 2025 ANNUAL REPORT ( 7MB ) (23/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042301797.pdf",
+  "pages": 300,
+  "values": {},
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "0883.HK": {
+  "available": true,
+  "filing": "HKEX 0883 2025 Annual Report ( 12MB ) (09/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040900764.pdf",
+  "pages": 155,
+  "values": {},
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "0902.HK": {
+  "available": true,
+  "filing": "HKEX 0902 Annual Report 2025 ( 24MB ) (17/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041700840.pdf",
+  "pages": 367,
+  "values": {
+   "building_life": {
+    "value": 30.0,
+    "printed": "30",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0902 Annual Report 2025 ( 24MB ) (17/04/2026) p.138 :: \"ul lives are as follows: Estimated useful lives Dams 8 – 50 years Port facilities 20 – 40 years Buildings 8 – 30 years Electric utility plant in service 5 – 30 years Transp\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041700840.pdf",
+    "page": 138
+   },
+   "purchase_commitments": {
+    "value": 61354000000.0,
+    "printed": "61,354,000",
+    "unit": "RMB thousand",
+    "currency": "CNY",
+    "cite": "HKEX 0902 Annual Report 2025 ( 24MB ) (17/04/2026) p.349 :: \"plants. Details of such commitments are as follows: As at 31 December 2025 2024 Contracted, but not provided 61,354,000 64,933,598 (b) Fuel purchase commitments As at 31 December\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041700840.pdf",
+    "page": 349
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 30.0,
+   "building_life_cite": "HKEX 0902 Annual Report 2025 ( 24MB ) (17/04/2026) p.138 :: \"ul lives are as follows: Estimated useful lives Dams 8 – 50 years Port facilities 20 – 40 years Buildings 8 – 30 years Electric utility plant in service 5 – 30 years Transp\"",
+   "purchase_commitments": 61354000000.0,
+   "purchase_commitments_cite": "HKEX 0902 Annual Report 2025 ( 24MB ) (17/04/2026) p.349 :: \"plants. Details of such commitments are as follows: As at 31 December 2025 2024 Contracted, but not provided 61,354,000 64,933,598 (b) Fuel purchase commitments As at 31 December\"",
+   "currency": "CNY",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  }
+ },
+ "0916.HK": {
+  "available": true,
+  "filing": "HKEX 0916 2025 ANNUAL REPORT ( 6MB ) (08/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0408/2026040802276.pdf",
+  "pages": 398,
+  "values": {
+   "building_life": {
+    "value": 50.0,
+    "printed": "50",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0916 2025 ANNUAL REPORT ( 6MB ) (08/04/2026) p.225 :: \"line method over their estimated useful lives as follows: Depreciation period – Buildings and structures 10 – 50 years – Generators and related equipment 10 – 35 years – Mo\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0408/2026040802276.pdf",
+    "page": 225
+   },
+   "building_gross": {
+    "value": 19677088000.0,
+    "printed": "19,677,088",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 0916 2025 ANNUAL REPORT ( 6MB ) (08/04/2026) p.291 :: \"(12,210) (591,982) (2,314,758) Exchange adjustments 17,142 156,010 5 985 (20,707) 153,435 At 31 December 2025 19,677,088 253,202,110 332,907 3,108,614 20,463,863 296,784,582\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0408/2026040802276.pdf",
+    "page": 291
+   },
+   "cip": {
+    "value": 19599742000.0,
+    "printed": "19,599,742",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 0916 2025 ANNUAL REPORT ( 6MB ) (08/04/2026) p.292 :: \"4 142,025,510 41,697 811,695 25,847,019 181,646,695 At 31 December 2025 13,359,677 155,212,526 33,562 795,067 19,599,742 189,000,574 16 PROPERTY, PLANT AND EQUIPMENT (Continued)\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0408/2026040802276.pdf",
+    "page": 292
+   },
+   "purchase_commitments": {
+    "value": 21956343000.0,
+    "printed": "21,956,343",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 0916 2025 ANNUAL REPORT ( 6MB ) (08/04/2026) p.369 :: \"he consolidated financial statements were as follows: 2025 2024 RMB’ 000 RMB’000 Contracted, but not provided 21,956,343 10,190,662 39 CONTINGENT LIABILITIES The Company issued a c\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0408/2026040802276.pdf",
+    "page": 369
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 50.0,
+   "building_life_cite": "HKEX 0916 2025 ANNUAL REPORT ( 6MB ) (08/04/2026) p.225 :: \"line method over their estimated useful lives as follows: Depreciation period – Buildings and structures 10 – 50 years – Generators and related equipment 10 – 35 years – Mo\"",
+   "building_gross": 19677088000.0,
+   "building_gross_cite": "HKEX 0916 2025 ANNUAL REPORT ( 6MB ) (08/04/2026) p.291 :: \"(12,210) (591,982) (2,314,758) Exchange adjustments 17,142 156,010 5 985 (20,707) 153,435 At 31 December 2025 19,677,088 253,202,110 332,907 3,108,614 20,463,863 296,784,582\"",
+   "currency": "CNY",
+   "cip": 19599742000.0,
+   "cip_cite": "HKEX 0916 2025 ANNUAL REPORT ( 6MB ) (08/04/2026) p.292 :: \"4 142,025,510 41,697 811,695 25,847,019 181,646,695 At 31 December 2025 13,359,677 155,212,526 33,562 795,067 19,599,742 189,000,574 16 PROPERTY, PLANT AND EQUIPMENT (Continued)\"",
+   "purchase_commitments": 21956343000.0,
+   "purchase_commitments_cite": "HKEX 0916 2025 ANNUAL REPORT ( 6MB ) (08/04/2026) p.369 :: \"he consolidated financial statements were as follows: 2025 2024 RMB’ 000 RMB’000 Contracted, but not provided 21,956,343 10,190,662 39 CONTINGENT LIABILITIES The Company issued a c\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  }
+ },
+ "0939.HK": {
+  "available": true,
+  "filing": "HKEX 0939 2025 Annual Report ( 12MB ) (27/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042701703.pdf",
+  "pages": 328,
+  "values": {
+   "cet1_ratio": {
+    "value": 14.63,
+    "printed": "14.63",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 0939 2025 Annual Report ( 12MB ) (27/04/2026) p.111 :: \"re calculated in accordance with the Rules on Capital Management of Commercial Banks, were 19.69%, 15.47% and 14.63%, respectively, all in compliance with regulatory requireme\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042701703.pdf",
+    "page": 111
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "0941.HK": {
+  "available": true,
+  "filing": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+  "pages": 171,
+  "values": {
+   "sbc_expense": {
+    "value": 200000000.0,
+    "printed": "200",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.111 :: \"costs: contributions to defined contribution retirement plans 21,074 19,615 Share-based compensation expenses 200 489 154,104 151,944 The Group has implemented the transfer\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 111
+   },
+   "sbc_expense_prior": {
+    "value": 489000000.0,
+    "printed": "489",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.111 :: \"s: contributions to defined contribution retirement plans 21,074 19,615 Share-based compensation expenses 200 489 154,104 151,944 The Group has implemented the transfer of t\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 111
+   },
+   "option_exercise_proceeds": {
+    "value": 6618000000.0,
+    "printed": "6,618",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.88 :: \"sh Flows 2025 2024 Note Million Million Financing activities Proceeds received from exercise of share options 6,618 5,975 Dividends paid to the Company’s equity shareholders (\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 88
+   },
+   "option_exercise_proceeds_prior": {
+    "value": 5975000000.0,
+    "printed": "5,975",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.88 :: \"ws 2025 2024 Note Million Million Financing activities Proceeds received from exercise of share options 6,618 5,975 Dividends paid to the Company’s equity shareholders (103,41\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 88
+   },
+   "options_exercised_shares": {
+    "value": 127289175.0,
+    "printed": "(127,289,175)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.147 :: \"ble as at 31 December 2024 HK$53.01 318,861,002 As at 1 January 2025 HK$52.27 675,496,655 Exercised HK$53.03 (127,289,175) Forfeited HK$51.64 (18,513,462) As at 31 December 2025 HK$\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 147
+   },
+   "options_exercised_shares_prior": {
+    "value": 129542125.0,
+    "printed": "(129,542,125)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.147 :: \"heme Average exercise prices Numbers of options As at 1 January 2024 HK$52.55 840,058,333 Exercised HK$53.98 (129,542,125) Forfeited HK$52.76 (35,019,553) As at 31 December 2024 HK$\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 147
+   },
+   "options_exercised_waep": {
+    "value": 53.03,
+    "printed": "53.03",
+    "unit": "HK$ per share",
+    "currency": "HKD",
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.147 :: \"xercisable as at 31 December 2024 HK$53.01 318,861,002 As at 1 January 2025 HK$52.27 675,496,655 Exercised HK$53.03 (127,289,175) Forfeited HK$51.64 (18,513,462) As at 31 Dece\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 147
+   },
+   "options_exercised_waep_prior": {
+    "value": 53.98,
+    "printed": "53.98",
+    "unit": "HK$ per share",
+    "currency": "HKD",
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.147 :: \"tion scheme Average exercise prices Numbers of options As at 1 January 2024 HK$52.55 840,058,333 Exercised HK$53.98 (129,542,125) Forfeited HK$52.76 (35,019,553) As at 31 Dece\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 147
+   },
+   "building_life": {
+    "value": 30.0,
+    "printed": "30",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.95 :: \"ver their estimated useful lives as follows: Estimated useful lives Estimated residual value rate Buildings 8–30 years 3% Telecommunications transceivers, switching centers\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 95
+   },
+   "cip": {
+    "value": 61845000000.0,
+    "printed": "61,845",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.83 :: \"illion Assets Non-current assets Property, plant and equipment 15 707,116 714,494 Construction in progress 16 61,845 74,271 Right-of-use assets 17(a) 77,662 80,625 Land use rig\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 83
+   },
+   "purchase_commitments": {
+    "value": 24774000000.0,
+    "printed": "24,774",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.164 :: \"025 2024 Million Million Land and buildings 1,502 2,674 Telecommunications equipment and others 23,272 22,995 24,774 25,669 44 EVENTS AFTER THE REPORTING PERIOD Proposed divide\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf",
+    "page": 164
+   }
+  },
+  "rejected": [
+   {
+    "item": "server_gross",
+    "why": "number + label not found together on the page",
+    "year": "current",
+    "page": 121,
+    "printed": "2,158,237",
+    "unit": "RMB million",
+    "multiplier": 1000000,
+    "currency": "CNY",
+    "quote": "Telecommunications\ntransceivers,\nswitching centers,\ntransmission and\nother network\nequipment\nOffice equipment,\nfurniture,\nfixtures\nand others\nTotal\nMillion\nMillion\nMillion\nMillion\nAs at 31 December 2025\n184,855\n2,158,237"
+   },
+   {
+    "item": "building_gross",
+    "why": "number + label not found together on the page",
+    "year": "current",
+    "page": 121,
+    "printed": "184,855",
+    "unit": "RMB million",
+    "multiplier": 1000000,
+    "currency": "CNY",
+    "quote": "Buildings\nTelecommunications\ntransceivers,\nswitching centers,\ntransmission and\nother network\nequipment\nOffice equipment,\nfurniture,\nfixtures\nand others\nTotal\nMillion\nMillion\nMillion\nMillion\nAs at 31 December 2025\n184,855"
+   }
+  ],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 30.0,
+   "building_life_cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.95 :: \"ver their estimated useful lives as follows: Estimated useful lives Estimated residual value rate Buildings 8–30 years 3% Telecommunications transceivers, switching centers\"",
+   "cip": 61845000000.0,
+   "cip_cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.83 :: \"illion Assets Non-current assets Property, plant and equipment 15 707,116 714,494 Construction in progress 16 61,845 74,271 Right-of-use assets 17(a) 77,662 80,625 Land use rig\"",
+   "currency": "CNY",
+   "purchase_commitments": 24774000000.0,
+   "purchase_commitments_cite": "HKEX 0941 Annual Report 2025 ( 26MB ) (23/04/2026) p.164 :: \"025 2024 Million Million Land and buildings 1,502 2,674 Telecommunications equipment and others 23,272 22,995 24,774 25,669 44 EVENTS AFTER THE REPORTING PERIOD Proposed divide\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "options_only": true,
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "the 'vested' counts are share OPTIONS that became exercisable, not share awards; China Mobile's equity pay is the option scheme only (Omega = option intrinsic)",
+   "changes": [
+    "dropped awards_vested_shares",
+    "dropped awards_vested_shares_prior",
+    "dropped server_life (no compute-server class)"
+   ]
+  }
+ },
+ "0966.HK": {
+  "available": true,
+  "filing": "HKEX 0966 2025 ANNUAL REPORT ( 4MB ) (28/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800580.pdf",
+  "pages": 373,
+  "values": {
+   "embedded_value": {
+    "value": 280603000000.0,
+    "printed": "280,603",
+    "unit": "HK$ million",
+    "currency": "HKD",
+    "cite": "HKEX 0966 2025 ANNUAL REPORT ( 4MB ) (28/04/2026) p.64 :: \"有效業務扣除 資本成本前之價值 133,385 121,124 Cost of capital for TPL 太平人壽資本成本 (74,987) (69,816) Group Embedded Value 總內含價值 280,603 234,224 Attributable to: 應佔： Owners of the Company 本公司股東權益\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800580.pdf",
+    "page": 64
+   },
+   "embedded_value_opening_prior": {
+    "value": 234224000000.0,
+    "printed": "234,224",
+    "unit": "HK$ million",
+    "currency": "HKD",
+    "cite": "HKEX 0966 2025 ANNUAL REPORT ( 4MB ) (28/04/2026) p.64 :: \"本成本前之價值 133,385 121,124 Cost of capital for TPL 太平人壽資本成本 (74,987) (69,816) Group Embedded Value 總內含價值 280,603 234,224 Attributable to: 應佔： Owners of the Company 本公司股東權益 209,519\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800580.pdf",
+    "page": 64
+   },
+   "value_of_new_business": {
+    "value": 9589000000.0,
+    "printed": "9,589",
+    "unit": "HK$ million",
+    "currency": "HKD",
+    "cite": "HKEX 0966 2025 ANNUAL REPORT ( 4MB ) (28/04/2026) p.66 :: \"價值 11,324 13,940 Cost of capital 資本成本 (1,735) (4,837) New Business Value after cost of capital 新業務扣除資本 成本後之價值 9,589 9,103 New Business Value measured in RMB for 2025 was RMB8.\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800580.pdf",
+    "page": 66
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "0998.HK": {
+  "available": true,
+  "filing": "HKEX 0998 2025 Annual Report ( 6MB ) (21/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0421/2026042101009.pdf",
+  "pages": 351,
+  "values": {
+   "cet1_ratio": {
+    "value": 9.48,
+    "printed": "9.48",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 0998 2025 Annual Report ( 6MB ) (21/04/2026) p.47 :: \"y ratio of 12.80%, a tier-one capital adequacy ratio of 10.90%, and a core tier-one capital adequacy ratio of 9.48%, all of which met regulatory requirements. Capital adequac\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0421/2026042101009.pdf",
+    "page": 47
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "1088.HK": {
+  "available": true,
+  "filing": "HKEX 1088 2025 Annual Report ( 10MB ) (30/03/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0330/2026033003748.pdf",
+  "pages": 373,
+  "values": {},
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "1211.HK": {
+  "available": true,
+  "filing": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703008.pdf",
+  "pages": 369,
+  "values": {
+   "sbc_expense": {
+    "value": 911981000.0,
+    "printed": "911,981",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.343 :: \"personnel 管理人員 248,378 Sales personnel 銷售人員 85,953 Manufacturing and other personnel 製造及其他人員 182,421 Total 合計 911,981 十四、 承諾及或有事項 1. 重要承諾事項 2025 二零二五年 2024 二零二四年 Capital commitm\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703008.pdf",
+    "page": 343
+   },
+   "sbc_expense_prior": {
+    "value": 400404000.0,
+    "printed": "400,404",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.147 :: \"ent recognized in shareholders’ equity (note XIII) 4 股份支付計入股東權益的金額 （附註十三） – – 396,933 – – – – – 396,933 3,471 400,404 5 Effect of the vesting of restricted shares 5 解鎖限制性股票的影響 –\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703008.pdf",
+    "page": 147
+   },
+   "awards_vested_shares": {
+    "value": 2204410.0,
+    "printed": "2,204,410",
+    "unit": "A shares",
+    "currency": null,
+    "cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.72 :: \"ares of the Company maintained under the 2022 Employee Share Ownership Plan were vested, which corresponds to 2,204,410 A Shares (The third unlocking period of the 2022 Employee S\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703008.pdf",
+    "page": 72
+   },
+   "awards_vested_fair_value": {
+    "value": 712135000.0,
+    "printed": "712,135",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.341 :: \"arch personnel 研發人員 1,051 339,447 – – Manufacturing and other personnel 製造及其他人員 202 65,288 – – Total 合計 2,205 712,135 – – * 本年解鎖為本集團之員工持股計劃 解鎖數量，解鎖的權益工具以在解 鎖日的公允價值計算。\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703008.pdf",
+    "page": 341
+   },
+   "award_shares_purchased_cash": {
+    "value": 3987912042.01,
+    "printed": "3,987,912,042.01",
+    "unit": "RMB",
+    "currency": "CNY",
+    "cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.339 :: \", with an average transaction price of approximately RMB372.18 per share and a total transaction amount of RMB3,987,912,042.01 (excluding transaction costs). The purchase of shares under\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703008.pdf",
+    "page": 339
+   },
+   "building_life": {
+    "value": 70.0,
+    "printed": "70",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.188 :: \"imated useful life Estimated net residual value ratio Annual depreciation rate 估計使用年限 預計淨殘值率 年折舊率 Buildings 3-70 years 0%-5% 1.4%-33.3% 房屋及建築物 3-70年 Machinery equipment 3-1\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703008.pdf",
+    "page": 188
+   },
+   "building_gross": {
+    "value": 130802225000.0,
+    "printed": "130,802,225",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.247 :: \"reign currency translation 外幣報表折算差額 22,379 98,252 130,248 79,137 8,816 338,832 Closing balance 年末餘額 1,520,319 130,802,225 310,396,139 13,463,517 46,684,909 502,867,109 Accumulated d\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703008.pdf",
+    "page": 247
+   },
+   "cip": {
+    "value": 48293781000.0,
+    "printed": "48,293,781",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.141 :: \"properties 投資性房地產 58,520 60,228 Fixed assets 固定資產 15 292,775,929 262,287,302 Construction in progress 在建工程 16 48,293,781 19,954,343 Right-of-use assets 使用權資產 17 9,082,775 10,575,07\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703008.pdf",
+    "page": 141
+   },
+   "purchase_commitments": {
+    "value": 32842743000.0,
+    "printed": "32,842,743",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.343 :: \"rsonnel 製造及其他人員 182,421 Total 合計 911,981 十四、 承諾及或有事項 1. 重要承諾事項 2025 二零二五年 2024 二零二四年 Capital commitments 資本承諾 32,842,743 35,169,398 Investment commitments 投資承諾 223,986 568,455 Tota\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0327/2026032703008.pdf",
+    "page": 343
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 70.0,
+   "building_life_cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.188 :: \"imated useful life Estimated net residual value ratio Annual depreciation rate 估計使用年限 預計淨殘值率 年折舊率 Buildings 3-70 years 0%-5% 1.4%-33.3% 房屋及建築物 3-70年 Machinery equipment 3-1\"",
+   "building_gross": 130802225000.0,
+   "building_gross_cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.247 :: \"reign currency translation 外幣報表折算差額 22,379 98,252 130,248 79,137 8,816 338,832 Closing balance 年末餘額 1,520,319 130,802,225 310,396,139 13,463,517 46,684,909 502,867,109 Accumulated d\"",
+   "currency": "CNY",
+   "cip": 48293781000.0,
+   "cip_cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.141 :: \"properties 投資性房地產 58,520 60,228 Fixed assets 固定資產 15 292,775,929 262,287,302 Construction in progress 在建工程 16 48,293,781 19,954,343 Right-of-use assets 使用權資產 17 9,082,775 10,575,07\"",
+   "purchase_commitments": 32842743000.0,
+   "purchase_commitments_cite": "HKEX 1211 2025 Annual Report ( 32MB ) (27/03/2026) p.343 :: \"rsonnel 製造及其他人員 182,421 Total 合計 911,981 十四、 承諾及或有事項 1. 重要承諾事項 2025 二零二五年 2024 二零二四年 Capital commitments 資本承諾 32,842,743 35,169,398 Investment commitments 投資承諾 223,986 568,455 Tota\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  }
+ },
+ "1299.HK": {
+  "available": true,
+  "filing": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+  "pages": 363,
+  "values": {
+   "sbc_expense": {
+    "value": 110000000.0,
+    "printed": "110",
+    "unit": "US$m",
+    "currency": "USD",
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.158 :: \"– – – – – – 10 1 Acquisition of non-controlling interests – – – – – – – – – – – Share-based compensation – – 110 – – – – – – – 110 Purchase of shares held by employee share\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 158
+   },
+   "sbc_expense_prior": {
+    "value": 87000000.0,
+    "printed": "87",
+    "unit": "US$m",
+    "currency": "USD",
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.159 :: \"– 28 16 Acquisition of non-controlling interests – – 14 – – – – – – (200) (186) Share-based compensation – – 87 – – – – – – – 87 Purchase of shares held by employee share-\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 159
+   },
+   "awards_vested_shares": {
+    "value": 6580619.0,
+    "printed": "(6,580,619)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.300 :: \"financial year 37,367,688 29,913,377 Granted 18,897,864 17,620,057 Forfeited (6,975,684) (6,360,841) Vested (6,580,619) (3,804,905) Outstanding at end of financial year 42,709,24\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 300
+   },
+   "awards_vested_shares_prior": {
+    "value": 3804905.0,
+    "printed": "(3,804,905)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.300 :: \"ear 37,367,688 29,913,377 Granted 18,897,864 17,620,057 Forfeited (6,975,684) (6,360,841) Vested (6,580,619) (3,804,905) Outstanding at end of financial year 42,709,249 37,367,688\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 300
+   },
+   "award_shares_purchased_cash": {
+    "value": 89000000.0,
+    "printed": "(89)",
+    "unit": "US$m",
+    "currency": "USD",
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.158 :: \"Share-based compensation – – 110 – – – – – – – 110 Purchase of shares held by employee share-based trusts – (89) – – – – – – – – (89) Transfer of vested shares from employ\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 158
+   },
+   "award_shares_purchased_cash_prior": {
+    "value": 43000000.0,
+    "printed": "(43)",
+    "unit": "US$m",
+    "currency": "USD",
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.159 :: \"6) Share-based compensation – – 87 – – – – – – – 87 Purchase of shares held by employee share-based trusts – (43) – – – – – – – – (43) Transfer of vested shares from employ\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 159
+   },
+   "options_exercised_shares": {
+    "value": 5084930.0,
+    "printed": "(5,084,930)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.300 :: \"inning of financial year 27,205,934 67.83 25,105,172 68.07 Granted 3,108,787 62.85 3,019,542 62.33 Exercised (5,084,930) 52.26 (869,729) 55.16 Forfeited or expired (949,418) 77.16\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 300
+   },
+   "options_exercised_shares_prior": {
+    "value": 869729.0,
+    "printed": "(869,729)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.300 :: \"l year 27,205,934 67.83 25,105,172 68.07 Granted 3,108,787 62.85 3,019,542 62.33 Exercised (5,084,930) 52.26 (869,729) 55.16 Forfeited or expired (949,418) 77.16 (49,051) 76.33\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 300
+   },
+   "options_exercised_waep": {
+    "value": 52.26,
+    "printed": "52.26",
+    "unit": "HK$",
+    "currency": "HKD",
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.300 :: \"inancial year 27,205,934 67.83 25,105,172 68.07 Granted 3,108,787 62.85 3,019,542 62.33 Exercised (5,084,930) 52.26 (869,729) 55.16 Forfeited or expired (949,418) 77.16 (49,05\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 300
+   },
+   "options_exercised_waep_prior": {
+    "value": 55.16,
+    "printed": "55.16",
+    "unit": "HK$",
+    "currency": "HKD",
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.300 :: \",205,934 67.83 25,105,172 68.07 Granted 3,108,787 62.85 3,019,542 62.33 Exercised (5,084,930) 52.26 (869,729) 55.16 Forfeited or expired (949,418) 77.16 (49,051) 76.33 Outstan\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 300
+   },
+   "embedded_value": {
+    "value": 76811000000.0,
+    "printed": "76,811",
+    "unit": "US$ millions",
+    "currency": "USD",
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.329 :: \"ge movements increased EV by US$1,803 million (2024: decreased EV by US$1,110 million). The closing EV was US$76,811 million at 31 December 2025. The closing EV Equity was US$7\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 329
+   },
+   "embedded_value_opening": {
+    "value": 69035000000.0,
+    "printed": "69,035",
+    "unit": "US$ millions",
+    "currency": "USD",
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.329 :: \"V Movement (continued) The opening EV Equity was US$71,626 million at 31 December 2024. The opening EV was US$69,035 million at 31 December 2024 after removal of goodwill and o\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 329
+   },
+   "value_of_new_business": {
+    "value": 5516000000.0,
+    "printed": "5,516",
+    "unit": "US$ millions",
+    "currency": "USD",
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.325 :: \"s to Business Units for the purpose of this report. The Group VONB for the year ended 31 December 2025 was US$5,516 million, an increase of US$804 million, or 15 per cent, fro\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 325
+   },
+   "ev_operating_profit": {
+    "value": 10887000000.0,
+    "printed": "10,887",
+    "unit": "US$ millions",
+    "currency": "USD",
+    "cite": "HKEX 1299 Annual Report 2025 ( 3MB ) (15/04/2026) p.329 :: \"er 2024 after removal of goodwill and other intangible assets of US$2,591 million. EV operating profit was US$10,887 million (2024: US$10,025 million), reflecting VONB of US$5,\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
+    "page": 329
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "1336.HK": {
+  "available": true,
+  "filing": "HKEX 1336 Annual Report 2025 ( 9MB ) (09/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040900722.pdf",
+  "pages": 315,
+  "values": {
+   "embedded_value": {
+    "value": 287840000000.0,
+    "printed": "287,840",
+    "unit": "RMB in millions",
+    "currency": "CNY",
+    "cite": "HKEX 1336 Annual Report 2025 ( 9MB ) (09/04/2026) p.66 :: \"(37,770) (35,008) Value of In-Force Business After Cost of Required Capital Held 75,427 69,215 Embedded Value 287,840 258,448 Notes: 1. The impact of major reinsurance contracts\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040900722.pdf",
+    "page": 66
+   },
+   "embedded_value_prior": {
+    "value": 258448000000.0,
+    "printed": "258,448",
+    "unit": "RMB in millions",
+    "currency": "CNY",
+    "cite": "HKEX 1336 Annual Report 2025 ( 9MB ) (09/04/2026) p.66 :: \"(35,008) Value of In-Force Business After Cost of Required Capital Held 75,427 69,215 Embedded Value 287,840 258,448 Notes: 1. The impact of major reinsurance contracts has bee\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040900722.pdf",
+    "page": 66
+   },
+   "embedded_value_opening": {
+    "value": 258448000000.0,
+    "printed": "258,448",
+    "unit": "RMB in millions",
+    "currency": "CNY",
+    "cite": "HKEX 1336 Annual Report 2025 ( 9MB ) (09/04/2026) p.67 :: \"millions Analysis of Change in EV from 31 December 2024 to 31 December 2025 1. EV at the beginning of period 258,448 2. Impact of Value of New Business 9,842 3. Expected Return\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040900722.pdf",
+    "page": 67
+   },
+   "value_of_new_business": {
+    "value": 9842000000.0,
+    "printed": "9,842",
+    "unit": "RMB in millions",
+    "currency": "CNY",
+    "cite": "HKEX 1336 Annual Report 2025 ( 9MB ) (09/04/2026) p.66 :: \"of Required Capital Held (2,043) (2,215) Value of One Year’s New Business After Cost of Required Capital Held 9,842 6,253 Notes: 1. The first year premiums used to calculate t\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040900722.pdf",
+    "page": 66
+   },
+   "value_of_new_business_prior": {
+    "value": 6253000000.0,
+    "printed": "6,253",
+    "unit": "RMB in millions",
+    "currency": "CNY",
+    "cite": "HKEX 1336 Annual Report 2025 ( 9MB ) (09/04/2026) p.66 :: \"uired Capital Held (2,043) (2,215) Value of One Year’s New Business After Cost of Required Capital Held 9,842 6,253 Notes: 1. The first year premiums used to calculate the val\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040900722.pdf",
+    "page": 66
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "1359.HK": {
+  "available": true,
+  "filing": "HKEX 1359 2025 Annual Report ( 10MB ) (29/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042900724.pdf",
+  "pages": 426,
+  "values": {
+   "sbc_expense": {
+    "value": 2140000.0,
+    "printed": "2,140",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1359 2025 Annual Report ( 10MB ) (29/04/2026) p.162 :: \"ar – – – 586,951 – – 3,562,291 4,149,242 (2,981,337) 1,167,905 Share-based payments – – 491 – – – – 491 1,649 2,140 Capital contributions from non-controlling interests of sub\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042900724.pdf",
+    "page": 162
+   },
+   "sbc_expense_prior": {
+    "value": 2343000.0,
+    "printed": "2,343",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1359 2025 Annual Report ( 10MB ) (29/04/2026) p.163 :: \"year – – – 1,579,158 – – 3,036,354 4,615,512 924,990 5,540,502 Share-based payments – – 507 – – – – 507 1,836 2,343 Acquisition of additional interests in subsidiaries – – (17\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042900724.pdf",
+    "page": 163
+   },
+   "cet1_ratio": {
+    "value": 9.73,
+    "printed": "9.73",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 1359 2025 Annual Report ( 10MB ) (29/04/2026) p.83 :: \"the indicated dates. As at December 31, 2025 2024 (in millions of RMB) Core tier-1 capital adequacy ratio (%) 9.73 11.07 Tier-1 capital adequacy ratio (%) 13.77 15.63 Capital\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042900724.pdf",
+    "page": 83
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "1398.HK": {
+  "available": true,
+  "filing": "HKEX 1398 2025 Annual Report ( 10MB ) (22/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042200394.pdf",
+  "pages": 295,
+  "values": {
+   "cet1_ratio": {
+    "value": 13.57,
+    "printed": "13.57",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 1398 2025 Annual Report ( 10MB ) (22/04/2026) p.88 :: \"apital adequacy ratio and leverage ratio calculated by the Bank in accordance with the Capital Rules stood at 13.57%, 14.94%, 18.76% and 7.51%, respectively, complying with re\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042200394.pdf",
+    "page": 88
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "1810.HK": {
+  "available": true,
+  "filing": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+  "pages": 415,
+  "values": {
+   "sbc_expense": {
+    "value": 5365075000.0,
+    "printed": "5,365,075,000",
+    "unit": "RMB",
+    "currency": "CNY",
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.389 :: \"d in the consolidated income statement in connection with share-based payments schemes described above are RMB5,365,075,000 and RMB3,761,843,000 for the years ended December 31, 2025\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 389
+   },
+   "sbc_expense_prior": {
+    "value": 3761843000.0,
+    "printed": "3,761,843,000",
+    "unit": "RMB",
+    "currency": "CNY",
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.389 :: \"income statement in connection with share-based payments schemes described above are RMB5,365,075,000 and RMB3,761,843,000 for the years ended December 31, 2025 and 2024, respectivel\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 389
+   },
+   "awards_vested_shares": {
+    "value": 144494853.0,
+    "printed": "(144,494,853)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.47 :: \"3 2–4 years Nil 30,487,163 (9,662,848) — (2,888,678) 17,935,637 N/A N/A 52.97 Category subtotal: 390,523,970 (144,494,853) — (22,101,494) 223,927,623\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 47
+   },
+   "options_exercised_shares": {
+    "value": 41260466.0,
+    "printed": "(41,260,466)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.384 :: \",189,521) 0.17 Transferred to Share Scheme Trusts (Note 25(a)(a)) (7,655,000) 0.10 Exercised during the year (41,260,466) 0.26 Outstanding as of December 31, 2025 153,392,137 0.21\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 384
+   },
+   "options_exercised_shares_prior": {
+    "value": 45602180.0,
+    "printed": "(45,602,180)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.384 :: \",513,472) 0.12 Transferred to Share Scheme Trusts (Note 25(a)(a)) (9,092,348) 0.10 Exercised during the year (45,602,180) 0.29 Outstanding as of December 31, 2024 210,497,124 0.21\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 384
+   },
+   "options_exercised_waep": {
+    "value": 0.26,
+    "printed": "0.26",
+    "unit": "US$ per share",
+    "currency": "USD",
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.384 :: \"17 Transferred to Share Scheme Trusts (Note 25(a)(a)) (7,655,000) 0.10 Exercised during the year (41,260,466) 0.26 Outstanding as of December 31, 2025 153,392,137 0.21 Exerci\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 384
+   },
+   "options_exercised_waep_prior": {
+    "value": 0.29,
+    "printed": "0.29",
+    "unit": "US$ per share",
+    "currency": "USD",
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.384 :: \"12 Transferred to Share Scheme Trusts (Note 25(a)(a)) (9,092,348) 0.10 Exercised during the year (45,602,180) 0.29 Outstanding as of December 31, 2024 210,497,124 0.21 Exerci\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 384
+   },
+   "building_life": {
+    "value": 40.0,
+    "printed": "40",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.289 :: \"and leasehold improvements Estimated useful lives or remaining lease terms, whichever is shorter — Factories 40 years — Production equipment 2–10 years — Transport equipme\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 289
+   },
+   "building_gross": {
+    "value": 6326261000.0,
+    "printed": "6,326,261",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.355 :: \"23,892 5,606,218 2,337,196 6,911,904 27,950,293 At December 31, 2025 Cost 11,233,016 389,269 5,524,693 56,722 6,326,261 5,244,226 6,911,904 35,686,091 Accumulated depreciation (1,\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 355
+   },
+   "cip": {
+    "value": 6911904000.0,
+    "printed": "6,911,904",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.355 :: \"ces — — 329 109 — 898 — 1,336 Closing net book amount 10,022,388 329,231 2,719,464 23,892 5,606,218 2,337,196 6,911,904 27,950,293 At December 31, 2025 Cost 11,233,016 389,269 5,5\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 355
+   },
+   "leases_not_commenced": {
+    "value": 131876000.0,
+    "printed": "131,876",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.401 :: \"han 1 year 96,033 9,046 Later than 1 year and not later than 5 years 35,215 36,556 Later than 5 years 628 388 131,876 45,990\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 401
+   },
+   "purchase_commitments": {
+    "value": 2519569000.0,
+    "printed": "2,519,569",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.401 :: \"operty, plant and equipment 1,163,377 1,358,296 Intangible assets 6,257 6,390 Investments 1,349,935 1,193,692 2,519,569 2,558,378 (b) Operating lease commitments The Group leases\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf",
+    "page": 401
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 40.0,
+   "building_life_cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.289 :: \"and leasehold improvements Estimated useful lives or remaining lease terms, whichever is shorter — Factories 40 years — Production equipment 2–10 years — Transport equipme\"",
+   "building_gross": 6326261000.0,
+   "building_gross_cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.355 :: \"23,892 5,606,218 2,337,196 6,911,904 27,950,293 At December 31, 2025 Cost 11,233,016 389,269 5,524,693 56,722 6,326,261 5,244,226 6,911,904 35,686,091 Accumulated depreciation (1,\"",
+   "currency": "CNY",
+   "cip": 6911904000.0,
+   "cip_cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.355 :: \"ces — — 329 109 — 898 — 1,336 Closing net book amount 10,022,388 329,231 2,719,464 23,892 5,606,218 2,337,196 6,911,904 27,950,293 At December 31, 2025 Cost 11,233,016 389,269 5,5\"",
+   "leases_not_commenced": 131876000.0,
+   "leases_not_commenced_cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.401 :: \"han 1 year 96,033 9,046 Later than 1 year and not later than 5 years 35,215 36,556 Later than 5 years 628 388 131,876 45,990\"",
+   "purchase_commitments": 2519569000.0,
+   "purchase_commitments_cite": "HKEX 1810 2025 ANNUAL REPORT ( 3MB ) (28/04/2026) p.401 :: \"operty, plant and equipment 1,163,377 1,358,296 Intangible assets 6,257 6,390 Investments 1,349,935 1,193,692 2,519,569 2,558,378 (b) Operating lease commitments The Group leases\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "",
+   "changes": [
+    "dropped server_gross (no compute-server class)",
+    "dropped server_life (no compute-server class)"
+   ]
+  }
+ },
+ "1816.HK": {
+  "available": true,
+  "filing": "HKEX 1816 2025 ANNUAL REPORT ( 12MB ) (15/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500344.pdf",
+  "pages": 363,
+  "values": {
+   "building_life": {
+    "value": 60.0,
+    "printed": "60",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 1816 2025 ANNUAL REPORT ( 12MB ) (15/04/2026) p.231 :: \"s of the Group are as follows: Category Nuclear islands Conventional islands Auxiliary systems Machinery 30 – 60 years 20 – 30 years 20 – 30 years Electricity 15 – 20 years\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500344.pdf",
+    "page": 231
+   },
+   "building_gross": {
+    "value": 85544992349.26,
+    "printed": "85,544,992,349.26",
+    "unit": "RMB",
+    "currency": "CNY",
+    "cite": "HKEX 1816 2025 ANNUAL REPORT ( 12MB ) (15/04/2026) p.263 :: \"ements 126,150,975.12 567,836,338.88 224,153.91 1,800,118.00 4,184,330.82 – 700,195,916.73 4. Closing balance 85,544,992,349.26 297,979,072,301.18 191,019,081.70 4,428,514,280.48 2,967,62\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500344.pdf",
+    "page": 263
+   },
+   "cip": {
+    "value": 113930910684.24,
+    "printed": "113,930,910,684.24",
+    "unit": "RMB",
+    "currency": "CNY",
+    "cite": "HKEX 1816 2025 ANNUAL REPORT ( 12MB ) (15/04/2026) p.199 :: \"567.63 125,664,024.42 Fixed assets (V)13 252,433,030,622.08 263,048,805,386.72 Construction in progress (V)14 113,930,910,684.24 85,051,505,657.57 Right-of-use assets (V)15 1,095,543,026.8\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500344.pdf",
+    "page": 199
+   },
+   "purchase_commitments": {
+    "value": 160931921270.6,
+    "printed": "160,931,921,270.60",
+    "unit": "RMB",
+    "currency": "CNY",
+    "cite": "HKEX 1816 2025 ANNUAL REPORT ( 12MB ) (15/04/2026) p.338 :: \"assets 19,055,991,021.94 18,243,147,627.16 Large-amount contracts 141,875,930,248.66 81,542,971,134.40 Total 160,931,921,270.60 99,786,118,761.56\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500344.pdf",
+    "page": 338
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 60.0,
+   "building_life_cite": "HKEX 1816 2025 ANNUAL REPORT ( 12MB ) (15/04/2026) p.231 :: \"s of the Group are as follows: Category Nuclear islands Conventional islands Auxiliary systems Machinery 30 – 60 years 20 – 30 years 20 – 30 years Electricity 15 – 20 years\"",
+   "building_gross": 85544992349.26,
+   "building_gross_cite": "HKEX 1816 2025 ANNUAL REPORT ( 12MB ) (15/04/2026) p.263 :: \"ements 126,150,975.12 567,836,338.88 224,153.91 1,800,118.00 4,184,330.82 – 700,195,916.73 4. Closing balance 85,544,992,349.26 297,979,072,301.18 191,019,081.70 4,428,514,280.48 2,967,62\"",
+   "currency": "CNY",
+   "cip": 113930910684.24,
+   "cip_cite": "HKEX 1816 2025 ANNUAL REPORT ( 12MB ) (15/04/2026) p.199 :: \"567.63 125,664,024.42 Fixed assets (V)13 252,433,030,622.08 263,048,805,386.72 Construction in progress (V)14 113,930,910,684.24 85,051,505,657.57 Right-of-use assets (V)15 1,095,543,026.8\"",
+   "purchase_commitments": 160931921270.6,
+   "purchase_commitments_cite": "HKEX 1816 2025 ANNUAL REPORT ( 12MB ) (15/04/2026) p.338 :: \"assets 19,055,991,021.94 18,243,147,627.16 Large-amount contracts 141,875,930,248.66 81,542,971,134.40 Total 160,931,921,270.60 99,786,118,761.56\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "",
+   "changes": [
+    "dropped server_gross (no compute-server class)",
+    "dropped server_life (no compute-server class)"
+   ]
+  }
+ },
+ "2318.HK": {
+  "available": true,
+  "filing": "HKEX 2318 Annual Report 2025 ( 6MB ) (28/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042803045.pdf",
+  "pages": 382,
+  "values": {
+   "sbc_expense": {
+    "value": 519000000.0,
+    "printed": "519",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2318 Annual Report 2025 ( 6MB ) (28/04/2026) p.304 :: \"tal As at 1 January 2025 (1,223) 806 (417) Purchased(i) (605) – (605) Share-based compensation expenses(ii) – 519 519 Exercised 547 (547) – Expired 89 – 89 As at 31 December\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042803045.pdf",
+    "page": 304
+   },
+   "sbc_expense_prior": {
+    "value": 509000000.0,
+    "printed": "509",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2318 Annual Report 2025 ( 6MB ) (28/04/2026) p.304 :: \"tal As at 1 January 2024 (1,261) 861 (400) Purchased(i) (584) – (584) Share-based compensation expenses(ii) – 509 509 Exercised 564 (564) – Expired 58 – 58 As at 31 December\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042803045.pdf",
+    "page": 304
+   },
+   "award_shares_purchased_cash": {
+    "value": 605000000.0,
+    "printed": "605",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2318 Annual Report 2025 ( 6MB ) (28/04/2026) p.304 :: \"om the market. The average price of shares purchased was RMB53.19 per share. The total purchasing cost was RMB605 million (transaction expenses included). During the period\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042803045.pdf",
+    "page": 304
+   },
+   "award_shares_purchased_cash_prior": {
+    "value": 584000000.0,
+    "printed": "584",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2318 Annual Report 2025 ( 6MB ) (28/04/2026) p.304 :: \"yee Share Purchase Plan Value of employee services Total As at 1 January 2024 (1,261) 861 (400) Purchased(i) (584) – (584) Share-based compensation expenses(ii) – 509 509 Ex\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042803045.pdf",
+    "page": 304
+   },
+   "embedded_value": {
+    "value": 1504288000000.0,
+    "printed": "1,504,288",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2318 Annual Report 2025 ( 6MB ) (28/04/2026) p.77 :: \"22,100 Cost of capital (155,963) (122,500) L&H EV 928,630 835,093 Other business ANA 575,657 587,509 Group EV 1,504,288 1,422,602 Note: Figures may not match the calculation due t\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042803045.pdf",
+    "page": 77
+   },
+   "embedded_value_opening": {
+    "value": 1422602000000.0,
+    "printed": "1,422,602",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2318 Annual Report 2025 ( 6MB ) (28/04/2026) p.80 :: \"Value Movement The table below shows how the Company’s embedded value changed from the opening balance of RMB1,422,602 million as of December 31, 2024 to the closing balance of R\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042803045.pdf",
+    "page": 80
+   },
+   "value_of_new_business": {
+    "value": 36897000000.0,
+    "printed": "36,897",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2318 Annual Report 2025 ( 6MB ) (28/04/2026) p.77 :: \"usiness 41,073 34,993 Cost of capital (4,177) (6,459) Value of one year’ s new business after cost of capital 36,897 28,534 Note: Figures may not match the calculation due to r\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042803045.pdf",
+    "page": 77
+   },
+   "ev_operating_profit": {
+    "value": 93946000000.0,
+    "printed": "93,946",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2318 Annual Report 2025 ( 6MB ) (28/04/2026) p.82 :: \"Annual Report 2025 Ping An Insurance (Group) Company of China, Ltd. EV operating profit of L&H in 2025 was RMB93,946 million, mainly comprised of the NBV and expected return on\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042803045.pdf",
+    "page": 82
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null,
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "2,226,415 is the Directors row of the award table, not the group total",
+   "changes": [
+    "dropped awards_vested_shares"
+   ]
+  }
+ },
+ "2388.HK": {
+  "available": true,
+  "filing": "HKEX 2388 2025 Annual Report ( 12MB ) (23/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042301357.pdf",
+  "pages": 320,
+  "values": {
+   "cet1_ratio": {
+    "value": 24.01,
+    "printed": "24.01",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 2388 2025 Annual Report ( 12MB ) (23/04/2026) p.32 :: \"tal capital 319,967 292,980 Total risk-weighted assets 1,231,680 1,331,828 Common Equity Tier 1 capital ratio 24.01% 20.02% Tier 1 capital ratio 24.01% 20.02% Total capital ra\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042301357.pdf",
+    "page": 32
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "2601.HK": {
+  "available": true,
+  "filing": "HKEX 2601 2025 Annual Report ( 10MB ) (22/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042201205.pdf",
+  "pages": 330,
+  "values": {
+   "embedded_value": {
+    "value": 613365000000.0,
+    "printed": "613,365",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2601 2025 Annual Report ( 10MB ) (22/04/2026) p.41 :: \"r the period between January and December in 2024 Changes (%) Key value indicators Group embedded valuenote 1 613,365 562,250 9.1 Value of in-force businessnotes 1, 2 240,698 21\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042201205.pdf",
+    "page": 41
+   },
+   "embedded_value_opening_prior": {
+    "value": 562250000000.0,
+    "printed": "562,250",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2601 2025 Annual Report ( 10MB ) (22/04/2026) p.41 :: \"riod between January and December in 2024 Changes (%) Key value indicators Group embedded valuenote 1 613,365 562,250 9.1 Value of in-force businessnotes 1, 2 240,698 212,957 13\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042201205.pdf",
+    "page": 41
+   },
+   "value_of_new_business": {
+    "value": 18609000000.0,
+    "printed": "18,609",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2601 2025 Annual Report ( 10MB ) (22/04/2026) p.41 :: \"rce businessnotes 1, 2 240,698 212,957 13.0 Group net assetsnote 3 302,143 291,417 3.7 NBV of CPIC Lifenote 1 18,609 13,279 40.1 NBV margin of CPIC Life (%)note 1 19.8 16.6 3.2\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042201205.pdf",
+    "page": 41
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "2628.HK": {
+  "available": true,
+  "filing": "HKEX 2628 Annual Report 2025 ( 8MB ) (13/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300344.pdf",
+  "pages": 224,
+  "values": {
+   "sbc_expense": {
+    "value": 620000000.0,
+    "printed": "620",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2628 Annual Report 2025 ( 8MB ) (13/04/2026) p.204 :: \"her than 4.70% and a risk-free interest rate ranging from 1.64% to 3.02%. The Company recognised a loss of RMB620 million in the net fair value through profit or loss in the\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300344.pdf",
+    "page": 204
+   },
+   "sbc_expense_prior": {
+    "value": 240000000.0,
+    "printed": "240",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2628 Annual Report 2025 ( 8MB ) (13/04/2026) p.204 :: \"value change of the rights during the year ended 31 December 2025 (2024: The Company recognised a loss of RMB240 million in the net fair value through profit or loss in the\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300344.pdf",
+    "page": 204
+   },
+   "embedded_value": {
+    "value": 1467876000000.0,
+    "printed": "1,467,876",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2628 Annual Report 2025 ( 8MB ) (13/04/2026) p.31 :: \"D Value of In-Force Business after Cost of Required Capital (B + C) 531,203 503,315 E Embedded Value (A + D) 1,467,876 1,401,146 F Value of One Year’s Sales before Cost of Requir\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300344.pdf",
+    "page": 31
+   },
+   "embedded_value_opening": {
+    "value": 1401146000000.0,
+    "printed": "1,401,146",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2628 Annual Report 2025 ( 8MB ) (13/04/2026) p.32 :: \"g Period: Analysis of Embedded Value Movement in 2025 RMB million ITEMS A Embedded Value at the Start of Year 1,401,146 B Expected Return on Embedded Value 75,846 C Value of New B\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300344.pdf",
+    "page": 32
+   },
+   "value_of_new_business": {
+    "value": 45752000000.0,
+    "printed": "45,752",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 2628 Annual Report 2025 ( 8MB ) (13/04/2026) p.32 :: \"the Start of Year 1,401,146 B Expected Return on Embedded Value 75,846 C Value of New Business in the Period 45,752 D Operating Experience Variance 888 E Investment Experience\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300344.pdf",
+    "page": 32
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "2888.HK": {
+  "available": true,
+  "filing": "HKEX 2888 Annual Report 2025 ( 14MB ) (26/03/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0326/2026032600624.pdf",
+  "pages": 481,
+  "values": {
+   "sbc_expense": {
+    "value": 399000000.0,
+    "printed": "399",
+    "unit": "$million",
+    "currency": "USD",
+    "cite": "HKEX 2888 Annual Report 2025 ( 14MB ) (26/03/2026) p.405 :: \"hare awards 81 206 287 31 160 191 Other share awards 80 32 112 34 109 143 Total share-based payments2 161 238 399 65 269 334 1 No forfeiture assumed. 2 The total share-based\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0326/2026032600624.pdf",
+    "page": 405
+   },
+   "sbc_expense_prior": {
+    "value": 334000000.0,
+    "printed": "334",
+    "unit": "$million",
+    "currency": "USD",
+    "cite": "HKEX 2888 Annual Report 2025 ( 14MB ) (26/03/2026) p.405 :: \"81 206 287 31 160 191 Other share awards 80 32 112 34 109 143 Total share-based payments2 161 238 399 65 269 334 1 No forfeiture assumed. 2 The total share-based payments c\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0326/2026032600624.pdf",
+    "page": 405
+   },
+   "cet1_ratio": {
+    "value": 14.1,
+    "printed": "14.1",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 2888 Annual Report 2025 ( 14MB ) (26/03/2026) p.63 :: \"72 2,277 5 Tier 2 capital 9,278 11,419 (2,141) (19) Total capital 53,227 53,091 136 – CET1 capital ratio (%)2 14.1 14.2 (12) Total capital ratio (%)2 20.6 21.5 (86) Leverage\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0326/2026032600624.pdf",
+    "page": 63
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null,
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "counts come from one plan's 'Vested/Exercised' row; prices in GBP",
+   "changes": [
+    "dropped awards_vested_shares",
+    "dropped awards_vested_shares_prior",
+    "dropped options_exercised_shares",
+    "dropped options_exercised_shares_prior",
+    "dropped options_exercised_waep",
+    "dropped options_exercised_waep_prior"
+   ]
+  }
+ },
+ "3328.HK": {
+  "available": true,
+  "filing": "HKEX 3328 2025 Annual Report ( 6MB ) (27/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042700612.pdf",
+  "pages": 320,
+  "values": {
+   "cet1_ratio": {
+    "value": 11.43,
+    "printed": "11.43",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 3328 2025 Annual Report ( 6MB ) (27/04/2026) p.10 :: \"5.45 Tier-1 capital adequacy ratio (%)7 12.70 12.11 12.22 12.18 13.01 Core tier-1 capital adequacy ratio (%)7 11.43 10.24 10.23 10.06 10.62 Notes: 1. Loans and advances to cus\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042700612.pdf",
+    "page": 10
+   },
+   "cet1_ratio_prior": {
+    "value": 10.24,
+    "printed": "10.24",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 3328 2025 Annual Report ( 6MB ) (27/04/2026) p.10 :: \"ier-1 capital adequacy ratio (%)7 12.70 12.11 12.22 12.18 13.01 Core tier-1 capital adequacy ratio (%)7 11.43 10.24 10.23 10.06 10.62 Notes: 1. Loans and advances to customers\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042700612.pdf",
+    "page": 10
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "3690.HK": {
+  "available": true,
+  "filing": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+  "pages": 345,
+  "values": {
+   "sbc_expense": {
+    "value": 6001867000.0,
+    "printed": "6,001,867",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.327 :: \"ed payments charges 6,016,137 7,592,398 Amount capitalized (14,270) (9,705) Share-based compensation expenses 6,001,867 7,582,693 34 DIVIDENDS No dividends have been paid or decla\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 327
+   },
+   "sbc_expense_prior": {
+    "value": 7582693000.0,
+    "printed": "7,582,693",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.327 :: \"s charges 6,016,137 7,592,398 Amount capitalized (14,270) (9,705) Share-based compensation expenses 6,001,867 7,582,693 34 DIVIDENDS No dividends have been paid or declared by the\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 327
+   },
+   "awards_vested_shares": {
+    "value": 59502039.0,
+    "printed": "(59,502,039)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.326 :: \"ng as of January 1, 2025 122,548,830 132.47 Granted during the year 53,648,880 123.73 Vested during the year (59,502,039) 141.00 Forfeited during the year (12,634,604) 139.49 Outst\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 326
+   },
+   "awards_vested_shares_prior": {
+    "value": 58822522.0,
+    "printed": "(58,822,522)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.326 :: \"ng as of January 1, 2024 119,992,525 167.29 Granted during the year 76,083,478 109.13 Vested during the year (58,822,522) 168.15 Forfeited during the year (14,704,651) 153.17 Outst\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 326
+   },
+   "options_exercised_shares": {
+    "value": 2493559.0,
+    "printed": "(2,493,559)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.324 :: \"as of January 1, 2025 73,475,642 80.01 Forfeited during the year (1,861,249) 0.02 Exercised during the year (2,493,559) 24.67 Outstanding as of December 31, 2025 69,120,834 84.16\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 324
+   },
+   "options_exercised_shares_prior": {
+    "value": 4509330.0,
+    "printed": "(4,509,330)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.324 :: \"Granted during the year 56,113,263 93.30 Forfeited during the year (21,335) 186.10 Exercised during the year (4,509,330) 36.74 Outstanding as of December 31, 2024 73,475,642 80.01\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 324
+   },
+   "options_exercised_waep": {
+    "value": 24.67,
+    "printed": "24.67",
+    "unit": "HKD per share option",
+    "currency": "HKD",
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.324 :: \"ary 1, 2025 73,475,642 80.01 Forfeited during the year (1,861,249) 0.02 Exercised during the year (2,493,559) 24.67 Outstanding as of December 31, 2025 69,120,834 84.16 Vested\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 324
+   },
+   "options_exercised_waep_prior": {
+    "value": 36.74,
+    "printed": "36.74",
+    "unit": "HKD per share option",
+    "currency": "HKD",
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.324 :: \"ing the year 56,113,263 93.30 Forfeited during the year (21,335) 186.10 Exercised during the year (4,509,330) 36.74 Outstanding as of December 31, 2024 73,475,642 80.01 Vested\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 324
+   },
+   "server_life": {
+    "value": 5.0,
+    "printed": "5",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.230 :: \"r cost, net of their residual values, over their estimated useful lives, as follows: • Electronic equipment 3-5 years • Bikes and electric mopeds 2-3 years • Others 2-47 y\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 230
+   },
+   "server_gross": {
+    "value": 30913041000.0,
+    "printed": "30,913,041",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.292 :: \"g net book amount 16,916,354 3,372,226 3,485,611 12,543,719 2,387,564 38,705,474 As of December 31, 2025 Cost 30,913,041 9,448,317 3,495,156 18,161,058 5,467,955 67,485,527 Accumul\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 292
+   },
+   "cip": {
+    "value": 3485611000.0,
+    "printed": "3,485,611",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.292 :: \"translation differences (1,991) – (410) (14,424) (1,315) (18,140) Ending net book amount 16,916,354 3,372,226 3,485,611 12,543,719 2,387,564 38,705,474 As of December 31, 2025 Cos\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 292
+   },
+   "purchase_commitments": {
+    "value": 6130988000.0,
+    "printed": "6,130,988",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.327 :: \"2024 RMB’000 RMB’000 Within 1 year 5,990,833 4,766,983 1 – 2 years 137,256 696,117 2 – 5 years 2,899 338,094 6,130,988 5,801,194 As of December 31, 2025 2024 RMB’000 RMB’000 Purc\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400179.pdf",
+    "page": 327
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "server_life": 5.0,
+   "server_life_cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.230 :: \"r cost, net of their residual values, over their estimated useful lives, as follows: • Electronic equipment 3-5 years • Bikes and electric mopeds 2-3 years • Others 2-47 y\"",
+   "server_gross": 30913041000.0,
+   "server_gross_cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.292 :: \"g net book amount 16,916,354 3,372,226 3,485,611 12,543,719 2,387,564 38,705,474 As of December 31, 2025 Cost 30,913,041 9,448,317 3,495,156 18,161,058 5,467,955 67,485,527 Accumul\"",
+   "currency": "CNY",
+   "cip": 3485611000.0,
+   "cip_cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.292 :: \"translation differences (1,991) – (410) (14,424) (1,315) (18,140) Ending net book amount 16,916,354 3,372,226 3,485,611 12,543,719 2,387,564 38,705,474 As of December 31, 2025 Cos\"",
+   "purchase_commitments": 6130988000.0,
+   "purchase_commitments_cite": "HKEX 3690 2025 ANNUAL REPORT ( 4MB ) (24/04/2026) p.327 :: \"2024 RMB’000 RMB’000 Within 1 year 5,990,833 4,766,983 1 – 2 years 137,256 696,117 2 – 5 years 2,899 338,094 6,130,988 5,801,194 As of December 31, 2025 2024 RMB’000 RMB’000 Purc\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  }
+ },
+ "3750.HK": {
+  "available": true,
+  "filing": "HKEX 3750 2025 Annual Report ( 3MB ) (11/03/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0311/2026031100770.pdf",
+  "pages": 306,
+  "values": {
+   "sbc_expense": {
+    "value": 82524000.0,
+    "printed": "-82,524",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 3750 2025 Annual Report ( 3MB ) (11/03/2026) p.286 :: \"hare-based payments 3,071,589 Total expense recognized for equity-settled share-based payments for the period -82,524 3. Share-based payment expense during the reporting period\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0311/2026031100770.pdf",
+    "page": 286
+   },
+   "building_life": {
+    "value": 50.0,
+    "printed": "50",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 3750 2025 Annual Report ( 3MB ) (11/03/2026) p.165 :: \"life (year) Residual value rate % Annual depreciation rate % Properties and buildings Straight-line method 10-50 0.00-5.00 10.00-1.90 Machinery Straight-line method 3-10 0.\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0311/2026031100770.pdf",
+    "page": 165
+   },
+   "cip": {
+    "value": 29733108000.0,
+    "printed": "29,733,108",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 3750 2025 Annual Report ( 3MB ) (11/03/2026) p.217 :: \"UED) 18. Construction in progress Unit: RMB’000 Item Closing balance Opening balance Construction in progress 29,733,108 29,754,703 Total 29,733,108 29,754,703 Note: Construction i\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0311/2026031100770.pdf",
+    "page": 217
+   },
+   "purchase_commitments": {
+    "value": 13726018000.0,
+    "printed": "13,726,018",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 3750 2025 Annual Report ( 3MB ) (11/03/2026) p.287 :: \"ements Closing balance Opening balance Commitments for the acquisition and construction of non-current assets 13,726,018 11,268,941 Total 13,726,018 11,268,941 As of December 31, 2\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0311/2026031100770.pdf",
+    "page": 287
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "building_life": 50.0,
+   "building_life_cite": "HKEX 3750 2025 Annual Report ( 3MB ) (11/03/2026) p.165 :: \"life (year) Residual value rate % Annual depreciation rate % Properties and buildings Straight-line method 10-50 0.00-5.00 10.00-1.90 Machinery Straight-line method 3-10 0.\"",
+   "cip": 29733108000.0,
+   "cip_cite": "HKEX 3750 2025 Annual Report ( 3MB ) (11/03/2026) p.217 :: \"UED) 18. Construction in progress Unit: RMB’000 Item Closing balance Opening balance Construction in progress 29,733,108 29,754,703 Total 29,733,108 29,754,703 Note: Construction i\"",
+   "currency": "CNY",
+   "purchase_commitments": 13726018000.0,
+   "purchase_commitments_cite": "HKEX 3750 2025 Annual Report ( 3MB ) (11/03/2026) p.287 :: \"ements Closing balance Opening balance Commitments for the acquisition and construction of non-current assets 13,726,018 11,268,941 Total 13,726,018 11,268,941 As of December 31, 2\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "cip_server_share": 0.0,
+   "cip_server_share_cite": "no compute-server class: CIP is plant / network / buildings, depreciated at the building (plant) life",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "",
+   "changes": [
+    "dropped server_life (no compute-server class)"
+   ]
+  }
+ },
+ "3968.HK": {
+  "available": true,
+  "filing": "HKEX 3968 Annual Report 2025 ( 30MB ) (27/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042700894.pdf",
+  "pages": 318,
+  "values": {
+   "cet1_ratio": {
+    "value": 14.16,
+    "printed": "14.16%",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 3968 Annual Report 2025 ( 30MB ) (27/04/2026) p.40 :: \"pital adequacy ratio and the capital adequacy ratio of the Group under the Advanced Measurement Approach were 14.16%, 16.51% and 18.24% respectively, representing a decrease of\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042700894.pdf",
+    "page": 40
+   },
+   "cet1_ratio_prior": {
+    "value": 14.86,
+    "printed": "14.86%",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 3968 Annual Report 2025 ( 30MB ) (27/04/2026) p.40 :: \"n the capital floor requirements) 7,540,202 6,885,783 9.50 Common equity Tier 1 capital adequacy ratio 14.16% 14.86% Decreased by 0.70 percentage point Tier 1 capital adequacy\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0427/2026042700894.pdf",
+    "page": 40
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "3988.HK": {
+  "available": true,
+  "filing": "HKEX 3988 2025 Annual Report ( 28MB ) (29/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042900928.pdf",
+  "pages": 364,
+  "values": {
+   "cet1_ratio": {
+    "value": 12.53,
+    "printed": "12.53",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 3988 2025 Annual Report ( 28MB ) (29/04/2026) p.116 :: \"7,408 Total risk-weighted assets 20,932,851 19,217,559 18,591,278 Common equity tier 1 capital adequacy ratio 12.53% 12.20% 11.63% Tier 1 capital adequacy ratio 14.34% 14.38%\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042900928.pdf",
+    "page": 116
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "6030.HK": {
+  "available": true,
+  "filing": "HKEX 6030 2025 Annual Report ( 4MB ) (22/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0422/2026042200382.pdf",
+  "pages": 419,
+  "values": {},
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "6060.HK": {
+  "available": true,
+  "filing": "HKEX 6060 ANNUAL REPORT 2025 ( 9MB ) (28/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042803175.pdf",
+  "pages": 187,
+  "values": {},
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "6160.HK": {
+  "available": true,
+  "filing": "HKEX 6160 2025 ANNUAL REPORT ( 3MB ) (14/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0414/2026041401058.pdf",
+  "pages": 377,
+  "values": {
+   "sbc_expense": {
+    "value": 510857000.0,
+    "printed": "510,857",
+    "unit": "US$'000",
+    "currency": "USD",
+    "cite": "HKEX 6160 2025 ANNUAL REPORT ( 3MB ) (14/04/2026) p.280 :: \"P and release of RSUs 43,898,760 12,872,314 56,771,074 6 195,895 – – 195,901 Share-based compensation – – – – 510,857 – – 510,857 Withholding taxes from share-based awards – – –\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0414/2026041401058.pdf",
+    "page": 280
+   },
+   "sbc_expense_prior": {
+    "value": 441618000.0,
+    "printed": "441,618",
+    "unit": "US$'000",
+    "currency": "USD",
+    "cite": "HKEX 6160 2025 ANNUAL REPORT ( 3MB ) (14/04/2026) p.280 :: \"3 45,550 – – 45,553 Deconsolidation of a subsidiary – – – – 2,052 – – 2,052 Share-based compensation – – – – 441,618 – – 441,618 Other comprehensive loss – – – – – (49,542) – (\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0414/2026041401058.pdf",
+    "page": 280
+   },
+   "awards_vested_shares": {
+    "value": 26921973.0,
+    "printed": "26,921,973",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 6160 2025 ANNUAL REPORT ( 3MB ) (14/04/2026) p.347 :: \"Grant Date Fair Value US$ Outstanding at December 31, 2024 83,654,116 13.70 Granted 29,086,395 20.34 Vested (26,921,973) 14.43 Forfeited (8,737,846) 14.72 Outstanding at December\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0414/2026041401058.pdf",
+    "page": 347
+   },
+   "withholding_tax_paid": {
+    "value": 35523000.0,
+    "printed": "(35,523)",
+    "unit": "US$'000",
+    "currency": "USD",
+    "cite": "HKEX 6160 2025 ANNUAL REPORT ( 3MB ) (14/04/2026) p.280 :: \"5,901 Share-based compensation – – – – 510,857 – – 510,857 Withholding taxes from share-based awards – – – – (35,523) – – (35,523) Other comprehensive income – – – – – 70,804 –\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0414/2026041401058.pdf",
+    "page": 280
+   },
+   "options_exercised_shares": {
+    "value": 30065802.0,
+    "printed": "30,065,802",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 6160 2025 ANNUAL REPORT ( 3MB ) (14/04/2026) p.346 :: \"$ US$ Years US$’000 Outstanding at December 31, 2024 77,982,656 9.70 Granted 2,527,499 19.80 10.44 Exercised (30,065,802) 5.61 448,698 Forfeited (2,211,642) 16.61 Outstanding at De\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0414/2026041401058.pdf",
+    "page": 346
+   },
+   "options_exercised_waep": {
+    "value": 5.61,
+    "printed": "5.61",
+    "unit": "US$",
+    "currency": "USD",
+    "cite": "HKEX 6160 2025 ANNUAL REPORT ( 3MB ) (14/04/2026) p.346 :: \"US$’000 Outstanding at December 31, 2024 77,982,656 9.70 Granted 2,527,499 19.80 10.44 Exercised (30,065,802) 5.61 448,698 Forfeited (2,211,642) 16.61 Outstanding at December\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0414/2026041401058.pdf",
+    "page": 346
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null,
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "the stated vested fair value covers share OPTION awards only; RSU vesting (26.9M shares) is valued at the average price instead",
+   "changes": [
+    "dropped awards_vested_fair_value",
+    "dropped awards_vested_fair_value_prior"
+   ]
+  }
+ },
+ "6818.HK": {
+  "available": true,
+  "filing": "HKEX 6818 2025 ANNUAL REPORT ( 16MB ) (29/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905086.pdf",
+  "pages": 324,
+  "values": {
+   "cet1_ratio": {
+    "value": 9.69,
+    "printed": "9.69",
+    "unit": "%",
+    "currency": null,
+    "cite": "HKEX 6818 2025 ANNUAL REPORT ( 16MB ) (29/04/2026) p.18 :: \"tal risk-weighted assets 5,106,238 4,949,552 4,863,120 4,720,225 4,824,278 4,688,758 Common equity Tier 1 CAR 9.69 9.34 9.82 9.52 9.18 8.87 Tier 1 CAR 11.75 11.46 11.98 11.74\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905086.pdf",
+    "page": 18
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null
+ },
+ "9618.HK": {
+  "available": true,
+  "filing": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+  "pages": 366,
+  "values": {
+   "sbc_expense": {
+    "value": 4726000000.0,
+    "printed": "4,726",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.62 :: \"ended December 31, 2023, 2024 and 2025, we recorded an aggregate of RMB4,804 million, RMB2,999 million and RMB4,726 million (US$676 million), respectively, in share-based comp\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+    "page": 62
+   },
+   "sbc_expense_prior": {
+    "value": 2999000000.0,
+    "printed": "2,999",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.62 :: \"ively. For the years ended December 31, 2023, 2024 and 2025, we recorded an aggregate of RMB4,804 million, RMB2,999 million and RMB4,726 million (US$676 million), respectively\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+    "page": 62
+   },
+   "awards_vested_shares": {
+    "value": 21301372.0,
+    "printed": "(21,301,372)",
+    "unit": "RSUs",
+    "currency": null,
+    "cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.338 :: \"e Grant- Date Fair Value US$ Unvested as of January 1, 2025 70,983,422 19.53 Granted 31,551,310 18.27 Vested (21,301,372) 21.39 Forfeited or cancelled (9,370,294) 19.21 Unvested as\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+    "page": 338
+   },
+   "awards_vested_fair_value": {
+    "value": 2947000000.0,
+    "printed": "2,947",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.338 :: \"of 3.2 years. The total fair value of service-based RSUs vested was RMB2,930 million, RMB1,909 million and RMB2,947 million for the years ended December 31, 2023, 2024 and 202\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+    "page": 338
+   },
+   "awards_vested_fair_value_prior": {
+    "value": 1909000000.0,
+    "printed": "1,909",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.338 :: \"ghted-average period of 3.2 years. The total fair value of service-based RSUs vested was RMB2,930 million, RMB1,909 million and RMB2,947 million for the years ended December 3\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+    "page": 338
+   },
+   "options_exercised_shares": {
+    "value": 352086.0,
+    "printed": "(352,086)",
+    "unit": "shares",
+    "currency": null,
+    "cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.339 :: \"US$ in millions Outstanding as of January 1, 2025 17,645,740 16.53 0.5 14 Granted 5,272,500 16.97 Exercised (352,086) 13.03 Forfeited or cancelled — — Outstanding as of Decembe\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+    "page": 339
+   },
+   "options_exercised_waep": {
+    "value": 13.03,
+    "printed": "13.03",
+    "unit": "US$",
+    "currency": "USD",
+    "cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.339 :: \"illions Outstanding as of January 1, 2025 17,645,740 16.53 0.5 14 Granted 5,272,500 16.97 Exercised (352,086) 13.03 Forfeited or cancelled — — Outstanding as of December 31, 2\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+    "page": 339
+   },
+   "server_life": {
+    "value": 5.0,
+    "printed": "5",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.287 :: \"major property, equipment and software are as follows: Category Estimated useful lives Electronic equipment 3–5 years Software 3–5 years Vehicles 3–6 years Office equipmen\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+    "page": 287
+   },
+   "building_life": {
+    "value": 40.0,
+    "printed": "40",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.287 :: \"old improvement Over the shorter of the expected life of leasehold improvements or the lease term Building 18–40 years Building improvement 5–10 years Land Indefinite Repai\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+    "page": 287
+   },
+   "purchase_commitments": {
+    "value": 2682000000.0,
+    "printed": "2,682",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.352 :: \"capital commitments contracted but not yet reflected in the consolidated financial statements amounted to RMB2,682 million as of December 31, 2025. All of these capital commi\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041601496.pdf",
+    "page": 352
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": {
+   "server_life": 5.0,
+   "server_life_cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.287 :: \"major property, equipment and software are as follows: Category Estimated useful lives Electronic equipment 3–5 years Software 3–5 years Vehicles 3–6 years Office equipmen\"",
+   "building_life": 40.0,
+   "building_life_cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.287 :: \"old improvement Over the shorter of the expected life of leasehold improvements or the lease term Building 18–40 years Building improvement 5–10 years Land Indefinite Repai\"",
+   "purchase_commitments": 2682000000.0,
+   "purchase_commitments_cite": "HKEX 9618 2025 ANNUAL REPORT ( 3MB ) (16/04/2026) p.352 :: \"capital commitments contracted but not yet reflected in the consolidated financial statements amounted to RMB2,682 million as of December 31, 2025. All of these capital commi\"",
+   "currency": "CNY",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  }
+ },
+ "9633.HK": {
+  "available": true,
+  "filing": "HKEX 9633 2025 ANNUAL REPORT ( 8MB ) (17/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041701389.pdf",
+  "pages": 230,
+  "values": {
+   "sbc_expense": {
+    "value": 76839000.0,
+    "printed": "76,839",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 9633 2025 ANNUAL REPORT ( 8MB ) (17/04/2026) p.121 :: \"0,367) (24,314) 財務費用 Finance costs 8 66,899 91,469 以股權結算的股份支付開支 Equity-settled share-based payment expenses 7 76,839 5,516 外匯虧損╱（收益） Foreign exchange loss/(gain) 6 147,298 (75,\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041701389.pdf",
+    "page": 121
+   },
+   "sbc_expense_prior": {
+    "value": 5516000.0,
+    "printed": "5,516",
+    "unit": "RMB'000",
+    "currency": "CNY",
+    "cite": "HKEX 9633 2025 ANNUAL REPORT ( 8MB ) (17/04/2026) p.121 :: \"(24,314) 財務費用 Finance costs 8 66,899 91,469 以股權結算的股份支付開支 Equity-settled share-based payment expenses 7 76,839 5,516 外匯虧損╱（收益） Foreign exchange loss/(gain) 6 147,298 (75,092) 2\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0417/2026041701389.pdf",
+    "page": 121
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null,
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "47,600 is one individual's accelerated vesting; RMB221.6m is a general buyback, not stated to be for the award scheme",
+   "changes": [
+    "dropped award_shares_purchased_cash",
+    "dropped awards_vested_shares"
+   ]
+  }
+ },
+ "9988.HK": {
+  "available": true,
+  "filing": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+  "pages": 270,
+  "values": {
+   "sbc_expense": {
+    "value": 11541000000.0,
+    "printed": "11,541",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.189 :: \",884) — — — — — (12,884) (2,911) (15,795) Amortization of compensation cost — — 10,213 — — — — — 10,213 1,328 11,541 Declaration of dividends — — — — — — — (34,031) (34,031) —\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 189
+   },
+   "sbc_expense_prior": {
+    "value": 13796000000.0,
+    "printed": "13,796",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.188 :: \"s — — 794 — — — — — 794 (25,629) (24,835) Amortization of compensation cost — — 10,518 — — — — — 10,518 3,278 13,796 Declaration of dividends — — — — — — — (29,340) (29,340) —\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 188
+   },
+   "awards_vested_shares": {
+    "value": 18702211.0,
+    "printed": "18,702,211",
+    "unit": "RSUs",
+    "currency": null,
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.225 :: \"eighted- average grant date fair value US$ Awarded and unvested as of April 1, 2025 44,859,478 100.65 Vested (18,702,211) 115.81 Canceled/forfeited (2,434,911) 90.22 Awarded and un\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 225
+   },
+   "option_exercise_proceeds": {
+    "value": 1042000000.0,
+    "printed": "1,042",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.228 :: \"share option plans for the years ended March 31, 2024, 2025 and 2026 was RMB843 million, RMB10 million and RMB1,042 million, respectively. The fair value of each option grante\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 228
+   },
+   "option_exercise_proceeds_prior": {
+    "value": 10000000.0,
+    "printed": "10",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.228 :: \"ercises under the share option plans for the years ended March 31, 2024, 2025 and 2026 was RMB843 million, RMB10 million and RMB1,042 million, respectively. The fair value\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 228
+   },
+   "options_exercised_shares": {
+    "value": 2007667.0,
+    "printed": "2,007,667",
+    "unit": "share options",
+    "currency": null,
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.227 :: \"rage remaining contractual life US$ (in years) Outstanding as of April 1, 2025 6,635,667 88.89 4.5 Exercised (2,007,667) 72.78 — Canceled/forfeited (1,000,000) 182.48 — Outstandin\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 227
+   },
+   "options_exercised_waep": {
+    "value": 72.78,
+    "printed": "72.78",
+    "unit": "US$ per share",
+    "currency": "USD",
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.227 :: \"ing contractual life US$ (in years) Outstanding as of April 1, 2025 6,635,667 88.89 4.5 Exercised (2,007,667) 72.78 — Canceled/forfeited (1,000,000) 182.48 — Outstanding as of\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 227
+   },
+   "server_life": {
+    "value": 5.0,
+    "printed": "5",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.206 :: \"ated useful lives of the various classes of assets, which range as follows: Computer equipment and software 3–5 years Furniture, office and transportation equipment and ot\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 206
+   },
+   "server_gross": {
+    "value": 238760000000.0,
+    "printed": "238,760",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.238 :: \"s) Building, property improvements and other property 104,600 121,396 Computer equipment and software 157,252 238,760 Construction in progress 54,849 55,637 Furniture, office an\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 238
+   },
+   "building_life": {
+    "value": 50.0,
+    "printed": "50",
+    "unit": "years",
+    "currency": null,
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.206 :: \"–5 years Furniture, office and transportation equipment and others 3–10 years Buildings and other property 10–50 years Property improvements shorter of remaining lease peri\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 206
+   },
+   "building_gross": {
+    "value": 121396000000.0,
+    "printed": "121,396",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.238 :: \"et As of March 31, 2025 2026 RMB RMB (in millions) Building, property improvements and other property 104,600 121,396 Computer equipment and software 157,252 238,760 Constructio\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 238
+   },
+   "cip": {
+    "value": 55637000000.0,
+    "printed": "55,637",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.238 :: \"ther property 104,600 121,396 Computer equipment and software 157,252 238,760 Construction in progress 54,849 55,637 Furniture, office and transportation equipment and others 1\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 238
+   },
+   "purchase_commitments": {
+    "value": 54136000000.0,
+    "printed": "54,136",
+    "unit": "RMB million",
+    "currency": "CNY",
+    "cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.251 :: \"rate campuses. Total capital commitments contracted but not provided for amounted to RMB45,321 million and RMB54,136 million as of March 31, 2025 and 2026, respectively. The ca\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0618/2026061800844.pdf",
+    "page": 251
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2026-03-31",
+  "forensic": {
+   "server_life": 5.0,
+   "server_life_cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.206 :: \"ated useful lives of the various classes of assets, which range as follows: Computer equipment and software 3–5 years Furniture, office and transportation equipment and ot\"",
+   "server_gross": 238760000000.0,
+   "server_gross_cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.238 :: \"s) Building, property improvements and other property 104,600 121,396 Computer equipment and software 157,252 238,760 Construction in progress 54,849 55,637 Furniture, office an\"",
+   "currency": "CNY",
+   "building_life": 50.0,
+   "building_life_cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.206 :: \"–5 years Furniture, office and transportation equipment and others 3–10 years Buildings and other property 10–50 years Property improvements shorter of remaining lease peri\"",
+   "building_gross": 121396000000.0,
+   "building_gross_cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.238 :: \"et As of March 31, 2025 2026 RMB RMB (in millions) Building, property improvements and other property 104,600 121,396 Computer equipment and software 157,252 238,760 Constructio\"",
+   "cip": 55637000000.0,
+   "cip_cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.238 :: \"ther property 104,600 121,396 Computer equipment and software 157,252 238,760 Construction in progress 54,849 55,637 Furniture, office and transportation equipment and others 1\"",
+   "purchase_commitments": 54136000000.0,
+   "purchase_commitments_cite": "HKEX 9988 FISCAL YEAR 2026 ANNUAL REPORT ( 3MB ) (18/06/2026) p.251 :: \"rate campuses. Total capital commitments contracted but not provided for amounted to RMB45,321 million and RMB54,136 million as of March 31, 2025 and 2026, respectively. The ca\"",
+   "purchase_obligation_type": "capacity",
+   "purchase_obligation_type_cite": "capital commitments (contracted, not provided for): capex capacity",
+   "available": true,
+   "filing": "HKEX annual report (hk50_disclosures.json)"
+  },
+  "award_unit_shares": 8,
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "RSUs are in ADS units (grant-date fair value US$100.65 per unit vs ~US$15-20 per HK share); 1 ADS = 8 ordinary shares",
+   "changes": []
+  }
+ },
+ "9999.HK": {
+  "available": true,
+  "filing": "HKEX 9999 2025 ANNUAL REPORT ( 6MB ) (15/04/2026)",
+  "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041501230.pdf",
+  "pages": 323,
+  "values": {
+   "sbc_expense": {
+    "value": 3647662000.0,
+    "printed": "3,647,662",
+    "unit": "RMB thousand",
+    "currency": "CNY",
+    "cite": "HKEX 9999 2025 ANNUAL REPORT ( 6MB ) (15/04/2026) p.198 :: \"675 131,083 Research and development expenses 1,167,226 1,522,701 1,593,740 227,902 Total 3,242,810 3,882,939 3,647,662 521,609 NetEase 2009 and 2019 Restricted Share Unit Plans I\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041501230.pdf",
+    "page": 198
+   },
+   "sbc_expense_prior": {
+    "value": 3882939000.0,
+    "printed": "3,882,939",
+    "unit": "RMB thousand",
+    "currency": "CNY",
+    "cite": "HKEX 9999 2025 ANNUAL REPORT ( 6MB ) (15/04/2026) p.198 :: \"9,850 916,675 131,083 Research and development expenses 1,167,226 1,522,701 1,593,740 227,902 Total 3,242,810 3,882,939 3,647,662 521,609 NetEase 2009 and 2019 Restricted Share Un\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041501230.pdf",
+    "page": 198
+   },
+   "awards_vested_shares": {
+    "value": 5808000.0,
+    "printed": "(5,808)",
+    "unit": "thousands of RSUs",
+    "currency": null,
+    "cite": "HKEX 9999 2025 ANNUAL REPORT ( 6MB ) (15/04/2026) p.69 :: \"ng at December 31, 2024 11,759 96.68 Outstanding at January 1, 2025 11,759 96.68 Granted 5,167 102.15 Vested (5,808) 92.42 Forfeited (1,042) 98.20 Outstanding at December 31,\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041501230.pdf",
+    "page": 69
+   },
+   "awards_vested_shares_prior": {
+    "value": 5375000.0,
+    "printed": "(5,375)",
+    "unit": "thousands of RSUs",
+    "currency": null,
+    "cite": "HKEX 9999 2025 ANNUAL REPORT ( 6MB ) (15/04/2026) p.69 :: \"ng at December 31, 2023 12,087 86.00 Outstanding at January 1, 2024 12,087 86.00 Granted 6,023 104.48 Vested (5,375) 81.78 Forfeited (976) 94.58 Outstanding at December 31, 20\"",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041501230.pdf",
+    "page": 69
+   }
+  },
+  "rejected": [],
+  "fiscal_year_end": "2025-12-31",
+  "forensic": null,
+  "award_unit_shares": 5,
+  "reviewed": {
+   "on": "2026-12-05",
+   "note": "RSUs are in ADS units (grant-date fair value US$92.42 per unit vs ~US$20-25 per HK share); 1 ADS = 5 ordinary shares",
+   "changes": []
+  }
+ }
+}

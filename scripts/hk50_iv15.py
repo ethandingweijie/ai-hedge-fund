@@ -1,7 +1,17 @@
 """
-IV15 for the HK50 universe, using the SW46 card's IV15 logic.
+IV15 for the HK50 universe.
 
-IV15 = blend of:
+SINCE 2026-12-05 (owner decision 8, "HK50 to mirror methodology") the screen
+computes IV15 on the SW50 engine — src/research_ideas/hk50/iv15_sw50.py:
+issuance-basis Omega = C + V, pooled dE over positive-NI years (N/A -> IV15
+N/A), fully adjusted ROIC with the capital-profile rules, the forensic capital
+layer where sourced, the capital-cycle signal vs HK50 sector peers, and AICT for
+software / internet names only (AICT_TIER below; neutral path elsewhere).
+main() prints that engine's output. This module still owns AICT_TIER, the P/IV15
+ladder (piv_score) and the legacy Method-E functions (build_inputs, iv15,
+stage1_growth), which are kept for before/after comparisons only.
+
+LEGACY Method E (pre-2026-12-05) — IV15 = blend of:
   Valuation A — multi-stage owner-earnings discount model @ 15% RR over 15 yrs,
                 Gordon terminal (g_term=3%).
   Valuation B — same 15-yr OE stream, terminal = E15 x AICT-tier multiple.
@@ -71,11 +81,13 @@ TIER_PARAMS = {
 # NOT in this dict is treated as a non-AICT name (neutral Gordon IV15 path).
 AICT_TIER = {
     "0700.HK": "Castle",   # Tencent — dominant social / gaming / cloud platform
-    "9988.HK": "Castle",   # Alibaba — e-commerce + cloud
+    # Alibaba / JD mirror their SW50 tiers (same issuers; owner 2026-12-05 AICT
+    # sweep: BABA meets platform + owned AI + AI-aggressor -> Fortress; JD Castle).
+    "9988.HK": "Fortress", # Alibaba — e-commerce + cloud + owned frontier AI (Qwen)
     "9999.HK": "Castle",   # NetEase — gaming software
     "3690.HK": "Chapel",   # Meituan — local-services platform
     "1024.HK": "Chapel",   # Kuaishou — short-video platform
-    "9618.HK": "Chapel",   # JD.com — e-commerce platform
+    "9618.HK": "Castle",   # JD.com — e-commerce platform (as SW50 JD)
     "9626.HK": "Chapel",   # Bilibili — video / content platform
     "TCOM":    "Chapel",   # Trip.com — online-travel platform
     # ── expansion batch (50→100): SW/Internet names only (keyed by HK ticker,
@@ -324,6 +336,27 @@ def stage1_growth(inp):
 
 
 def main():
+    """HK50 IV15 on the SW50 engine (the screen's method since 2026-12-05)."""
+    _wrap_stdout_utf8()
+    from scripts.hk50_adr_report import route
+    from src.research_ideas.hk50.iv15_sw50 import compute_hk50_iv15
+
+    extra = [(t, "USER-ADDED") for t in sys.argv[1:]]
+    print(f"{'Ticker':<9} {'Name':<16} {'AICT':<8} {'cur':<4} {'dE':>6} {'ROIC':>6} {'cycle':<8} "
+          f"{'IV15':>10} {'Price':>9} {'P/IV15':>7}  flags")
+    for ticker, name in HK50 + extra:
+        d = compute_hk50_iv15(ticker, route(ticker)[0])
+        de = f"{d.pooled_delta_e * 100:5.1f}%" if d.pooled_delta_e is not None else "  N/A"
+        ro = f"{d.roic * 100:5.1f}%" if d.roic is not None else "   — "
+        iv = "neg." if d.iv15_negative else (f"{d.iv15:10.2f}" if d.iv15 is not None else "N/A")
+        pv = f"{d.p_iv15:7.2f}" if d.p_iv15 else ""
+        px = f"{d.price:9.2f}" if d.price else ""
+        print(f"{ticker:<9} {name:<16} {d.aict:<8} {d.currency:<4} {de:>6} {ro:>6} "
+              f"{(d.capital_cycle_phase or ''):<8} {iv:>10} {px:>9} {pv:>7}  {','.join(d.flags)}")
+
+
+def main_method_e():
+    """LEGACY Method-E table (pre-2026-12-05), for comparisons."""
     _wrap_stdout_utf8()
     extra = [(t, "USER-ADDED") for t in sys.argv[1:]]
     universe = HK50 + extra

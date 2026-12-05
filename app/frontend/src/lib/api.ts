@@ -1619,7 +1619,18 @@ export function getMultipleHistory(ticker: string, field: string, current: numbe
 // Scion methodology (Tragic Algebra owner earnings, AICT tiering, IV15).
 
 export type AICTTier = 'Fortress' | 'Castle' | 'Chapel' | 'Stone' | 'Wood';
-export type TATier   = 'Not-TT' | 'Near-TT' | 'TT*' | 'N/A';
+// Published labels since the 2026-12 method; runs persisted earlier carry
+// the legacy 'Not-TT' / 'Near-TT' / 'TT*' (normalise with normaliseTATier).
+export type TATier   = 'NOT-TT' | 'NEAR-TT' | 'TT' | 'N/A' | 'Not-TT' | 'Near-TT' | 'TT*';
+
+export function normaliseTATier(t: TATier | string | null | undefined): 'NOT-TT' | 'NEAR-TT' | 'TT' | 'N/A' {
+  switch (t) {
+    case 'NOT-TT': case 'Not-TT': return 'NOT-TT';
+    case 'NEAR-TT': case 'Near-TT': return 'NEAR-TT';
+    case 'TT': case 'TT*': return 'TT';
+    default: return 'N/A';
+  }
+}
 
 export interface SW46IdeaMeta {
   id: string;
@@ -1714,6 +1725,32 @@ export interface SW46TragicAlgebraYear {
   omega: number | null;
   owner_earnings: number | null;
   delta_e: number | null;
+  // 2026-12 issuance basis (absent on legacy runs)
+  employee_cash_proceeds?: number | null;
+  employee_cash_proceeds_source?: string;
+  cash_cost?: number | null;
+  issuance_value?: number | null;
+  shares_issued_to_employees?: number | null;
+  issuance_price?: number | null;
+  omega_basis?: 'filed' | 'proxy' | 'none';
+  omega_components?: Record<string, number>;
+  vest_price_drift?: number | null;
+  // 2026-12-05: false = loss year, left out of the pooled ΔE
+  in_pool?: boolean;
+}
+
+/** Capital-cycle signal (capex / D&A vs own history and sector peers). */
+export interface SW50CapitalCycle {
+  phase: 'heavy' | 'elevated' | 'normal' | 'harvest' | 'n/a';
+  fade: boolean;
+  intensity: number | null;
+  own_median_intensity: number | null;
+  ppe_growth: number | null;
+  sector: string | null;
+  sector_median_intensity: number | null;
+  sector_peers: number;
+  cost_of_capital: number | null;
+  notes: string[];
 }
 
 export type IV15Block = {
@@ -1722,7 +1759,14 @@ export type IV15Block = {
   iv15_ddm_total: number | null;
   iv15_buffett_total: number | null;
   base_oe: number | null;
-  base_oe_source: 'latest' | 'median' | 'forward_ni' | 'forward_margin' | 'none';
+  base_oe_source: 'pooled_de_forward' | 'latest' | 'median' | 'forward_ni' | 'forward_margin' | 'none';
+  forward_net_income?: number | null;
+  retention_used?: number | null;
+  retention_source?: string | null;
+  other_expense_after_tax?: number;
+  na_reason?: string | null;
+  capital_cycle_fade?: boolean;
+  growth_path?: number[];
   required_return_used: number;
   growth_year1_5: number | null;
   growth_year6_10: number | null;
@@ -1740,13 +1784,23 @@ export interface SW46TickerResult {
   rank: number | null;
   aict: {
     tier: AICTTier;
+    published_tier?: string | null;
+    differs_from_published?: boolean;
     growth_haircut: number;
     terminal_multiple: number;
     blend_buffett_weight: number;
+    ai_ownership?: string | null;
+    ai_threat?: string | null;
+    rationale?: string | null;
+    rule_check?: string | null;
+    read_confidence?: string | null;
+    rule_note?: string | null;
   };
   tragic_algebra: {
     years: SW46TragicAlgebraYear[];
     pooled_delta_e: number | null;
+    window_years?: number;
+    loss_years_excluded?: number;
     avg_owner_earnings: number | null;
     latest_owner_earnings: number | null;
     median_owner_earnings: number | null;
@@ -1754,22 +1808,48 @@ export interface SW46TickerResult {
     sum_net_income: number | null;
     sbc_trend: number | null;
     ta_tier: TATier;
+    ta_tier_reason?: string | null;
     estimated_c_years: number;
+    filed_omega_years?: number;
+    proxy_omega_years?: number;
   };
   roic: {
     owner_earnings: number | null;
     interest_income: number | null;
     capital_lease_payments: number | null;
     other_expense_adjustments: number;
+    other_expense_items?: Record<string, number>;
     numerator: number | null;
     total_capital: number | null;
     lt_operating_leases: number | null;
     net_cash: number | null;
+    net_cash_items?: Record<string, number>;
+    capital_profile?: string;
+    cash_rule?: string | null;
     purchase_obligations: number;
     other_capital: number;
+    other_capital_items?: Record<string, number>;
+    other_capital_sources?: Record<string, string | null>;
     denominator: number | null;
     roic: number | null;
+    // forensic capital layer (2026-12-05)
+    finance_lease_liabilities?: number | null;
+    lt_operating_leases_source?: string | null;
+    excluded_capital_items?: Record<string, number>;
+    purchase_obligation_type?: string | null;
+    forensic?: SW50Forensic;
   };
+  // 2026-12 additions (absent on legacy runs)
+  sector?: string | null;
+  capital_cycle?: SW50CapitalCycle | null;
+  quote_symbol?: string | null;
+  currency?: string;
+  reported_currency?: string | null;
+  fx_rate_applied?: number | null;
+  general?: boolean;
+  on_map?: boolean;
+  published?: SW50PublishedAnchor | null;
+  flags?: string[];
   iv15: IV15Block;
   iv12: IV15Block | null;
   iv18: IV15Block | null;
@@ -1790,8 +1870,41 @@ export interface SW46TickerResult {
     pts_growth: number;
     pts_p_iv15: number;
     p_iv15: number | null;
+    iv15_negative?: boolean;
+    iv15_na?: boolean;
   };
   error?: string | null;
+}
+
+/** Forensic capital build-up (server-life cap, CIP, unoccupied leases), each
+ * value cited to the filing in src/research_ideas/data/sw50_forensic_capital.json. */
+export interface SW50Forensic {
+  available?: boolean;
+  server_life?: number | null;
+  server_gross?: number | null;
+  server_cap_charge?: number;
+  cip?: number | null;
+  cip_charge?: number;
+  cip_charge_published_basis?: number | null;
+  cip_server_share?: number | null;
+  building_life?: number | null;
+  leases_not_commenced?: number | null;
+  purchase_obligation_type?: string | null;
+  notes?: string[];
+  [k: string]: unknown;
+}
+
+/** The investor's own published row (dated). Display only. */
+export interface SW50PublishedAnchor {
+  as_of: string;
+  rank: number | null;
+  tier: string | null;
+  price: number | null;
+  iv15: number | null;
+  p_iv15: number | null;
+  score: number | null;
+  currency: string;
+  tier_read_confidence?: string | null;
 }
 
 export interface SW46Cohort {
@@ -1801,6 +1914,12 @@ export interface SW46Cohort {
   ticker_count: number;
   failed_tickers: Array<{ ticker: string; reason: string }>;
   results: SW46TickerResult[];
+  method_version?: string | null;
+  anchor_as_of?: string | null;
+  anchor_source?: string | null;
+  anchor_footnotes?: string[];
+  anchor_rows?: Array<{ rank: number; ticker: string; tier: string; general: boolean; on_map: boolean;
+    currency: string; price: number; iv15: number; p_iv15: number | null; score: number }>;
 }
 
 export interface SW46RunHeader {
@@ -1872,6 +1991,39 @@ export interface HK50IV15Detail {
   price: number | null;
   p_iv15: number | null;
   valuation_points: number | null;
+  // SW50 engine (method "sw50-2026-12", owner 2026-12-05); absent on older runs
+  method?: string | null;
+  reported_currency?: string | null;
+  fx_rate_applied?: number | null;
+  forward_net_income?: number | null;
+  base_oe?: number | null;
+  pooled_delta_e?: number | null;
+  ta_tier?: string | null;
+  ta_window_years?: number | null;
+  omega_filed_years?: number | null;
+  omega_proxy_years?: number | null;
+  roic?: number | null;
+  capital_profile?: string | null;
+  other_expense_after_tax?: number | null;
+  capital_cycle_phase?: string | null;
+  capex_intensity?: number | null;
+  sector?: string | null;
+  growth_path?: number[];
+  iv15_negative?: boolean;
+  na_reason?: string | null;
+  flags?: string[];
+  // Trust layer (owner, 2026-12-05): what is sourced vs still a proxy
+  proxy_basis?: boolean;
+  proxies?: string[];
+  sourced?: string[];
+  disclosure_filing?: string | null;
+  return_basis?: string | null;
+  growth_cap?: number | null;
+  payout?: number | null;
+  cet1_ratio?: number | null;
+  embedded_value?: number | null;
+  value_of_new_business?: number | null;
+  estimates_currency?: string | null;
 }
 
 // Qualitative overlay (dimensions 1 Policy + 5 Moat) — PARALLEL to the two

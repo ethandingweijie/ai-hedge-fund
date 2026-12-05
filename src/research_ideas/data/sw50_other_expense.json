@@ -1,0 +1,3 @@
+{
+  "_comment": "Sourced per-ticker inputs for the 'other expense' legs of SW50 recurring owners' earnings and fully adjusted ROIC that the forensic capital layer does not derive: forensic_amortisation and cyclical_adjustment (annual pre-tax amounts in the reporting currency, each with a 'source'). Only inputs with a stated source belong here; never a calibration fudge. Forensic depreciation (server-life cap, construction in progress) moved to sw50_forensic_capital.json on 2026-12-05 (owner decision 3); the MSFT $100bn CIP footnote now lives there as a cited manual entry."
+}
