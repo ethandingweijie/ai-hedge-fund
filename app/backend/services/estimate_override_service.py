@@ -358,12 +358,20 @@ def recompute(payload: dict, ticker: str, overrides: dict) -> dict:
                 _tv_mult = float(_loe["terminal_multiplier"])
         except Exception:                                   # noqa: BLE001
             _tv_mult = 1.0
+        # CFA round 2, D2 (owner, 2026-12-05): the DCF reads the three-statement model's FCFF, as the agent does.
+        _ms = fc["fcf_margin_schedule"]
+        try:
+            _dfm = _dcf_mod()._dcf_margins_from_model(fc, ctx)
+            if _dfm and _dfm.get("used"):
+                _ms = _dfm["margin_schedule"]
+        except Exception:                                   # noqa: BLE001
+            pass
         iv_dcf, pv_fcf, pv_tv, rows = _project_dcf(
             revenue_base=float(leg["revenue_base"]), fcf_margin_base=float(leg.get("fcf_margin_base") or 0.0),
             growth_rate=float(leg.get("growth_base") or 0.0), margin_delta_per_year=0.0, wacc=float(wacc), tgr=float(tgr),
             fcf_floor=float(leg.get("fcf_floor") or 0.0), net_debt=float(leg.get("net_debt") or 0.0), shares=float(leg["shares"]),
             growth_schedule=fc["growth_schedule"], wacc_schedule=leg.get("wacc_schedule") if not shared.get("wacc") else None,
-            margin_delta_absolute=_num(leg.get("margin_delta_absolute")), margin_schedule=fc["fcf_margin_schedule"],
+            margin_delta_absolute=_num(leg.get("margin_delta_absolute")), margin_schedule=_ms,
             minority_interest=float(leg.get("minority_interest") or 0.0), preferred_equity=float(leg.get("preferred_equity") or 0.0),
             timing=leg.get("timing"),                       # D2: the run's dating, so an override re-prices like-for-like
             terminal_multiplier=_tv_mult,
@@ -376,7 +384,7 @@ def recompute(payload: dict, ticker: str, overrides: dict) -> dict:
         if sc == "base":
             rec["three_statements"] = _statements_for(fc, ctx, shared, dr)
         rec["dcf"] = {"value": iv_dcf, "pv_fcf_per_share": pv_fcf, "pv_tv_per_share": pv_tv, "projection_rows": rows,
-                      "growth_schedule": fc["growth_schedule"], "margin_schedule": fc["fcf_margin_schedule"], "wacc": float(wacc), "tgr": float(tgr),
+                      "growth_schedule": fc["growth_schedule"], "margin_schedule": _ms, "wacc": float(wacc), "tgr": float(tgr),
                       "timing": leg.get("timing")}
         # Owner, 2026-10-03 ("especially the management guidance to estimates"): the forward multiples
         # re-price on the user's FY+1 estimates by the pipeline's own rule. The agent's metric for the

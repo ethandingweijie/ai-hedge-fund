@@ -5361,6 +5361,63 @@ def _three_statements_payload(fc: Optional[dict], ctx: Optional[dict], profile_n
         return {"skipped": f"the statements did not build: {type(exc).__name__}: {str(exc)[:120]}"}
 
 
+def _dcf_margins_from_model(fc: Optional[dict], ctx: Optional[dict]) -> Optional[dict]:
+    """CFA round 2, D2 (owner, 2026-12-05): the DCF's explicit-year FCFF is read off the three-statement model.
+
+    FCFF_t = EBIT_t x (1 - t) + D&A_t - capex_t - change in NWC_t (+ the forecast's recurring associates' income, as
+    the forecast path carried it). SBC is already an expense inside EBIT and is NOT added back (owner: full SBC).
+    A cash-conversion gate the forecast applied to a year (guidance_forecast invariant 2) is carried onto that year.
+
+    Returns {"used": True, "margin_schedule": [...], ...} when the model builds and every invariant passes
+    (the five reconciliation assertions plus EBIT <= gross profit); {"used": False, "reason": ...} when it does
+    not (the caller keeps the forecast's own FCF-margin path and flags it); None when the profile has no
+    working-capital model (banks, insurers, property keep their own paths) or the switch is off."""
+    if not _switch_on("DCF_FROM_MODEL") or not fc or not fc.get("rows") or not isinstance(ctx, dict):
+        return None
+    if ctx.get("statements_family_ok") is False or ctx.get("bank_model"):
+        return None
+    if not ctx.get("opening_balance_sheet"):
+        return {"used": False, "reason": "no audited balance sheet in the run's raw financials"}
+    try:
+        from src.agents.analysis import three_statement as _ts
+        fx = float(ctx.get("fx_to_valuation") or 1.0)
+        rows = fc["rows"]
+        m = _ts.build(fc, ctx["opening_balance_sheet"], ctx.get("statement_assumptions") or {}, years=len(rows), fx=fx)
+    except Exception as exc:                               # noqa: BLE001
+        return {"used": False, "reason": f"the model did not build ({type(exc).__name__}: {str(exc)[:100]})"}
+    if not m or m.get("skipped"):
+        return {"used": False, "reason": str((m or {}).get("skipped") or "the model did not build")[:300]}
+    IS, CF = m.get("income") or {}, m.get("cashflow") or {}
+    fails = [f"{f['year']} #{f['id']}" for f in ((m.get("reconciliation") or {}).get("failures") or [])]
+    labels = m.get("fy_labels") or []
+    for i, (e, gp) in enumerate(zip(IS.get("ebit") or [], IS.get("gross_profit") or [])):
+        if isinstance(gp, (int, float)) and isinstance(e, (int, float)) and e > gp + 0.01:
+            fails.append(f"{labels[i] if i < len(labels) else i + 1} EBIT {e:,.0f} > gross profit {gp:,.0f}")
+    if fails:
+        return {"used": False, "reason": "model invariants failed: " + "; ".join(fails[:6])}
+    n = min(len(rows), len(IS.get("revenue") or []))
+    sched, diffs = [], []
+    for i in range(n):
+        rev = float(IS["revenue"][i])
+        if not rev:
+            return {"used": False, "reason": f"{labels[i] if i < len(labels) else i + 1}: zero revenue in the model"}
+        tr = float(IS["tax_rate"][i])
+        fcff = (float(IS["ebit"][i]) * (1.0 - tr) + float(CF["da"][i]) + float(CF["capex"][i])
+                + float(CF["change_nwc"][i]) + float(IS.get("associates_income", [0.0] * n)[i] or 0.0))
+        r = rows[i]
+        _pre_gate = (float(r.get("nopat") or 0.0) + float(r.get("da") or 0.0) - float(r.get("capex") or 0.0)
+                     - float(r.get("delta_nwc") or 0.0) + float(r.get("non_operating_income") or 0.0))
+        gate_adj = (float(r.get("ufcf") or 0.0) - _pre_gate) / fx          # forecast rows are in the valuation currency
+        mg = (fcff + gate_adj) / rev
+        sched.append(round(mg, 6))
+        diffs.append(mg - float((fc.get("fcf_margin_schedule") or [mg] * n)[i]))
+    tail = list(fc.get("fcf_margin_schedule") or [])[n:]
+    return {"used": True, "margin_schedule": sched + [float(x) for x in tail], "model_years": n,
+            "formula": "FCFF = EBIT x (1 - tax) + D&A - capex - change in NWC; SBC expensed in EBIT, not added back",
+            "max_abs_diff_vs_forecast_path": round(max((abs(x) for x in diffs), default=0.0), 6),
+            "invariants": "5 reconciliation assertions + EBIT <= gross profit: all pass"}
+
+
 def _guidance_forecast_payload(fc: Optional[dict]) -> Optional[dict]:
     """The report's forecast block (base scenario): what the DCF ran on, with the per-year table."""
     try:
@@ -5372,6 +5429,7 @@ def _guidance_forecast_payload(fc: Optional[dict]) -> Optional[dict]:
             _sci = fc.get("share_count_intervention")
             _i3 = next((i for i in fc.get("invariants") or [] if i.get("id") == 3), None)
             out["share_count_intervention"] = _sci
+            out["dcf_from_model"] = fc.get("dcf_from_model")          # CFA round 2, D2
             out["share_count_status"] = ("UNRESOLVED" if (_i3 and _i3.get("ok") is False) else
                                          "CORRECTED" if _sci else
                                          "PASS" if (_i3 and _i3.get("ok")) else
@@ -19529,6 +19587,25 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             if _gf:
                 _growth_schedule = _gf["growth_schedule"]
                 _gf_margin_sched = _gf["fcf_margin_schedule"]
+                # CFA round 2, D2 (owner, 2026-12-05): one forecast -- the DCF reads the three-statement model's FCFF
+                # when the model's invariants pass; otherwise the forecast's own path, and the report says so.
+                try:
+                    _dfm = _dcf_margins_from_model(_gf, _fc_ctx)
+                except Exception as _dfm_exc:              # noqa: BLE001
+                    _dfm = {"used": False, "reason": f"{type(_dfm_exc).__name__}: {str(_dfm_exc)[:100]}"}
+                if _dfm is not None:
+                    _gf["dcf_from_model"] = {k: v for k, v in _dfm.items() if k != "margin_schedule"}
+                    if _dfm.get("used"):
+                        _gf_margin_sched = _dfm["margin_schedule"]
+                        if scenario == "base":
+                            ticker_forward_flags.append(
+                                f"DCF from the three-statement model: explicit-year FCFF = EBIT x (1 - tax) + D&A - capex "
+                                f"- change in NWC (SBC expensed, no add-back) for {_dfm['model_years']} years; invariants pass; "
+                                f"largest gap to the forecast's margin path {_dfm['max_abs_diff_vs_forecast_path'] * 1e4:,.0f}bp")
+                    elif scenario == "base":
+                        ticker_forward_flags.append(
+                            "DEGRADED: the three-statement model did not pass its invariants ("
+                            + str(_dfm.get("reason"))[:200] + "); the DCF runs on the forecast's own FCF-margin path")
                 # Owner, 2026-10-04 (plan 1F.4): a margin schedule used to override the scenario's
                 # margin move, so bear and bull differed only by the research's own estimates --
                 # identical margins when the block gives none per scenario. The scenario move rides
