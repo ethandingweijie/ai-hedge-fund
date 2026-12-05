@@ -12,8 +12,13 @@
  *      `last_run_at`, so whichever screen has new results is the one on top
  *      (in production the scheduled ones, Fund Flow and the 100-Question
  *      screener, usually win; a manual refresh of any other screen promotes it).
+ *      Only a screen refreshed within the last 30 days qualifies (owner,
+ *      2026-12-05); otherwise the idea of the day is featured alone.
  *
  * Everything else sits in a collapsed "More ideas" list, newest first.
+ *
+ * Generating an idea is operator-only on the server (operator_gate → admins),
+ * so the control shows only for `user.role === 'admin'`. Deleting asks first.
  *
  * Monochrome per lib/semanticColors.ts: no green/red here (errors are
  * full-contrast text with an alert glyph).
@@ -30,6 +35,7 @@ import { toast } from 'sonner';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { TabHero } from '@/components/layout/TabHero';
 import { useLayoutMode } from '@/contexts/layout-mode-context';
+import { useAuth } from '@/contexts/auth-context';
 import { badgeTone } from '@/lib/semanticColors';
 import { parseBackendIso } from '@/lib/utils';
 import { useI18n, type Lang } from '@/i18n';
@@ -39,6 +45,7 @@ type T = (text: string, vars?: Record<string, string | number>) => string;
 
 const IOTD = 'idea_of_the_day';
 const MORE_OPEN_KEY = 'research-ideas-more-open';
+const FEATURE_MAX_AGE_MS = 30 * 86_400_000;
 
 const ROUTES: Record<string, string> = {
   sw46: '/research-ideas/sw46',
@@ -108,12 +115,13 @@ function updatedLabel(iso: string | null | undefined, t: T, lang: Lang): string 
   });
 }
 
-/** Featured = idea of the day + the freshest screen; the rest, newest first. */
-function splitIdeas(ideas: Idea[]): { featured: Idea[]; rest: Idea[] } {
+/** Featured = idea of the day + the freshest screen if it ran within 30 days; the rest, newest first. */
+function splitIdeas(ideas: Idea[], now = Date.now()): { featured: Idea[]; rest: Idea[] } {
   const iotd = ideas.find((i) => i.id === IOTD);
   const screens = ideas.filter((i) => i.id !== IOTD);
   const byRecency = [...screens].sort((a, b) => runTime(b.last_run_at) - runTime(a.last_run_at));
-  const freshest = byRecency[0];
+  const newest = byRecency[0];
+  const freshest = newest && now - runTime(newest.last_run_at) <= FEATURE_MAX_AGE_MS ? newest : undefined;
   const featured = [iotd, freshest].filter((i): i is Idea => !!i);
   const rest = byRecency.filter((i) => i !== freshest);
   return { featured, rest };
@@ -180,22 +188,43 @@ const LABEL = 'text-xs font-semibold text-muted-foreground';
 const CTA = 'inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-40 transition-opacity';
 
 function IdeaOfTheDayCard({
-  idea, onOpen, onGenerate, onDelete, generating,
+  idea, onOpen, onGenerate, onDelete, generating, canGenerate,
 }: {
   idea: Idea;
   onOpen: () => void;
   onGenerate: () => void;
-  onDelete: () => void;
+  onDelete: () => Promise<void>;
   generating: boolean;
+  /** Generation is operator-only on the server; hide the controls otherwise. */
+  canGenerate: boolean;
 }) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const { mode } = useLayoutMode();
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  const deleteBtnRef = useRef<HTMLButtonElement | null>(null);
+  const confirmId = useId();
   const iconBtn = `${mode === 'desktop' ? 'w-9 h-9' : 'w-11 h-11'} flex items-center justify-center rounded-full transition-colors`;
   const has = !!idea.latest_idea_ticker && !!idea.latest_idea_id;
   const meta = [idea.latest_idea_region, idea.latest_idea_sector].filter(Boolean) as string[];
+
+  // Move focus into the confirm row when it opens; hand it back when it closes.
+  const wasConfirming = useRef(false);
+  useEffect(() => {
+    if (confirming) cancelRef.current?.focus();
+    else if (wasConfirming.current) deleteBtnRef.current?.focus();
+    wasConfirming.current = confirming;
+  }, [confirming]);
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try { await onDelete(); } finally { setDeleting(false); setConfirming(false); }
+  };
+
   return (
-    <article className={CARD} onClick={has ? onOpen : undefined} aria-labelledby="iotd-title">
+    <article className={CARD} onClick={has && !confirming ? onOpen : undefined} aria-labelledby="iotd-title">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="iotd-title" className={LABEL}>{t('Idea of the day')}</h2>
@@ -204,21 +233,27 @@ function IdeaOfTheDayCard({
           </p>
         </div>
         <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-          <button
-            type="button"
-            onClick={onGenerate}
-            disabled={generating}
-            className={`${iconBtn} border border-border hover:bg-muted disabled:opacity-40`}
-            title={t('Generate a new contrarian idea (~30-90s, costs ~$0.01)')}
-            aria-label={t('Generate new idea')}
-          >
-            {generating ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
-          </button>
-          {has && (
+          {canGenerate && (
             <button
               type="button"
-              onClick={onDelete}
-              className={`${iconBtn} text-muted-foreground hover:text-foreground hover:bg-muted`}
+              onClick={onGenerate}
+              disabled={generating}
+              className={`${iconBtn} border border-border hover:bg-muted disabled:opacity-40`}
+              title={t('Generate a new contrarian idea (~30-90s, costs ~$0.01)')}
+              aria-label={t('Generate new idea')}
+            >
+              {generating ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
+            </button>
+          )}
+          {has && (
+            <button
+              ref={deleteBtnRef}
+              type="button"
+              onClick={() => setConfirming(true)}
+              disabled={confirming}
+              aria-expanded={confirming}
+              aria-controls={confirmId}
+              className={`${iconBtn} text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40`}
               title={t('Delete this idea')}
               aria-label={t('Delete idea')}
             >
@@ -227,6 +262,39 @@ function IdeaOfTheDayCard({
           )}
         </div>
       </div>
+
+      {confirming && (
+        <div
+          id={confirmId}
+          role="group"
+          aria-label={t('Delete this idea?')}
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => { if (e.key === 'Escape' && !deleting) setConfirming(false); }}
+          className="rounded-lg border border-border/70 bg-surface-2 px-3 py-2.5 flex items-center justify-between gap-3 flex-wrap"
+        >
+          <p className="text-sm font-semibold text-foreground">{t('Delete this idea?')}</p>
+          <div className="flex gap-1.5">
+            <button
+              ref={cancelRef}
+              type="button"
+              onClick={() => setConfirming(false)}
+              disabled={deleting}
+              className="h-8 px-3 rounded-full text-xs font-semibold border border-border hover:bg-muted disabled:opacity-40"
+            >
+              {t('Cancel')}
+            </button>
+            <button
+              type="button"
+              onClick={confirmDelete}
+              disabled={deleting}
+              className="h-8 px-3 rounded-full text-xs font-semibold bg-primary text-primary-foreground inline-flex items-center gap-1.5 disabled:opacity-40"
+            >
+              {deleting && <Loader2 size={13} className="animate-spin" />}
+              {t('Delete')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {has ? (
         <>
@@ -246,7 +314,7 @@ function IdeaOfTheDayCard({
             )}
           </div>
           {idea.latest_idea_hypothesis && (
-            <p className="text-[15px] md:text-base leading-relaxed text-foreground line-clamp-4">
+            <p className="text-[15px] md:text-base leading-relaxed text-foreground line-clamp-4 max-w-[70ch]">
               {idea.latest_idea_hypothesis}
             </p>
           )}
@@ -265,7 +333,7 @@ function IdeaOfTheDayCard({
             )}
           </div>
         </>
-      ) : (
+      ) : canGenerate ? (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">{t('No idea yet. Generate one to start.')}</p>
           <button type="button" className={CTA} onClick={onGenerate} disabled={generating}>
@@ -273,6 +341,8 @@ function IdeaOfTheDayCard({
             {t('Generate an idea')}
           </button>
         </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t('No idea yet. A new one arrives daily.')}</p>
       )}
     </article>
   );
@@ -418,6 +488,9 @@ export function ResearchIdeasPage() {
   const navigate = useNavigate();
   const { mode } = useLayoutMode();
   const isDesktop = mode === 'desktop';
+  const { user } = useAuth();
+  // Same rule as the server's operator_gate (billing.check_operator → role admin).
+  const isOperator = user?.role === 'admin';
   const [ideas, setIdeas] = useState<Idea[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -466,7 +539,7 @@ export function ResearchIdeasPage() {
   };
 
   const handleGenerate = async () => {
-    if (generating) return;
+    if (generating || !isOperator) return;
     setGenerating(true);
     const toastId = toast.loading(t('Generating an idea… (30-90s)'), { duration: Infinity });
     try {
@@ -536,8 +609,9 @@ export function ResearchIdeasPage() {
                 idea={idea}
                 onOpen={() => open(idea)}
                 onGenerate={handleGenerate}
-                onDelete={() => idea.latest_idea_id && handleDelete(idea.latest_idea_id)}
+                onDelete={() => (idea.latest_idea_id ? handleDelete(idea.latest_idea_id) : Promise.resolve())}
                 generating={generating}
+                canGenerate={isOperator}
               />
             ) : (
               <ScreenCard key={idea.id} idea={idea} onOpen={() => open(idea)} />

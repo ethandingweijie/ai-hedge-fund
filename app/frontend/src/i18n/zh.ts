@@ -391,6 +391,9 @@ export const ZH: Record<string, string> = {
   'Generating an idea… (30-90s)': '正在生成灵感…（30–90 秒）',
   'New idea: {ticker}': '新灵感：{ticker}',
   'Generation failed: {msg}': '生成失败：{msg}',
+  'Delete this idea?': '删除这个灵感？',
+  'No idea yet. A new one arrives daily.': '暂无灵感，每天都会有新的。',
+  'Cancel': '取消',
 
   // ── Robo Strategy ─────────────────────────────────────────────────────
   'Strategy templates': '策略模板',
