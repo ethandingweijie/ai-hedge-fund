@@ -1440,6 +1440,12 @@ export function ReportPage() {
                 className={`block w-full min-w-0 resize-none bg-transparent px-4 ${ticker ? 'pt-3.5 pb-1 overflow-y-auto' : 'py-3 overflow-hidden whitespace-nowrap'} text-[15px] leading-6 max-h-48 focus:outline-none placeholder:text-muted-foreground/70 text-foreground ${tickerLike ? 'uppercase placeholder:normal-case' : ''}`}
                 maxLength={400}
                 autoFocus
+                // "company" in the label made iOS offer contact AutoFill (owner screenshot, 2026-12-05). This is a search box.
+                name="landing-search"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                {...{ enterkeyhint: "send" }}
               />
               {/* Empty: one row, mic and arrow inline (Claude app). Typed: they drop below the text. */}
               <div className={ticker ? 'flex items-center gap-2 px-2.5 pb-2.5 pt-1' : 'flex shrink-0 items-center gap-2 pr-2'}>
