@@ -103,7 +103,7 @@ def test_peer_target_margin_is_the_median_member_ebit_margin_after_tax():
     # D7 (owner, 2026-12-05): the full basket -- D (no EV/EBIT: a loss-maker) counts at the break-even floor.
     assert t["ebit_margin"] == pytest.approx(0.225)                # 0.25, 0.40, 0.10, 0.20, 0.25, 0 -> 0.225
     assert t["fcf_margin"] == pytest.approx(0.225 * 0.80)
-    assert t["source"] == "peer basket" and t["status"] == "PROPOSED"
+    assert t["source"] == "peer basket" and t["status"] == "ACCEPTED"          # owner, 2026-12-05
     c = t["cohort"]
     assert (c["members"], c["profitable"], c["loss_making"]) == (6, 5, 1) and c["loss_making_members"] == ["D"]
     assert c["profitable_median"] == pytest.approx(0.25) and c["full_median"] == pytest.approx(0.225)

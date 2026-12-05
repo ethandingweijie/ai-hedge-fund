@@ -19862,7 +19862,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                    (f"; {_lm_sc_rec.get('reason')}" if _lm_sc_rec.get("reason") else ""))
                                 + f"): year 1 {_lm_rvr['deduction'][0]:.1%}, year 5 {_lm_rvr['deduction'][min(4, len(_lm_rvr['deduction']) - 1)]:.1%}"
                                 f" of revenue; the terminal value prices its own reinvestment at RONIC {_lm_rvr['ronic']:.1%} "
-                                f"(CFA round 2 D7, PROPOSED; LOSSMAKER_VALUATION)")
+                                f"(CFA round 2 D7, accepted 2026-12-05; LOSSMAKER_VALUATION)")
                     # Review F2 / F5 (owner, 2026-12-05): below a full phase-in weight the schedule is today's plus
                     # weight x (path - today's), so the value moves continuously from today's treatment to the path.
                     # Where today's treatment has no DCF (the OE<=0 cascade disabled it), the DCF legs carry the

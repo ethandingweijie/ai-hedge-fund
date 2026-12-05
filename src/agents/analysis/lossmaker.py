@@ -25,7 +25,8 @@ The path, in owner-rule terms (two-tier valuation: IV = DCF + peer multiples, no
      company is assumed to raise enough to restore that runway at spot less ISSUE_DISCOUNT; every leg's per-share
      value becomes (v x N + raise) / (N + new shares) -- an affine map, so the blend moves by exactly the same map.
 
-All constants are PROPOSED; the owner sets them.
+Method constants ACCEPTED by the owner 2026-12-05 (ramp, scenario ramp, growth and gap phase-in, profitable-year
+rule, TTM roll, D7 full cohort and ramp reinvestment); the rest stay PROPOSED and are marked so; the owner sets them.
 """
 from __future__ import annotations
 
@@ -37,17 +38,17 @@ from typing import Any, Iterable, Optional
 FLAG = "LOSSMAKER_VALUATION"
 
 #: Owner, 2026-12-05: the ramp scales with the gap between the latest (TTM) margin and the target -- one year per
-#: RAMP_PP_PER_YEAR of gap, rounded up, bounded to [RAMP_MIN_YEARS, RAMP_MAX_YEARS]. PROPOSED values.
+#: RAMP_PP_PER_YEAR of gap, rounded up, bounded to [RAMP_MIN_YEARS, RAMP_MAX_YEARS]. ACCEPTED (owner, 2026-12-05).
 RAMP_PP_PER_YEAR = 0.05
 RAMP_MIN_YEARS = 3
 RAMP_MAX_YEARS = 10
 #: Kept for an owner-set record without its own ramp and for callers that pass no gap (the old fixed 7 years).
 RAMP_YEARS = 7
-#: Owner, 2026-12-05: bear / bull vary the RAMP (the time to reach the target), not the target. PROPOSED multipliers
+#: Owner, 2026-12-05: bear / bull vary the RAMP (the time to reach the target), not the target. ACCEPTED (owner, 2026-12-05): multipliers
 #: on the base ramp, bounded to [RAMP_MIN_YEARS, horizon]: the bear takes half as long again, the bull a quarter less.
 SCENARIO_RAMP = {"bear": 1.5, "base": 1.0, "bull": 0.75}
 #: Owner, 2026-12-05 (review F5): no growth threshold. The path's weight phases in linearly with revenue growth, from
-#: zero at GROWTH_PHASE_LO to full at GROWTH_PHASE_HI (PROPOSED: 5% is about nominal GDP, below which a loss-maker is
+#: zero at GROWTH_PHASE_LO to full at GROWTH_PHASE_HI (ACCEPTED (owner, 2026-12-05): 5% is about nominal GDP, below which a loss-maker is
 #: not growing into a margin; 15% is where the old 10% cut-off sat plus one band of the 5pp ramp step). The 10% cliff
 #: moved base IV -17% between 9.95% and 10.0% growth.
 GROWTH_PHASE_LO = 0.05
@@ -55,15 +56,15 @@ GROWTH_PHASE_HI = 0.15
 #: Kept for callers that read it: the growth at which the phase-in is half way (no longer a cut-off).
 GROWTH_MIN = 0.10
 #: Owner, 2026-12-05 (review F2): eligibility also phases in with the gap between the current owner-earnings margin and
-#: the target, from zero at no gap to full at GAP_PHASE_FULL (PROPOSED: 10pp = two years of the 5pp-a-year ramp; a
+#: the target, from zero at no gap to full at GAP_PHASE_FULL (ACCEPTED (owner, 2026-12-05): 10pp = two years of the 5pp-a-year ramp; a
 #: name within two ramp years of the target barely moves on the path). The old gate, the window-mean owner-earnings
 #: sign, was a cliff: +0.016% held the DCF at the mean (13.07), -0.004% put it on the path (103.47).
 GAP_PHASE_FULL = 0.10
-#: PROPOSED (2026-12-05): years of operating profit (EBIT > 0) in the window that make a loss a reversal of a
+#: ACCEPTED (owner, 2026-12-05): years of operating profit (EBIT > 0) in the window that make a loss a reversal of a
 #: profitable business, not a pre-profit one (Meituan: EBIT positive in 2023 and 2024, a loss in 2025 on the delivery
 #: subsidy war). Such a name never gets the path to a peer margin; it keeps today's DCF treatment.
 PROFIT_HISTORY_YEARS = 2
-#: Review F10 (2026-12-05), PROPOSED: a year counts as profitable only at an EBIT margin of at least 3%. Below it, a
+#: Review F10, ACCEPTED (owner, 2026-12-05): a year counts as profitable only at an EBIT margin of at least 3%. Below it, a
 #: one-off (a disposal gain, a reserve release) flips a break-even year's sign: a +0.1% EBIT year is not a profitable
 #: business to revert to. Meituan's two profitable years (roughly 5% and 11% operating margins) still clear it.
 PROFIT_HISTORY_MARGIN = 0.03
@@ -99,7 +100,7 @@ TURNAROUND = "turnaround"
 #: A member EBIT margin outside this band is a data artefact, not a steady state.
 TARGET_MARGIN_BAND = (0.0, 0.60)
 
-#: CFA round 2, D7 (owner, 2026-12-05; PROPOSED). The target cohort is the FULL basket, not its profitable survivors:
+#: CFA round 2, D7 (ACCEPTED (owner, 2026-12-05)). The target cohort is the FULL basket, not its profitable survivors:
 #: a LOSS-MAKING member of the basket counts at LOSS_MEMBER_MARGIN, the break-even floor (the comps store keeps no
 #: negative multiple, so its true margin cannot be read; 0% is the lenient side of it). Dropping it (the old rule)
 #: assumed every peer that starts the ramp finishes it. A member with no EV/EBIT reading is loss-making only on the
@@ -543,7 +544,7 @@ def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_sourc
               "loss_making_members": [r_["symbol"] for r_ in loss], "loss_member_margin": LOSS_MEMBER_MARGIN,
               "margin_unreadable": unreadable,
               "profitable_median": round(m_surv, 6), "full_median": round(statistics.median(
-                  [r["ebit_margin"] for r in rows] + [LOSS_MEMBER_MARGIN] * len(loss)), 6), "status": "PROPOSED"}
+                  [r["ebit_margin"] for r in rows] + [LOSS_MEMBER_MARGIN] * len(loss)), 6), "status": "ACCEPTED"}
     if m <= 0:
         return _no(f"the median EBIT margin of the full {key_} basket is {m:.1%}: {len(loss)} of "
                    f"{len(rows) + len(loss)} members are not profitable (profitable members alone {m_surv:.1%})")
@@ -559,7 +560,7 @@ def peer_target_margin(comp_basis: Optional[dict], *, tax_rate: float, tax_sourc
             "source": "peer basket",
             "basis": f"{basis}; after tax at {tax:.1%}{(' (' + tax_source + ')') if tax_source else ''}",
             "key": b.get("key"), "exchange": b.get("exchange"), "members": rows + (loss if full else []),
-            "cohort": cohort, "status": "PROPOSED"}
+            "cohort": cohort, "status": "ACCEPTED"}
 
 
 def sales_to_capital(series: Iterable[dict], *, years: int = REINVEST_HISTORY_YEARS) -> dict:
@@ -621,7 +622,7 @@ def ramp_reinvestment(path: list, growth: list, *, ramp_years: int, s2c_ratio: O
     out = [m_ - d_ for m_, d_ in zip(path, ded)]
     return out, {"applied": True, "sales_to_capital": round(used, 4), "source": src,
                  "value_neutral": None if neutral is None else round(neutral, 4), "ronic": round(float(ronic), 4),
-                 "deduction": [round(d_, 6) for d_ in ded], "status": "PROPOSED"}
+                 "deduction": [round(d_, 6) for d_ in ded], "status": "ACCEPTED"}
 
 
 def ramp_years(start: float, target: float, *, per_year: float = RAMP_PP_PER_YEAR,
@@ -665,7 +666,7 @@ def phase_in(*, growth: Optional[float], start: Optional[float], target: Optiona
     fm = 0.0 if (a is None or t is None) else min(max((t - a) / gap_full, 0.0), 1.0)
     return {"weight": round(fg * fm, 6), "growth_factor": round(fg, 6), "gap_factor": round(fm, 6),
             "growth": g, "gap": (round(t - a, 6) if (a is not None and t is not None) else None),
-            "growth_band": [lo, hi], "gap_full": gap_full, "status": "PROPOSED"}
+            "growth_band": [lo, hi], "gap_full": gap_full, "status": "ACCEPTED"}
 
 
 # ── 2b. A stale annual base and the subject's own market ────────────────────
@@ -747,7 +748,7 @@ def ttm_base(annual: list, quarters: list, *, gap: float = STALE_BASE_GAP) -> Op
         "applied": True, "fiscal_year_end": str(fy_d), "fiscal_year_revenue": fy_rev,
         "growth": (round(growth_ttm, 6) if growth_ttm is not None else None), "growth_basis": growth_basis,
         "quarters": [str(d) for d in reversed(ds)], "ttm_revenue": ttm_rev,
-        "ratio": round(ttm_rev / fy_rev, 4), "threshold": gap, "kept_annual": kept_annual, "status": "PROPOSED"}}
+        "ratio": round(ttm_rev / fy_rev, 4), "threshold": gap, "kept_annual": kept_annual, "status": "ACCEPTED"}}
 
 
 #: Domicile country (FMP profile `country`) -> the statutory-tax market key the engine's table uses.
@@ -1029,7 +1030,7 @@ def describe(rec: dict) -> list[str]:
     if tb and tb.get("applied"):
         out.append(f"Stale fiscal-year base: trailing-twelve-month revenue ({tb['quarters'][0]} to {tb['quarters'][-1]}) "
                    f"is {tb['ratio']:.2f}x the fiscal year to {tb['fiscal_year_end']}, so the valuation's flows are the "
-                   f"trailing four quarters (threshold {tb['threshold']:.0%}, PROPOSED)"
+                   f"trailing four quarters (threshold {tb['threshold']:.0%}, accepted)"
                    + (f"; kept at the fiscal year (a quarter is missing): {', '.join(tb['kept_annual'])}"
                       if tb.get("kept_annual") else ""))
     p = rec.get("path")

@@ -669,3 +669,15 @@ entries locally.
   share (D% dilution)", "not assessed: no cash balance on file", or "no cash burn".
 - Financials: "valued on its own profile's methods, with no path to a peer margin, no moved weight and no
   equity-raise runway".
+
+## 8. Owner decisions, 2026-12-05
+
+ACCEPTED: the method constants -- ramp (5pp a year, 3-10 years), bear/bull ramp multipliers (1.5 / 0.75, bear may run
+to 1.5x the horizon), growth phase-in 5% -> 15%, gap phase-in to 10pp, profitable year = EBIT margin >= 3% (two such
+years make a loss a reversal), TTM roll of a loss-making fiscal year (`STALE_BASE_GAP` 0), D7 full-basket target
+cohort with loss-making members at 0%, and D7 ramp reinvestment on the company's own 4-year sales-to-capital.
+
+Still PROPOSED (no owner answer yet): runway threshold and issue discount, low-gross-margin switch, deep-tech and
+GPU-cloud routing, the pre-revenue project/drug values with their stage-risk table and discount rates, and the open
+questions -- the harsher bear, whether insurers / managed care keep the fiscal-year base, XPeng's basket, and the
+gap-9 consensus-net-of-SBC moves. `LOSSMAKER_VALUATION` stays off.
