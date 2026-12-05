@@ -5515,7 +5515,7 @@ def _scope_gate_check(est: Optional[dict], forward_consensus: Optional[dict],
 
 
 def _street_fallback_block(est: dict, forward_consensus: Optional[dict], revenue_base: float, chk: dict,
-                           valuation_ccy: Optional[str] = None) -> dict:
+                           valuation_ccy: Optional[str] = None, reason: Optional[str] = None) -> dict:
     """The block the DCF runs on when the gate fires: the street's FY+1 / FY+2 per scenario (FMP low / avg / high
     revenue, EBITDA and EPS, already in the valuation currency), the research's block kept as `_research_block`."""
     import copy as _copy
@@ -5548,7 +5548,8 @@ def _street_fallback_block(est: dict, forward_consensus: Optional[dict], revenue
         if p2:
             row["eps_fy2"] = round(p2, 4)
         rows[sc] = row
-    reason = (f"research FY+1 revenue growth {chk['research_growth_fy1']:+.1%} vs street {chk['street_growth_fy1']:+.1%} "
+    reason = reason or (
+              f"research FY+1 revenue growth {chk['research_growth_fy1']:+.1%} vs street {chk['street_growth_fy1']:+.1%} "
               f"({chk['analysts']} analysts) is a gross disagreement ({chk['diff'] * 100:+.0f} points"
               + (f"; street / research {chk['ratio']:.2f}x" if chk.get("ratio") is not None else "")
               + "): the research estimates are not applied")
@@ -5572,10 +5573,98 @@ def _street_fallback_block(est: dict, forward_consensus: Optional[dict], revenue
     return out
 
 
+# ── Quarterly scope gate (CFA round 2, D8; owner, 2026-12-05) ───────────────────────────────────────────────
+# MU (prod 2026-12-03): the Q1 FY27 guide ($60-63bn revenue, 86.25% gross margin) was carried as "Guidance as stated
+# (FY2027)": +3.4% growth against the prior full year, while the model ran FY+1 +85%. A quarterly (or half-year) guide
+# is never read as a full-year guide. Evidence, any one of which is enough:
+#   * the extractor tagged the guide's period as a quarter / half (guidance.period: Q1-Q4, H1/H2);
+#   * the guide's own quote names a quarter or half and never the full year;
+#   * the guided revenue level is a quarter's share of the street's FY+1 revenue (15-40%, 5+ analysts).
+# The gate is BLOCKING: the guidance and the estimates built on it are not applied; years 1-2 run on street
+# consensus, else the engine's own path. A disclosed run-rate annualisation is not attempted (none is applied).
+_QUARTER_TEXT_RE = re.compile(
+    r"\b(?:Q[1-4]|[1-4]Q|F?Q[1-4]\s*(?:FY)?\s*\d{0,4}|H[12]|[12]H|(?:first|second|third|fourth|next|current|coming)"
+    r"\s+(?:fiscal\s+)?(?:quarter|half)|quarterly|this\s+quarter)\b", re.IGNORECASE)
+_FULL_YEAR_TEXT_RE = re.compile(r"\b(?:full[- ]year|fiscal\s+year|annual|for\s+the\s+(?:full\s+)?year)\b", re.IGNORECASE)
+_QUARTER_PERIODS = ("Q1", "Q2", "Q3", "Q4", "1Q", "2Q", "3Q", "4Q", "H1", "H2", "1H", "2H", "QUARTER", "QUARTERLY",
+                    "HALF", "HALF-YEAR", "HALF YEAR")
+_QUARTER_LEVEL_BAND = (0.15, 0.40)
+_QUARTERLY_GATE_RULE = ("a guide tagged or quoted as a quarter / half, or whose revenue level is 15-40% of the street's "
+                        "FY+1 revenue, is not a full-year guide: rejected")
+
+
+def _quarterly_guidance_check(est: Optional[dict], forward_consensus: Optional[dict],
+                              revenue_base: Optional[float]) -> Optional[dict]:
+    """{"quarterly": bool, "evidence": [...]} for a research guidance block; None when there is no guide to judge
+    (no block, a filed company forecast, a user override, or the street fallback already applied).
+
+    >>> _quarterly_guidance_check({"guidance": {"period": "Q1 FY2027"}}, None, 1e9)["quarterly"]
+    True
+    >>> _quarterly_guidance_check({"guidance": {"quote": "We expect fiscal 2027 revenue of $10bn"}}, None, 1e9)["quarterly"]
+    False
+    """
+    if not isinstance(est, dict) or not est:
+        return None
+    g = est.get("guidance") or {}
+    if not isinstance(g, dict) or g.get("status") == "filed" or est.get("user_override") or est.get("_street_fallback"):
+        return None
+    ev: list[str] = []
+    per = str(g.get("period") or "").strip().upper()
+    if per and any(per == p or per.startswith(p + " ") or per.startswith(p + "/") for p in _QUARTER_PERIODS):
+        ev.append(f"the extractor tagged its period {g.get('period')}")
+    txt = " ".join(str(g.get(k) or "") for k in ("quote", "basis"))
+    m = _QUARTER_TEXT_RE.search(txt)
+    quote_q = bool(m and not _FULL_YEAR_TEXT_RE.search(txt))
+    level_checked = False
+    fc = forward_consensus or {}
+    n_an = int(fc.get("analyst_count_revenue") or 0)
+    v1 = ((((fc.get("_fy1_fy2") or {}).get("revenue") or {}).get("base")) or (None, None))[0]
+    try:
+        rng = g.get("revenue") or {}
+        mid = rng.get("mid") if isinstance(rng.get("mid"), (int, float)) else (
+            (rng["low"] + rng["high"]) / 2.0 if isinstance(rng.get("low"), (int, float))
+            and isinstance(rng.get("high"), (int, float)) else None)
+        sc = _GUIDANCE_SCALE.get(str(rng.get("scale") or "").strip().lower(), 1.0)
+        if (isinstance(mid, (int, float)) and mid > 0 and isinstance(v1, (int, float)) and v1 > 0
+                and n_an >= _SCOPE_GATE_MIN_ANALYSTS):
+            share = float(mid) * sc / float(v1)
+            lo, hi = _QUARTER_LEVEL_BAND
+            level_checked = True
+            if lo <= share <= hi:
+                ev.append(f"the guided revenue {float(mid) * sc / 1e9:,.2f}bn is {share:.0%} of the street's FY+1 "
+                          f"{float(v1) / 1e9:,.2f}bn ({n_an} analysts): a quarter's figure")
+    except Exception:                                      # noqa: BLE001
+        pass
+    # The quote alone is evidence only when no level check could run: a quote that names a quarter (an FY guide
+    # "raised on the Q3 call") beside a guided level that is plainly a full year's is not a quarterly guide.
+    if quote_q and (not level_checked or ev):
+        ev.append(f"its quote names {m.group(0).strip()!r} and no full year")
+    return {"quarterly": bool(ev), "evidence": ev, "analysts": n_an, "period": g.get("period"),
+            "quote_names_quarter": quote_q, "level_checked": level_checked}
+
+
 def _apply_scope_gate(est: Optional[dict], forward_consensus: Optional[dict], revenue_base: Optional[float],
                       valuation_ccy: Optional[str], flags: Optional[list] = None) -> Optional[dict]:
-    """The block unchanged, or the street fallback when the research disagrees grossly with the street."""
+    """The block unchanged, or the street fallback when the research disagrees grossly with the street -- or when
+    the guide it was built on is a QUARTER's (D8, blocking). The growth gate is read first (both send years 1-2 to
+    the street); the quarterly gate catches the quarter's guide the growth gate lets through (MU: +85% research
+    growth inside the ratio band of the street's)."""
     chk = _scope_gate_check(est, forward_consensus, revenue_base)
+    qchk = None if (chk and chk["gross"]) else _quarterly_guidance_check(est, forward_consensus, revenue_base)
+    if qchk and qchk["quarterly"] and isinstance(revenue_base, (int, float)) and revenue_base > 0:
+        reason = ("the guidance is a quarterly guide (" + "; ".join(qchk["evidence"]) + "), not a full-year one: a "
+                  "quarter's guide is never read as the fiscal year's, so the guidance and the estimates built on it "
+                  "are rejected")
+        out = _street_fallback_block(est, forward_consensus, float(revenue_base),
+                                     {"analysts": qchk.get("analysts") or 0}, valuation_ccy, reason=reason)
+        out["_scope_gate"] = {**qchk, "gross": True, "rule": _QUARTERLY_GATE_RULE}
+        if flags is not None:
+            sf = out["_street_fallback"]
+            flags.append("Guidance scope gate (quarterly): " + reason
+                         + (f"; DCF years 1-2 run on street consensus (FMP analyst estimates, {qchk.get('analysts')} "
+                            "analysts) -- revenue, EBITDA margin and EPS per scenario" if sf.get("available")
+                            else "; the street has no FY+1 revenue to fall back on, so the engine's own path runs"))
+        return out
     if not chk or not chk["gross"]:
         return est
     out = _street_fallback_block(est, forward_consensus, float(revenue_base), chk, valuation_ccy)

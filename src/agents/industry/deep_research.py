@@ -1444,6 +1444,7 @@ _GUIDANCE_ESTIMATES_SYSTEM = (
     '  "fiscal_year_1": "<FY+1 label, e.g. FY2026>", "fiscal_year_2": "<FY+2 label or null>",\n'
     '  "guidance": {"revenue_growth": {"low": n, "mid": n, "high": n}, "revenue": {"low": n, "mid": n, "high": n, "currency": "USD", "scale": "bn"},\n'
     '               "ebitda_margin": {"low": n, "mid": n, "high": n}, "eps": {"low": n, "mid": n, "high": n, "currency": "USD", "eps_basis": "<GAAP|adjusted>"},\n'
+    '               "period": "<FY|Q1|Q2|Q3|Q4|H1|H2: the period the guide covers>",\n'
     '               "basis": "<reported|organic|constant-currency|null>", "status": "<new|raised|cut|reaffirmed|none>", "quote": "<=160 chars verbatim", "source": "<publisher, date>"},\n'
     '  "consensus": {"revenue_growth_fy1": n, "eps_fy1": n, "as_of": "<date or null>", "source": "<...>"},\n'
     '  "guidance_vs_consensus_pct": n,\n'
@@ -1466,6 +1467,10 @@ _GUIDANCE_ESTIMATES_SYSTEM = (
     "- Every rate and margin is a DECIMAL (0.063 = 6.3%). revenue_growth is year-over-year "
     "against the PRIOR_YEAR actual in the block; compute it from the amounts when the company "
     "guides amounts, and use null when the block gives no prior-year actual.\n"
+    "- guidance.period is the period the guide covers. A QUARTERLY (or half-year) guide is tagged Q1-Q4 / H1-H2 and "
+    "is NEVER a full-year guide: do not put a quarter's revenue, margin or EPS into the FY fields, do not compute a "
+    "full-year growth rate from it, and do not multiply it up to a year. With only a quarterly guide, the FY "
+    "estimates come from consensus and the note, and the rationale says the guide was quarterly.\n"
     "- Guidance fields hold ONLY what management stated; null for anything not guided. "
     "Never put consensus or your own number into `guidance`.\n"
     "- estimates are YOUR recommended numbers: base starts at the guidance midpoint adjusted "
@@ -1595,6 +1600,8 @@ def _normalize_guidance_estimates(parsed: dict) -> dict:
         "ebitda_margin": _guidance_range(g_in.get("ebitda_margin")),
         "eps": _guidance_amount_range(g_in.get("eps")),
         "basis": (str(g_in.get("basis")) if g_in.get("basis") else None),
+        # CFA round 2, D8 (2026-12-05): the period the guide covers; a quarter / half is never a full-year guide.
+        "period": (str(g_in.get("period")).strip()[:20] if g_in.get("period") else None),
         "status": (str(g_in.get("status")) if g_in.get("status") else None),
         "quote": (str(g_in.get("quote"))[:200] if g_in.get("quote") else None),
         "source": (str(g_in.get("source"))[:160] if g_in.get("source") else None),
