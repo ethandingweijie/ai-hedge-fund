@@ -267,7 +267,7 @@ TRAILING = {"revenue": 8.0e9, "stock_based_compensation": 0.8e9, "ebitda": 1.0e9
 
 
 def test_adjusted_consensus_is_restated_by_sbc_scaled_to_the_forward_year(monkeypatch):
-    monkeypatch.delenv("CONSENSUS_SBC_RESTATE", raising=False)
+    monkeypatch.setenv("CONSENSUS_SBC_RESTATE", "on")
     # FY+1 EBITDA 2.5bn on 10bn = 25% vs GAAP 12.5%: gap 12.5pp >= 0.5 x 10% -> adjusted.
     rs = da._consensus_sbc_restatement(_fc(2.5e9, 0.9), TRAILING, shares=1.0e9, tax_rate=0.2)
     eb = rs["metrics"]["ebitda"]
@@ -282,7 +282,7 @@ def test_adjusted_consensus_is_restated_by_sbc_scaled_to_the_forward_year(monkey
 
 
 def test_gaap_basis_consensus_is_left_alone(monkeypatch):
-    monkeypatch.delenv("CONSENSUS_SBC_RESTATE", raising=False)
+    monkeypatch.setenv("CONSENSUS_SBC_RESTATE", "on")
     # FY+1 EBITDA 1.4bn on 10bn = 14% vs GAAP 12.5%: gap 1.5pp < 5pp -> GAAP basis, not restated.
     rs = da._consensus_sbc_restatement(_fc(1.4e9, 0.3), TRAILING, shares=1.0e9, tax_rate=0.2)
     assert rs["metrics"]["ebitda"]["adjusted"] is False and "amount" not in rs["metrics"]["ebitda"]
@@ -291,7 +291,7 @@ def test_gaap_basis_consensus_is_left_alone(monkeypatch):
 
 
 def test_immaterial_sbc_and_the_kill_switch_restate_nothing(monkeypatch):
-    monkeypatch.delenv("CONSENSUS_SBC_RESTATE", raising=False)
+    monkeypatch.setenv("CONSENSUS_SBC_RESTATE", "on")
     low = {**TRAILING, "stock_based_compensation": 0.02e9}                                   # 0.25% < 0.5%
     assert da._consensus_sbc_restatement(_fc(2.5e9, 0.9), low, shares=1.0e9, tax_rate=0.2) is None
     monkeypatch.setenv("CONSENSUS_SBC_RESTATE", "off")
@@ -299,7 +299,7 @@ def test_immaterial_sbc_and_the_kill_switch_restate_nothing(monkeypatch):
 
 
 def test_guidance_sourced_figure_is_not_restated(monkeypatch):
-    monkeypatch.delenv("CONSENSUS_SBC_RESTATE", raising=False)
+    monkeypatch.setenv("CONSENSUS_SBC_RESTATE", "on")
     rs = da._consensus_sbc_restatement(_fc(2.5e9, 0.9), TRAILING, shares=1.0e9, tax_rate=0.2)
     fc = {**_fc(2.5e9, 0.9), "_sbc_restate": rs, "_source": {"ebitda": {"base": "company guidance (2G)"}}}
     assert da._sbc_restated_forward(fc, "ebitda", "base", 2.5e9) == (2.5e9, None)

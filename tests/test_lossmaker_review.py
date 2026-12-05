@@ -168,3 +168,34 @@ def test_one_company_one_path_decision_across_listings():
     hk = bool((((_real("03896_HK", "on").get("lossmaker") or {}).get("path")) or {}).get("applied"))
     adr = bool((((_real("KC", "on").get("lossmaker") or {}).get("path")) or {}).get("applied"))
     assert hk == adr
+
+
+# ── Owner decisions 2026-12-05 (open questions 1 and 2) ─────────────────────
+
+def test_path_dcf_is_floored_at_net_cash_per_share():
+    """Q1: the slower bear ramp may take a path DCF below zero; a name holding net cash is floored at that cash."""
+    s = _iv(rows=saas(fcf=-0.50, sbc=0.05, cash=12e9, debt=0.0))
+    floor = ((s.get("lossmaker") or {}).get("path") or {}).get("net_cash_floor") or {}
+    assert floor["bear"]["net_cash_per_share"] == pytest.approx(48.0)
+    assert floor["bear"]["dcf_value"] < 48.0
+    assert s["iv"]["bear"] > 0
+
+
+def test_net_debt_name_keeps_its_own_path_dcf():
+    """A net-debt name has no cash to floor at: the path DCF votes at its own value (review F1)."""
+    s = _iv(rows=saas(fcf=-0.50, sbc=0.05, cash=0.5e9, debt=2.0e9))
+    assert not ((s.get("lossmaker") or {}).get("path") or {}).get("net_cash_floor")
+
+
+@needs_fixtures
+@pytest.mark.parametrize("name", ["LMND", "OSCR"])
+def test_financials_keep_the_fiscal_year_base(name):
+    """Q2: an insurer / managed-care name is never rolled to TTM (LMND 13.50 -> 11.29, OSCR 38.06 -> 49.04 before)."""
+    from scripts.review_lossmaker_replay import replay
+    # The fixtures were recorded with the roll: on the fiscal-year base OSCR's synthetic rating asks FRED for the
+    # high-yield series instead of the one recorded (both modes now), the only miss allowed here.
+    on, off = replay(name, "on", REVIEW), replay(name, "off", REVIEW)
+    for r in (on, off):
+        assert all("get_fred_spread" in str(k) for k in (r.get("miss_keys") or [])), r.get("miss_keys")
+    assert not any("trailing four quarters" in str(f) for f in (on.get("all_flags") or []))
+    assert (on.get("iv") or {}).get("base") == pytest.approx((off.get("iv") or {}).get("base"))

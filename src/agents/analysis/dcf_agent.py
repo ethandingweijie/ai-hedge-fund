@@ -5183,7 +5183,9 @@ _SBC_GAAP_FIELD = {"eps": "net_income", "ebitda": "ebitda", "ebit": "ebit"}
 
 
 def _sbc_restate_enabled() -> bool:
-    return os.environ.get("CONSENSUS_SBC_RESTATE", "on").strip().lower() not in ("0", "false", "no", "off")
+    """Owner 2026-12-05: gap 9 is accepted but ships on its own, after a before/after over the covered list. Default
+    OFF until that commit flips it; CONSENSUS_SBC_RESTATE=on turns it on."""
+    return os.environ.get("CONSENSUS_SBC_RESTATE", "off").strip().lower() in ("1", "true", "yes", "on")
 
 
 def _consensus_sbc_restatement(fc: dict, most_recent: dict, *, shares: Optional[float], tax_rate: float,
@@ -14704,6 +14706,10 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _ttm_ind = ""
                 _ttm_ok = not (is_biopharma_sector(sector) or is_biopharma_sector(_ttm_ind)
                                or "drug" in _ttm_ind.lower())
+                # Owner 2026-12-05: banks, insurers, lenders and managed care keep the fiscal-year base (a quarter's
+                # reserve releases and float swing it: LMND 13.50 -> 11.29, OSCR 38.06 -> 49.04 on the roll).
+                if _ttm_ok and _lmk_ttm.financial_reason(None, _ttm_ind):
+                    _ttm_ok = False
             if _ttm_ok and ticker in (state["data"].get("_lossmaker_suppress_ttm") or ()):
                 _ttm_ok = False                            # review F4: a cyclical is never rolled (re-run)
             if _lmk_ttm.enabled() and line_items and _ttm_ok:
@@ -16717,7 +16723,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # SBC_ADJUSTED_SHARE of the SBC margin is read as adjusted, and the forward legs price it less SBC scaled to
         # the forward year (the latest SBC / revenue x that scenario's NTM consensus revenue; after tax, per share,
         # for EPS). The record is consumed by _sbc_restated_forward (Forward P/E, PEG, Forward EV/EBITDA and Forward
-        # EV/EBIT). CONSENSUS_SBC_RESTATE=off rolls it back.
+        # EV/EBIT). Default OFF until its own release; CONSENSUS_SBC_RESTATE=on turns it on.
         if forward_consensus:
             try:
                 _sbc_tx, _sbc_tx_src = _company_tax_rate(series, ticker, reported_currency)
@@ -20922,6 +20928,26 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                             if _k_na in method_values:
                                 method_values[_k_na] = None
 
+                # Owner 2026-12-05 (loss-maker open question 1): the slower bear ramp may drive a path DCF to zero, but a
+                # company holding net cash is not worth less than that cash -- it can stop burning. A path DCF leg is
+                # floored at net cash per share when net cash is positive; a net-debt name keeps its own value (F1).
+                _lm_pth_f = (_lossmaker or {}).get("path") or {}
+                if (_lm_pth_f.get("applied") and scenario in (_lm_pth_f.get("fcf_margin_paths") or {})
+                        and isinstance(net_debt, (int, float)) and net_debt < 0
+                        and isinstance(shares, (int, float)) and shares > 0):
+                    _ncps_f = -float(net_debt) / float(shares)
+                    for _mn_f in _DCF_FAMILY_NAMES:
+                        _v_f = method_values.get(_mn_f)
+                        if isinstance(_v_f, (int, float)) and math.isfinite(_v_f) and _v_f < _ncps_f:
+                            method_values[_mn_f] = _ncps_f
+                            _ncf_rec = _lm_pth_f.setdefault("net_cash_floor", {}).setdefault(scenario, {
+                                "net_cash_per_share": round(_ncps_f, 4), "dcf_value": round(float(_v_f), 4),
+                                "legs": []})
+                            _ncf_rec["legs"].append(_mn_f)
+                            forward_flags.append(
+                                f"{scenario}: {_mn_f} {_v_f:.2f} floored at net cash per share {_ncps_f:.2f} "
+                                f"(a loss-maker holding net cash is not valued below that cash; LOSSMAKER_VALUATION)")
+
                 # ── Structural availability gate (see pre-loop note) ─────
                 # Base fixes the method set; bear/bull are restricted to it.
                 if scenario == "base":
@@ -21300,8 +21326,12 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             _lm_rw = (_lossmaker or {}).get("runway") or {}
             if _lm_rw.get("applied"):
                 from src.agents.analysis import lossmaker as _lmk_d
+                # A leg floored at net cash assumes the company stops burning, so no raise is made on it: diluting it
+                # at an issue price above its value would make deeper burn RAISE the IV (owner Q1, 2026-12-05).
+                _ncf_legs = set(((((_lossmaker or {}).get("path") or {}).get("net_cash_floor") or {})
+                                 .get(scenario) or {}).get("legs") or [])
                 for _k in list(method_values):
-                    if isinstance(method_values.get(_k), (int, float)):
+                    if isinstance(method_values.get(_k), (int, float)) and _k not in _ncf_legs:
                         method_values[_k] = _lmk_d.apply_dilution(float(method_values[_k]), _lm_rw)
             # Owner, 2026-10-06 (LLY review): a dividend model prices the dividend. Below a 2% trailing yield
             # (Lilly <1%, non-payers) the DDM weight rolls into the DCF legs (else the other legs).

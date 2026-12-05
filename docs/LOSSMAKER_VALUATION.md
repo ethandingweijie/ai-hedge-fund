@@ -677,7 +677,49 @@ to 1.5x the horizon), growth phase-in 5% -> 15%, gap phase-in to 10pp, profitabl
 years make a loss a reversal), TTM roll of a loss-making fiscal year (`STALE_BASE_GAP` 0), D7 full-basket target
 cohort with loss-making members at 0%, and D7 ramp reinvestment on the company's own 4-year sales-to-capital.
 
-Still PROPOSED (no owner answer yet): runway threshold and issue discount, low-gross-margin switch, deep-tech and
-GPU-cloud routing, the pre-revenue project/drug values with their stage-risk table and discount rates, and the open
-questions -- the harsher bear, whether insurers / managed care keep the fiscal-year base, XPeng's basket, and the
-gap-9 consensus-net-of-SBC moves. `LOSSMAKER_VALUATION` stays off.
+Answered in the second round (8A). `LOSSMAKER_VALUATION` stays off.
+
+### 8A. Second round, 2026-12-05 (owner: "yes to all 5 with the two changes")
+
+1. **Harsher bear: ACCEPTED, with a net-cash floor (built).** A path DCF leg is floored at net cash per share when net
+   cash is positive, in every scenario that runs the path; the bear is where it binds. Recorded in
+   `lossmaker.path.net_cash_floor[scenario]` (`net_cash_per_share`, the `dcf_value` it replaced) with a forward flag. A
+   net-debt name keeps its own path DCF, below zero if so (review F1). Synthetic SaaS at -50% FCF with 12bn cash:
+   bear DCF -10.32 and base 39.71 both floor at 48.00 a share. A floored leg is not diluted by the runway raise (a
+   company that stops burning makes no raise; diluting it at an issue price above its value made deeper burn raise the
+   IV). Real names: the floor binds only on RKLB's bear DCF (7.25 -> net cash) and no published IV moves; the 26-name
+   replay matches 7D's "on + D7" column.
+2. **Financials keep the fiscal-year base (built).** The TTM roll skips a name whose FMP industry is a bank, insurer,
+   lender or managed-care business (`lossmaker.financial_reason`). LMND and OSCR now value the same flag on and off.
+3. **XPeng's basket: measured, not built -- needs the owner (below).**
+4. **Gap 9 (consensus net of SBC): ACCEPTED, ships on its own.** `CONSENSUS_SBC_RESTATE` now defaults OFF, so this
+   branch merges with no gap-9 move; a separate commit turns it on after the owner sees a before/after over the
+   covered list.
+5. **Pre-revenue names stay Unrated** with the method and the input's review state shown; each company's inputs are
+   accepted one at a time against its filings. ACCEPTED: runway threshold 24 months, issue discount 10%, dilution
+   priced whether IV is above or below the issue price, deep-tech and GPU-cloud routing and their basket members.
+   Still PROPOSED: the low-gross-margin switch (25%) and the pre-revenue project / drug values.
+
+**XPeng / NIO basket, measured on FMP 2026-12-05 (HK listings, TTM).**
+
+| member | operating margin | EV / gross profit |
+|---|---|---|
+| BYD 1211.HK | 4.4% | 5.93 |
+| Geely 0175.HK | 4.1% | 1.22 |
+| Great Wall 2333.HK | 2.3% | 12.28 (FMP gross margin 4.5%, suspect) |
+| Leapmotor 9863.HK | 0.5% | 2.26 |
+| Chery 9973.HK (not in the proposed list) | 5.1% | 0.58 |
+| Li Auto 2015.HK | -6.0% | loss |
+| Seres 9927.HK | -2.3% | loss |
+| GAC 2238.HK | -17.7% | loss |
+| NIO 9866.HK | -1.1% | loss |
+
+- The proposed list has 4 profitable members, under the 5-member floor; with Chery, 5.
+- EV/Gross profit fails the accepted leave-one-out guard either way: with Chery the median is 2.26 and leave-one-out
+  runs 1.74-4.10 (ratio 2.36 > 1.75). The spread is real (Chery 0.58 to Great Wall 12.28), so the guard refuses it and
+  the leg is not priced.
+- Target margin under the accepted D7 full cohort (loss-makers at 0%): 8 members ex-XPeng, median EBIT 0.25%, so the
+  path's target falls from 3.1% to about 0.2% and XPeng's DCF to near nothing. Profitable members only: 4.1% EBIT,
+  3.1% after 25% tax (unchanged).
+- Owner question: build the curated basket (with Chery?) knowing it removes the EV/Gross profit leg and, under D7,
+  takes the target to ~0.2%; or keep the label basket (two-wheelers in) for now.

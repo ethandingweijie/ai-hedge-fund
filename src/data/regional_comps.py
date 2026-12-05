@@ -506,7 +506,7 @@ CROSS_MARKET_BASKETS["Korean Tech Hardware"] = {"markets": (),
 CROSS_MARKET_BASKETS["Hyper-Growth Platform"] = {"markets": ("US",),
                                                 "symbols": ("EBAY", "ETSY", "AMZN", "BABA", "PDD", "SE")}
 
-#: Loss-maker gaps item 3 (2026-12-05, gap 7; members PROPOSED, read only under LOSSMAKER_VALUATION): the deep-tech and
+#: Loss-maker gaps item 3 (2026-12-05, gap 7; members ACCEPTED by the owner 2026-12-05, read only under LOSSMAKER_VALUATION): the deep-tech and
 #: GPU-cloud profiles' own baskets. All members are US listings (`home`), held under XMKT because the US refresh keeps
 #: the 20 largest names of each FMP label and these sit under labels they are not (airlines, aerospace primes, capital
 #: markets, software). `markets` is empty, so nothing reads them except profile_basket_multiples under the flag

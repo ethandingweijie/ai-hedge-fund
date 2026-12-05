@@ -101,7 +101,7 @@ def run(rows_, *, price=100.0, shares=2.5e8, profile="Cybersecurity / Mission-Cr
                       "macro_regime": {"risk_appetite": "neutral", "rate_direction": "neutral",
                                        "volatility_regime": "medium"}}, "metadata": {}}
     with gc.pinned_env(), \
-            mock.patch.dict(os.environ, {"LOSSMAKER_VALUATION": flag}), \
+            mock.patch.dict(os.environ, {"LOSSMAKER_VALUATION": flag, "CONSENSUS_SBC_RESTATE": "on"}), \
             mock.patch.object(dcf_agent, "search_line_items", sli), \
             mock.patch.object(dcf_agent, "get_prices", lambda *a, **k: [SimpleNamespace(close=price)]), \
             mock.patch.object(dcf_agent, "get_analyst_estimates", lambda *a, **k: fwd or []), \

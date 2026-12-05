@@ -31,6 +31,7 @@ from scripts.lossmaker_before_after import REAL_ROOT, archived_state_patch
 from src.memory.golden_replay import replay_fixture
 gc.GOLDEN_ROOT = REAL_ROOT
 gc.PINNED_ENV["LOSSMAKER_VALUATION"] = {flag!r}
+gc.PINNED_ENV["CONSENSUS_SBC_RESTATE"] = "on"   # loss-maker replays assume gap 9 has shipped (it flips first)
 r = replay_fixture({name!r}, state_patch=archived_state_patch(REAL_ROOT / {name!r}))
 e = r.get("entry") or {{}}
 keep = {{k: e.get(k) for k in ("rating_state", "ttm_base", "revenue_base", "lossmaker", "methods_not_applicable",

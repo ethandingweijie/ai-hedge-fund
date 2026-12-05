@@ -25,6 +25,7 @@ sys.path.insert(0, {code!r})
 from src.memory import golden_capture as gc
 gc.GOLDEN_ROOT = Path({fx!r})
 gc.PINNED_ENV["LOSSMAKER_VALUATION"] = {flag!r}
+gc.PINNED_ENV["CONSENSUS_SBC_RESTATE"] = "on"   # loss-maker replays assume gap 9 has shipped (it flips first)
 from src.memory.golden_replay import replay_fixture
 patch = {{}}
 web = gc.GOLDEN_ROOT / {name!r} / "web_run.json"

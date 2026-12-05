@@ -26,7 +26,9 @@ The path, in owner-rule terms (two-tier valuation: IV = DCF + peer multiples, no
      value becomes (v x N + raise) / (N + new shares) -- an affine map, so the blend moves by exactly the same map.
 
 Method constants ACCEPTED by the owner 2026-12-05 (ramp, scenario ramp, growth and gap phase-in, profitable-year
-rule, TTM roll, D7 full cohort and ramp reinvestment); the rest stay PROPOSED and are marked so; the owner sets them.
+rule, TTM roll, D7 full cohort and ramp reinvestment; then runway threshold, issue discount, deep-tech and GPU-cloud
+routing, the net-cash floor on a path DCF and the fiscal-year base for financials); the rest stay PROPOSED and are
+marked so; the owner sets them.
 """
 from __future__ import annotations
 
@@ -68,9 +70,10 @@ PROFIT_HISTORY_YEARS = 2
 #: one-off (a disposal gain, a reserve release) flips a break-even year's sign: a +0.1% EBIT year is not a profitable
 #: business to revert to. Meituan's two profitable years (roughly 5% and 11% operating margins) still clear it.
 PROFIT_HISTORY_MARGIN = 0.03
-#: PROPOSED: runway (months of cash at the latest year's burn) under which dilution is priced in.
+#: ACCEPTED (owner, 2026-12-05): runway (months of cash at the latest year's burn) under which dilution is priced in.
+#: Dilution is priced whether IV is above or below the issue price: the raise happens either way (owner, 2026-12-05).
 RUNWAY_THRESHOLD_MONTHS = 24
-#: PROPOSED: discount to spot at which the assumed raise is placed.
+#: ACCEPTED (owner, 2026-12-05): discount to spot at which the assumed raise is placed.
 ISSUE_DISCOUNT = 0.10
 #: Owner, 2026-12-05: a market-derived target margin, and the revenue-multiple fallback, need an industry or profile
 #: basket of at least this many members from the subject's own market (no sector rung, no other market's basket).
@@ -126,7 +129,7 @@ def full_cohort_on() -> bool:
 def ramp_reinvest_on() -> bool:
     return _on("LOSSMAKER_RAMP_REINVEST")
 
-#: Gap 7 (2026-12-05, PROPOSED): a deep-tech name -- revenue under DEEP_TECH_REVENUE_MULT x the pre-revenue floor, or a
+#: Gap 7 (ACCEPTED by the owner 2026-12-05): a deep-tech name -- revenue under DEEP_TECH_REVENUE_MULT x the pre-revenue floor, or a
 #: window-mean owner-earnings margin below DEEP_TECH_OE_MEAN -- is not the business its FMP industry label describes
 #: (JOBY is not an airline; IONQ is not a mature platform). Its profile comes from DEEP_TECH_ROUTES, and only its own
 #: profile basket may price a revenue leg or set a path target (never the label's industry basket).
@@ -146,7 +149,7 @@ DEEP_TECH_ROUTES: tuple = (
 )
 DEEP_TECH_INDUSTRIES = frozenset(i for inds, _s, _p in DEEP_TECH_ROUTES for i in inds)
 DEEP_TECH_PROFILES = frozenset(p for _i, _s, p in DEEP_TECH_ROUTES)
-#: Gap 7 (2026-12-05, PROPOSED): a GPU cloud / AI-hosting business read off its statements -- capex at least
+#: Gap 7 (ACCEPTED by the owner 2026-12-05): a GPU cloud / AI-hosting business read off its statements -- capex at least
 #: GPU_CLOUD_CAPEX_TO_REVENUE of revenue and D&A at least GPU_CLOUD_DA_TO_REVENUE -- under a software, IT-services,
 #: hardware or capital-markets label (FMP files the bitcoin-miners-turned-AI-hosts under Financial - Capital Markets).
 GPU_CLOUD_PROFILE = ("Tech", "AI Infrastructure / Neocloud")
