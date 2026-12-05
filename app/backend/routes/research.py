@@ -267,7 +267,8 @@ async def list_research_ideas():
         "blurb": (
             "A 50-name China/Hong Kong universe scored by two independent "
             "0-100 screens — High Growth and High Dividend — and valued with "
-            "the IV15 engine (AICT-modulated for software / internet names). "
+            "the SW50 IV15 method (Tragic Algebra owner earnings, fully "
+            "adjusted ROIC, capital cycle; AICT for software / internet names). "
             "Toggle between the Growth and Dividend rankings."
         ),
         "ticker_count": len(hk50_list_tickers()),

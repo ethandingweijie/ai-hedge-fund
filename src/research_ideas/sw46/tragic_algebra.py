@@ -5,19 +5,21 @@ Cassandra Unchained "Tragic Algebra" — the true cost of SBC, issuance basis
 (published method, 2026-12-03).
 
   Omega = C + V                total SBC cost to shareholders
-  C     = Cw - Ce              Cw: cash withheld for employee taxes on net share
-                               settlement; Ce: cash received from employee
-                               option exercises and ESPP purchases
+  C     = Cw - Ce              Cash Wage Cost (owner's definition, 2026-12-05):
+                               "C is Cash Wage Cost — wages paid in cash, net
+                               of cash received from options and ESPP
+                               proceeds." Cw = the cash the company pays on
+                               equity awards in place of issuing shares (the
+                               tax withheld on net share settlement); Ce =
+                               option-exercise + ESPP proceeds. Total payroll
+                               is NOT added: it is already inside N.
   V     = I x P                shares issued to employees x fair value at issuance
   OE    = N + G - Omega        N = GAAP net income, G = GAAP SBC expense
   dE    = OE / N               retention ratio
-  pooled dE = sum(OE) / sum(N) earnings-weighted, over 4-11 fiscal years
-
-Interpretation note: the owner's brief glosses Cw as "cash wages". Taken
-literally that would double-count wages already inside N, so Cw is read as the
-cash the company pays out in place of issuing shares — the tax withheld on net
-share settlement (the "C" line our extractor already reads). Flagged as an
-owner decision in the SW50 report.
+  pooled dE = sum(OE) / sum(N) earnings-weighted, over the POSITIVE-net-income
+                               years of the last 11 fiscal years (owner
+                               decision 2, 2026-12-05); fewer than 4 such
+                               years -> N/A, and IV15 is then N/A too.
 
 Data (two bases, chosen per year, recorded in `omega_basis`):
 
@@ -82,7 +84,8 @@ def classify_ta(
 ) -> tuple[TATier, Optional[str]]:
     """(tier, reason). TT / NEAR-TT / NOT-TT, or N/A when dE is undefined."""
     if window_years is not None and window_years < MIN_WINDOW_YEARS:
-        return "N/A", f"only {window_years} fiscal years (method needs {MIN_WINDOW_YEARS}-{MAX_WINDOW_YEARS})"
+        return "N/A", (f"only {window_years} positive-net-income fiscal years "
+                       f"(pooled dE needs {MIN_WINDOW_YEARS}-{MAX_WINDOW_YEARS})")
     if sum_net_income is not None and sum_net_income <= 0:
         return "N/A", "sum of GAAP net income over the window is not positive"
     if pooled_delta_e is None:
@@ -168,6 +171,7 @@ def compute_tragic_algebra(bundle: TickerBundle) -> TragicAlgebraResult:
     sum_oe = 0.0
     sum_n = 0.0
     window = 0
+    loss_years = 0
     estimated_c_years = 0
     filed_years = 0
     proxy_years = 0
@@ -212,10 +216,15 @@ def compute_tragic_algebra(bundle: TickerBundle) -> TragicAlgebraResult:
         if oe is not None and y.net_income:
             de = oe / y.net_income
 
+        in_pool = False
         if oe is not None and y.net_income is not None:
-            sum_oe += oe
-            sum_n += y.net_income
-            window += 1
+            if y.net_income > 0:
+                sum_oe += oe
+                sum_n += y.net_income
+                window += 1
+                in_pool = True
+            else:
+                loss_years += 1
 
         b_val = abs(y.common_stock_repurchased) if y.common_stock_repurchased is not None else None
 
@@ -241,6 +250,7 @@ def compute_tragic_algebra(bundle: TickerBundle) -> TragicAlgebraResult:
                 omega=omega,
                 owner_earnings=oe,
                 delta_e=de,
+                in_pool=in_pool,
             )
         )
 
@@ -265,6 +275,7 @@ def compute_tragic_algebra(bundle: TickerBundle) -> TragicAlgebraResult:
         years=out_years,
         pooled_delta_e=pooled,
         window_years=window,
+        loss_years_excluded=loss_years,
         avg_owner_earnings=avg_oe,
         latest_owner_earnings=latest_oe,
         median_owner_earnings=median_oe,
@@ -290,8 +301,8 @@ def pooled_delta_e_across_cohort(per_ticker: list[TragicAlgebraResult]) -> Optio
     any_row = False
     for r in per_ticker:
         for y in r.years:
-            if y.owner_earnings is None or y.net_income is None:
-                continue
+            if y.owner_earnings is None or y.net_income is None or y.net_income <= 0:
+                continue  # positive-NI years only, as in the per-name pool
             num += y.owner_earnings
             den += y.net_income
             any_row = True

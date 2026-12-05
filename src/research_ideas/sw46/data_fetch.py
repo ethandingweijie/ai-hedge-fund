@@ -73,6 +73,10 @@ class YearlyStatement:
     long_term_operating_leases: Optional[float] = None
     shareholders_equity: Optional[float] = None
     diluted_shares: Optional[float] = None
+    # Capital cycle (capex / D&A, asset growth)
+    capex: Optional[float] = None            # capital expenditure (positive)
+    dep_amort: Optional[float] = None        # depreciation & amortisation (cash-flow add-back)
+    ppe_net: Optional[float] = None          # net PP&E
     # Derived
     avg_share_price: Optional[float] = None
 
@@ -746,6 +750,15 @@ _SEC_CAPITAL_CONCEPTS: dict[str, tuple[tuple[str, ...], ...]] = {
     "loans_held_for_settlement": (
         ("LoansReceivableHeldForSaleNetReportedAmount",),
     ),
+    # Leases (forensic capital layer): finance leases stay in capital and are
+    # debt-like; only the LT OPERATING lease liability is subtracted.
+    "finance_lease_liabilities": (
+        ("FinanceLeaseLiability",),
+        ("FinanceLeaseLiabilityCurrent", "FinanceLeaseLiabilityNoncurrent"),
+    ),
+    "operating_lease_noncurrent": (
+        ("OperatingLeaseLiabilityNoncurrent",),
+    ),
 }
 
 
@@ -817,8 +830,12 @@ _YEAR_MONEY_FIELDS = (
     "pretax_income", "income_tax_expense", "employee_cash_proceeds", "vest_value_filed",
     "option_intrinsic_filed", "espp_intrinsic_filed", "cash_and_equivalents",
     "short_term_investments", "long_term_investments", "total_debt",
-    "long_term_operating_leases", "shareholders_equity",
+    "long_term_operating_leases", "shareholders_equity", "capex", "dep_amort", "ppe_net",
 )
+
+
+def _abs_or_none(v: Optional[float]) -> Optional[float]:
+    return abs(v) if v is not None else None
 
 
 def _apply_fx(years: list[YearlyStatement], rate: float) -> None:
@@ -918,6 +935,9 @@ def fetch_ticker_bundle(
             long_term_operating_leases=_extract_lt_operating_leases(bal_row),
             shareholders_equity=_safe_float(bal_row.get("totalStockholdersEquity")),
             diluted_shares=_safe_float(row.get("weightedAverageShsOutDil")),
+            capex=_abs_or_none(_safe_float(cf_row.get("capitalExpenditure"))),
+            dep_amort=_safe_float(cf_row.get("depreciationAndAmortization")),
+            ppe_net=_safe_float(bal_row.get("propertyPlantEquipmentNet")),
         )
         years.append(ys)
 

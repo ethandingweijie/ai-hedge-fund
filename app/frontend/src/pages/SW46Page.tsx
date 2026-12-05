@@ -165,6 +165,14 @@ function rankValue(row: SW46TickerResult, key: RankKey): number {
 const isIvNegative = (r: SW46TickerResult): boolean =>
   r.composite.iv15_negative ?? (r.iv15.iv15_per_share != null && r.iv15.iv15_per_share <= 0);
 
+/** IV15 N/A: pooled ΔE undefined (fewer than 4 profitable years). Labelled,
+ * scores no valuation points, never ranked as bottom on P/IV15. */
+const isIvNA = (r: SW46TickerResult): boolean =>
+  r.composite.iv15_na ?? (r.iv15.iv15_per_share == null && r.iv15.na_reason != null);
+
+const fmtIV = (r: SW46TickerResult, ccy: string): string =>
+  isIvNA(r) ? 'N/A' : fmtPrice(r.iv15.iv15_per_share, ccy);
+
 
 // ─── Generals marker ───────────────────────────────────────────────────────
 
@@ -189,9 +197,9 @@ export function SW46Page() {
   const [cohort, setCohort]   = useState<SW46Cohort | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  // Default to his published ranking: SW50 replicates his screen, so his
-  // order is the reference; "Ours" re-ranks by our composite.
-  const [rankBy, setRankBy]   = useState<RankKey>('published');
+  // Default to our composite (owner, 2026-12-05); his published rank stays
+  // as a column and a sort option.
+  const [rankBy, setRankBy]   = useState<RankKey>('composite');
   const [aictFilter, setAictFilter] = useState<AICTTier | 'All'>('All');
   const [generalsOnly, setGeneralsOnly] = useState(false);
   const [search, setSearch]   = useState('');
@@ -387,6 +395,7 @@ export function SW46Page() {
                   <th className="px-2 py-2 text-right">ΔE</th>
                   <th className="px-2 py-2 text-right">ROIC</th>
                   <th className="px-2 py-2 text-right border-l border-border" title="His published rank">Pub #</th>
+                  <th className="px-2 py-2" title="His chart tier; ◆ = differs from our tier (ours follows the written AICT definitions)">Pub tier</th>
                   <th className="px-2 py-2 text-right" title="His published IV15">Pub IV15</th>
                   <th className="px-2 py-2 text-right" title="His published P/IV15">Pub P/IV15</th>
                   <th className="px-2 py-2 text-right" title="His published score">Pub score</th>
@@ -423,14 +432,21 @@ export function SW46Page() {
                       </td>
                       <td className="px-2 py-1.5 text-muted-foreground" title={r.justification ?? ''}>{verdictLabel(r.composite.total)}</td>
                       <td className="px-2 py-1.5 text-right">{fmtPrice(r.price, ccy)}</td>
-                      <td className="px-2 py-1.5 text-right">{fmtPrice(r.iv15.iv15_per_share, ccy)}</td>
+                      <td className="px-2 py-1.5 text-right" title={r.iv15.na_reason ?? ''}>{fmtIV(r, ccy)}</td>
                       <td className="px-2 py-1.5 text-right">
-                        <span className={`px-1.5 py-0.5 rounded ${pivBand(r.composite.p_iv15, ivNeg)}`}>{fmtPIV(r.composite.p_iv15, ivNeg)}</span>
+                        {isIvNA(r)
+                          ? <span className={`px-1.5 py-0.5 rounded ${badgeTone('subtle')}`} title={r.iv15.na_reason ?? ''}>N/A</span>
+                          : <span className={`px-1.5 py-0.5 rounded ${pivBand(r.composite.p_iv15, ivNeg)}`}>{fmtPIV(r.composite.p_iv15, ivNeg)}</span>}
                       </td>
                       <td className="px-2 py-1.5 text-right">{r.ivb_pct == null ? '—' : `${(r.ivb_pct * 100).toFixed(1)}%`}</td>
                       <td className="px-2 py-1.5 text-right">{fmtPct(r.tragic_algebra.pooled_delta_e)}</td>
                       <td className="px-2 py-1.5 text-right">{fmtPct(r.roic.roic)}</td>
                       <td className="px-2 py-1.5 text-right border-l border-border text-muted-foreground">{pub?.rank ?? '—'}</td>
+                      <td className="px-2 py-1.5 text-muted-foreground whitespace-nowrap"
+                          title={r.aict.differs_from_published ? `Differs from published: his chart ${r.aict.published_tier}, ours ${r.aict.tier} by the written definition` : ''}>
+                        {r.aict.published_tier ?? pub?.tier ?? '—'}
+                        {r.aict.differs_from_published && <span className="ml-1 text-foreground" aria-label="differs from published">◆</span>}
+                      </td>
                       <td className="px-2 py-1.5 text-right text-muted-foreground">{fmtPrice(pub?.iv15, pub?.currency)}</td>
                       <td className="px-2 py-1.5 text-right">
                         {pub ? <span className={`px-1.5 py-0.5 rounded ${pivBand(pub.p_iv15, pubNeg)}`}>{fmtPIV(pub.p_iv15, pubNeg)}</span> : '—'}
@@ -490,8 +506,10 @@ function Legend({ footnotes, asOf }: { footnotes: string[]; asOf: string | null 
         <span className="ml-2">Borrowed AI cannot reach Chapel. AICT sets the valuation factors; Tragic Algebra sets owners' earnings; the two do not influence each other.</span>
       </div>
       <div>
-        <span className="font-semibold text-foreground">Tragic Algebra</span> — Ω = C + V (C = tax withheld on net share settlement − cash from employee
-        option exercises and ESPP; V = shares issued to employees × fair value at issuance). OE = N + G − Ω, ΔE = OE / N, pooled over 4–11 years.
+        <span className="font-semibold text-foreground">Tragic Algebra</span> — Ω = C + V. C is Cash Wage Cost: “wages paid in cash, net of cash received
+        from options and ESPP proceeds” (C = Cw − Ce; Cw = cash paid on equity awards through net-settlement tax withholding, Ce = option and ESPP proceeds);
+        V = shares issued to employees × fair value at issuance. OE = N + G − Ω, ΔE = OE / N, pooled over 4–11 profitable years (loss years are left out;
+        fewer than 4 profitable years makes ΔE and IV15 N/A, which scores no valuation points rather than a penalty).
         <span className={`ml-2 px-1.5 py-0.5 rounded ${TA_TONE['NOT-TT']}`}>NOT-TT</span> ΔE ≥ 85%
         <span className={`ml-2 px-1.5 py-0.5 rounded ${TA_TONE['NEAR-TT']}`}>NEAR-TT</span> 60–85%
         <span className={`ml-2 px-1.5 py-0.5 rounded ${TA_TONE.TT}`}>TT</span> below 60%
@@ -501,6 +519,13 @@ function Legend({ footnotes, asOf }: { footnotes: string[]; asOf: string | null 
       <div>
         Prices and IV15 are in the listing currency (Temple &amp; Webster in A$, LVMH in €). Negative IV15 is shown as negative and its P/IV15 as “neg.”.
         Published columns are his figures as of {formatDate(asOf)}; our score uses our own 100-point composite.
+        Our AICT tier follows the written definitions; ◆ marks a name where his chart tier differs.
+      </div>
+      <div>
+        <span className="font-semibold text-foreground">Forensic capital</span> — server and network equipment depreciated over at most 4 years;
+        construction in progress charged over the life of the asset class it goes into; purchase commitments, finance leases and leases signed but not yet
+        commenced count as capital. Operating leases already in service are left out of capital (unchanged treatment). Customer float is shown but kept out of
+        the ROIC base. A heavy capital-cycle phase (capex well above D&amp;A and above its own history) fades growth and ROIC toward the cost of capital in IV15.
       </div>
       {footnotes.length > 0 && (
         <ul className="list-disc ml-4">
@@ -534,7 +559,60 @@ const OTHER_CAPITAL_LABEL: Record<string, string> = {
   crypto_assets: '+ Crypto investments',
   customer_float: '+ Customer float',
   loans_held_for_settlement: '+ Loans held for settlement',
+  leases_not_commenced: '+ Leases signed, not yet commenced',
+  restricted_cash_customer_funds: '+ Restricted cash (customer funds)',
 };
+
+const PHASE_LABEL: Record<string, string> = {
+  heavy: 'Heavy investment (faded)',
+  elevated: 'Elevated',
+  normal: 'Normal',
+  harvest: 'Harvest',
+  'n/a': 'n/a',
+};
+
+/** Forensic capital layer + capital-cycle signal (owner decision 3). */
+function ForensicSection({ ticker, ccy }: { ticker: SW46TickerResult; ccy: string }) {
+  const f = ticker.roic.forensic ?? {};
+  const cy = ticker.capital_cycle;
+  if (!cy && Object.keys(f).length === 0) return null;
+  const ratio = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(2)}×`);
+  return (
+    <section>
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Forensic capital · capital cycle</h2>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+        <KV label="Disclosed server life" value={f.server_life == null ? '—' : `${f.server_life} yrs (cap 4)`} />
+        <KV label="Server / network gross" value={fmtMoney(f.server_gross ?? null, ccy)} />
+        <KV label="Server-life cap charge (pre-tax)" value={fmtMoney(f.server_cap_charge ?? null, ccy)} />
+        <KV label="Construction in progress" value={fmtMoney(f.cip ?? null, ccy)} />
+        <KV label="CIP charge (pre-tax)" value={fmtMoney(f.cip_charge ?? null, ccy)} />
+        {f.cip_charge_published_basis != null && (
+          <KV label="CIP charge, his basis" value={fmtMoney(f.cip_charge_published_basis, ccy)} />
+        )}
+        <KV label="Leases not yet commenced" value={fmtMoney(f.leases_not_commenced ?? null, ccy)} />
+        <KV label="Purchase commitments type" value={String(f.purchase_obligation_type ?? ticker.roic.purchase_obligation_type ?? '—')} />
+        {cy && (
+          <>
+            <KV label="Capital-cycle phase" value={PHASE_LABEL[cy.phase] ?? cy.phase} highlight />
+            <KV label="Capex / D&A" value={ratio(cy.intensity)} />
+            <KV label="Own prior 5-yr median" value={ratio(cy.own_median_intensity)} />
+            <KV label="Net PP&E growth" value={fmtPct(cy.ppe_growth)} />
+            <KV label={`Sector median${cy.sector ? ` (${cy.sector})` : ''}`} value={`${ratio(cy.sector_median_intensity)}${cy.sector_peers ? ` · ${cy.sector_peers} names` : ''}`} />
+            <KV label="Fade target (cost of capital)" value={fmtPct(cy.cost_of_capital)} />
+          </>
+        )}
+      </div>
+      {f.available === false && (
+        <p className="text-xs text-muted-foreground mt-2">No US 10-K XBRL detail for this listing; forensic items not applied.</p>
+      )}
+      {(f.notes ?? []).length > 0 && (
+        <ul className="text-xs text-muted-foreground mt-2 list-disc ml-4">
+          {(f.notes ?? []).map((n) => <li key={n}>{n}</li>)}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 const OTHER_EXPENSE_LABEL: Record<string, string> = {
   normalised_tax: '− Normalised tax',
@@ -604,16 +682,16 @@ function DetailDrawer({ ticker, onClose }: { ticker: SW46TickerResult; onClose: 
                 <div className="text-right text-muted-foreground">Ours</div>
                 <div className="text-right text-muted-foreground">Published</div>
                 <div className="text-muted-foreground">Tier</div>
-                <div className="text-right">{ticker.aict.tier}</div>
-                <div className="text-right">{pub.tier ?? '—'}{pub.tier_read_confidence === 'low' ? ' (read uncertain)' : ''}</div>
+                <div className="text-right">{ticker.aict.tier}{ticker.aict.differs_from_published ? ' ◆' : ''}</div>
+                <div className="text-right">{ticker.aict.published_tier ?? pub.tier ?? '—'}{pub.tier_read_confidence === 'low' ? ' (read uncertain)' : ''}</div>
                 <div className="text-muted-foreground">Price</div>
                 <div className="text-right">{fmtPrice(ticker.price, ccy)}</div>
                 <div className="text-right">{fmtPrice(pub.price, pub.currency)}</div>
                 <div className="text-muted-foreground">IV15</div>
-                <div className="text-right font-bold">{fmtPrice(ticker.iv15.iv15_per_share, ccy)}</div>
+                <div className="text-right font-bold">{fmtIV(ticker, ccy)}</div>
                 <div className="text-right font-bold">{fmtPrice(pub.iv15, pub.currency)}</div>
                 <div className="text-muted-foreground">P/IV15</div>
-                <div className="text-right">{fmtPIV(ticker.composite.p_iv15, ivNeg)}</div>
+                <div className="text-right">{isIvNA(ticker) ? 'N/A' : fmtPIV(ticker.composite.p_iv15, ivNeg)}</div>
                 <div className="text-right">{fmtPIV(pub.p_iv15, pub.iv15 != null && pub.iv15 <= 0)}</div>
                 <div className="text-muted-foreground">Score</div>
                 <div className="text-right">{ticker.composite.total.toFixed(1)}</div>
@@ -658,10 +736,10 @@ function DetailDrawer({ ticker, onClose }: { ticker: SW46TickerResult; onClose: 
           <section>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">IV15 (15 years, 15% a year)</h2>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-              <KV label="IV15 / share" value={fmtPrice(ticker.iv15.iv15_per_share, ccy)} highlight />
+              <KV label="IV15 / share" value={fmtIV(ticker, ccy)} highlight />
               <KV label="Current price" value={fmtPrice(ticker.price, ccy)} />
               <KV label="Forward GAAP NI" value={fmtMoney(ticker.iv15.forward_net_income, ccy)} />
-              <KV label="× retention (ΔE)" value={`${fmtPct(ticker.iv15.retention_used)}${ticker.iv15.retention_source === 'aict_default' ? ' (tier default)' : ''}`} />
+              <KV label="× retention (ΔE)" value={fmtPct(ticker.iv15.retention_used)} />
               <KV label="− Recurring other expense" value={fmtMoney(ticker.iv15.other_expense_after_tax ?? 0, ccy)} />
               <KV label="= Base owners' earnings" value={fmtMoney(ticker.iv15.base_oe, ccy)} />
               <KV label="DCF total" value={fmtMoney(ticker.iv15.iv15_ddm_total, ccy)} />
@@ -671,6 +749,14 @@ function DetailDrawer({ ticker, onClose }: { ticker: SW46TickerResult; onClose: 
               <KV label="Growth Y6-10" value={fmtPct(ticker.iv15.growth_year6_10)} />
               <KV label="Shares out" value={ticker.iv15.shares_outstanding == null ? '—' : `${(ticker.iv15.shares_outstanding / 1e6).toFixed(1)}M`} />
             </div>
+            {ticker.iv15.na_reason && (
+              <p className="text-xs text-muted-foreground mt-2">IV15 N/A: {ticker.iv15.na_reason}. No valuation points; not ranked as bottom.</p>
+            )}
+            {ticker.iv15.capital_cycle_fade && (
+              <p className="text-xs text-muted-foreground mt-2">
+                Heavy capital-cycle phase: growth fades from year 1 to the terminal rate by year 10, each year capped by ROIC fading to the cost of capital.
+              </p>
+            )}
             {ticker.fx_rate_applied != null && ticker.fx_rate_applied !== 1 && (
               <p className="text-xs text-muted-foreground mt-2">
                 Filings in {ticker.reported_currency}, converted to {ccy} at {ticker.fx_rate_applied.toFixed(4)} (current rate).
@@ -699,7 +785,24 @@ function DetailDrawer({ ticker, onClose }: { ticker: SW46TickerResult; onClose: 
               <KV label="= Denominator" value={fmtMoney(ticker.roic.denominator, ccy)} />
             </div>
             {ticker.roic.cash_rule && <p className="text-xs text-muted-foreground mt-2">Cash rule: {ticker.roic.cash_rule}.</p>}
+            <p className="text-xs text-muted-foreground mt-1">
+              Finance leases in capital (inside debt): {fmtMoney(ticker.roic.finance_lease_liabilities ?? null, ccy)} ·
+              operating leases in service left out of capital{ticker.roic.lt_operating_leases_source ? ` (${ticker.roic.lt_operating_leases_source})` : ''} ·
+              purchase commitments: {ticker.roic.purchase_obligation_type ?? 'unspecified'}
+            </p>
+            {Object.keys(ticker.roic.excluded_capital_items ?? {}).length > 0 && (
+              <div className="mt-2">
+                <div className="text-xs text-muted-foreground mb-1">Shown, not in the capital base (customer float):</div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                  {Object.entries(ticker.roic.excluded_capital_items ?? {}).map(([k, v]) => (
+                    <KV key={k} label={(OTHER_CAPITAL_LABEL[k] ?? k).replace(/^\+ /, '')} value={fmtMoney(v, ccy)} />
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
+
+          <ForensicSection ticker={ticker} ccy={ccy} />
 
           <section>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Tragic Algebra · year by year</h2>
@@ -716,9 +819,9 @@ function DetailDrawer({ ticker, onClose }: { ticker: SW46TickerResult; onClose: 
                     <th className="px-1 py-1 text-left">FY</th>
                     <th className="px-1 py-1 text-right">N</th>
                     <th className="px-1 py-1 text-right">G</th>
-                    <th className="px-1 py-1 text-right" title="Tax withheld on net share settlement">Cw</th>
-                    <th className="px-1 py-1 text-right" title="Cash from employee option exercises / ESPP">Ce</th>
-                    <th className="px-1 py-1 text-right" title="C = Cw − Ce">C</th>
+                    <th className="px-1 py-1 text-right" title="Cash paid on equity awards (net-settlement tax withholding)">Cw</th>
+                    <th className="px-1 py-1 text-right" title="Cash received from employee options and ESPP">Ce</th>
+                    <th className="px-1 py-1 text-right" title="Cash Wage Cost: wages paid in cash, net of cash received from options and ESPP proceeds (C = Cw − Ce)">C</th>
                     <th className="px-1 py-1 text-right" title="V = I × P">V</th>
                     <th className="px-1 py-1 text-right">Ω</th>
                     <th className="px-1 py-1 text-left" title="filed = 10-K vest value; proxy = price drift">basis</th>
@@ -729,7 +832,8 @@ function DetailDrawer({ ticker, onClose }: { ticker: SW46TickerResult; onClose: 
                 <tbody>
                   {ta.years.map((y) => (
                     <tr key={y.fiscal_year} className="border-t border-border">
-                      <td className="px-1 py-1 text-left text-foreground">{y.fiscal_year}</td>
+                      <td className={`px-1 py-1 text-left ${y.in_pool === false ? 'text-muted-foreground line-through' : 'text-foreground'}`}
+                          title={y.in_pool === false ? 'Loss year: left out of the pooled ΔE' : ''}>{y.fiscal_year}</td>
                       <td className="px-1 py-1 text-right">{fmtMoney(y.net_income, ccy)}</td>
                       <td className="px-1 py-1 text-right">{fmtMoney(y.sbc_expense, ccy)}</td>
                       <td className="px-1 py-1 text-right">
@@ -749,7 +853,9 @@ function DetailDrawer({ ticker, onClose }: { ticker: SW46TickerResult; onClose: 
               </table>
               <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
                 Ω = C + V; OE = N + G − Ω. Pooled ΔE = <strong className="text-foreground">{fmtPct(ta.pooled_delta_e)}</strong>
-                {ta.window_years ? ` over ${ta.window_years} years` : ''}{ta.ta_tier_reason ? ` (${ta.ta_tier_reason})` : ''};
+                {ta.window_years ? ` over ${ta.window_years} profitable years` : ''}
+                {ta.loss_years_excluded ? `, ${ta.loss_years_excluded} loss year(s) left out (struck through)` : ''}
+                {ta.ta_tier_reason ? ` (${ta.ta_tier_reason})` : ''};
                 SBC trend slope = {fmtNum(ta.sbc_trend ? ta.sbc_trend * 100 : null, 3)}% per year.
                 {ta.estimated_c_years > 0 && ' * Cw estimated at 37% of SBC where no withholding line is filed (affects the C/V split only, not Ω).'}
               </p>

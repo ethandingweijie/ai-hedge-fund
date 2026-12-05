@@ -884,7 +884,33 @@ function DetailDrawer({ ticker, initialScreen, onClose, onGenerateResearch, rese
               <KV label="Terminal multiple" value={d.terminal_multiple == null ? '—' : `${d.terminal_multiple.toFixed(0)}×`} />
               <KV label="Blend weight (Gordon)" value={d.blend_weight_a == null ? '—' : fmtPct(d.blend_weight_a)} />
             </div>
-            {d.oe_retention != null && (
+            {d.method === 'sw50-2026-12' && (
+              <div className="mt-3 pt-2 border-t border-border/40">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                  SW50 method · Tragic Algebra, ROIC, capital cycle
+                </h3>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                  <KV label="Forward net income" value={d.forward_net_income == null ? '—' : `${fmtNum(d.forward_net_income / 1e6, 0)}M ${d.currency}`} />
+                  <KV label="Pooled ΔE" value={d.pooled_delta_e == null ? 'N/A' : fmtPct(d.pooled_delta_e)} highlight />
+                  <KV label="TA tier" value={`${d.ta_tier ?? '—'}${d.ta_window_years ? ` · ${d.ta_window_years} profitable yrs` : ''}`} />
+                  <KV label="Ω basis" value={`${d.omega_filed_years ?? 0} filed · ${d.omega_proxy_years ?? 0} proxy`} />
+                  <KV label="ROIC" value={fmtPct(d.roic ?? null)} />
+                  <KV label="Capital profile" value={d.capital_profile ?? '—'} />
+                  <KV label="Capital cycle" value={`${d.capital_cycle_phase ?? 'n/a'}${d.capex_intensity != null ? ` · capex/D&A ${d.capex_intensity.toFixed(2)}×` : ''}`} />
+                  <KV label="Sector" value={d.sector ?? '—'} />
+                </div>
+                {d.na_reason && <p className="text-xs text-muted-foreground mt-1">IV15 N/A: {d.na_reason}</p>}
+                {d.fx_rate_applied != null && d.fx_rate_applied !== 1 && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Filings in {d.reported_currency}, converted to {d.currency} at {d.fx_rate_applied.toFixed(4)} (current rate).
+                  </p>
+                )}
+                {(d.flags ?? []).length > 0 && (
+                  <p className="text-xs text-muted-foreground mt-1">Proxies and flags: {(d.flags ?? []).join(' · ')}</p>
+                )}
+              </div>
+            )}
+            {d.method !== 'sw50-2026-12' && d.oe_retention != null && (
               <div className="mt-3 pt-2 border-t border-border/40">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                   Owner-earnings adjustment (Method E) {d.is_net_diluter ? '· net diluter' : '· net buyer'}
@@ -903,7 +929,9 @@ function DetailDrawer({ ticker, initialScreen, onClose, onGenerateResearch, rese
               </div>
             )}
             <p className="text-xs text-muted-foreground mt-2">
-              IV15 = 15-year owner-earnings discount @ 15% required return; blended between a Gordon-terminal valuation
+              IV15 = 15-year owner-earnings discount @ 15% required return
+              {d.method === 'sw50-2026-12' ? ' (SW50 engine: forward net income × pooled ΔE, less recurring forensic charges)' : ''};
+              blended between a Gordon-terminal valuation
               and {d.terminal_multiple == null ? 'no Buffett-multiple leg (pure Gordon)' : 'a Buffett terminal-multiple leg'}.
               {d.aict === '—' && ' AICT is not applicable to this name (non-software / non-internet).'}
             </p>

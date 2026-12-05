@@ -20,8 +20,15 @@ Stone). AICT and Tragic Algebra do not influence each other; both feed IV15 —
 AICT drives the valuation factors (growth haircut, terminal multiple, blend
 weight), Tragic Algebra drives owners' earnings.
 
-Source: hand-curated table (data/sw46_aict_tiers.json) anchored to the
-published 2026-12-03 tiers, with per-name rationale and attributes.
+Source: hand-curated table (data/sw46_aict_tiers.json), per-name rationale
+and attributes. Owner decision 6 (2026-12-05, "Match his definition"): each
+tier follows the WRITTEN definitions above, not our reading of the published
+chart colour; the chart tier is kept as `published_tier` and the result is
+marked `differs_from_published` when the two disagree (LULU, BBW, CHWY ->
+Stone; PLTR -> Castle; NVDA confirmed Chapel).
+
+HK50 applies AICT only to software / internet-platform names; everyone else
+gets neutral_aict() (no haircut, pure Gordon terminal, AICT shown as "—").
 """
 from __future__ import annotations
 
@@ -80,4 +87,22 @@ def classify_aict(ticker: str) -> AICTResult:
         rule_check=violation,
         read_confidence=row.get("read_confidence"),
         rule_note=row.get("rule_note"),
+        published_tier=row.get("published_tier"),
+        differs_from_published=bool(row.get("published_tier") and row.get("published_tier") != tier),
     )
+
+
+def aict_for_tier(tier: str, rationale: Optional[str] = None) -> AICTResult:
+    """AICTResult for an explicit tier (HK50's software / internet names)."""
+    t: AICTTier = tier if tier in _TIER_TABLE else "Chapel"  # type: ignore[assignment]
+    haircut, multiple, weight = _TIER_TABLE[t]
+    return AICTResult(tier=t, growth_haircut=haircut, terminal_multiple=multiple,
+                      blend_buffett_weight=weight, rationale=rationale)
+
+
+def neutral_aict() -> AICTResult:
+    """AICT not applicable (HK50 non-software sectors): no growth haircut,
+    pure Gordon terminal (no Buffett-multiple leg)."""
+    return AICTResult(tier="—", growth_haircut=0.0, terminal_multiple=0.0,
+                      blend_buffett_weight=0.0, applicable=False,
+                      rationale="AICT applies only to software / internet-platform names")

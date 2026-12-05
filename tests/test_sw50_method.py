@@ -161,14 +161,17 @@ def test_roic_standard_subtracts_freely_deployable_cash_and_adds_other_capital()
     assert r.roic == pytest.approx(r.numerator / r.denominator)
 
 
-def test_roic_float_profile_adds_customer_float():
+def test_roic_float_profile_shows_but_excludes_customer_float():
+    # owner decision 5 (2026-12-05): float is shown, not in the capital base
     b = _bundle([_bs_year()], ticker="PAYC", capital_items={
-        "lt_marketable_securities": 0.0, "restricted_cash": 0.0, "purchase_obligations": 0.0,
+        "lt_marketable_securities": 0.0, "restricted_cash": 300.0, "purchase_obligations": 0.0,
         "customer_float": 5000.0, "crypto_assets": 0.0, "loans_held_for_settlement": 250.0})
     r = compute_roic(b, _ta_stub(1200.0))
     assert r.capital_profile == "float"
-    assert r.other_capital_items["customer_float"] == pytest.approx(5000)
-    assert r.other_capital == pytest.approx(5250)
+    assert "customer_float" not in r.other_capital_items
+    assert r.excluded_capital_items == {"customer_float": 5000.0, "loans_held_for_settlement": 250.0,
+                                        "restricted_cash_customer_funds": 300.0}
+    assert r.other_capital == pytest.approx(0.0)
 
 
 def test_roic_bank_keeps_regulated_cash_in_the_base():
@@ -187,11 +190,30 @@ def test_roic_falls_back_to_fmp_lt_investments_when_no_tag():
     assert "proxy" in (r.other_capital_sources.get("lt_marketable_securities") or "")
 
 
-def test_msft_forensic_depreciation_comes_from_the_sourced_cip():
+def test_msft_forensic_depreciation_is_server_cap_plus_cip_from_the_sourced_file():
+    from src.research_ideas.sw46.forensic_capital import load_forensic_inputs
+    rec = load_forensic_inputs()["MSFT"]
     b = _bundle([_bs_year(pretax_income=None)], ticker="MSFT", capital_items={})
     r = compute_roic(b, _ta_stub(1e11))
-    # $100bn / 6 years, after the 19% normalised rate
-    assert r.other_expense_items["forensic_depreciation"] == pytest.approx(100e9 / 6 * 0.81)
+    srv, bld = rec["server_gross"], rec["building_gross"]
+    server_cap = srv * (1 / 4 - 1 / rec["server_life"])            # 6y -> 4y cap
+    w = srv / (srv + bld)
+    cip = 100e9 * (w / 4 + (1 - w) / rec["building_life"])           # $100bn footnote CIP
+    assert r.other_expense_items["forensic_depreciation"] == pytest.approx((server_cap + cip) * 0.81)
+    # his published basis ($100bn / 6y) is kept alongside as the calibration check
+    assert r.forensic["cip_charge_published_basis"] == pytest.approx(100e9 / 6)
+    # leases signed but not yet commenced are capital
+    assert r.other_capital_items["leases_not_commenced"] == pytest.approx(rec["leases_not_commenced"])
+
+
+def test_operating_leases_from_sec_tag_keep_finance_leases_in_capital():
+    b = _bundle([_bs_year()], ticker="ADBE", capital_items={
+        "operating_lease_noncurrent": 120.0, "finance_lease_liabilities": 180.0})
+    b.capital_items_concepts = {"operating_lease_noncurrent": "OperatingLeaseLiabilityNoncurrent"}
+    r = compute_roic(b, _ta_stub(1200.0))
+    assert r.lt_operating_leases == pytest.approx(120.0)        # not the FMP 300 lump
+    assert r.lt_operating_leases_source.startswith("sec:")
+    assert r.finance_lease_liabilities == pytest.approx(180.0)
 
 
 # ── AICT ──────────────────────────────────────────────────────────────────────
@@ -211,15 +233,22 @@ def test_classify_enforces_rule_on_a_borrowed_chapel(monkeypatch):
     assert r.rule_check
 
 
-def test_tier_table_covers_universe_and_matches_published_tiers():
+def test_tier_table_follows_definitions_and_keeps_the_published_tier():
+    # owner decision 6 (2026-12-05): tiers by the written definitions; the
+    # chart tier is kept as published_tier
     table = load_aict_table()
     anchors = load_anchors("2026-12-03")
+    decided = {"LULU": "Stone", "BBW": "Stone", "CHWY": "Stone", "PLTR": "Castle", "NVDA": "Chapel"}
     for row in load_universe():
         t = row["ticker"]
         assert t in table, t
         assert table[t].get("rationale"), t
-        assert table[t]["tier"] == anchors[t]["tier"], t
+        assert table[t]["published_tier"] == anchors[t]["tier"], t
+        assert table[t]["tier"] == decided.get(t, anchors[t]["tier"]), t
         assert aict_mod.check_special_rules(table[t]["tier"], table[t].get("ai_ownership")) is None, t
+    r = aict_mod.classify_aict("PLTR")
+    assert r.tier == "Castle" and r.published_tier == "Stone" and r.differs_from_published
+    assert not aict_mod.classify_aict("NVDA").differs_from_published
 
 
 # ── IV15 ──────────────────────────────────────────────────────────────────────
@@ -253,12 +282,29 @@ def test_iv15_is_negative_when_sbc_cost_exceeds_earnings():
     assert comp.pts_p_iv15 == -2.0
 
 
-def test_iv15_uses_tier_default_retention_when_de_undefined():
+def test_iv15_is_na_when_de_undefined_and_scores_no_valuation_points():
+    # owner decision 2 (2026-12-05): no tier-default retention, no invented IV15
     from src.research_ideas.sw46.schemas import TragicAlgebraResult
     b = _bundle([_year(2025, -50, 100)], forward_net_income=1000.0)
-    iv = compute_iv(b, TragicAlgebraResult(), ROICResult(), AICTResult(tier="Stone"))
-    assert iv.retention_source == "aict_default"
-    assert iv.base_oe == pytest.approx(400)
+    ta = TragicAlgebraResult(ta_tier="N/A", ta_tier_reason="only 2 positive-net-income fiscal years")
+    iv = compute_iv(b, ta, ROICResult(), AICTResult(tier="Stone"))
+    assert iv.iv15_per_share is None and iv.base_oe is None
+    assert "pooled dE N/A" in iv.na_reason
+    comp = compute_composite(b, ta, ROICResult(), AICTResult(tier="Stone"), iv)
+    assert comp.iv15_na is True
+    assert comp.pts_p_iv15 == 0.0          # not the -2 penalty of a negative IV15
+
+
+def test_pooled_delta_e_uses_positive_income_years_only():
+    years = [_year(2016 + i, 1000, 100, vest=100) for i in range(4)]
+    years += [_year(2020, -5000, 100, vest=400), _year(2021, -10, 100, vest=100)]
+    ta = compute_tragic_algebra(_bundle(years))
+    assert ta.window_years == 4 and ta.loss_years_excluded == 2
+    assert ta.pooled_delta_e == pytest.approx(1.0)
+    assert [y.in_pool for y in ta.years] == [True] * 4 + [False] * 2
+    short = compute_tragic_algebra(_bundle(years[2:]))
+    assert short.pooled_delta_e is None and short.ta_tier == "N/A"
+    assert "positive-net-income" in short.ta_tier_reason
 
 
 def test_recurring_other_expense_reduces_the_iv_base_but_normalised_tax_does_not():

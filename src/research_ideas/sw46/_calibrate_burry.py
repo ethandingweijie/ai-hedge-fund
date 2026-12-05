@@ -52,6 +52,20 @@ def build_rows(cohort, anchors: dict) -> list[dict]:
             "retention_source": r.iv15.retention_source,
             "filed_years": r.tragic_algebra.filed_omega_years,
             "proxy_years": r.tragic_algebra.proxy_omega_years, "flags": r.flags,
+            "iv15_na": r.composite.iv15_na, "na_reason": r.iv15.na_reason,
+            "positive_ni_years": r.tragic_algebra.window_years,
+            "loss_years_excluded": r.tragic_algebra.loss_years_excluded,
+            "forensic_dep_after_tax": (r.roic.other_expense_items or {}).get("forensic_depreciation"),
+            "server_cap_charge": (r.roic.forensic or {}).get("server_cap_charge"),
+            "cip_charge": (r.roic.forensic or {}).get("cip_charge"),
+            "leases_not_commenced": (r.roic.other_capital_items or {}).get("leases_not_commenced"),
+            "purchase_obligations": r.roic.purchase_obligations,
+            "purchase_obligation_type": r.roic.purchase_obligation_type,
+            "excluded_capital": r.roic.excluded_capital_items,
+            "cycle_phase": r.capital_cycle.phase if r.capital_cycle else None,
+            "capex_da": r.capital_cycle.intensity if r.capital_cycle else None,
+            "cycle_fade": r.iv15.capital_cycle_fade,
+            "published_tier": r.aict.published_tier,
         })
         pub_iv = a.get("iv15")
         if iv is not None and pub_iv:

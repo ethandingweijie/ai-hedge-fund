@@ -61,12 +61,14 @@ class TragicAlgebraYear(BaseModel):
     omega: Optional[float] = None            # Omega = C + V
     owner_earnings: Optional[float] = None   # OE = N + G - Omega
     delta_e: Optional[float] = None          # dE = OE / N
+    in_pool: bool = False                    # counted in pooled dE (positive-NI year)
 
 
 class TragicAlgebraResult(BaseModel):
     years: list[TragicAlgebraYear] = Field(default_factory=list)
-    pooled_delta_e: Optional[float] = None   # sum(OE) / sum(N), earnings-weighted
-    window_years: int = 0                    # years in the pooled window (4..11)
+    pooled_delta_e: Optional[float] = None   # sum(OE) / sum(N) over positive-NI years
+    window_years: int = 0                    # positive-NI years pooled (4..11 needed)
+    loss_years_excluded: int = 0             # years with N <= 0 left out of the pool
     avg_owner_earnings: Optional[float] = None
     latest_owner_earnings: Optional[float] = None
     median_owner_earnings: Optional[float] = None    # median of POSITIVE-OE years
@@ -99,10 +101,31 @@ class ROICResult(BaseModel):
     other_capital_sources: dict[str, Optional[str]] = Field(default_factory=dict)
     denominator: Optional[float] = None
     roic: Optional[float] = None             # numerator / denominator
+    # Forensic capital layer (owner decision 3, 2026-12-05)
+    finance_lease_liabilities: Optional[float] = None   # in capital (debt-like, inside total debt)
+    lt_operating_leases_source: Optional[str] = None
+    excluded_capital_items: dict[str, float] = Field(default_factory=dict)  # shown, not in the base
+    purchase_obligation_type: Optional[str] = None      # capacity | inventory | mixed | unspecified
+    forensic: dict[str, Any] = Field(default_factory=dict)  # server cap / CIP build-up + citations
+
+
+class CapitalCycleResult(BaseModel):
+    """Capital-cycle signal (Heretic's Guide). phase "heavy" fades ROIC and
+    growth toward the cost of capital in IV15."""
+    phase: Literal["heavy", "elevated", "normal", "harvest", "n/a"] = "n/a"
+    fade: bool = False
+    intensity: Optional[float] = None              # capex / D&A, latest FY
+    own_median_intensity: Optional[float] = None   # median of up to 5 prior FYs
+    ppe_growth: Optional[float] = None             # net PP&E growth, latest FY
+    sector: Optional[str] = None
+    sector_median_intensity: Optional[float] = None
+    sector_peers: int = 0
+    cost_of_capital: Optional[float] = None        # fade target (PROPOSED constant)
+    notes: list[str] = Field(default_factory=list)
 
 
 class AICTResult(BaseModel):
-    tier: AICTTier = "Stone"
+    tier: str = "Stone"                      # AICTTier, or "—" when not applicable (HK50)
     growth_haircut: float = 0.0
     terminal_multiple: float = 10.0
     blend_buffett_weight: float = 0.5        # weight on terminal-multiple valuation in IV15 blend
@@ -110,8 +133,13 @@ class AICTResult(BaseModel):
     ai_threat: Optional[str] = None          # acute | meaningful | low | none
     rationale: Optional[str] = None
     rule_check: Optional[str] = None         # special-rule violation, if any
-    read_confidence: Optional[str] = None    # chart-colour reading confidence
+    read_confidence: Optional[str] = None    # tier-read confidence
     rule_note: Optional[str] = None
+    # Owner decision 6 (2026-12-05): tiers follow the written definitions; the
+    # investor's chart tier is kept alongside when it differs.
+    published_tier: Optional[str] = None
+    differs_from_published: bool = False
+    applicable: bool = True                  # False = AICT not applied (HK50 non-software)
 
 
 class IV15Result(BaseModel):
@@ -125,8 +153,11 @@ class IV15Result(BaseModel):
     ] = "none"
     forward_net_income: Optional[float] = None
     retention_used: Optional[float] = None   # the dE applied to forward GAAP NI
-    retention_source: Optional[str] = None   # "pooled_de" | "aict_default"
+    retention_source: Optional[str] = None   # "pooled_de" (dE N/A -> IV15 N/A)
     other_expense_after_tax: float = 0.0     # recurring adjustments deducted
+    na_reason: Optional[str] = None          # why IV15 is N/A
+    capital_cycle_fade: bool = False         # heavy phase: ROIC/growth faded
+    growth_path: list[float] = Field(default_factory=list)  # year 1..15 growth used
     required_return_used: float = 0.15
     growth_year1_5: Optional[float] = None
     growth_year6_10: Optional[float] = None
@@ -150,6 +181,7 @@ class CompositeScore(BaseModel):
     pts_p_iv15: float = 0.0
     p_iv15: Optional[float] = None           # None when IV15 <= 0
     iv15_negative: bool = False
+    iv15_na: bool = False                    # IV15 N/A: no valuation points, not a penalty
 
 
 class PublishedAnchor(BaseModel):
@@ -194,6 +226,8 @@ class SW46TickerResult(BaseModel):
     on_map: bool = False                 # General also shown on the main map
     published: Optional[PublishedAnchor] = None
     flags: list[str] = Field(default_factory=list)
+    sector: Optional[str] = None
+    capital_cycle: Optional[CapitalCycleResult] = None
 
 
 class SW46CohortResult(BaseModel):

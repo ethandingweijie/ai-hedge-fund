@@ -84,6 +84,27 @@ class IV15Detail(BaseModel):
     price: Optional[float] = None
     p_iv15: Optional[float] = None
     valuation_points: Optional[int] = None   # Vpts on the P/IV15 ladder (max 35)
+    # ── SW50 method (owner decision 8, 2026-12-05: HK50 mirrors SW50) ────────
+    method: str = "method_e"                 # "sw50-2026-12" | legacy "method_e"
+    reported_currency: Optional[str] = None
+    fx_rate_applied: Optional[float] = None
+    forward_net_income: Optional[float] = None   # listing ccy (total)
+    base_oe: Optional[float] = None          # forward NI x pooled dE - recurring other expense (total)
+    pooled_delta_e: Optional[float] = None   # positive-NI years only
+    ta_tier: Optional[str] = None            # NOT-TT | NEAR-TT | TT | N/A
+    ta_window_years: Optional[int] = None
+    omega_filed_years: Optional[int] = None
+    omega_proxy_years: Optional[int] = None
+    roic: Optional[float] = None             # fully adjusted ROIC
+    capital_profile: Optional[str] = None
+    other_expense_after_tax: Optional[float] = None
+    capital_cycle_phase: Optional[str] = None
+    capex_intensity: Optional[float] = None
+    sector: Optional[str] = None
+    growth_path: list[float] = Field(default_factory=list)
+    iv15_negative: bool = False
+    na_reason: Optional[str] = None
+    flags: list[str] = Field(default_factory=list)   # every proxy, per name
 
 
 class HK50QualDimension(BaseModel):

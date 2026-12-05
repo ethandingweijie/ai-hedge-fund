@@ -1,0 +1,46 @@
+{
+ "_comment": "SW50 / HK50 screen constants that are OURS (not published by the investor). Same discipline as the valuation constants: each is PROPOSED with its rationale until the owner accepts it (set status to ACCEPTED with accepted_on). Never fitted per ticker and never fitted to the published IV15.",
+ "version": "2026-12-05",
+ "constants": {
+  "server_life_cap_years": {
+   "value": 4.0, "status": "OWNER", "proposed_on": "2026-12-05",
+   "rationale": "Owner decision 3 (2026-12-05): 'limiting server life to 4 years, for instance'."
+  },
+  "building_life_default_years": {
+   "value": 30.0, "status": "PROPOSED", "proposed_on": "2026-12-05",
+   "rationale": "Life applied to the building share of construction in progress when the filer discloses no building life. 30y is the middle of the 25-40y ranges the hyperscalers disclose (META 25-30, GOOG 7-40, AMZN 40, ORCL 40)."
+  },
+  "cip_server_share_default": {
+   "value": 1.0, "status": "PROPOSED", "proposed_on": "2026-12-05",
+   "rationale": "When the filer does not split in-service PP&E between servers and buildings, all CIP is depreciated at the (capped) server life - the published MSFT treatment (CIP at the server life). When both classes are disclosed, CIP is split pro rata to their in-service gross balances."
+  },
+  "pooled_de_min_positive_years": {
+   "value": 4, "status": "OWNER", "proposed_on": "2026-12-05",
+   "rationale": "Owner decision 2 (2026-12-05): pooled dE over positive-net-income years only; fewer than 4 qualifying years -> N/A (the published 4-11 year window)."
+  },
+  "capex_intensity_heavy": {
+   "value": 1.75, "status": "PROPOSED", "proposed_on": "2026-12-05",
+   "rationale": "Capital-cycle signal (Heretic's Guide / Marathon 'Capital Returns'): capex / D&A of 1.0 is maintenance; sustained 1.75x+ means the asset base is compounding faster than it wears out, the supply-side expansion that precedes return mean reversion. Chosen as a round level between the cohort's maintenance spenders (~1.0-1.3) and the 2024-26 AI build-out (2-3x); not fitted to any name."
+  },
+  "capex_vs_own_history_heavy": {
+   "value": 1.30, "status": "PROPOSED", "proposed_on": "2026-12-05",
+   "rationale": "Heavy phase also needs the intensity to be a step up on the company's own prior median (up to 5 prior years), i.e. a new investment phase rather than a structurally capital-heavy business model."
+  },
+  "asset_growth_heavy": {
+   "value": 0.25, "status": "PROPOSED", "proposed_on": "2026-12-05",
+   "rationale": "Alternative trigger for the step-up: net PP&E grew 25%+ in the latest fiscal year (asset growth is the Heretic's Guide's main warning statistic)."
+  },
+  "peer_heavy_sector_median": {
+   "value": 1.75, "status": "PROPOSED", "proposed_on": "2026-12-05",
+   "rationale": "Industry-wide cycle: when the sector peers' median capex/D&A is itself at the heavy level, the industry is in the investment phase; shown as context and used to mark names that are 'elevated' (not faded) when their own intensity is above 1.25x."
+  },
+  "capital_cycle_growth_fade_years": {
+   "value": 10, "status": "PROPOSED", "proposed_on": "2026-12-05",
+   "rationale": "Heavy phase: growth fades linearly from the stage-1 rate in year 1 to terminal growth by this year, instead of holding the stage-1 rate for 5 years and stepping down. 10 years puts the supply response inside the 15-year horizon; for a 20% stage-1 rate it lowers year-15 earnings by about a quarter versus the normal path."
+  },
+  "capital_cycle_cost_of_capital": {
+   "value": 0.10, "status": "PROPOSED", "proposed_on": "2026-12-05",
+   "rationale": "Cost-of-capital-ish level that ROIC fades toward over the 15-year horizon in the heavy-investment phase (competition in an over-supplied industry drives returns to the cost of capital). 10% is a round large-cap equity cost; the screen's own hurdle (15%) is a required return, not a cost of capital."
+  }
+ }
+}

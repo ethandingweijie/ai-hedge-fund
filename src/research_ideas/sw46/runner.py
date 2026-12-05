@@ -26,8 +26,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
 from src.research_ideas.sw46.aict import classify_aict
+from src.research_ideas.sw46.capital_cycle import (
+    compute_capital_cycle,
+    latest_intensity,
+    sector_medians,
+)
 from src.research_ideas.sw46.composite_score import compute_composite
-from src.research_ideas.sw46.data_fetch import fetch_ticker_bundle
+from src.research_ideas.sw46.data_fetch import TickerBundle, fetch_ticker_bundle
 from src.research_ideas.sw46.iv15 import compute_iv, solve_ivb
 from src.research_ideas.sw46.roic import compute_roic
 from src.research_ideas.sw46.schemas import (
@@ -151,7 +156,7 @@ def _generate_justification(
         else:
             parts.append(f"P/IV15 {p_iv15:.2f}x — far above IV15")
     else:
-        parts.append("IV15 undefined (no forward NI)")
+        parts.append("IV15 N/A (pooled ΔE undefined: fewer than 4 profitable years)")
 
     return f"{name}: " + "; ".join(parts) + "."
 
@@ -172,10 +177,8 @@ def _published_anchor(ticker: str) -> PublishedAnchor | None:
     )
 
 
-def _process_ticker(ticker: str, history_years: int) -> SW46TickerResult | dict:
-    """
-    Returns SW46TickerResult on success, or {"ticker", "reason"} dict on failure.
-    """
+def _fetch(ticker: str, history_years: int) -> tuple[dict, TickerBundle] | dict:
+    """(metadata, bundle) or a {"ticker", "reason"} failure dict."""
     try:
         md = get_ticker_metadata(ticker)
         bundle = fetch_ticker_bundle(
@@ -185,16 +188,44 @@ def _process_ticker(ticker: str, history_years: int) -> SW46TickerResult | dict:
         )
         if bundle is None:
             return {"ticker": ticker, "reason": "fetch_returned_none"}
+        return md, bundle
+    except Exception as exc:
+        tb = traceback.format_exc()
+        logger.exception("SW46 ticker %s fetch failed: %s", ticker, exc)
+        return {"ticker": ticker, "reason": f"{type(exc).__name__}: {exc}", "trace": tb}
+
+
+def _process_ticker(
+    ticker: str,
+    history_years: int,
+    fetched: tuple[dict, TickerBundle] | None = None,
+    peers: dict[str, tuple[float, int]] | None = None,
+) -> SW46TickerResult | dict:
+    """
+    Returns SW46TickerResult on success, or {"ticker", "reason"} dict on failure.
+    `fetched` skips the network fetch (run_sw46 fetches the cohort first so the
+    capital-cycle signal can compare each name with its sector peers).
+    """
+    if fetched is None:
+        got = _fetch(ticker, history_years)
+        if isinstance(got, dict):
+            return got
+        fetched = got
+    md, bundle = fetched
+    try:
+        sector = md.get("sector")
+        peer_med, peer_n = (peers or {}).get(sector or "", (None, 0))
+        cycle = compute_capital_cycle(bundle, sector=sector, sector_median=peer_med, sector_peers=peer_n)
 
         ta = compute_tragic_algebra(bundle)
         roic = compute_roic(bundle, ta)
         aict = classify_aict(ticker)
 
         # Multi-RR sensitivity: IV12 / IV15 / IV18 + IVB solved for current price
-        iv15 = compute_iv(bundle, ta, roic, aict, required_return=0.15)
-        iv12 = compute_iv(bundle, ta, roic, aict, required_return=0.12)
-        iv18 = compute_iv(bundle, ta, roic, aict, required_return=0.18)
-        ivb_pct = solve_ivb(bundle, ta, roic, aict)
+        iv15 = compute_iv(bundle, ta, roic, aict, required_return=0.15, cycle=cycle)
+        iv12 = compute_iv(bundle, ta, roic, aict, required_return=0.12, cycle=cycle)
+        iv18 = compute_iv(bundle, ta, roic, aict, required_return=0.18, cycle=cycle)
+        ivb_pct = solve_ivb(bundle, ta, roic, aict, cycle=cycle)
 
         p_iv12 = None
         p_iv18 = None
@@ -210,14 +241,24 @@ def _process_ticker(ticker: str, history_years: int) -> SW46TickerResult | dict:
             flags.append(f"omega_proxy_{ta.proxy_omega_years}y")
         if ta.estimated_c_years:
             flags.append(f"cw_estimated_{ta.estimated_c_years}y")
-        if iv15.retention_source == "aict_default":
-            flags.append("retention_aict_default")
+        if composite.iv15_na:
+            flags.append("iv15_na")
+        if ta.loss_years_excluded:
+            flags.append(f"loss_years_excluded_{ta.loss_years_excluded}")
         if bundle.fx_rate_applied and bundle.fx_rate_applied != 1.0:
             flags.append(f"fx_{bundle.reported_currency}_{bundle.quote_currency}")
         if aict.rule_check:
             flags.append("aict_rule_enforced")
         if aict.read_confidence == "low":
             flags.append("aict_tier_read_low_confidence")
+        if aict.differs_from_published:
+            flags.append("aict_differs_from_published")
+        if cycle.phase == "heavy":
+            flags.append("capital_cycle_heavy")
+        if not roic.forensic or roic.forensic.get("available") is False:
+            flags.append("forensic_inputs_unavailable")
+        if md.get("forward_estimates_confidence") == "low":
+            flags.append("forward_estimates_low_confidence")
 
         justification = _generate_justification(
             name=md.get("name", ticker),
@@ -257,6 +298,8 @@ def _process_ticker(ticker: str, history_years: int) -> SW46TickerResult | dict:
             on_map=bool(md.get("on_map")),
             published=_published_anchor(ticker),
             flags=flags,
+            sector=md.get("sector"),
+            capital_cycle=cycle,
         )
     except Exception as exc:
         tb = traceback.format_exc()
@@ -275,14 +318,30 @@ def run_sw46(
     results: list[SW46TickerResult] = []
     failed: list[dict] = []
 
+    # Pass 1: fetch every name (network-bound, parallel).
+    fetched: dict[str, tuple[dict, TickerBundle]] = {}
     with ThreadPoolExecutor(max_workers=max_workers) as ex:
-        futures = {ex.submit(_process_ticker, t, history_years): t for t in tickers}
+        futures = {ex.submit(_fetch, t, history_years): t for t in tickers}
         for fut in as_completed(futures):
+            t = futures[fut]
             out = fut.result()
-            if isinstance(out, SW46TickerResult):
-                results.append(out)
-            elif isinstance(out, dict):
+            if isinstance(out, dict):
                 failed.append({k: v for k, v in out.items() if k != "trace"})
+            else:
+                fetched[t] = out
+
+    # Sector peer medians for the capital-cycle signal.
+    peers = sector_medians({t: (md.get("sector"), latest_intensity(b)) for t, (md, b) in fetched.items()})
+
+    # Pass 2: compute (CPU-bound, cheap).
+    for t in tickers:
+        if t not in fetched:
+            continue
+        out = _process_ticker(t, history_years, fetched=fetched[t], peers=peers)
+        if isinstance(out, SW46TickerResult):
+            results.append(out)
+        elif isinstance(out, dict):
+            failed.append({k: v for k, v in out.items() if k != "trace"})
 
     # Stable display order: highest composite first, ties broken by ticker.
     results.sort(key=lambda r: (-(r.composite.total or 0.0), r.ticker))

@@ -79,7 +79,18 @@ def _fmt(v, kind):
 
 
 def compute_iv15(hk_ticker: str, rep: str) -> dict:
-    """Full IV15 build-up for a routed name (Nones where not meaningful)."""
+    """Full IV15 build-up for a routed name on the SW50 engine (owner decision
+    8, 2026-12-05). E0 = base owners' earnings per share; g1 = stage-1 growth."""
+    from src.research_ideas.hk50.iv15_sw50 import compute_hk50_iv15
+    d = compute_hk50_iv15(hk_ticker, rep)
+    return {"aict": d.aict, "haircut": d.haircut, "mult": d.terminal_multiple, "wA": d.blend_weight_a,
+            "currency": d.currency, "E0": d.base_eps, "g1": d.stage1_growth, "ivA": d.iv_gordon,
+            "ivB": d.iv_buffett, "iv": d.iv15, "price": d.price, "piv": d.p_iv15,
+            "vpts": d.valuation_points}
+
+
+def compute_iv15_method_e(hk_ticker: str, rep: str) -> dict:
+    """LEGACY Method-E build-up (pre-2026-12-05), kept for comparisons."""
     if hk_ticker in AICT_TIER:
         tier = AICT_TIER[hk_ticker]
         haircut, mult, wA = TIER_PARAMS[tier]

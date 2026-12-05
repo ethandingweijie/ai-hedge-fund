@@ -1735,6 +1735,22 @@ export interface SW46TragicAlgebraYear {
   omega_basis?: 'filed' | 'proxy' | 'none';
   omega_components?: Record<string, number>;
   vest_price_drift?: number | null;
+  // 2026-12-05: false = loss year, left out of the pooled ΔE
+  in_pool?: boolean;
+}
+
+/** Capital-cycle signal (capex / D&A vs own history and sector peers). */
+export interface SW50CapitalCycle {
+  phase: 'heavy' | 'elevated' | 'normal' | 'harvest' | 'n/a';
+  fade: boolean;
+  intensity: number | null;
+  own_median_intensity: number | null;
+  ppe_growth: number | null;
+  sector: string | null;
+  sector_median_intensity: number | null;
+  sector_peers: number;
+  cost_of_capital: number | null;
+  notes: string[];
 }
 
 export type IV15Block = {
@@ -1748,6 +1764,9 @@ export type IV15Block = {
   retention_used?: number | null;
   retention_source?: string | null;
   other_expense_after_tax?: number;
+  na_reason?: string | null;
+  capital_cycle_fade?: boolean;
+  growth_path?: number[];
   required_return_used: number;
   growth_year1_5: number | null;
   growth_year6_10: number | null;
@@ -1765,6 +1784,8 @@ export interface SW46TickerResult {
   rank: number | null;
   aict: {
     tier: AICTTier;
+    published_tier?: string | null;
+    differs_from_published?: boolean;
     growth_haircut: number;
     terminal_multiple: number;
     blend_buffett_weight: number;
@@ -1779,6 +1800,7 @@ export interface SW46TickerResult {
     years: SW46TragicAlgebraYear[];
     pooled_delta_e: number | null;
     window_years?: number;
+    loss_years_excluded?: number;
     avg_owner_earnings: number | null;
     latest_owner_earnings: number | null;
     median_owner_earnings: number | null;
@@ -1810,8 +1832,16 @@ export interface SW46TickerResult {
     other_capital_sources?: Record<string, string | null>;
     denominator: number | null;
     roic: number | null;
+    // forensic capital layer (2026-12-05)
+    finance_lease_liabilities?: number | null;
+    lt_operating_leases_source?: string | null;
+    excluded_capital_items?: Record<string, number>;
+    purchase_obligation_type?: string | null;
+    forensic?: SW50Forensic;
   };
   // 2026-12 additions (absent on legacy runs)
+  sector?: string | null;
+  capital_cycle?: SW50CapitalCycle | null;
   quote_symbol?: string | null;
   currency?: string;
   reported_currency?: string | null;
@@ -1841,8 +1871,27 @@ export interface SW46TickerResult {
     pts_p_iv15: number;
     p_iv15: number | null;
     iv15_negative?: boolean;
+    iv15_na?: boolean;
   };
   error?: string | null;
+}
+
+/** Forensic capital build-up (server-life cap, CIP, unoccupied leases), each
+ * value cited to the filing in src/research_ideas/data/sw50_forensic_capital.json. */
+export interface SW50Forensic {
+  available?: boolean;
+  server_life?: number | null;
+  server_gross?: number | null;
+  server_cap_charge?: number;
+  cip?: number | null;
+  cip_charge?: number;
+  cip_charge_published_basis?: number | null;
+  cip_server_share?: number | null;
+  building_life?: number | null;
+  leases_not_commenced?: number | null;
+  purchase_obligation_type?: string | null;
+  notes?: string[];
+  [k: string]: unknown;
 }
 
 /** The investor's own published row (dated). Display only. */
@@ -1942,6 +1991,27 @@ export interface HK50IV15Detail {
   price: number | null;
   p_iv15: number | null;
   valuation_points: number | null;
+  // SW50 engine (method "sw50-2026-12", owner 2026-12-05); absent on older runs
+  method?: string | null;
+  reported_currency?: string | null;
+  fx_rate_applied?: number | null;
+  forward_net_income?: number | null;
+  base_oe?: number | null;
+  pooled_delta_e?: number | null;
+  ta_tier?: string | null;
+  ta_window_years?: number | null;
+  omega_filed_years?: number | null;
+  omega_proxy_years?: number | null;
+  roic?: number | null;
+  capital_profile?: string | null;
+  other_expense_after_tax?: number | null;
+  capital_cycle_phase?: string | null;
+  capex_intensity?: number | null;
+  sector?: string | null;
+  growth_path?: number[];
+  iv15_negative?: boolean;
+  na_reason?: string | null;
+  flags?: string[];
 }
 
 // Qualitative overlay (dimensions 1 Policy + 5 Moat) — PARALLEL to the two
