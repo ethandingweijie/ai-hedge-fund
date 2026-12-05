@@ -691,7 +691,7 @@ Answered in the second round (8A). `LOSSMAKER_VALUATION` stays off.
    replay matches 7D's "on + D7" column.
 2. **Financials keep the fiscal-year base (built).** The TTM roll skips a name whose FMP industry is a bank, insurer,
    lender or managed-care business (`lossmaker.financial_reason`). LMND and OSCR now value the same flag on and off.
-3. **XPeng's basket: measured, not built -- needs the owner (below).**
+3. **XPeng's basket: measured; owner chose to keep the label basket (below).**
 4. **Gap 9 (consensus net of SBC): ACCEPTED, ships on its own.** `CONSENSUS_SBC_RESTATE` now defaults OFF, so this
    branch merges with no gap-9 move; a separate commit turns it on after the owner sees a before/after over the
    covered list.
@@ -721,5 +721,6 @@ Answered in the second round (8A). `LOSSMAKER_VALUATION` stays off.
 - Target margin under the accepted D7 full cohort (loss-makers at 0%): 8 members ex-XPeng, median EBIT 0.25%, so the
   path's target falls from 3.1% to about 0.2% and XPeng's DCF to near nothing. Profitable members only: 4.1% EBIT,
   3.1% after 25% tax (unchanged).
-- Owner question: build the curated basket (with Chery?) knowing it removes the EV/Gross profit leg and, under D7,
-  takes the target to ~0.2%; or keep the label basket (two-wheelers in) for now.
+- **Owner decision 2026-12-05: (b) keep the HKSE `Auto - Manufacturers` label basket (two-wheelers in) for now.**
+  Revisit when more China EV makers are profitable (the curated basket needs five profitable members and a stable
+  EV/Gross profit median).
