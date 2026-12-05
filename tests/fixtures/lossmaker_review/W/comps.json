@@ -1,0 +1,1461 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 14.78154,
+   "members_trimmed": [
+    {
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 2.148468311289652
+    },
+    {
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 4.4968946321961605
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 15.711181236530548
+    },
+    {
+     "market_cap": 216835280000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 12.021783455866203
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 29.898726001432156
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 22.55319513529123
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 17.1246238890945
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 19.735651701665454
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 14.781540335092018
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 17.276022849028916
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 28.45083028562008
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 14.754799468329963
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 10.456946786069652
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 16.642589098721675
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 12.95916900750779
+    },
+    {
+     "market_cap": 13288557000.0,
+     "name": "GameStop Corp.",
+     "symbol": "GME",
+     "value": 11.743137625047366
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 13.44661113620218
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 11.404143509805913
+    }
+   ],
+   "peer_count": 16,
+   "value": 15.2464,
+   "value_with_subject": 14.78154
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 11.604884,
+   "members_trimmed": [
+    {
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 2.148468311289652
+    },
+    {
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 3.0654783852848047
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 10.878859417514864
+    },
+    {
+     "market_cap": 216835280000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 8.105958063436367
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 21.550230121806454
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 20.33892574081688
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 15.22657085737348
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 17.103818638217756
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 12.556357555975874
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 14.417614480186833
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 19.532069142828135
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 11.474917308017744
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 7.514645348587773
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 12.072541342870286
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 9.68581611783132
+    },
+    {
+     "market_cap": 13288557000.0,
+     "name": "GameStop Corp.",
+     "symbol": "GME",
+     "value": 11.543026424248069
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 10.805982162633544
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 8.788424140955362
+    }
+   ],
+   "peer_count": 16,
+   "subject_excluded": true,
+   "value": 11.8078,
+   "value_with_subject": 11.604884
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 12.529855,
+   "members_trimmed": [
+    {
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 2.067113451072813
+    },
+    {
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 1.2236972632370324
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 11.370266449701383
+    },
+    {
+     "market_cap": 216835280000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 13.68889224920645
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 14.598387145255483
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 18.314490383882077
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 12.88087303222461
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 12.732305086468626
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 8.007937577707619
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 12.50521232315145
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 17.065453611309557
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 12.61102177883303
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 7.392969752023611
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 11.179867170906432
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 8.346873985883649
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 10.076851430275658
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 9.091974951892674
+    }
+   ],
+   "peer_count": 15,
+   "subject_excluded": true,
+   "value": 12.5052,
+   "value_with_subject": 12.529855
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 17.892845,
+   "members_trimmed": [
+    {
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 2.7397028413851676
+    },
+    {
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 1.876285694065201
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 16.67691011289364
+    },
+    {
+     "market_cap": 216835280000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 15.14101070545203
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 6.009437372049511
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 26.221406830634656
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 19.623901469537724
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 18.47166045408336
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 6.795335362037415
+    },
+    {
+     "market_cap": 29268220000.0,
+     "name": "Coupang, Inc.",
+     "symbol": "CPNG",
+     "value": 30.27836748757396
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 17.802007970267127
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 20.49657046275001
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 15.297495467356386
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 7.398262245688138
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 18.865853554305723
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 9.752237517123714
+    },
+    {
+     "market_cap": 13288557000.0,
+     "name": "GameStop Corp.",
+     "symbol": "GME",
+     "value": 17.585552669882254
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 13.710328588141584
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 9.77086681873585
+    }
+   ],
+   "peer_count": 17,
+   "subject_excluded": true,
+   "value": 16.6769,
+   "value_with_subject": 17.892845
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 1.478379,
+   "members_trimmed": [
+    {
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 0.058244803399473764
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 3.5196016979014493
+    },
+    {
+     "market_cap": 216835280000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 1.2116322705124274
+    },
+    {
+     "market_cap": 125582980000.0,
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 0.6639209511288717
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 2.16772166555045
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 4.462694045698803
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 3.1349499446248763
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 4.398085363885751
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 1.2419071535009574
+    },
+    {
+     "market_cap": 29268220000.0,
+     "name": "Coupang, Inc.",
+     "symbol": "CPNG",
+     "value": 0.7076145843681722
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 2.15433075731366
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 1.5249158342362288
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 2.966889624437836
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 0.4914875023968199
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 1.428892287011746
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 0.8158638290149163
+    },
+    {
+     "market_cap": 13288557000.0,
+     "name": "GameStop Corp.",
+     "symbol": "GME",
+     "value": 3.4910600644925083
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 2.0730614335922533
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 0.4825212771135102
+    }
+   ],
+   "peer_count": 18,
+   "subject_excluded": true,
+   "value": 1.799,
+   "value_with_subject": 1.478379
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short-term investments",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 1.355333,
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 2.954435559476759
+    },
+    {
+     "market_cap": 216835280000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 1.075342224968238
+    },
+    {
+     "market_cap": 125582980000.0,
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 0.6200145117994846
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 1.5878443497403856
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 4.161745428341368
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 2.8771794195593694
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 4.03485310883987
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 0.9734574329167651
+    },
+    {
+     "market_cap": 32955046000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 0.050410933333219124
+    },
+    {
+     "market_cap": 29268220000.0,
+     "name": "Coupang, Inc.",
+     "symbol": "CPNG",
+     "value": 0.5890302818678971
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 2.0139022993837465
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 1.3415127725828628
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 2.7937910956165997
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 0.48087724897890216
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 1.3691539427973516
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 0.8027400026388073
+    },
+    {
+     "market_cap": 13288557000.0,
+     "name": "GameStop Corp.",
+     "symbol": "GME",
+     "value": 3.2961920001636416
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 1.786079959535068
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 0.4698556835750186
+    }
+   ],
+   "peer_count": 19,
+   "subject_excluded": true,
+   "value": 1.3692,
+   "value_with_subject": 1.355333
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 0.050373,
+   "members_used": [
+    {
+     "market_cap": 125582980000.0,
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 0.13092310573732455
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 0.15768043921574998
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 0.02722490564871218
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 0.03318579569569645
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 0.04850068952182099
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 0.07352343893078024
+    },
+    {
+     "market_cap": 32955046000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 0.08452155519799476
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 0.04184132257953698
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 0.024555154593300533
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 0.052372243572636215
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 0.09748523321147942
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 0.013989539288825141
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 0.02545693742563177
+    },
+    {
+     "market_cap": 13288557000.0,
+     "name": "GameStop Corp.",
+     "symbol": "GME",
+     "value": 0.05178892243914636
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 0.05037305136944823
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 0.07230820419128146
+    }
+   ],
+   "peer_count": 16,
+   "subject_excluded": true,
+   "value": 0.0511,
+   "value_with_subject": 0.050373
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 0.054719,
+   "members_trimmed": [
+    {
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 0.5278850370056832
+    },
+    {
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 0.3891128039102203
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 0.11732740353281505
+    },
+    {
+     "market_cap": 216835280000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 0.05649626987964993
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 0.0727501868785712
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 0.0524479916174635
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 0.04290852464513146
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 0.23353998390277322
+    },
+    {
+     "market_cap": 32955046000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 0.07825609638475518
+    },
+    {
+     "market_cap": 29268220000.0,
+     "name": "Coupang, Inc.",
+     "symbol": "CPNG",
+     "value": 0.188971995011299
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 0.06761558698266994
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 0.05294193124180873
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": -0.03306144437551627
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": -0.03394167320266691
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 0.03008899753017608
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 0.12191486749051839
+    },
+    {
+     "market_cap": 13288557000.0,
+     "name": "GameStop Corp.",
+     "symbol": "GME",
+     "value": -0.14529153657208646
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 0.15836810989627323
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": -0.06131186189938326
+    }
+   ],
+   "peer_count": 17,
+   "subject_excluded": true,
+   "value": 0.0565,
+   "value_with_subject": 0.054719
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 6.45612,
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 4.471527328019348
+    },
+    {
+     "market_cap": 216835280000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 1.2227218317001107
+    },
+    {
+     "market_cap": 125582980000.0,
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 1.7392216315408067
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 9.477370249082925
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 11.404922937443336
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 3.181661485672648
+    },
+    {
+     "market_cap": 32955046000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 1.0812001465945542
+    },
+    {
+     "market_cap": 29268220000.0,
+     "name": "Coupang, Inc.",
+     "symbol": "CPNG",
+     "value": 10.332164258019034
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 10.43921757085887
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 6.456120366324345
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 11.34777637712894
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 6.777665119158156
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 7.829311603585899
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 2.8748190627532066
+    },
+    {
+     "market_cap": 13288557000.0,
+     "name": "GameStop Corp.",
+     "symbol": "GME",
+     "value": 1.9248692480541896
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 4.790066938298299
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 11.725062962962962
+    }
+   ],
+   "peer_count": 17,
+   "value": 6.45612
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 20.44536,
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 20.264752791068577
+    },
+    {
+     "market_cap": 216835280000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 12.286851063829786
+    },
+    {
+     "market_cap": 125582980000.0,
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 8.817654666866748
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 41.11909871244635
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 29.35365853658537
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 21.774453910703993
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 24.26766595289079
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 23.831034482758618
+    },
+    {
+     "market_cap": 32955046000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 15.174998319327731
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 23.321234119782215
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 34.24425287356322
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 20.625968992248062
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 14.798295454545453
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 21.510752688172044
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 15.687977099236642
+    },
+    {
+     "market_cap": 13288557000.0,
+     "name": "GameStop Corp.",
+     "symbol": "GME",
+     "value": 13.236180904522612
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 19.15761353517364
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 14.18298109010011
+    }
+   ],
+   "peer_count": 18,
+   "value": 20.44536
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 19.737118,
+   "members_trimmed": [
+    {
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 74.33655409881484
+    },
+    {
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 6.897611382689843
+    },
+    {
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 6.730017682532297
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 23.18207329875199
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 30.529760349080625
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 27.008642401685773
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 19.43655234914259
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 16.68411665280951
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 15.617471906364358
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 20.749030696891907
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 31.628501043305388
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 20.90947490476033
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 14.338002132418778
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 19.737117754008487
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 13.024645145570924
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 19.578248774641565
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 16.687091673399845
+    }
+   ],
+   "peer_count": 14,
+   "subject_excluded": true,
+   "value": 19.6577,
+   "value_with_subject": 19.737118
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Specialty Retail",
+   "label_value": 0.112248,
+   "members_used": [
+    {
+     "market_cap": 2747824900000.0,
+     "name": "Amazon.com, Inc.",
+     "symbol": "AMZN",
+     "value": 0.0822009857247061
+    },
+    {
+     "market_cap": 216835280000.0,
+     "name": "Alibaba Group Holding Limited",
+     "symbol": "BABA",
+     "value": 0.026295894348154977
+    },
+    {
+     "market_cap": 125582980000.0,
+     "name": "PDD Holdings Inc.",
+     "symbol": "PDD",
+     "value": 0.17084264968670684
+    },
+    {
+     "market_cap": 77714145000.0,
+     "name": "MercadoLibre, Inc.",
+     "symbol": "MELI",
+     "value": 0.09147015896328031
+    },
+    {
+     "market_cap": 77221280000.0,
+     "name": "O'Reilly Automotive, Inc.",
+     "symbol": "ORLY",
+     "value": 0.33379324862097304
+    },
+    {
+     "market_cap": 54708044000.0,
+     "name": "AutoZone, Inc.",
+     "symbol": "AZO",
+     "value": 0.24072626230941876
+    },
+    {
+     "market_cap": 49751870000.0,
+     "name": "eBay Inc.",
+     "symbol": "EBAY",
+     "value": 0.1546237581424136
+    },
+    {
+     "market_cap": 41112470000.0,
+     "name": "Sea Limited",
+     "symbol": "SE",
+     "value": 0.0894756157305813
+    },
+    {
+     "market_cap": 32955046000.0,
+     "name": "JD.com, Inc.",
+     "symbol": "JD",
+     "value": 0.018946056397027726
+    },
+    {
+     "market_cap": 29268220000.0,
+     "name": "Coupang, Inc.",
+     "symbol": "CPNG",
+     "value": -0.1423977951309141
+    },
+    {
+     "market_cap": 27471694000.0,
+     "name": "Ulta Beauty, Inc.",
+     "symbol": "ULTA",
+     "value": 0.23059859013928954
+    },
+    {
+     "market_cap": 26427281000.0,
+     "name": "Casey's General Stores, Inc.",
+     "symbol": "CASY",
+     "value": 0.10727529651579872
+    },
+    {
+     "market_cap": 25063543000.0,
+     "name": "Williams-Sonoma, Inc.",
+     "symbol": "WSM",
+     "value": 0.3060142572617199
+    },
+    {
+     "market_cap": 21849463000.0,
+     "name": "Best Buy Co., Inc.",
+     "symbol": "BBY",
+     "value": 0.18170881590809257
+    },
+    {
+     "market_cap": 20748147000.0,
+     "name": "Tractor Supply Company",
+     "symbol": "TSCO",
+     "value": 0.11224799396489717
+    },
+    {
+     "market_cap": 14620415000.0,
+     "name": "DICK'S Sporting Goods, Inc.",
+     "symbol": "DKS",
+     "value": 0.0717349718831694
+    },
+    {
+     "market_cap": 13288557000.0,
+     "name": "GameStop Corp.",
+     "symbol": "GME",
+     "value": 0.03813993621959424
+    },
+    {
+     "market_cap": 11896242000.0,
+     "name": "Five Below, Inc.",
+     "symbol": "FIVE",
+     "value": 0.13009282681371126
+    },
+    {
+     "market_cap": 9231318000.0,
+     "name": "Murphy USA Inc.",
+     "symbol": "MUSA",
+     "value": 0.18649557515050103
+    }
+   ],
+   "peer_count": 19,
+   "subject_excluded": true,
+   "value": 0.1122,
+   "value_with_subject": 0.112248
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"Traditional Retail\"], {\"exclude\": \"W\"}]": {}
+ }
+}

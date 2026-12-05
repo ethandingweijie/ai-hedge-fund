@@ -1,0 +1,2144 @@
+{
+ "comp_age_days": 6.935239358645833,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 35.79844,
+   "members_used": [
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 110.29584803136275
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 8.301363738213503
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 19.083760978993148
+    },
+    {
+     "market_cap": 10806526000.0,
+     "name": "Phancy Group Co., Ltd.",
+     "symbol": "6682.HK",
+     "value": 56.22842196143388
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 32.2025994428578
+    },
+    {
+     "market_cap": 6889231000.0,
+     "name": "Dmall Inc.",
+     "symbol": "2586.HK",
+     "value": 35.792128534943885
+    }
+   ],
+   "peer_count": 6,
+   "value": 33.9974,
+   "value_with_subject": 35.79844
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 25.759981,
+   "members_trimmed": [
+    {
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 7.84965335753562
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 19.734508701211197
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 16.72282896557623
+    },
+    {
+     "market_cap": 10806526000.0,
+     "name": "Phancy Group Co., Ltd.",
+     "symbol": "6682.HK",
+     "value": 40.42091104433355
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 26.22550545839504
+    },
+    {
+     "market_cap": 6889231000.0,
+     "name": "Dmall Inc.",
+     "symbol": "2586.HK",
+     "value": 25.755441230911366
+    }
+   ],
+   "peer_count": 5,
+   "subject_excluded": true,
+   "value": 25.7554,
+   "value_with_subject": 25.759981
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 9.901235,
+   "members_used": [
+    {
+     "market_cap": 45332603000.0,
+     "name": "SenseTime Group Inc.",
+     "symbol": "0020.HK",
+     "value": 10.241608001065128
+    },
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 9.022559663035333
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 4.121101702693
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 3.9430662755680674
+    },
+    {
+     "market_cap": 10806526000.0,
+     "name": "Phancy Group Co., Ltd.",
+     "symbol": "6682.HK",
+     "value": 14.440615806734147
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 8.593121207010041
+    }
+   ],
+   "peer_count": 6,
+   "subject_excluded": true,
+   "value": 8.8078,
+   "value_with_subject": 9.901235
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 15.666262,
+   "members_used": [
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 12.800911588507589
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 5.7228741923485416
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 9.660031323935753
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 13.596494014065371
+    },
+    {
+     "market_cap": 6889231000.0,
+     "name": "Dmall Inc.",
+     "symbol": "2586.HK",
+     "value": 22.431751126552996
+    }
+   ],
+   "peer_count": 5,
+   "subject_excluded": true,
+   "value": 12.8009,
+   "value_with_subject": 15.666262
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 4.064123,
+   "members_trimmed": [
+    {
+     "name": "Momenta Global Ltd. Class A",
+     "symbol": "6880.HK",
+     "value": 24.635536337379108
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 45332603000.0,
+     "name": "SenseTime Group Inc.",
+     "symbol": "0020.HK",
+     "value": 3.765714534126869
+    },
+    {
+     "market_cap": 43071054000.0,
+     "name": "Horizon Robotics",
+     "symbol": "9660.HK",
+     "value": 3.8537038826693153
+    },
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 2.25638758865131
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 1.9966920627035918
+    },
+    {
+     "market_cap": 12513447000.0,
+     "name": "Beijing Haizhi Technology Group Co., Ltd.",
+     "symbol": "2706.HK",
+     "value": 13.197556130295554
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 2.2478699552008488
+    },
+    {
+     "market_cap": 11689047000.0,
+     "name": "Pony AI Inc. Class A",
+     "symbol": "2026.HK",
+     "value": 0.9916593041104244
+    },
+    {
+     "market_cap": 10806526000.0,
+     "name": "Phancy Group Co., Ltd.",
+     "symbol": "6682.HK",
+     "value": 0.9192514034849781
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 1.9771384379672206
+    },
+    {
+     "market_cap": 8077518000.0,
+     "name": "WeRide Inc. Class A",
+     "symbol": "0800.HK",
+     "value": 3.1015910085822185
+    },
+    {
+     "market_cap": 6889231000.0,
+     "name": "Dmall Inc.",
+     "symbol": "2586.HK",
+     "value": 2.4634656196668363
+    },
+    {
+     "market_cap": 6792484400.0,
+     "name": "UISEE Technologies (Beijing) Co., Ltd. Class H",
+     "symbol": "1511.HK",
+     "value": 10.965971679272137
+    }
+   ],
+   "peer_count": 12,
+   "subject_excluded": true,
+   "value": 2.3599,
+   "value_with_subject": 4.064123
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 2.448959,
+   "members_used": [
+    {
+     "market_cap": 169388110000.0,
+     "name": "Z.AI Co. Ltd.",
+     "symbol": "2513.HK",
+     "value": 6.592185144787676
+    },
+    {
+     "market_cap": 45332603000.0,
+     "name": "SenseTime Group Inc.",
+     "symbol": "0020.HK",
+     "value": 2.558665880813381
+    },
+    {
+     "market_cap": 43071054000.0,
+     "name": "Horizon Robotics",
+     "symbol": "9660.HK",
+     "value": 2.5543840873951287
+    },
+    {
+     "market_cap": 35095850000.0,
+     "name": "Momenta Global Ltd. Class A",
+     "symbol": "6880.HK",
+     "value": 10.828150346805682
+    },
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 1.5931917691531057
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 1.4666709696753097
+    },
+    {
+     "market_cap": 12513447000.0,
+     "name": "Beijing Haizhi Technology Group Co., Ltd.",
+     "symbol": "2706.HK",
+     "value": 6.703106622785548
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 0.9322376301618088
+    },
+    {
+     "market_cap": 11689047000.0,
+     "name": "Pony AI Inc. Class A",
+     "symbol": "2026.HK",
+     "value": 0.49656293190918904
+    },
+    {
+     "market_cap": 10806526000.0,
+     "name": "Phancy Group Co., Ltd.",
+     "symbol": "6682.HK",
+     "value": 0.49329688362120483
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 0.9830093424063101
+    },
+    {
+     "market_cap": 8077518000.0,
+     "name": "WeRide Inc. Class A",
+     "symbol": "0800.HK",
+     "value": 1.184540464106585
+    }
+   ],
+   "peer_count": 12,
+   "subject_excluded": true,
+   "value": 1.5299,
+   "value_with_subject": 2.448959
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 0.073747,
+   "members_used": [
+    {
+     "market_cap": 28592552000.0,
+     "name": "Kingsoft Corporation Limited",
+     "symbol": "3888.HK",
+     "value": 0.08465190241647758
+    },
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 0.04099567843584914
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 0.10278073613878312
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 0.09688533354534591
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 0.061023393604601656
+    },
+    {
+     "market_cap": 6889231000.0,
+     "name": "Dmall Inc.",
+     "symbol": "2586.HK",
+     "value": 0.041212629079618916
+    }
+   ],
+   "peer_count": 6,
+   "value": 0.073747
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 0.243508,
+   "members_used": [
+    {
+     "market_cap": 169388110000.0,
+     "name": "Z.AI Co. Ltd.",
+     "symbol": "2513.HK",
+     "value": 0.40038235452642024
+    },
+    {
+     "market_cap": 45332603000.0,
+     "name": "SenseTime Group Inc.",
+     "symbol": "0020.HK",
+     "value": 0.11267866127163784
+    },
+    {
+     "market_cap": 43071054000.0,
+     "name": "Horizon Robotics",
+     "symbol": "9660.HK",
+     "value": 0.5951096605970887
+    },
+    {
+     "market_cap": 35095850000.0,
+     "name": "Momenta Global Ltd. Class A",
+     "symbol": "6880.HK",
+     "value": 0.5289996048581064
+    },
+    {
+     "market_cap": 28592552000.0,
+     "name": "Kingsoft Corporation Limited",
+     "symbol": "3888.HK",
+     "value": 0.08889551060332936
+    },
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 0.12888197184866043
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 0.22901287885885893
+    },
+    {
+     "market_cap": 12513447000.0,
+     "name": "Beijing Haizhi Technology Group Co., Ltd.",
+     "symbol": "2706.HK",
+     "value": 0.2580038931860759
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 0.35353404006542805
+    },
+    {
+     "market_cap": 11689047000.0,
+     "name": "Pony AI Inc. Class A",
+     "symbol": "2026.HK",
+     "value": 0.09815376060652685
+    },
+    {
+     "market_cap": 10806526000.0,
+     "name": "Phancy Group Co., Ltd.",
+     "symbol": "6682.HK",
+     "value": 0.3192099904952261
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 0.36685118144550155
+    },
+    {
+     "market_cap": 8077518000.0,
+     "name": "WeRide Inc. Class A",
+     "symbol": "0800.HK",
+     "value": 0.18535957958731444
+    },
+    {
+     "market_cap": 6889231000.0,
+     "name": "Dmall Inc.",
+     "symbol": "2586.HK",
+     "value": 0.18795370554759927
+    },
+    {
+     "market_cap": 6792484400.0,
+     "name": "UISEE Technologies (Beijing) Co., Ltd. Class H",
+     "symbol": "1511.HK",
+     "value": 0.7649853307828579
+    }
+   ],
+   "peer_count": 15,
+   "subject_excluded": true,
+   "value": 0.258,
+   "value_with_subject": 0.243508
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 2.411724,
+   "members_used": [
+    {
+     "market_cap": 169388110000.0,
+     "name": "Z.AI Co. Ltd.",
+     "symbol": "2513.HK",
+     "value": 28.91630755550657
+    },
+    {
+     "market_cap": 45332603000.0,
+     "name": "SenseTime Group Inc.",
+     "symbol": "0020.HK",
+     "value": 1.2464388928698837
+    },
+    {
+     "market_cap": 43071054000.0,
+     "name": "Horizon Robotics",
+     "symbol": "9660.HK",
+     "value": 2.2829805156768184
+    },
+    {
+     "market_cap": 28592552000.0,
+     "name": "Kingsoft Corporation Limited",
+     "symbol": "3888.HK",
+     "value": 0.9103573064343692
+    },
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 2.975041068504997
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 2.411723912817318
+    },
+    {
+     "market_cap": 12513447000.0,
+     "name": "Beijing Haizhi Technology Group Co., Ltd.",
+     "symbol": "2706.HK",
+     "value": 8.542293422868575
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 20.171888867093376
+    },
+    {
+     "market_cap": 11689047000.0,
+     "name": "Pony AI Inc. Class A",
+     "symbol": "2026.HK",
+     "value": 1.0023336931018934
+    },
+    {
+     "market_cap": 10806526000.0,
+     "name": "Phancy Group Co., Ltd.",
+     "symbol": "6682.HK",
+     "value": 0.9715090050112026
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 3.2767918960282003
+    },
+    {
+     "market_cap": 8077518000.0,
+     "name": "WeRide Inc. Class A",
+     "symbol": "0800.HK",
+     "value": 1.1391383983485874
+    },
+    {
+     "market_cap": 6889231000.0,
+     "name": "Dmall Inc.",
+     "symbol": "2586.HK",
+     "value": 9.14377581770663
+    },
+    {
+     "market_cap": 6792484400.0,
+     "name": "UISEE Technologies (Beijing) Co., Ltd. Class H",
+     "symbol": "1511.HK",
+     "value": 7.82884708444749
+    }
+   ],
+   "peer_count": 14,
+   "subject_excluded": true,
+   "value": 2.6934,
+   "value_with_subject": 2.411724
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 34.888596,
+   "members_used": [
+    {
+     "market_cap": 45332603000.0,
+     "name": "SenseTime Group Inc.",
+     "symbol": "0020.HK",
+     "value": 129.9249295774648
+    },
+    {
+     "market_cap": 28592552000.0,
+     "name": "Kingsoft Corporation Limited",
+     "symbol": "3888.HK",
+     "value": 10.304684256826295
+    },
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 97.94460238867248
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 17.201770541896355
+    },
+    {
+     "market_cap": 12513447000.0,
+     "name": "Beijing Haizhi Technology Group Co., Ltd.",
+     "symbol": "2706.HK",
+     "value": 163.66350000000003
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 16.91755423155667
+    },
+    {
+     "market_cap": 10806526000.0,
+     "name": "Phancy Group Co., Ltd.",
+     "symbol": "6682.HK",
+     "value": 54.833377659574445
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 31.259878787878787
+    },
+    {
+     "market_cap": 6889231000.0,
+     "name": "Dmall Inc.",
+     "symbol": "2586.HK",
+     "value": 34.88859621451104
+    }
+   ],
+   "peer_count": 9,
+   "value": 34.888596
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": 11.504197,
+   "members_used": [
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 31.82044289277562
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 8.827432158105818
+    },
+    {
+     "market_cap": 12004430000.0,
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 6.1881329396243965
+    },
+    {
+     "market_cap": 10806526000.0,
+     "name": "Phancy Group Co., Ltd.",
+     "symbol": "6682.HK",
+     "value": 27.066658649174737
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 11.504197169676702
+    }
+   ],
+   "peer_count": 5,
+   "value": 11.504197
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "HKSE",
+   "key": "Software - Application",
+   "label_value": -0.005503,
+   "members_trimmed": [
+    {
+     "name": "Newborn Town Inc.",
+     "symbol": "9911.HK",
+     "value": 0.9755794371439463
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 45332603000.0,
+     "name": "SenseTime Group Inc.",
+     "symbol": "0020.HK",
+     "value": -0.02039057221984108
+    },
+    {
+     "market_cap": 43071054000.0,
+     "name": "Horizon Robotics",
+     "symbol": "9660.HK",
+     "value": -0.23958173243551772
+    },
+    {
+     "market_cap": 35095850000.0,
+     "name": "Momenta Global Ltd. Class A",
+     "symbol": "6880.HK",
+     "value": -0.08491681491457814
+    },
+    {
+     "market_cap": 28592552000.0,
+     "name": "Kingsoft Corporation Limited",
+     "symbol": "3888.HK",
+     "value": 0.036090920904112526
+    },
+    {
+     "market_cap": 27800687000.0,
+     "name": "Kingdee International Software Group Company Limited",
+     "symbol": "0268.HK",
+     "value": 0.016842617857099354
+    },
+    {
+     "market_cap": 16490821000.0,
+     "name": "Meitu, Inc.",
+     "symbol": "1357.HK",
+     "value": 0.10074955636817427
+    },
+    {
+     "market_cap": 12513447000.0,
+     "name": "Beijing Haizhi Technology Group Co., Ltd.",
+     "symbol": "2706.HK",
+     "value": -0.04113470815848628
+    },
+    {
+     "market_cap": 11689047000.0,
+     "name": "Pony AI Inc. Class A",
+     "symbol": "2026.HK",
+     "value": -0.17223925779727361
+    },
+    {
+     "market_cap": 10806526000.0,
+     "name": "Phancy Group Co., Ltd.",
+     "symbol": "6682.HK",
+     "value": 0.007956068693768768
+    },
+    {
+     "market_cap": 10103534000.0,
+     "name": "Marketingforce Management Ltd",
+     "symbol": "2556.HK",
+     "value": 0.04785126896854999
+    },
+    {
+     "market_cap": 8077518000.0,
+     "name": "WeRide Inc. Class A",
+     "symbol": "0800.HK",
+     "value": -0.23553934982186148
+    },
+    {
+     "market_cap": 6889231000.0,
+     "name": "Dmall Inc.",
+     "symbol": "2586.HK",
+     "value": 0.029063030715867813
+    },
+    {
+     "market_cap": 6792484400.0,
+     "name": "UISEE Technologies (Beijing) Co., Ltd. Class H",
+     "symbol": "1511.HK",
+     "value": -0.2736012332585393
+    }
+   ],
+   "peer_count": 13,
+   "subject_excluded": true,
+   "value": -0.0204,
+   "value_with_subject": -0.005503
+  }
+ },
+ "store_calls": {
+  "basket_multiples|[[\"US\", [\"CRM\", \"ADBE\", \"NOW\", \"INTU\", \"WDAY\", \"ADSK\"], \"Mature SaaS\"], {\"exclude\": null, \"max_age_days\": 14}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 13.988931880108991
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 43.721391240202855
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 9.723845861486486
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 10.829934219486875
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 25.56061111111111
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 33.734704921985816
+     }
+    ],
+    "peer_count": 6,
+    "value": 19.774771
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 10.716754935289558
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 27.599446332945288
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.996314514553625
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 9.618841733667017
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 23.00455
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 26.071461964677226
+     }
+    ],
+    "peer_count": 6,
+    "value": 16.860652
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 7.358642578778736
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 14.210834511861584
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 5.976881799951266
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 7.665558237228098
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 14.679306224283595
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 10.658806776755988
+     }
+    ],
+    "peer_count": 6,
+    "value": 9.162183
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 11.408751111111114
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 17.778720959880015
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.523437719785305
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 7.883649621288998
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 18.55829243697479
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 13.261877492565057
+     }
+    ],
+    "peer_count": 6,
+    "value": 12.335314
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 4.089576903819018
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 6.145531566327522
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 3.546564035425491
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.3319453594013777
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 6.818688403112263
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 4.105230201956272
+     }
+    ],
+    "peer_count": 6,
+    "value": 4.097404
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 3.590215762890858
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 4.998619204837597
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 3.169427373193477
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.0679107590833232
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 6.060787925325505
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 3.709245738799138
+     }
+    ],
+    "peer_count": 6,
+    "value": 3.649731
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.09289704213586447
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.04931545087669458
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.11591123808041359
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.126065086248092
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.05522110095716575
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.06893869427015453
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.080918
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.09824739904814174
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.2238240665721356
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.10522575013400726
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.1429115508888722
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.12965859329848975
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.15408783362632664
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.136285
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 4.235035697535046
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 7.3337368356750146
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 7.88354726283577
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.9817921579380315
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 13.784477611940298
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 6.972485370517929
+     }
+    ],
+    "peer_count": 6,
+    "value": 7.153111
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 18.002724795640322
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 66.28571428571429
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 13.080222841225627
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 15.503990877993159
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 28.46101694915254
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 36.53212851405623
+     }
+    ],
+    "peer_count": 6,
+    "value": 23.231871
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 13.093739265733669
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 19.550982032233236
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.748515458045034
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 11.690384103874884
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 18.165335979512538
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 14.667375466813033
+     }
+    ],
+    "peer_count": 6,
+    "value": 13.880557
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.08112065295701294
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.047976796806245114
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.36787257736943774
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.17558178851715756
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.1961233614873585
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.08867346464676833
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.132128
+   }
+  },
+  "profile_basket_multiples|[[\"HKSE\", \"Mature SaaS\"], {\"exclude\": \"03896.HK\"}]": {},
+  "profile_basket_multiples|[[\"US\", \"Mature SaaS\"], {}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 13.988931880108991
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 43.721391240202855
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 9.723845861486486
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 10.829934219486875
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 25.56061111111111
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 33.734704921985816
+     }
+    ],
+    "peer_count": 6,
+    "value": 19.774771
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 10.716754935289558
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 27.599446332945288
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.996314514553625
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 9.618841733667017
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 23.00455
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 26.071461964677226
+     }
+    ],
+    "peer_count": 6,
+    "value": 16.860652
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 7.358642578778736
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 14.210834511861584
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 5.976881799951266
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 7.665558237228098
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 14.679306224283595
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 10.658806776755988
+     }
+    ],
+    "peer_count": 6,
+    "value": 9.162183
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 11.408751111111114
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 17.778720959880015
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.523437719785305
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 7.883649621288998
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 18.55829243697479
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 13.261877492565057
+     }
+    ],
+    "peer_count": 6,
+    "value": 12.335314
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 4.089576903819018
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 6.145531566327522
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 3.546564035425491
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.3319453594013777
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 6.818688403112263
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 4.105230201956272
+     }
+    ],
+    "peer_count": 6,
+    "value": 4.097404
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 3.590215762890858
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 4.998619204837597
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 3.169427373193477
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.0679107590833232
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 6.060787925325505
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 3.709245738799138
+     }
+    ],
+    "peer_count": 6,
+    "value": 3.649731
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.09289704213586447
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.04931545087669458
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.11591123808041359
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.126065086248092
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.05522110095716575
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.06893869427015453
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.080918
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.09824739904814174
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.2238240665721356
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.10522575013400726
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.1429115508888722
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.12965859329848975
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.15408783362632664
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.136285
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 4.235035697535046
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 7.3337368356750146
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 7.88354726283577
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 3.9817921579380315
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 13.784477611940298
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 6.972485370517929
+     }
+    ],
+    "peer_count": 6,
+    "value": 7.153111
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 18.002724795640322
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 66.28571428571429
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 13.080222841225627
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 15.503990877993159
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 28.46101694915254
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 36.53212851405623
+     }
+    ],
+    "peer_count": 6,
+    "value": 23.231871
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 13.093739265733669
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 19.550982032233236
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 8.748515458045034
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 11.690384103874884
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 18.165335979512538
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 14.667375466813033
+     }
+    ],
+    "peer_count": 6,
+    "value": 13.880557
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature SaaS",
+    "members": [
+     "CRM",
+     "NOW",
+     "ADBE",
+     "INTU",
+     "ADSK",
+     "WDAY"
+    ],
+    "members_used": [
+     {
+      "market_cap": 163126840000.0,
+      "name": "Salesforce, Inc.",
+      "symbol": "CRM",
+      "value": 0.08112065295701294
+     },
+     {
+      "market_cap": 96318700000.0,
+      "name": "ServiceNow, Inc.",
+      "symbol": "NOW",
+      "value": 0.047976796806245114
+     },
+     {
+      "market_cap": 91380270000.0,
+      "name": "Adobe Inc.",
+      "symbol": "ADBE",
+      "value": 0.36787257736943774
+     },
+     {
+      "market_cap": 71796244000.0,
+      "name": "Intuit Inc.",
+      "symbol": "INTU",
+      "value": 0.17558178851715756
+     },
+     {
+      "market_cap": 52642920000.0,
+      "name": "Autodesk, Inc.",
+      "symbol": "ADSK",
+      "value": 0.1961233614873585
+     },
+     {
+      "market_cap": 43299340000.0,
+      "name": "Workday, Inc.",
+      "symbol": "WDAY",
+      "value": 0.08867346464676833
+     }
+    ],
+    "peer_count": 6,
+    "value": 0.132128
+   }
+  }
+ }
+}

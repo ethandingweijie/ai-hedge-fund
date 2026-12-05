@@ -1,0 +1,746 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 11.630382,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 28.072938869506494
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 27.315879912977593
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 8.995197585672228
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 6.708539307406963
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 9.325001134398654
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 6.816782080035883
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 44.9033075328237
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 5.233789933577645
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 13.935762938240496
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 9.325,
+   "value_with_subject": 11.630382
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 9.766324,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 26.772115392595285
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 25.85433133328987
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 8.520903524894955
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 5.236131782198561
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 8.018098314145213
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 5.39587765842401
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 11.011743843134614
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 4.767520728145212
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 12.074699074985238
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 8.5209,
+   "value_with_subject": 9.766324
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 11.525095,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 21.934157340412153
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 22.81470334979199
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 11.525095414095315
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 5.823761232324531
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 7.011326830795319
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 6.878983295430979
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 4.328437531720665
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 11.701597331954186
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 9.2682,
+   "value_with_subject": 11.525095
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 13.000832,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 34.16242877010283
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 35.2784888787735
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 13.0008316404743
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 4.00308911046055
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 7.815752395883265
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 2.391494175824176
+    }
+   ],
+   "peer_count": 6,
+   "subject_excluded": true,
+   "value": 10.4083,
+   "value_with_subject": 13.000832
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 3.097595,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 17.659109641134567
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 16.39193675553902
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 2.68027344548283
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 1.4166512019608586
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 1.6164785462603877
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 3.1845043385541474
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 3.812068050333049
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 1.207627462741782
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 3.0106863668498827
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 3.0107,
+   "value_with_subject": 3.097595
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 2.965136,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 15.587789506802903
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 14.268888783571372
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 2.6645396070856893
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 1.6669633667273214
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 1.5485421544674551
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 3.008889286453744
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 3.38839317181462
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 1.4398559154729476
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 2.9213821571415526
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 2.9214,
+   "value_with_subject": 2.965136
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 0.054914,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 0.027520573964029113
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 0.026555849160440164
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 0.06556761731154419
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 0.23600898826015876
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 0.12822357470358015
+    }
+   ],
+   "peer_count": 5,
+   "subject_excluded": true,
+   "value": 0.0656,
+   "value_with_subject": 0.054914
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 0.132312,
+   "members_trimmed": [
+    {
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": -0.038361212850442895
+    },
+    {
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 0.4032400745637366
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 0.12040352637606612
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 0.13836794633073285
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 0.1323124840136776
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 0.22116000496987842
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 0.06438985299657163
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 0.10218526197024992
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 0.14404947896776032
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 0.1323,
+   "value_with_subject": 0.132312
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 1.437393,
+   "members_trimmed": [
+    {
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 20.44844064135582
+    },
+    {
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 5.94846495516384
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 1.0268829521412417
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 2.577111327824257
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 1.1899644391861235
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 1.0880966863689314
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 1.3448114803625375
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 1.5299746404138348
+    }
+   ],
+   "peer_count": 6,
+   "subject_excluded": true,
+   "value": 1.2674,
+   "value_with_subject": 1.437393
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 11.200758,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 34.81037277147488
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 34.82819843342037
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 17.795275590551178
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 10.91032448377581
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 11.200757575757576
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 5.875163405639223
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 7.207644628099174
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 23.051724137931032
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 14.498,
+   "value_with_subject": 11.200758
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 15.516179,
+   "members_used": [
+    {
+     "market_cap": 801473100000.0,
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 30.938685030168894
+    },
+    {
+     "market_cap": 581039600000.0,
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 29.431761612941024
+    },
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 16.19458191894041
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 8.220198275099238
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 10.578812225388205
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 5.597588049593629
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 7.285054540649683
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 15.516178558795458
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 13.0475,
+   "value_with_subject": 15.516179
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "US",
+   "key": "Financial - Credit Services",
+   "label_value": 0.04641,
+   "members_trimmed": [
+    {
+     "name": "Visa Inc.",
+     "symbol": "V",
+     "value": 0.35912263383958326
+    },
+    {
+     "name": "Mastercard Incorporated",
+     "symbol": "MA",
+     "value": 0.48295873565349895
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 212162660000.0,
+     "name": "American Express Company",
+     "symbol": "AXP",
+     "value": 0.060144538877636176
+    },
+    {
+     "market_cap": 111241530000.0,
+     "name": "Capital One Financial Corporation",
+     "symbol": "COF",
+     "value": 0.06949088059408655
+    },
+    {
+     "market_cap": 49125130000.0,
+     "name": "PayPal Holdings, Inc.",
+     "symbol": "PYPL",
+     "value": 0.13317967377816675
+    },
+    {
+     "market_cap": 38524396000.0,
+     "name": "ORIX Corporation",
+     "symbol": "IX",
+     "value": 0.04308484748084691
+    },
+    {
+     "market_cap": 25680260000.0,
+     "name": "Global Payments Inc.",
+     "symbol": "GPN",
+     "value": 0.015812957508377107
+    },
+    {
+     "market_cap": 21726726000.0,
+     "name": "Synchrony Financial",
+     "symbol": "SYF",
+     "value": 0.027215050339269527
+    },
+    {
+     "market_cap": 17352120000.0,
+     "name": "SoFi Technologies, Inc.",
+     "symbol": "SOFI",
+     "value": 0.04487726802140453
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 0.0449,
+   "value_with_subject": 0.04641
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"US\", \"Card Issuer & Consumer Lender\"], {\"exclude\": \"AFRM\"}]": {}
+ }
+}

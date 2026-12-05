@@ -1,0 +1,932 @@
+{
+ "comp_age_days": 6.917900220960648,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "JPX",
+   "key": "Specialty Retail",
+   "label_value": 14.628543,
+   "members_trimmed": [
+    {
+     "name": "Nojima Corporation",
+     "symbol": "7419.T",
+     "value": 6.1232379121298806
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 15.059498120578787
+    },
+    {
+     "market_cap": 2087321000000.0,
+     "name": "Nitori Holdings Co., Ltd.",
+     "symbol": "9843.T",
+     "value": 14.268582419702742
+    },
+    {
+     "market_cap": 1273525200000.0,
+     "name": "Sanrio Company, Ltd.",
+     "symbol": "8136.T",
+     "value": 13.794376976015885
+    },
+    {
+     "market_cap": 1200007300000.0,
+     "name": "MonotaRO Co., Ltd.",
+     "symbol": "3064.T",
+     "value": 22.076445497690642
+    },
+    {
+     "market_cap": 1073918000000.0,
+     "name": "ZOZO, Inc.",
+     "symbol": "3092.T",
+     "value": 14.995659470952512
+    },
+    {
+     "market_cap": 574672600000.0,
+     "name": "Mercari, Inc.",
+     "symbol": "4385.T",
+     "value": 14.054485468896749
+    },
+    {
+     "market_cap": 539330770000.0,
+     "name": "Yamada Holdings Co., Ltd.",
+     "symbol": "9831.T",
+     "value": 23.89659564574128
+    },
+    {
+     "market_cap": 311251830000.0,
+     "name": "Bic Camera Inc.",
+     "symbol": "3048.T",
+     "value": 7.379342561659077
+    }
+   ],
+   "peer_count": 8,
+   "value": 14.6321,
+   "value_with_subject": 14.628543
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "JPX",
+   "key": "Specialty Retail",
+   "label_value": 12.916899,
+   "members_trimmed": [
+    {
+     "name": "Nojima Corporation",
+     "symbol": "7419.T",
+     "value": 4.371837135853587
+    },
+    {
+     "name": "Bic Camera Inc.",
+     "symbol": "3048.T",
+     "value": 5.786803654796689
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 11.190711063285297
+    },
+    {
+     "market_cap": 2087321000000.0,
+     "name": "Nitori Holdings Co., Ltd.",
+     "symbol": "9843.T",
+     "value": 9.297887613532264
+    },
+    {
+     "market_cap": 1273525200000.0,
+     "name": "Sanrio Company, Ltd.",
+     "symbol": "8136.T",
+     "value": 13.272037833546241
+    },
+    {
+     "market_cap": 1200007300000.0,
+     "name": "MonotaRO Co., Ltd.",
+     "symbol": "3064.T",
+     "value": 19.792839853420034
+    },
+    {
+     "market_cap": 1073918000000.0,
+     "name": "ZOZO, Inc.",
+     "symbol": "3092.T",
+     "value": 13.352233585167655
+    },
+    {
+     "market_cap": 574672600000.0,
+     "name": "Mercari, Inc.",
+     "symbol": "4385.T",
+     "value": 13.231654902078825
+    },
+    {
+     "market_cap": 539330770000.0,
+     "name": "Yamada Holdings Co., Ltd.",
+     "symbol": "9831.T",
+     "value": 12.481564736176106
+    }
+   ],
+   "peer_count": 7,
+   "value": 13.2317,
+   "value_with_subject": 12.916899
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "JPX",
+   "key": "Specialty Retail",
+   "label_value": 10.717842,
+   "members_used": [
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 10.289985475918725
+    },
+    {
+     "market_cap": 2087321000000.0,
+     "name": "Nitori Holdings Co., Ltd.",
+     "symbol": "9843.T",
+     "value": 8.559653552551145
+    },
+    {
+     "market_cap": 1273525200000.0,
+     "name": "Sanrio Company, Ltd.",
+     "symbol": "8136.T",
+     "value": 10.93218262327968
+    },
+    {
+     "market_cap": 1200007300000.0,
+     "name": "MonotaRO Co., Ltd.",
+     "symbol": "3064.T",
+     "value": 16.754760478874193
+    },
+    {
+     "market_cap": 1073918000000.0,
+     "name": "ZOZO, Inc.",
+     "symbol": "3092.T",
+     "value": 12.783447613970855
+    },
+    {
+     "market_cap": 574672600000.0,
+     "name": "Mercari, Inc.",
+     "symbol": "4385.T",
+     "value": 13.836560007010446
+    },
+    {
+     "market_cap": 539330770000.0,
+     "name": "Yamada Holdings Co., Ltd.",
+     "symbol": "9831.T",
+     "value": 8.987713981545937
+    },
+    {
+     "market_cap": 311251830000.0,
+     "name": "Bic Camera Inc.",
+     "symbol": "3048.T",
+     "value": 7.963221910936613
+    }
+   ],
+   "peer_count": 8,
+   "value": 10.6111,
+   "value_with_subject": 10.717842
+  },
+  "ev_ocf": {
+   "basis": "sector",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "JPX",
+   "key": "Consumer Cyclical",
+   "label_value": 13.250773,
+   "members_used": [
+    {
+     "market_cap": 39857630000000.0,
+     "name": "Toyota Motor Corp.",
+     "symbol": "7203.T",
+     "value": 12.759718733942288
+    },
+    {
+     "market_cap": 26184327000000.0,
+     "name": "Fast Retailing Co., Ltd.",
+     "symbol": "9983.T",
+     "value": 32.24158359375694
+    },
+    {
+     "market_cap": 6913998000000.0,
+     "name": "Honda Motor Co., Ltd.",
+     "symbol": "7267.T",
+     "value": 4.550291638025895
+    },
+    {
+     "market_cap": 6289845000000.0,
+     "name": "Oriental Land Co., Ltd.",
+     "symbol": "4661.T",
+     "value": 33.216964945195585
+    },
+    {
+     "market_cap": 5328938700000.0,
+     "name": "Bridgestone Corporation",
+     "symbol": "5108.T",
+     "value": 7.32533820105208
+    },
+    {
+     "market_cap": 4855517000000.0,
+     "name": "DENSO Corporation",
+     "symbol": "6902.T",
+     "value": 4.452564870665612
+    },
+    {
+     "market_cap": 4379699800000.0,
+     "name": "Suzuki Motor Corporation",
+     "symbol": "7269.T",
+     "value": 3.017234400131116
+    },
+    {
+     "market_cap": 3352174800000.0,
+     "name": "Aeon Co., Ltd.",
+     "symbol": "8267.T",
+     "value": 4.459335990363833
+    },
+    {
+     "market_cap": 3062046000000.0,
+     "name": "ASICS Corporation",
+     "symbol": "7936.T",
+     "value": 21.452457607859373
+    },
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 15.750317918044404
+    },
+    {
+     "market_cap": 1902381000000.0,
+     "name": "Subaru Corporation",
+     "symbol": "7270.T",
+     "value": 3.9922266498722636
+    },
+    {
+     "market_cap": 1716053600000.0,
+     "name": "Yamaha Motor Co., Ltd.",
+     "symbol": "7272.T",
+     "value": 6.474538679904913
+    },
+    {
+     "market_cap": 1499708800000.0,
+     "name": "Aisin Corporation",
+     "symbol": "7259.T",
+     "value": 2.7257165469453883
+    },
+    {
+     "market_cap": 1444359700000.0,
+     "name": "Niterra Co., Ltd.",
+     "symbol": "5334.T",
+     "value": 10.673388512074185
+    },
+    {
+     "market_cap": 1418152600000.0,
+     "name": "Isuzu Motors Limited",
+     "symbol": "7202.T",
+     "value": 14.666004184354076
+    },
+    {
+     "market_cap": 1338617400000.0,
+     "name": "Food & Life Companies Ltd.",
+     "symbol": "3563.T",
+     "value": 17.05077369915632
+    },
+    {
+     "market_cap": 1119686600000.0,
+     "name": "The Yokohama Rubber Co., Ltd.",
+     "symbol": "5101.T",
+     "value": 23.89925929814422
+    },
+    {
+     "market_cap": 910371450000.0,
+     "name": "Nissan Motor Co., Ltd.",
+     "symbol": "7201.T",
+     "value": 6.749337134022071
+    },
+    {
+     "market_cap": 849419800000.0,
+     "name": "Skylark Holdings Co., Ltd.",
+     "symbol": "3197.T",
+     "value": 12.235051891781346
+    },
+    {
+     "market_cap": 832477600000.0,
+     "name": "USS Co., Ltd.",
+     "symbol": "4732.T",
+     "value": 15.399134816452667
+    },
+    {
+     "market_cap": 790162300000.0,
+     "name": "J. Front Retailing Co., Ltd.",
+     "symbol": "3086.T",
+     "value": 11.58863307275297
+    },
+    {
+     "market_cap": 720087100000.0,
+     "name": "SHIMAMURA Co., Ltd.",
+     "symbol": "8227.T",
+     "value": 8.275314229179518
+    },
+    {
+     "market_cap": 694658700000.0,
+     "name": "ARCHION Corp.",
+     "symbol": "543A.T",
+     "value": 10.713860206703457
+    }
+   ],
+   "off_anchor_basket": true,
+   "peer_count": 23,
+   "value": 10.7139,
+   "value_with_subject": 13.250773
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "JPX",
+   "key": "Specialty Retail",
+   "label_value": 1.664737,
+   "members_used": [
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 1.057992369926148
+    },
+    {
+     "market_cap": 2087321000000.0,
+     "name": "Nitori Holdings Co., Ltd.",
+     "symbol": "9843.T",
+     "value": 2.0323245512392334
+    },
+    {
+     "market_cap": 1273525200000.0,
+     "name": "Sanrio Company, Ltd.",
+     "symbol": "8136.T",
+     "value": 5.288498354898966
+    },
+    {
+     "market_cap": 1200007300000.0,
+     "name": "MonotaRO Co., Ltd.",
+     "symbol": "3064.T",
+     "value": 3.133831131331643
+    },
+    {
+     "market_cap": 1073918000000.0,
+     "name": "ZOZO, Inc.",
+     "symbol": "3092.T",
+     "value": 4.537135420553032
+    },
+    {
+     "market_cap": 574672600000.0,
+     "name": "Mercari, Inc.",
+     "symbol": "4385.T",
+     "value": 2.895464586529001
+    },
+    {
+     "market_cap": 539330770000.0,
+     "name": "Yamada Holdings Co., Ltd.",
+     "symbol": "9831.T",
+     "value": 0.44254303499353254
+    },
+    {
+     "market_cap": 383328400000.0,
+     "name": "Nojima Corporation",
+     "symbol": "7419.T",
+     "value": 0.3805552122628424
+    },
+    {
+     "market_cap": 311251830000.0,
+     "name": "Bic Camera Inc.",
+     "symbol": "3048.T",
+     "value": 0.2739208783651007
+    }
+   ],
+   "peer_count": 9,
+   "value": 2.0323,
+   "value_with_subject": 1.664737
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "JPX",
+   "key": "Specialty Retail",
+   "label_value": 2.115065,
+   "members_used": [
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 0.967615296734038
+    },
+    {
+     "market_cap": 2087321000000.0,
+     "name": "Nitori Holdings Co., Ltd.",
+     "symbol": "9843.T",
+     "value": 1.9030169937973898
+    },
+    {
+     "market_cap": 1273525200000.0,
+     "name": "Sanrio Company, Ltd.",
+     "symbol": "8136.T",
+     "value": 4.427294808243993
+    },
+    {
+     "market_cap": 1200007300000.0,
+     "name": "MonotaRO Co., Ltd.",
+     "symbol": "3064.T",
+     "value": 2.7786518574519175
+    },
+    {
+     "market_cap": 1073918000000.0,
+     "name": "ZOZO, Inc.",
+     "symbol": "3092.T",
+     "value": 4.233924446081828
+    },
+    {
+     "market_cap": 574672600000.0,
+     "name": "Mercari, Inc.",
+     "symbol": "4385.T",
+     "value": 2.5027377915079305
+    },
+    {
+     "market_cap": 539330770000.0,
+     "name": "Yamada Holdings Co., Ltd.",
+     "symbol": "9831.T",
+     "value": 0.43072999259815054
+    },
+    {
+     "market_cap": 311251830000.0,
+     "name": "Bic Camera Inc.",
+     "symbol": "3048.T",
+     "value": 0.26240374691550983
+    }
+   ],
+   "peer_count": 8,
+   "value": 2.2029,
+   "value_with_subject": 2.115065
+  },
+  "fcf_yield": {
+   "basis": "sector",
+   "cohort": "all",
+   "exchange": "JPX",
+   "key": "Consumer Cyclical",
+   "label_value": 0.049844,
+   "members_used": [
+    {
+     "market_cap": 26184327000000.0,
+     "name": "Fast Retailing Co., Ltd.",
+     "symbol": "9983.T",
+     "value": 0.02352072701706359
+    },
+    {
+     "market_cap": 6913998000000.0,
+     "name": "Honda Motor Co., Ltd.",
+     "symbol": "7267.T",
+     "value": 0.005054383727718087
+    },
+    {
+     "market_cap": 6289845000000.0,
+     "name": "Oriental Land Co., Ltd.",
+     "symbol": "4661.T",
+     "value": 0.016575290211705913
+    },
+    {
+     "market_cap": 5328938700000.0,
+     "name": "Bridgestone Corporation",
+     "symbol": "5108.T",
+     "value": 0.07840919547395005
+    },
+    {
+     "market_cap": 4855517000000.0,
+     "name": "DENSO Corporation",
+     "symbol": "6902.T",
+     "value": 0.0624953010990735
+    },
+    {
+     "market_cap": 4379699800000.0,
+     "name": "Suzuki Motor Corporation",
+     "symbol": "7269.T",
+     "value": 0.07865104976649955
+    },
+    {
+     "market_cap": 3352174800000.0,
+     "name": "Aeon Co., Ltd.",
+     "symbol": "8267.T",
+     "value": 0.17840745858160037
+    },
+    {
+     "market_cap": 3062046000000.0,
+     "name": "ASICS Corporation",
+     "symbol": "7936.T",
+     "value": 0.037140001436633
+    },
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 0.046014867993094045
+    },
+    {
+     "market_cap": 1902381000000.0,
+     "name": "Subaru Corporation",
+     "symbol": "7270.T",
+     "value": 0.03567108959102381
+    },
+    {
+     "market_cap": 1716053600000.0,
+     "name": "Yamaha Motor Co., Ltd.",
+     "symbol": "7272.T",
+     "value": 0.08110877365170734
+    },
+    {
+     "market_cap": 1499708800000.0,
+     "name": "Aisin Corporation",
+     "symbol": "7259.T",
+     "value": 0.08942082733053731
+    },
+    {
+     "market_cap": 1444359700000.0,
+     "name": "Niterra Co., Ltd.",
+     "symbol": "5334.T",
+     "value": 0.05074428312847231
+    },
+    {
+     "market_cap": 1338617400000.0,
+     "name": "Food & Life Companies Ltd.",
+     "symbol": "3563.T",
+     "value": 0.02171867814182638
+    },
+    {
+     "market_cap": 849419800000.0,
+     "name": "Skylark Holdings Co., Ltd.",
+     "symbol": "3197.T",
+     "value": 0.05775236104044215
+    },
+    {
+     "market_cap": 832477600000.0,
+     "name": "USS Co., Ltd.",
+     "symbol": "4732.T",
+     "value": 0.04747995477247117
+    },
+    {
+     "market_cap": 790162300000.0,
+     "name": "J. Front Retailing Co., Ltd.",
+     "symbol": "3086.T",
+     "value": 0.03429649797923345
+    },
+    {
+     "market_cap": 720087100000.0,
+     "name": "SHIMAMURA Co., Ltd.",
+     "symbol": "8227.T",
+     "value": 0.014857924832310992
+    }
+   ],
+   "off_anchor_basket": true,
+   "peer_count": 18,
+   "value": 0.049844
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "JPX",
+   "key": "Specialty Retail",
+   "label_value": 0.085303,
+   "members_trimmed": [
+    {
+     "name": "Sanrio Company, Ltd.",
+     "symbol": "8136.T",
+     "value": 0.388477915828439
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 0.08082651993625904
+    },
+    {
+     "market_cap": 2087321000000.0,
+     "name": "Nitori Holdings Co., Ltd.",
+     "symbol": "9843.T",
+     "value": 0.014194672308156108
+    },
+    {
+     "market_cap": 1200007300000.0,
+     "name": "MonotaRO Co., Ltd.",
+     "symbol": "3064.T",
+     "value": 0.13906212605969367
+    },
+    {
+     "market_cap": 1073918000000.0,
+     "name": "ZOZO, Inc.",
+     "symbol": "3092.T",
+     "value": 0.07580582683813826
+    },
+    {
+     "market_cap": 574672600000.0,
+     "name": "Mercari, Inc.",
+     "symbol": "4385.T",
+     "value": 0.1026601902813552
+    },
+    {
+     "market_cap": 539330770000.0,
+     "name": "Yamada Holdings Co., Ltd.",
+     "symbol": "9831.T",
+     "value": 0.01881076045503279
+    },
+    {
+     "market_cap": 383328400000.0,
+     "name": "Nojima Corporation",
+     "symbol": "7419.T",
+     "value": 0.16279751822431318
+    },
+    {
+     "market_cap": 311251830000.0,
+     "name": "Bic Camera Inc.",
+     "symbol": "3048.T",
+     "value": 0.08530289443894878
+    }
+   ],
+   "peer_count": 8,
+   "subject_excluded": true,
+   "value": 0.0831,
+   "value_with_subject": 0.085303
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "JPX",
+   "key": "Specialty Retail",
+   "label_value": 2.709413,
+   "members_used": [
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 3.3842467000882785
+    },
+    {
+     "market_cap": 2087321000000.0,
+     "name": "Nitori Holdings Co., Ltd.",
+     "symbol": "9843.T",
+     "value": 2.0345798051317643
+    },
+    {
+     "market_cap": 1273525200000.0,
+     "name": "Sanrio Company, Ltd.",
+     "symbol": "8136.T",
+     "value": 7.1234493780718555
+    },
+    {
+     "market_cap": 1200007300000.0,
+     "name": "MonotaRO Co., Ltd.",
+     "symbol": "3064.T",
+     "value": 9.901212257241863
+    },
+    {
+     "market_cap": 1073918000000.0,
+     "name": "ZOZO, Inc.",
+     "symbol": "3092.T",
+     "value": 11.728346266582712
+    },
+    {
+     "market_cap": 574672600000.0,
+     "name": "Mercari, Inc.",
+     "symbol": "4385.T",
+     "value": 4.205609752533962
+    },
+    {
+     "market_cap": 539330770000.0,
+     "name": "Yamada Holdings Co., Ltd.",
+     "symbol": "9831.T",
+     "value": 0.8371848436869391
+    },
+    {
+     "market_cap": 383328400000.0,
+     "name": "Nojima Corporation",
+     "symbol": "7419.T",
+     "value": 1.4253736917892612
+    },
+    {
+     "market_cap": 311251830000.0,
+     "name": "Bic Camera Inc.",
+     "symbol": "3048.T",
+     "value": 1.6826187357184916
+    }
+   ],
+   "peer_count": 9,
+   "subject_excluded": true,
+   "value": 3.3842,
+   "value_with_subject": 2.709413
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "JPX",
+   "key": "Specialty Retail",
+   "label_value": 22.647177,
+   "members_trimmed": [
+    {
+     "name": "Nojima Corporation",
+     "symbol": "7419.T",
+     "value": 7.159290096406662
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 22.781893004115226
+    },
+    {
+     "market_cap": 2087321000000.0,
+     "name": "Nitori Holdings Co., Ltd.",
+     "symbol": "9843.T",
+     "value": 22.661186430280353
+    },
+    {
+     "market_cap": 1273525200000.0,
+     "name": "Sanrio Company, Ltd.",
+     "symbol": "8136.T",
+     "value": 22.633167996549492
+    },
+    {
+     "market_cap": 1200007300000.0,
+     "name": "MonotaRO Co., Ltd.",
+     "symbol": "3064.T",
+     "value": 32.68818644521832
+    },
+    {
+     "market_cap": 1073918000000.0,
+     "name": "ZOZO, Inc.",
+     "symbol": "3092.T",
+     "value": 22.41254304875838
+    },
+    {
+     "market_cap": 574672600000.0,
+     "name": "Mercari, Inc.",
+     "symbol": "4385.T",
+     "value": 14.278760343988317
+    },
+    {
+     "market_cap": 539330770000.0,
+     "name": "Yamada Holdings Co., Ltd.",
+     "symbol": "9831.T",
+     "value": 22.685314685314687
+    },
+    {
+     "market_cap": 311251830000.0,
+     "name": "Bic Camera Inc.",
+     "symbol": "3048.T",
+     "value": 15.292385359697096
+    }
+   ],
+   "peer_count": 8,
+   "value": 22.6472,
+   "value_with_subject": 22.647177
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "JPX",
+   "key": "Specialty Retail",
+   "label_value": 19.289892,
+   "members_used": [
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 20.951879491066236
+    },
+    {
+     "market_cap": 2087321000000.0,
+     "name": "Nitori Holdings Co., Ltd.",
+     "symbol": "9843.T",
+     "value": 21.20382202970524
+    },
+    {
+     "market_cap": 1273525200000.0,
+     "name": "Sanrio Company, Ltd.",
+     "symbol": "8136.T",
+     "value": 17.973156814602675
+    },
+    {
+     "market_cap": 1200007300000.0,
+     "name": "MonotaRO Co., Ltd.",
+     "symbol": "3064.T",
+     "value": 27.961970085552572
+    },
+    {
+     "market_cap": 1073918000000.0,
+     "name": "ZOZO, Inc.",
+     "symbol": "3092.T",
+     "value": 20.606629341356637
+    },
+    {
+     "market_cap": 574672600000.0,
+     "name": "Mercari, Inc.",
+     "symbol": "4385.T",
+     "value": 14.034892094635198
+    },
+    {
+     "market_cap": 539330770000.0,
+     "name": "Yamada Holdings Co., Ltd.",
+     "symbol": "9831.T",
+     "value": 14.03658163417141
+    },
+    {
+     "market_cap": 311251830000.0,
+     "name": "Bic Camera Inc.",
+     "symbol": "3048.T",
+     "value": 15.262055728802482
+    }
+   ],
+   "peer_count": 8,
+   "value": 19.289892
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "large",
+   "exchange": "JPX",
+   "key": "Specialty Retail",
+   "label_value": 0.091463,
+   "members_trimmed": [
+    {
+     "name": "Sanrio Company, Ltd.",
+     "symbol": "8136.T",
+     "value": 0.2677078264116039
+    },
+    {
+     "name": "ZOZO, Inc.",
+     "symbol": "3092.T",
+     "value": 0.39734676104375655
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 2482462800000.0,
+     "name": "Pan Pacific International Holdings Corporation",
+     "symbol": "7532.T",
+     "value": 0.09146324357463612
+    },
+    {
+     "market_cap": 2087321000000.0,
+     "name": "Nitori Holdings Co., Ltd.",
+     "symbol": "9843.T",
+     "value": 0.06297096854509128
+    },
+    {
+     "market_cap": 1200007300000.0,
+     "name": "MonotaRO Co., Ltd.",
+     "symbol": "3064.T",
+     "value": 0.24006725707580764
+    },
+    {
+     "market_cap": 574672600000.0,
+     "name": "Mercari, Inc.",
+     "symbol": "4385.T",
+     "value": 0.09789655476176691
+    },
+    {
+     "market_cap": 539330770000.0,
+     "name": "Yamada Holdings Co., Ltd.",
+     "symbol": "9831.T",
+     "value": 0.018298729718483384
+    },
+    {
+     "market_cap": 383328400000.0,
+     "name": "Nojima Corporation",
+     "symbol": "7419.T",
+     "value": 0.09980105577711008
+    },
+    {
+     "market_cap": 311251830000.0,
+     "name": "Bic Camera Inc.",
+     "symbol": "3048.T",
+     "value": 0.07068512390871658
+    }
+   ],
+   "peer_count": 7,
+   "subject_excluded": true,
+   "value": 0.0915,
+   "value_with_subject": 0.091463
+  }
+ },
+ "store_calls": {
+  "profile_basket_multiples|[[\"JPX\", \"Traditional Retail\"], {\"exclude\": \"4755.T\"}]": {}
+ }
+}

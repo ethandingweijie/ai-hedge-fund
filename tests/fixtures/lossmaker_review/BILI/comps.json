@@ -1,0 +1,2572 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 15.147807,
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 10.567667517888777
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 19.23508737913458
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 30.562787254059497
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 62.410338577375576
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 14.98817823097483
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 3.7196399469842567
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 38.70382268882706
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 11.755254147431012
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 11.407913227552337
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": 13.642294334484342
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 5.1141303650944225
+    }
+   ],
+   "peer_count": 11,
+   "subject_excluded": true,
+   "value": 13.6423,
+   "value_with_subject": 15.147807
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 13.63185,
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 9.639413905920152
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 14.743956699025578
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 29.581094542374245
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 30.677679772241994
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 14.740955290142077
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 3.1665402258706017
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 33.65694860787653
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 10.635809405351361
+    },
+    {
+     "market_cap": 8960934000.0,
+     "name": "Snap Inc.",
+     "symbol": "SNAP",
+     "value": 52.56421694469644
+    },
+    {
+     "market_cap": 7049775600.0,
+     "name": "Zillow Group, Inc. Class A",
+     "symbol": "ZG",
+     "value": 38.2657705284091
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 10.098539224346322
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": 10.93909973759614
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 4.503358421531416
+    }
+   ],
+   "peer_count": 13,
+   "subject_excluded": true,
+   "value": 14.741,
+   "value_with_subject": 13.63185
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 7.278041,
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 11.219259403826374
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 10.55795763172876
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 27.035574094153084
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 20.67943549183591
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 9.900357834490979
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 2.8644049086670793
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 4.875829110593231
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 11.109211266863744
+    },
+    {
+     "market_cap": 8960934000.0,
+     "name": "Snap Inc.",
+     "symbol": "SNAP",
+     "value": 16.394676105964866
+    },
+    {
+     "market_cap": 7049775600.0,
+     "name": "Zillow Group, Inc. Class A",
+     "symbol": "ZG",
+     "value": 7.166313335010414
+    },
+    {
+     "market_cap": 3328208600.0,
+     "name": "People Incorporated",
+     "symbol": "PPLI",
+     "value": 2.7810166254438347
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 6.990457246120749
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": 4.943616450050627
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 4.842933157845547
+    }
+   ],
+   "peer_count": 14,
+   "subject_excluded": true,
+   "value": 8.5333,
+   "value_with_subject": 7.278041
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 12.604243,
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 17.110226771936667
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 11.823924760211288
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 32.040114101007575
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 23.353682400270912
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 12.52107497428891
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 2.9604522310466104
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 7.29204230660901
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 10.34644558191081
+    },
+    {
+     "market_cap": 8960934000.0,
+     "name": "Snap Inc.",
+     "symbol": "SNAP",
+     "value": 9.843502540549613
+    },
+    {
+     "market_cap": 7049775600.0,
+     "name": "Zillow Group, Inc. Class A",
+     "symbol": "ZG",
+     "value": 15.134327220224721
+    },
+    {
+     "market_cap": 3328208600.0,
+     "name": "People Incorporated",
+     "symbol": "PPLI",
+     "value": 7.2266821098298895
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 8.460206002375369
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": 7.795337054550144
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 5.587152132434009
+    }
+   ],
+   "peer_count": 14,
+   "value": 10.095,
+   "value_with_subject": 12.604243
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 2.400334,
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 6.521272276952991
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 6.51314944718903
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 5.532498171189399
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 4.042167758513569
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 4.883502181049443
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 1.1254906438226684
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 2.0687711561125397
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 3.5883821859249854
+    },
+    {
+     "market_cap": 8960934000.0,
+     "name": "Snap Inc.",
+     "symbol": "SNAP",
+     "value": 1.473598734892753
+    },
+    {
+     "market_cap": 7049775600.0,
+     "name": "Zillow Group, Inc. Class A",
+     "symbol": "ZG",
+     "value": 2.3564645251924423
+    },
+    {
+     "market_cap": 3328208600.0,
+     "name": "People Incorporated",
+     "symbol": "PPLI",
+     "value": 0.49032426147525243
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 2.794886291155006
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": 0.9204108024457948
+    },
+    {
+     "market_cap": 1633432400.0,
+     "name": "Rumble Inc.",
+     "symbol": "RUM",
+     "value": 9.770203009363806
+    },
+    {
+     "market_cap": 1564635300.0,
+     "name": "Genius Sports Limited",
+     "symbol": "GENI",
+     "value": 2.346353865173442
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 1.1225401551556935
+    }
+   ],
+   "peer_count": 16,
+   "subject_excluded": true,
+   "value": 2.5757,
+   "value_with_subject": 2.400334
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 2.105681,
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 4.91802756242768
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 5.109718739200169
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 4.784629422699388
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 3.2240584958945564
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 3.5457203238223043
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 1.0156997574176003
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 1.8128001833726737
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 3.5019381917996006
+    },
+    {
+     "market_cap": 8960934000.0,
+     "name": "Snap Inc.",
+     "symbol": "SNAP",
+     "value": 1.2933001868501266
+    },
+    {
+     "market_cap": 7049775600.0,
+     "name": "Zillow Group, Inc. Class A",
+     "symbol": "ZG",
+     "value": 2.211373523699957
+    },
+    {
+     "market_cap": 3328208600.0,
+     "name": "People Incorporated",
+     "symbol": "PPLI",
+     "value": 0.5260784986353463
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 2.550020479873209
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": 0.8423557516983455
+    },
+    {
+     "market_cap": 1564635300.0,
+     "name": "Genius Sports Limited",
+     "symbol": "GENI",
+     "value": 1.6693689078826823
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 0.9559221785754639
+    }
+   ],
+   "peer_count": 15,
+   "subject_excluded": true,
+   "value": 2.2114,
+   "value_with_subject": 2.105681
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 0.08666,
+   "members_trimmed": [
+    {
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 0.005899232974225758
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 0.017819674243269443
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 0.027409823618055343
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 0.030095454039279636
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 0.06612854860949789
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 0.11471343200842425
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 0.12410663028914208
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 0.1176762668625067
+    },
+    {
+     "market_cap": 8960934000.0,
+     "name": "Snap Inc.",
+     "symbol": "SNAP",
+     "value": 0.08665994558854767
+    },
+    {
+     "market_cap": 7049775600.0,
+     "name": "Zillow Group, Inc. Class A",
+     "symbol": "ZG",
+     "value": 0.045391515640570215
+    },
+    {
+     "market_cap": 3328208600.0,
+     "name": "People Incorporated",
+     "symbol": "PPLI",
+     "value": 0.03029707907172186
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 0.11050776188306004
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": 0.13101168403945754
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 0.10848423177728189
+    }
+   ],
+   "peer_count": 13,
+   "value": 0.0867,
+   "value_with_subject": 0.08666
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 0.130946,
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 0.12546364877238483
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 0.19931873227762906
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 0.1364288882882013
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 0.27757833094642875
+    },
+    {
+     "market_cap": 21591079000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "BIDU",
+     "value": 0.015661335593083078
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 0.5056872400501952
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 0.053717510924301735
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 0.14714645310980337
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 0.030492080441215885
+    },
+    {
+     "market_cap": 8960934000.0,
+     "name": "Snap Inc.",
+     "symbol": "SNAP",
+     "value": 0.0904087084786358
+    },
+    {
+     "market_cap": 7049775600.0,
+     "name": "Zillow Group, Inc. Class A",
+     "symbol": "ZG",
+     "value": 0.09938760110651347
+    },
+    {
+     "market_cap": 5821791000.0,
+     "name": "Kanzhun Limited",
+     "symbol": "BZ",
+     "value": 0.22640690203161595
+    },
+    {
+     "market_cap": 3328208600.0,
+     "name": "People Incorporated",
+     "symbol": "PPLI",
+     "value": -0.22180911313847199
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": -0.13981898465499124
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": 0.1998337976317277
+    },
+    {
+     "market_cap": 1633432400.0,
+     "name": "Rumble Inc.",
+     "symbol": "RUM",
+     "value": 0.42963193562628277
+    },
+    {
+     "market_cap": 1564635300.0,
+     "name": "Genius Sports Limited",
+     "symbol": "GENI",
+     "value": 0.2528333535037907
+    },
+    {
+     "market_cap": 1253563300.0,
+     "name": "Weibo Corporation",
+     "symbol": "WB",
+     "value": -0.013497642128009671
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 0.23103043760483266
+    }
+   ],
+   "peer_count": 19,
+   "subject_excluded": true,
+   "value": 0.1364,
+   "value_with_subject": 0.130946
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 2.362732,
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 4.973676826325476
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 5.892762183078426
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 11.751435381519952
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 6.805754511523746
+    },
+    {
+     "market_cap": 21591079000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "BIDU",
+     "value": 0.5308095697203452
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 5.045462006070846
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 1.3331869883173462
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 3.7124259556753603
+    },
+    {
+     "market_cap": 8960934000.0,
+     "name": "Snap Inc.",
+     "symbol": "SNAP",
+     "value": 3.940938018861622
+    },
+    {
+     "market_cap": 7049775600.0,
+     "name": "Zillow Group, Inc. Class A",
+     "symbol": "ZG",
+     "value": 1.6654136438874438
+    },
+    {
+     "market_cap": 3328208600.0,
+     "name": "People Incorporated",
+     "symbol": "PPLI",
+     "value": 0.7587287630527961
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 9.708667954992151
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": 1.0736215190482725
+    },
+    {
+     "market_cap": 1633432400.0,
+     "name": "Rumble Inc.",
+     "symbol": "RUM",
+     "value": 0.8014235195177862
+    },
+    {
+     "market_cap": 1564635300.0,
+     "name": "Genius Sports Limited",
+     "symbol": "GENI",
+     "value": 2.4073965933454695
+    },
+    {
+     "market_cap": 1253563300.0,
+     "name": "Weibo Corporation",
+     "symbol": "WB",
+     "value": 0.30532023512426004
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 1.2686149702485736
+    }
+   ],
+   "peer_count": 17,
+   "subject_excluded": true,
+   "value": 2.4074,
+   "value_with_subject": 2.362732
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 16.52,
+   "members_trimmed": [
+    {
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 81.28000000000002
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 14.180505415162454
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 21.18423711687437
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 39.440291794158554
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 68.81147540983606
+    },
+    {
+     "market_cap": 21591079000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "BIDU",
+     "value": 18.11735714285714
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 18.14893617021276
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 11.540786713286712
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 13.866449511400653
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 16.52
+    },
+    {
+     "market_cap": 1253563300.0,
+     "name": "Weibo Corporation",
+     "symbol": "WB",
+     "value": 10.162505098039214
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 9.27814569536424
+    }
+   ],
+   "peer_count": 11,
+   "subject_excluded": true,
+   "value": 16.52,
+   "value_with_subject": 16.52
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 12.065143,
+   "members_trimmed": [
+    {
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 38.683986899339985
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 17.723235998306922
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 18.617549932224833
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 36.71590112933601
+    },
+    {
+     "market_cap": 21591079000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "BIDU",
+     "value": 12.642766407552159
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 14.031244751753002
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 10.437299405696999
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 11.487520080184513
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 14.894769043324596
+    },
+    {
+     "market_cap": 7049775600.0,
+     "name": "Zillow Group, Inc. Class A",
+     "symbol": "ZG",
+     "value": 13.743322524940599
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 11.340610663994676
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": 8.40824721059557
+    },
+    {
+     "market_cap": 1253563300.0,
+     "name": "Weibo Corporation",
+     "symbol": "WB",
+     "value": 4.882309066276914
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 10.482672655815069
+    }
+   ],
+   "peer_count": 13,
+   "subject_excluded": true,
+   "value": 12.6428,
+   "value_with_subject": 12.065143
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Internet Content & Information",
+   "label_value": 0.049676,
+   "members_used": [
+    {
+     "market_cap": 3347384400000.0,
+     "name": "Alphabet Inc.",
+     "symbol": "GOOGL",
+     "value": 0.14805112913249818
+    },
+    {
+     "market_cap": 1607773500000.0,
+     "name": "Meta Platforms, Inc.",
+     "symbol": "META",
+     "value": 0.18105369045487194
+    },
+    {
+     "market_cap": 127503884000.0,
+     "name": "Spotify Technology S.A.",
+     "symbol": "SPOT",
+     "value": 0.22820146858601406
+    },
+    {
+     "market_cap": 73200430000.0,
+     "name": "DoorDash, Inc.",
+     "symbol": "DASH",
+     "value": 0.06035994106773661
+    },
+    {
+     "market_cap": 21591079000.0,
+     "name": "Baidu, Inc.",
+     "symbol": "BIDU",
+     "value": 0.014799663120361507
+    },
+    {
+     "market_cap": 18117984000.0,
+     "name": "Reddit, Inc.",
+     "symbol": "RDDT",
+     "value": 0.24763425816915774
+    },
+    {
+     "market_cap": 16460628000.0,
+     "name": "Tencent Music Entertainment Group",
+     "symbol": "TME",
+     "value": 0.08455398160122876
+    },
+    {
+     "market_cap": 10170698000.0,
+     "name": "Pinterest, Inc.",
+     "symbol": "PINS",
+     "value": 0.0420968357542574
+    },
+    {
+     "market_cap": 9685929000.0,
+     "name": "Match Group, Inc.",
+     "symbol": "MTCH",
+     "value": 0.23337820280399296
+    },
+    {
+     "market_cap": 8960934000.0,
+     "name": "Snap Inc.",
+     "symbol": "SNAP",
+     "value": -0.018438957031206325
+    },
+    {
+     "market_cap": 7049775600.0,
+     "name": "Zillow Group, Inc. Class A",
+     "symbol": "ZG",
+     "value": -0.0308994708994709
+    },
+    {
+     "market_cap": 3328208600.0,
+     "name": "People Incorporated",
+     "symbol": "PPLI",
+     "value": 0.005169023226630405
+    },
+    {
+     "market_cap": 2942987800.0,
+     "name": "CarGurus, Inc.",
+     "symbol": "CARG",
+     "value": 0.40714423526503346
+    },
+    {
+     "market_cap": 1683071200.0,
+     "name": "StubHub Holdings, Inc.",
+     "symbol": "STUB",
+     "value": -0.2824274516230543
+    },
+    {
+     "market_cap": 1633432400.0,
+     "name": "Rumble Inc.",
+     "symbol": "RUM",
+     "value": -0.09142068043336056
+    },
+    {
+     "market_cap": 1564635300.0,
+     "name": "Genius Sports Limited",
+     "symbol": "GENI",
+     "value": -0.039290081860087776
+    },
+    {
+     "market_cap": 1253563300.0,
+     "name": "Weibo Corporation",
+     "symbol": "WB",
+     "value": 0.03778762754575888
+    },
+    {
+     "market_cap": 1218177700.0,
+     "name": "Opera Limited",
+     "symbol": "OPRA",
+     "value": 0.1049527875147238
+    }
+   ],
+   "peer_count": 18,
+   "subject_excluded": true,
+   "value": 0.0512,
+   "value_with_subject": 0.049676
+  }
+ },
+ "store_calls": {
+  "basket_multiples|[[\"US\", [\"GOOG\", \"META\", \"BKNG\", \"UBER\", \"EBAY\", \"SPOT\"], \"Mature Platform\"], {\"exclude\": \"BILI\", \"max_age_days\": 14}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 19.23508737913458
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 30.562787254059497
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 23.54007431500099
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 18.949627081824758
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 11.45007742203742
+     }
+    ],
+    "peer_count": 5,
+    "value": 19.235087
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 14.743956699025578
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 29.581094542374245
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 20.36473345839018
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 16.422613743332285
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 10.773845555659058
+     }
+    ],
+    "peer_count": 5,
+    "value": 16.422614
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 6.51314944718903
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 5.532498171189399
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 2.1126348406043243
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 4.222919961271582
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 4.112110930811348
+     }
+    ],
+    "peer_count": 5,
+    "value": 4.22292
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 5.109718739200169
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 4.784629422699388
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 1.8049134624127563
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 3.874154393189083
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 3.699206789862791
+     }
+    ],
+    "peer_count": 5,
+    "value": 3.874154
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 0.017819674243269443
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 0.027409823618055343
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 0.07659582769053759
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 0.04850068952182099
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 0.08258733815936388
+     }
+    ],
+    "peer_count": 5,
+    "value": 0.048501
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 0.19931873227762906
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 0.1364288882882013
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 0.17731943358287658
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 0.04290852464513146
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 0.16504504217892033
+     }
+    ],
+    "peer_count": 5,
+    "value": 0.165045
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 21.18423711687437
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 39.440291794158554
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 39.19411764705882
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 24.26766595289079
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 16.188374596340147
+     }
+    ],
+    "peer_count": 5,
+    "value": 24.267666
+   }
+  },
+  "basket_multiples|[[\"US\", [\"GOOG\", \"META\", \"BKNG\", \"UBER\", \"EBAY\", \"SPOT\"], \"Mature Platform\"], {\"exclude\": null, \"max_age_days\": 14}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 19.23508737913458
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 30.562787254059497
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 23.54007431500099
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 18.949627081824758
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 11.45007742203742
+     }
+    ],
+    "peer_count": 5,
+    "value": 19.235087
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 14.743956699025578
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 29.581094542374245
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 20.36473345839018
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 16.422613743332285
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 10.773845555659058
+     }
+    ],
+    "peer_count": 5,
+    "value": 16.422614
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 6.51314944718903
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 5.532498171189399
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 2.1126348406043243
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 4.222919961271582
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 4.112110930811348
+     }
+    ],
+    "peer_count": 5,
+    "value": 4.22292
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 5.109718739200169
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 4.784629422699388
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 1.8049134624127563
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 3.874154393189083
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 3.699206789862791
+     }
+    ],
+    "peer_count": 5,
+    "value": 3.874154
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 0.017819674243269443
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 0.027409823618055343
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 0.07659582769053759
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 0.04850068952182099
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 0.08258733815936388
+     }
+    ],
+    "peer_count": 5,
+    "value": 0.048501
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 0.19931873227762906
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 0.1364288882882013
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 0.17731943358287658
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 0.04290852464513146
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 0.16504504217892033
+     }
+    ],
+    "peer_count": 5,
+    "value": 0.165045
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 21.18423711687437
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 39.440291794158554
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 39.19411764705882
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 24.26766595289079
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 16.188374596340147
+     }
+    ],
+    "peer_count": 5,
+    "value": 24.267666
+   }
+  },
+  "profile_basket_multiples|[[\"US\", \"Mature Platform\"], {\"exclude\": \"BILI\"}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 19.23508737913458
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 30.562787254059497
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 23.54007431500099
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 18.949627081824758
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 11.45007742203742
+     }
+    ],
+    "peer_count": 5,
+    "value": 19.235087
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 14.743956699025578
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 29.581094542374245
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 20.36473345839018
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 16.422613743332285
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 10.773845555659058
+     }
+    ],
+    "peer_count": 5,
+    "value": 16.422614
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 6.51314944718903
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 5.532498171189399
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 2.1126348406043243
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 4.222919961271582
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 4.112110930811348
+     }
+    ],
+    "peer_count": 5,
+    "value": 4.22292
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 5.109718739200169
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 4.784629422699388
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 1.8049134624127563
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 3.874154393189083
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 3.699206789862791
+     }
+    ],
+    "peer_count": 5,
+    "value": 3.874154
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 0.017819674243269443
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 0.027409823618055343
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 0.07659582769053759
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 0.04850068952182099
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 0.08258733815936388
+     }
+    ],
+    "peer_count": 5,
+    "value": 0.048501
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 0.19931873227762906
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 0.1364288882882013
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 0.17731943358287658
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 0.04290852464513146
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 0.16504504217892033
+     }
+    ],
+    "peer_count": 5,
+    "value": 0.165045
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 21.18423711687437
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 39.440291794158554
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 39.19411764705882
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 24.26766595289079
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 16.188374596340147
+     }
+    ],
+    "peer_count": 5,
+    "value": 24.267666
+   }
+  },
+  "profile_basket_multiples|[[\"US\", \"Mature Platform\"], {}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 19.23508737913458
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 30.562787254059497
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 23.54007431500099
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 18.949627081824758
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 11.45007742203742
+     }
+    ],
+    "peer_count": 5,
+    "value": 19.235087
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 14.743956699025578
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 29.581094542374245
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 20.36473345839018
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 16.422613743332285
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 10.773845555659058
+     }
+    ],
+    "peer_count": 5,
+    "value": 16.422614
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 6.51314944718903
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 5.532498171189399
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 2.1126348406043243
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 4.222919961271582
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 4.112110930811348
+     }
+    ],
+    "peer_count": 5,
+    "value": 4.22292
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 5.109718739200169
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 4.784629422699388
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 1.8049134624127563
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 3.874154393189083
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 3.699206789862791
+     }
+    ],
+    "peer_count": 5,
+    "value": 3.874154
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 0.017819674243269443
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 0.027409823618055343
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 0.07659582769053759
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 0.04850068952182099
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 0.08258733815936388
+     }
+    ],
+    "peer_count": 5,
+    "value": 0.048501
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 0.19931873227762906
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 0.1364288882882013
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 0.17731943358287658
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 0.04290852464513146
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 0.16504504217892033
+     }
+    ],
+    "peer_count": 5,
+    "value": 0.165045
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Mature Platform",
+    "members": [
+     "META",
+     "SPOT",
+     "UBER",
+     "EBAY",
+     "BKNG"
+    ],
+    "members_used": [
+     {
+      "market_cap": 1607773500000.0,
+      "name": "Meta Platforms, Inc.",
+      "symbol": "META",
+      "value": 21.18423711687437
+     },
+     {
+      "market_cap": 127503884000.0,
+      "name": "Spotify Technology S.A.",
+      "symbol": "SPOT",
+      "value": 39.440291794158554
+     },
+     {
+      "market_cap": 136051790000.0,
+      "name": "Uber Technologies, Inc.",
+      "symbol": "UBER",
+      "value": 39.19411764705882
+     },
+     {
+      "market_cap": 49751870000.0,
+      "name": "eBay Inc.",
+      "symbol": "EBAY",
+      "value": 24.26766595289079
+     },
+     {
+      "market_cap": 111845230000.0,
+      "name": "Booking Holdings Inc.",
+      "symbol": "BKNG",
+      "value": 16.188374596340147
+     }
+    ],
+    "peer_count": 5,
+    "value": 24.267666
+   }
+  }
+ }
+}

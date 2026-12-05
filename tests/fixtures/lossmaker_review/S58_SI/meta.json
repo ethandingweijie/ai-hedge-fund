@@ -1,0 +1,37 @@
+{
+  "ticker": "S58.SI",
+  "captured_at": "2026-12-05T00:54:53+00:00",
+  "commit": "f5a305ad9e93e6617b2aadc7f44e5e0181f49ed3",
+  "end_date": "2026-12-05",
+  "state_source": "lookup_tables",
+  "source_run_id": null,
+  "source_run_at": null,
+  "archive_run_id": null,
+  "targets_hit": {
+    "src.memory.analyst_basis.get_analyst_basis": 2,
+    "src.memory.assumption_steward.steward_enabled": 2,
+    "src.memory.assumption_store.get_analyst_reports": 4,
+    "src.memory.assumption_store.get_latest_earnings_assumptions": 2,
+    "src.memory.assumption_store.get_open_challenges": 2,
+    "src.memory.calibration.active_version": 18,
+    "src.memory.calibration.apply_profile_weights": 2,
+    "src.memory.calibration.iv_multiplier": 2,
+    "src.tools.api._fmp_get": 13,
+    "src.tools.api.get_listing_currency": 2,
+    "src.tools.fred.get_fred_spread": 2
+  },
+  "recorded_calls": 51,
+  "note": "review/lossmaker 2026-12-05: recorded flag off then on in one Recorder; comps from a read-only SELECT copy of the production comps store (2026-11-28 refresh, no ev_gross_profit field: what switching the flag on today would see); members_used kept",
+  "replay": {
+    "off": {
+      "base_iv": 7.26,
+      "profile": "Aerospace & Engineering (SG)",
+      "skip": null
+    },
+    "on": {
+      "base_iv": 7.26,
+      "profile": "Aerospace & Engineering (SG)",
+      "skip": null
+    }
+  }
+}

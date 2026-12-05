@@ -1,0 +1,4633 @@
+{
+ "comp_age_days": null,
+ "fields": {
+  "ev_ebit": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 20.307322,
+   "members_trimmed": [
+    {
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 85.97398156015755
+    },
+    {
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 6.631626425655976
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 26.533537006728494
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 25.648798295882976
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 28.079915072373286
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 21.094342111297966
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 19.427805438282643
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 12.990785660428532
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 17.469159153565197
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 24.842021305590784
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 10.644655647047852
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 15.178718685627219
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 16.374923482635506
+    },
+    {
+     "market_cap": 1315346200.0,
+     "name": "Preformed Line Products Company",
+     "symbol": "PLPC",
+     "value": 15.513757839615169
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 23.294362493682648
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 26.739965558935076
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 44.197223342871894
+    }
+   ],
+   "peer_count": 15,
+   "value": 21.0943,
+   "value_with_subject": 20.307322
+  },
+  "ev_ebitda": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 16.52111,
+   "members_trimmed": [
+    {
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 78.4393715710278
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 22.709403891050584
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 22.456138834791222
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 24.3886368235995
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 17.357918197257515
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 15.676525013161246
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 10.71761618482882
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 16.959259233719735
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 20.86350224340821
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 8.589433503016345
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 12.455135274822675
+    },
+    {
+     "market_cap": 3153295600.0,
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 5.29603693597206
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 11.613982331952117
+    },
+    {
+     "market_cap": 1315346200.0,
+     "name": "Preformed Line Products Company",
+     "symbol": "PLPC",
+     "value": 12.653584022011202
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 16.588335899043372
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 16.252180069562993
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 29.557716392156863
+    }
+   ],
+   "peer_count": 16,
+   "value": 16.4203,
+   "value_with_subject": 16.52111
+  },
+  "ev_ebitda_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 12.365261,
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 16.315767263685547
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 12.309027088717295
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 18.99018833096442
+    },
+    {
+     "market_cap": 48197950000.0,
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 26.719447360683294
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 15.656186973212025
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 12.398435795562285
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 9.211478873373864
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 13.200407095793274
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 7.629977260651762
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 6.685805221554705
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 10.444523371444847
+    },
+    {
+     "market_cap": 3153295600.0,
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 5.40787625981966
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 9.198289683655677
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 12.365261454888966
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 5.495067501999076
+    },
+    {
+     "market_cap": 1178178400.0,
+     "name": "ERock, Inc.",
+     "symbol": "EROC",
+     "value": 11.694086887471487
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 14.040631457740048
+    }
+   ],
+   "peer_count": 17,
+   "value": 12.309,
+   "value_with_subject": 12.365261
+  },
+  "ev_ocf": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 19.947605,
+   "members_trimmed": [
+    {
+     "name": "ERock, Inc.",
+     "symbol": "EROC",
+     "value": 1.74437977668183
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 29.728590057049715
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 18.692367797774416
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 28.280391303678968
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 24.939555671034796
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 23.856109972864708
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 11.602961901647285
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 11.347441135373193
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 26.377871950189668
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 7.486498317650414
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 19.943324766260982
+    },
+    {
+     "market_cap": 3153295600.0,
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 7.031368976816075
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 17.49952800901838
+    },
+    {
+     "market_cap": 1315346200.0,
+     "name": "Preformed Line Products Company",
+     "symbol": "PLPC",
+     "value": 14.148606421733044
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 40.08789666975283
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 31.16736794467787
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 15.380570229855035
+    }
+   ],
+   "peer_count": 16,
+   "value": 19.3178,
+   "value_with_subject": 19.947605
+  },
+  "ev_revenue": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 2.798619,
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 4.561903451725863
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 5.186624018419408
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 7.181346991450254
+    },
+    {
+     "market_cap": 48197950000.0,
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 12.622775308170706
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 4.185149210610128
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 3.486797391452152
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 2.063726430694989
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 3.917442719021593
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 3.5773195955553927
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 1.3845429149168818
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 3.346276094304554
+    },
+    {
+     "market_cap": 3153295600.0,
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 0.4835560935374149
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 1.710498025088998
+    },
+    {
+     "market_cap": 1315346200.0,
+     "name": "Preformed Line Products Company",
+     "symbol": "PLPC",
+     "value": 1.651067143703285
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 2.3796843321042305
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 2.269985071458217
+    },
+    {
+     "market_cap": 1178178400.0,
+     "name": "ERock, Inc.",
+     "symbol": "EROC",
+     "value": 2.034568689773836
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 2.69922076173341
+    },
+    {
+     "market_cap": 1042989300.0,
+     "name": "Fluence Energy, Inc.",
+     "symbol": "FLNC",
+     "value": 0.4639133005778762
+    }
+   ],
+   "peer_count": 19,
+   "subject_excluded": true,
+   "value": 2.6992,
+   "value_with_subject": 2.798619
+  },
+  "ev_revenue_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "ev_basis": "net of short- and long-term investments",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 2.255408,
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 3.9312275528788265
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 3.5528473929619375
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 5.974172581810843
+    },
+    {
+     "market_cap": 48197950000.0,
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 6.8178745432449865
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 3.618450308676764
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 2.479724289734124
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 1.9579108450091263
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 2.912485710102744
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 1.9558140088344562
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 1.313397660605752
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 3.1927845388311193
+    },
+    {
+     "market_cap": 3153295600.0,
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 0.46262707419829363
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 1.7537800988000125
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 2.1234248128963413
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 1.1116961719169125
+    },
+    {
+     "market_cap": 1178178400.0,
+     "name": "ERock, Inc.",
+     "symbol": "EROC",
+     "value": 0.4248682241489007
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 2.327858225313648
+    },
+    {
+     "market_cap": 1042989300.0,
+     "name": "Fluence Energy, Inc.",
+     "symbol": "FLNC",
+     "value": 0.33815127142236623
+    }
+   ],
+   "peer_count": 18,
+   "subject_excluded": true,
+   "value": 2.2256,
+   "value_with_subject": 2.255408
+  },
+  "fcf_yield": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 0.042311,
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 0.029971587408995363
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 0.04529451436652799
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 0.03658230953152282
+    },
+    {
+     "market_cap": 48197950000.0,
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 0.009062915929297954
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 0.04046937788690875
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 0.03700132954909362
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 0.07857491147983603
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 0.07182377045731483
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 0.018778060417313364
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 0.13804557968854153
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 0.04613155742613409
+    },
+    {
+     "market_cap": 3153295600.0,
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 0.13890229074004568
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 0.11434953892066878
+    },
+    {
+     "market_cap": 1315346200.0,
+     "name": "Preformed Line Products Company",
+     "symbol": "PLPC",
+     "value": 0.02754483900236989
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 0.01773970891663795
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 0.04415202498204573
+    },
+    {
+     "market_cap": 1178178400.0,
+     "name": "ERock, Inc.",
+     "symbol": "EROC",
+     "value": 0.24981105917790938
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 0.03970283859085736
+    }
+   ],
+   "peer_count": 18,
+   "value": 0.042311
+  },
+  "growth_avg": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 0.047322,
+   "members_trimmed": [
+    {
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 1.346514212407067
+    },
+    {
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 0.4155639494432098
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 0.0978628024381437
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 0.21669295854215886
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 0.0636748231337831
+    },
+    {
+     "market_cap": 48197950000.0,
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 0.19685966167278532
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 0.057286996363688926
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 0.1947598682584822
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 0.05713223632930494
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 0.22535662221200284
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 0.004262712645675272
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": -0.039365548919573785
+    },
+    {
+     "market_cap": 3153295600.0,
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 0.03465875479890299
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": -0.0009632889317144957
+    },
+    {
+     "market_cap": 1315346200.0,
+     "name": "Preformed Line Products Company",
+     "symbol": "PLPC",
+     "value": 0.02173542375971822
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 0.03751211567247934
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 0.0
+    },
+    {
+     "market_cap": 1178178400.0,
+     "name": "ERock, Inc.",
+     "symbol": "EROC",
+     "value": 0.2126819207720445
+    },
+    {
+     "market_cap": 1042989300.0,
+     "name": "Fluence Energy, Inc.",
+     "symbol": "FLNC",
+     "value": 0.028896153672046992
+    }
+   ],
+   "peer_count": 17,
+   "subject_excluded": true,
+   "value": 0.0571,
+   "value_with_subject": 0.047322
+  },
+  "pb": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 4.513153,
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 6.037972540045767
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 12.50501336110687
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 4.513152950939313
+    },
+    {
+     "market_cap": 48197950000.0,
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 24.859981333525102
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 5.592149503117692
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 4.225628936170213
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 3.228685337726524
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 6.9029645972759415
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 7.575851085844119
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 2.5029836754865786
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 2.2301856304428043
+    },
+    {
+     "market_cap": 3153295600.0,
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 20.477490259740257
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 7.416985018726592
+    },
+    {
+     "market_cap": 1315346200.0,
+     "name": "Preformed Line Products Company",
+     "symbol": "PLPC",
+     "value": 2.645579399141631
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 3.9323015989438166
+    },
+    {
+     "market_cap": 1178178400.0,
+     "name": "ERock, Inc.",
+     "symbol": "EROC",
+     "value": 5.074033098815315
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 1.8364767562107693
+    },
+    {
+     "market_cap": 1042989300.0,
+     "name": "Fluence Energy, Inc.",
+     "symbol": "FLNC",
+     "value": 2.510119210527205
+    }
+   ],
+   "peer_count": 18,
+   "subject_excluded": true,
+   "value": 4.7936,
+   "value_with_subject": 4.513153
+  },
+  "pe": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 25.588095,
+   "members_trimmed": [
+    {
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 6.139310344827587
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 32.494516450648064
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 32.6709323583181
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 32.35252808988764
+    },
+    {
+     "market_cap": 48197950000.0,
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 91.3738019169329
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 25.365867913500875
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 25.588095238095235
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 18.3055396916048
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 26.12355848434926
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 46.709432169161325
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 12.967678746327131
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 21.126582278481013
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 17.10347275631545
+    },
+    {
+     "market_cap": 1315346200.0,
+     "name": "Preformed Line Products Company",
+     "symbol": "PLPC",
+     "value": 22.53344481605351
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 34.34529147982063
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 78.70579382994734
+    },
+    {
+     "market_cap": 1178178400.0,
+     "name": "ERock, Inc.",
+     "symbol": "EROC",
+     "value": 7.897058823529411
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 7.536897343391274
+    }
+   ],
+   "peer_count": 17,
+   "value": 25.5881,
+   "value_with_subject": 25.588095
+  },
+  "pe_ntm": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 18.39259,
+   "members_trimmed": [
+    {
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 5.849597766032491
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 20.20342180409029
+    },
+    {
+     "market_cap": 68814070000.0,
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 18.392590446865714
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 24.03280373948
+    },
+    {
+     "market_cap": 48197950000.0,
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 31.485860888435003
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 19.098780712202856
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 15.556607468812741
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 14.864680798674126
+    },
+    {
+     "market_cap": 5781220000.0,
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 19.823354091955522
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 12.283865375633441
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 9.426780204355456
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 17.912852795355715
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 9.179178509517776
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 20.934673727370424
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 9.243953207812615
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 19.94744484744831
+    }
+   ],
+   "peer_count": 15,
+   "value": 18.3926,
+   "value_with_subject": 18.39259
+  },
+  "roic": {
+   "basis": "industry",
+   "cohort": "all",
+   "exchange": "US",
+   "key": "Electrical Equipment & Parts",
+   "label_value": 0.093808,
+   "members_trimmed": [
+    {
+     "name": "Vertiv Holdings Co",
+     "symbol": "VRT",
+     "value": 0.2237586776976526
+    },
+    {
+     "name": "Powell Industries, Inc.",
+     "symbol": "POWL",
+     "value": 0.236622990939412
+    },
+    {
+     "name": "Versigent PLC",
+     "symbol": "VGNT",
+     "value": 0.2257644762524398
+    },
+    {
+     "name": "ERock, Inc.",
+     "symbol": "EROC",
+     "value": -0.09314278550833646
+    },
+    {
+     "name": "Fluence Energy, Inc.",
+     "symbol": "FLNC",
+     "value": -0.3442666876536943
+    }
+   ],
+   "members_used": [
+    {
+     "market_cap": 126619920000.0,
+     "name": "Eaton Corporation plc",
+     "symbol": "ETN",
+     "value": 0.09370930140531077
+    },
+    {
+     "market_cap": 52823400000.0,
+     "name": "AMETEK, Inc.",
+     "symbol": "AME",
+     "value": 0.08583704374364265
+    },
+    {
+     "market_cap": 48197950000.0,
+     "name": "Bloom Energy Corporation",
+     "symbol": "BE",
+     "value": 0.10733099521391608
+    },
+    {
+     "market_cap": 22930917000.0,
+     "name": "Hubbell Incorporated",
+     "symbol": "HUBB",
+     "value": 0.09983286749384904
+    },
+    {
+     "market_cap": 17366944000.0,
+     "name": "nVent Electric plc",
+     "symbol": "NVT",
+     "value": 0.10563885576967433
+    },
+    {
+     "market_cap": 9518305000.0,
+     "name": "Acuity Brands, Inc.",
+     "symbol": "AYI",
+     "value": 0.14371282354083195
+    },
+    {
+     "market_cap": 5397203000.0,
+     "name": "Forgent Power Solutions, Inc.",
+     "symbol": "FPS",
+     "value": 0.10442362174349845
+    },
+    {
+     "market_cap": 4711683000.0,
+     "name": "EnerSys",
+     "symbol": "ENS",
+     "value": 0.15363673102138867
+    },
+    {
+     "market_cap": 3478031400.0,
+     "name": "Hayward Holdings, Inc.",
+     "symbol": "HAYW",
+     "value": 0.07469094784860332
+    },
+    {
+     "market_cap": 1989514000.0,
+     "name": "Energizer Holdings, Inc.",
+     "symbol": "ENR",
+     "value": 0.07217904041322615
+    },
+    {
+     "market_cap": 1315346200.0,
+     "name": "Preformed Line Products Company",
+     "symbol": "PLPC",
+     "value": 0.09390730598227943
+    },
+    {
+     "market_cap": 1302388900.0,
+     "name": "Allient Inc.",
+     "symbol": "ALNT",
+     "value": 0.08791849761333555
+    },
+    {
+     "market_cap": 1255435000.0,
+     "name": "Accelevation Holdings Corp.",
+     "symbol": "ACCV",
+     "value": 0.08754258360181906
+    },
+    {
+     "market_cap": 1113497200.0,
+     "name": "American Superconductor Corporation",
+     "symbol": "AMSC",
+     "value": 0.035308533386872155
+    }
+   ],
+   "peer_count": 14,
+   "subject_excluded": true,
+   "value": 0.0938,
+   "value_with_subject": 0.093808
+  }
+ },
+ "store_calls": {
+  "basket_field_values|[[\"US\", [\"ACCV\"], \"ev_ebitda_ntm\", 14], {}]": [
+   5.495067501999076
+  ],
+  "basket_field_values|[[\"US\", [\"ALNT\"], \"ev_ebitda_ntm\", 14], {}]": [
+   12.365261454888966
+  ],
+  "basket_field_values|[[\"US\", [\"AME\"], \"ev_ebitda_ntm\", 14], {}]": [
+   18.99018833096442
+  ],
+  "basket_field_values|[[\"US\", [\"AMSC\"], \"ev_ebitda_ntm\", 14], {}]": [
+   14.040631457740048
+  ],
+  "basket_field_values|[[\"US\", [\"AYI\"], \"ev_ebitda_ntm\", 14], {}]": [
+   9.211478873373864
+  ],
+  "basket_field_values|[[\"US\", [\"BE\"], \"ev_ebitda_ntm\", 14], {}]": [
+   26.719447360683294
+  ],
+  "basket_field_values|[[\"US\", [\"ENR\"], \"ev_ebitda_ntm\", 14], {}]": [
+   9.198289683655677
+  ],
+  "basket_field_values|[[\"US\", [\"ENS\"], \"ev_ebitda_ntm\", 14], {}]": [
+   6.685805221554705
+  ],
+  "basket_field_values|[[\"US\", [\"EROC\"], \"ev_ebitda_ntm\", 14], {}]": [
+   11.694086887471487
+  ],
+  "basket_field_values|[[\"US\", [\"ETN\"], \"ev_ebitda_ntm\", 14], {}]": [
+   16.315767263685547
+  ],
+  "basket_field_values|[[\"US\", [\"FLNC\"], \"ev_ebitda_ntm\", 14], {}]": [],
+  "basket_field_values|[[\"US\", [\"FPS\"], \"ev_ebitda_ntm\", 14], {}]": [
+   7.629977260651762
+  ],
+  "basket_field_values|[[\"US\", [\"HAYW\"], \"ev_ebitda_ntm\", 14], {}]": [
+   10.444523371444847
+  ],
+  "basket_field_values|[[\"US\", [\"HUBB\"], \"ev_ebitda_ntm\", 14], {}]": [
+   15.656186973212025
+  ],
+  "basket_field_values|[[\"US\", [\"NVT\"], \"ev_ebitda_ntm\", 14], {}]": [
+   12.398435795562285
+  ],
+  "basket_field_values|[[\"US\", [\"PLPC\"], \"ev_ebitda_ntm\", 14], {}]": [],
+  "basket_field_values|[[\"US\", [\"PLUG\"], \"ev_ebitda_ntm\", 14], {}]": [],
+  "basket_field_values|[[\"US\", [\"POWL\"], \"ev_ebitda_ntm\", 14], {}]": [
+   13.200407095793274
+  ],
+  "basket_field_values|[[\"US\", [\"VGNT\"], \"ev_ebitda_ntm\", 14], {}]": [
+   5.40787625981966
+  ],
+  "basket_field_values|[[\"US\", [\"VRT\"], \"ev_ebitda_ntm\", 14], {}]": [
+   12.309027088717295
+  ],
+  "basket_multiples|[[\"US\", [\"ACCV\", \"ALNT\", \"AME\", \"AMSC\", \"AYI\", \"ENR\", \"ENS\", \"EROC\", \"ETN\", \"FLNC\", \"FPS\", \"HAYW\", \"HUBB\", \"NVT\", \"PLPC\", \"PLUG\", \"POWL\", \"VGNT\", \"VRT\"], \"Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)\"], {\"exclude\": \"PLUG\", \"max_age_days\": 14}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "AMSC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 26.533537006728494
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 25.648798295882976
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 28.079915072373286
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 21.094342111297966
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 19.427805438282643
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 12.990785660428532
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 17.469159153565197
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 24.842021305590784
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 10.644655647047852
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 15.178718685627219
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 6.631626425655976
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 16.374923482635506
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 15.513757839615169
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 23.294362493682648
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 26.739965558935076
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 44.197223342871894
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 20.261074
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "AMSC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 22.709403891050584
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 22.456138834791222
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 24.3886368235995
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 17.357918197257515
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 15.676525013161246
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 10.71761618482882
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 16.959259233719735
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 20.86350224340821
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 8.589433503016345
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 12.455135274822675
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 5.29603693597206
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 11.613982331952117
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 12.653584022011202
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 16.588335899043372
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 16.252180069562993
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 29.557716392156863
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 16.420258
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "AMSC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 16.315767263685547
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 12.309027088717295
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 18.99018833096442
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 15.656186973212025
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 12.398435795562285
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 9.211478873373864
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 13.200407095793274
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 7.629977260651762
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 6.685805221554705
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 10.444523371444847
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 5.40787625981966
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 9.198289683655677
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 12.365261454888966
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 5.495067501999076
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 11.694086887471487
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 14.040631457740048
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 12.001557
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "AMSC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "EROC",
+      "value": 1.74437977668183
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 29.728590057049715
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 18.692367797774416
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 28.280391303678968
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 24.939555671034796
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 23.856109972864708
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 11.602961901647285
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 11.347441135373193
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 26.377871950189668
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 7.486498317650414
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 19.943324766260982
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 7.031368976816075
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 17.49952800901838
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 14.148606421733044
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 40.08789666975283
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 31.16736794467787
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 15.380570229855035
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 19.317846
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "AMSC",
+     "FLNC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 4.561903451725863
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 5.186624018419408
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 7.181346991450254
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 4.185149210610128
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 3.486797391452152
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 2.063726430694989
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 3.917442719021593
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 3.5773195955553927
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 1.3845429149168818
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 3.346276094304554
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 0.4835560935374149
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 1.710498025088998
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 1.651067143703285
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 2.3796843321042305
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 2.269985071458217
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 2.034568689773836
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 2.69922076173341
+     },
+     {
+      "market_cap": 1042989300.0,
+      "name": "Fluence Energy, Inc.",
+      "symbol": "FLNC",
+      "value": 0.4639133005778762
+     }
+    ],
+    "peer_count": 18,
+    "subject_excluded": true,
+    "value": 2.539453
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "AMSC",
+     "FLNC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 3.9312275528788265
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 3.5528473929619375
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 5.974172581810843
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 3.618450308676764
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 2.479724289734124
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 1.9579108450091263
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 2.912485710102744
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 1.9558140088344562
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 1.313397660605752
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 3.1927845388311193
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 0.46262707419829363
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 1.7537800988000125
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 2.1234248128963413
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 1.1116961719169125
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 0.4248682241489007
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 2.327858225313648
+     },
+     {
+      "market_cap": 1042989300.0,
+      "name": "Fluence Energy, Inc.",
+      "symbol": "FLNC",
+      "value": 0.33815127142236623
+     }
+    ],
+    "peer_count": 17,
+    "subject_excluded": true,
+    "value": 2.123425
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "AMSC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 0.029971587408995363
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 0.04529451436652799
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 0.03658230953152282
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 0.04046937788690875
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 0.03700132954909362
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 0.07857491147983603
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 0.07182377045731483
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 0.018778060417313364
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 0.13804557968854153
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 0.04613155742613409
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 0.13890229074004568
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 0.11434953892066878
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 0.02754483900236989
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 0.01773970891663795
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 0.04415202498204573
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 0.24981105917790938
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 0.03970283859085736
+     }
+    ],
+    "peer_count": 17,
+    "subject_excluded": true,
+    "value": 0.044152
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "FLNC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "FPS",
+      "value": 1.346514212407067
+     },
+     {
+      "symbol": "AMSC",
+      "value": 0.4155639494432098
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 0.0978628024381437
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 0.21669295854215886
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 0.0636748231337831
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 0.057286996363688926
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 0.1947598682584822
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 0.05713223632930494
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 0.22535662221200284
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 0.004262712645675272
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": -0.039365548919573785
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 0.03465875479890299
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": -0.0009632889317144957
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 0.02173542375971822
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 0.03751211567247934
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 0.0
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 0.2126819207720445
+     },
+     {
+      "market_cap": 1042989300.0,
+      "name": "Fluence Energy, Inc.",
+      "symbol": "FLNC",
+      "value": 0.028896153672046992
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 0.047322
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "EROC",
+     "AMSC",
+     "FLNC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 6.037972540045767
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 12.50501336110687
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 4.513152950939313
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 5.592149503117692
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 4.225628936170213
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 3.228685337726524
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 6.9029645972759415
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 7.575851085844119
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 2.5029836754865786
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 2.2301856304428043
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 20.477490259740257
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 7.416985018726592
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 2.645579399141631
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 3.9323015989438166
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 5.074033098815315
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 1.8364767562107693
+     },
+     {
+      "market_cap": 1042989300.0,
+      "name": "Fluence Energy, Inc.",
+      "symbol": "FLNC",
+      "value": 2.510119210527205
+     }
+    ],
+    "peer_count": 17,
+    "subject_excluded": true,
+    "value": 4.513153
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "AMSC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "VGNT",
+      "value": 6.139310344827587
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 32.494516450648064
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 32.6709323583181
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 32.35252808988764
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 25.365867913500875
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 25.588095238095235
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 18.3055396916048
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 26.12355848434926
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 46.709432169161325
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 12.967678746327131
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 21.126582278481013
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 17.10347275631545
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 22.53344481605351
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 34.34529147982063
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 78.70579382994734
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 7.897058823529411
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 7.536897343391274
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 25.476982
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "ENR",
+     "ALNT",
+     "ACCV",
+     "AMSC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "VGNT",
+      "value": 5.849597766032491
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 20.20342180409029
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 18.392590446865714
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 24.03280373948
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 19.098780712202856
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 15.556607468812741
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 14.864680798674126
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 19.823354091955522
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 12.283865375633441
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 9.426780204355456
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 17.912852795355715
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 9.179178509517776
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 20.934673727370424
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 9.243953207812615
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 19.94744484744831
+     }
+    ],
+    "peer_count": 14,
+    "subject_excluded": true,
+    "value": 18.152722
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "AMSC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "VRT",
+      "value": 0.2237586776976526
+     },
+     {
+      "symbol": "POWL",
+      "value": 0.236622990939412
+     },
+     {
+      "symbol": "VGNT",
+      "value": 0.2257644762524398
+     },
+     {
+      "symbol": "EROC",
+      "value": -0.09314278550833646
+     },
+     {
+      "symbol": "FLNC",
+      "value": -0.3442666876536943
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 0.09370930140531077
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 0.08583704374364265
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 0.09983286749384904
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 0.10563885576967433
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 0.14371282354083195
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 0.10442362174349845
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 0.15363673102138867
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 0.07469094784860332
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 0.07217904041322615
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 0.09390730598227943
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 0.08791849761333555
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 0.08754258360181906
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 0.035308533386872155
+     }
+    ],
+    "peer_count": 13,
+    "subject_excluded": true,
+    "value": 0.093709
+   }
+  },
+  "label_member_symbols|[[\"US\", \"Electrical Equipment & Parts\"], {}]": [
+   "ACCV",
+   "ALNT",
+   "AME",
+   "AMSC",
+   "AYI",
+   "BE",
+   "ENR",
+   "ENS",
+   "EROC",
+   "ETN",
+   "FLNC",
+   "FPS",
+   "HAYW",
+   "HUBB",
+   "NVT",
+   "PLPC",
+   "PLUG",
+   "POWL",
+   "VGNT",
+   "VRT"
+  ],
+  "label_multiples_ruled|[[\"US\", \"Electrical Equipment & Parts\", {\"trim_field\": \"ev_ebitda_ntm\", \"trim_sigma\": 2.0}], {\"exclude\": \"PLUG\"}]": {
+   "ev_ebit": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "AMSC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 26.533537006728494
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 25.648798295882976
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 28.079915072373286
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 21.094342111297966
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 19.427805438282643
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 12.990785660428532
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 17.469159153565197
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 24.842021305590784
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 10.644655647047852
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 15.178718685627219
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 6.631626425655976
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 16.374923482635506
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 15.513757839615169
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 23.294362493682648
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 26.739965558935076
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 44.197223342871894
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 20.261074
+   },
+   "ev_ebitda": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "AMSC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 22.709403891050584
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 22.456138834791222
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 24.3886368235995
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 17.357918197257515
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 15.676525013161246
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 10.71761618482882
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 16.959259233719735
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 20.86350224340821
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 8.589433503016345
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 12.455135274822675
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 5.29603693597206
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 11.613982331952117
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 12.653584022011202
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 16.588335899043372
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 16.252180069562993
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 29.557716392156863
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 16.420258
+   },
+   "ev_ebitda_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "AMSC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 16.315767263685547
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 12.309027088717295
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 18.99018833096442
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 15.656186973212025
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 12.398435795562285
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 9.211478873373864
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 13.200407095793274
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 7.629977260651762
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 6.685805221554705
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 10.444523371444847
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 5.40787625981966
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 9.198289683655677
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 12.365261454888966
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 5.495067501999076
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 11.694086887471487
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 14.040631457740048
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 12.001557
+   },
+   "ev_ocf": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "AMSC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "EROC",
+      "value": 1.74437977668183
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 29.728590057049715
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 18.692367797774416
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 28.280391303678968
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 24.939555671034796
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 23.856109972864708
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 11.602961901647285
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 11.347441135373193
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 26.377871950189668
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 7.486498317650414
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 19.943324766260982
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 7.031368976816075
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 17.49952800901838
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 14.148606421733044
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 40.08789666975283
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 31.16736794467787
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 15.380570229855035
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 19.317846
+   },
+   "ev_revenue": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "AMSC",
+     "FLNC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 4.561903451725863
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 5.186624018419408
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 7.181346991450254
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 4.185149210610128
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 3.486797391452152
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 2.063726430694989
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 3.917442719021593
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 3.5773195955553927
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 1.3845429149168818
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 3.346276094304554
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 0.4835560935374149
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 1.710498025088998
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 1.651067143703285
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 2.3796843321042305
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 2.269985071458217
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 2.034568689773836
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 2.69922076173341
+     },
+     {
+      "market_cap": 1042989300.0,
+      "name": "Fluence Energy, Inc.",
+      "symbol": "FLNC",
+      "value": 0.4639133005778762
+     }
+    ],
+    "peer_count": 18,
+    "subject_excluded": true,
+    "value": 2.539453
+   },
+   "ev_revenue_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "ev_basis": "net of short- and long-term investments",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "AMSC",
+     "FLNC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 3.9312275528788265
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 3.5528473929619375
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 5.974172581810843
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 3.618450308676764
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 2.479724289734124
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 1.9579108450091263
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 2.912485710102744
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 1.9558140088344562
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 1.313397660605752
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 3.1927845388311193
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 0.46262707419829363
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 1.7537800988000125
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 2.1234248128963413
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 1.1116961719169125
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 0.4248682241489007
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 2.327858225313648
+     },
+     {
+      "market_cap": 1042989300.0,
+      "name": "Fluence Energy, Inc.",
+      "symbol": "FLNC",
+      "value": 0.33815127142236623
+     }
+    ],
+    "peer_count": 17,
+    "subject_excluded": true,
+    "value": 2.123425
+   },
+   "fcf_yield": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "AMSC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 0.029971587408995363
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 0.04529451436652799
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 0.03658230953152282
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 0.04046937788690875
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 0.03700132954909362
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 0.07857491147983603
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 0.07182377045731483
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 0.018778060417313364
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 0.13804557968854153
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 0.04613155742613409
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 0.13890229074004568
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 0.11434953892066878
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 0.02754483900236989
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 0.01773970891663795
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 0.04415202498204573
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 0.24981105917790938
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 0.03970283859085736
+     }
+    ],
+    "peer_count": 17,
+    "subject_excluded": true,
+    "value": 0.044152
+   },
+   "growth_avg": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "FLNC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "FPS",
+      "value": 1.346514212407067
+     },
+     {
+      "symbol": "AMSC",
+      "value": 0.4155639494432098
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 0.0978628024381437
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 0.21669295854215886
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 0.0636748231337831
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 0.057286996363688926
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 0.1947598682584822
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 0.05713223632930494
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 0.22535662221200284
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 0.004262712645675272
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": -0.039365548919573785
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 0.03465875479890299
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": -0.0009632889317144957
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 0.02173542375971822
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 0.03751211567247934
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 0.0
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 0.2126819207720445
+     },
+     {
+      "market_cap": 1042989300.0,
+      "name": "Fluence Energy, Inc.",
+      "symbol": "FLNC",
+      "value": 0.028896153672046992
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 0.047322
+   },
+   "pb": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "VGNT",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "EROC",
+     "AMSC",
+     "FLNC"
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 6.037972540045767
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 12.50501336110687
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 4.513152950939313
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 5.592149503117692
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 4.225628936170213
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 3.228685337726524
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 6.9029645972759415
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 7.575851085844119
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 2.5029836754865786
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 2.2301856304428043
+     },
+     {
+      "market_cap": 3153295600.0,
+      "name": "Versigent PLC",
+      "symbol": "VGNT",
+      "value": 20.477490259740257
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 7.416985018726592
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 2.645579399141631
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 3.9323015989438166
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 5.074033098815315
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 1.8364767562107693
+     },
+     {
+      "market_cap": 1042989300.0,
+      "name": "Fluence Energy, Inc.",
+      "symbol": "FLNC",
+      "value": 2.510119210527205
+     }
+    ],
+    "peer_count": 17,
+    "subject_excluded": true,
+    "value": 4.513153
+   },
+   "pe": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "EROC",
+     "AMSC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "VGNT",
+      "value": 6.139310344827587
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 32.494516450648064
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 32.6709323583181
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 32.35252808988764
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 25.365867913500875
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 25.588095238095235
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 18.3055396916048
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 26.12355848434926
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 46.709432169161325
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 12.967678746327131
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 21.126582278481013
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 17.10347275631545
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 22.53344481605351
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 34.34529147982063
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 78.70579382994734
+     },
+     {
+      "market_cap": 1178178400.0,
+      "name": "ERock, Inc.",
+      "symbol": "EROC",
+      "value": 7.897058823529411
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 7.536897343391274
+     }
+    ],
+    "peer_count": 16,
+    "subject_excluded": true,
+    "value": 25.476982
+   },
+   "pe_ntm": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "VRT",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "POWL",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "ENR",
+     "ALNT",
+     "ACCV",
+     "AMSC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "VGNT",
+      "value": 5.849597766032491
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 20.20342180409029
+     },
+     {
+      "market_cap": 68814070000.0,
+      "name": "Vertiv Holdings Co",
+      "symbol": "VRT",
+      "value": 18.392590446865714
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 24.03280373948
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 19.098780712202856
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 15.556607468812741
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 14.864680798674126
+     },
+     {
+      "market_cap": 5781220000.0,
+      "name": "Powell Industries, Inc.",
+      "symbol": "POWL",
+      "value": 19.823354091955522
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 12.283865375633441
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 9.426780204355456
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 17.912852795355715
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 9.179178509517776
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 20.934673727370424
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 9.243953207812615
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 19.94744484744831
+     }
+    ],
+    "peer_count": 14,
+    "subject_excluded": true,
+    "value": 18.152722
+   },
+   "roic": {
+    "basis": "profile",
+    "cohort": "all",
+    "exchange": "US",
+    "key": "Electrical Equipment & Parts (trimmed >2 sigma on ev_ebitda_ntm: BE)",
+    "members": [
+     "ETN",
+     "AME",
+     "HUBB",
+     "NVT",
+     "AYI",
+     "FPS",
+     "ENS",
+     "HAYW",
+     "ENR",
+     "PLPC",
+     "ALNT",
+     "ACCV",
+     "AMSC"
+    ],
+    "members_trimmed": [
+     {
+      "symbol": "VRT",
+      "value": 0.2237586776976526
+     },
+     {
+      "symbol": "POWL",
+      "value": 0.236622990939412
+     },
+     {
+      "symbol": "VGNT",
+      "value": 0.2257644762524398
+     },
+     {
+      "symbol": "EROC",
+      "value": -0.09314278550833646
+     },
+     {
+      "symbol": "FLNC",
+      "value": -0.3442666876536943
+     }
+    ],
+    "members_used": [
+     {
+      "market_cap": 126619920000.0,
+      "name": "Eaton Corporation plc",
+      "symbol": "ETN",
+      "value": 0.09370930140531077
+     },
+     {
+      "market_cap": 52823400000.0,
+      "name": "AMETEK, Inc.",
+      "symbol": "AME",
+      "value": 0.08583704374364265
+     },
+     {
+      "market_cap": 22930917000.0,
+      "name": "Hubbell Incorporated",
+      "symbol": "HUBB",
+      "value": 0.09983286749384904
+     },
+     {
+      "market_cap": 17366944000.0,
+      "name": "nVent Electric plc",
+      "symbol": "NVT",
+      "value": 0.10563885576967433
+     },
+     {
+      "market_cap": 9518305000.0,
+      "name": "Acuity Brands, Inc.",
+      "symbol": "AYI",
+      "value": 0.14371282354083195
+     },
+     {
+      "market_cap": 5397203000.0,
+      "name": "Forgent Power Solutions, Inc.",
+      "symbol": "FPS",
+      "value": 0.10442362174349845
+     },
+     {
+      "market_cap": 4711683000.0,
+      "name": "EnerSys",
+      "symbol": "ENS",
+      "value": 0.15363673102138867
+     },
+     {
+      "market_cap": 3478031400.0,
+      "name": "Hayward Holdings, Inc.",
+      "symbol": "HAYW",
+      "value": 0.07469094784860332
+     },
+     {
+      "market_cap": 1989514000.0,
+      "name": "Energizer Holdings, Inc.",
+      "symbol": "ENR",
+      "value": 0.07217904041322615
+     },
+     {
+      "market_cap": 1315346200.0,
+      "name": "Preformed Line Products Company",
+      "symbol": "PLPC",
+      "value": 0.09390730598227943
+     },
+     {
+      "market_cap": 1302388900.0,
+      "name": "Allient Inc.",
+      "symbol": "ALNT",
+      "value": 0.08791849761333555
+     },
+     {
+      "market_cap": 1255435000.0,
+      "name": "Accelevation Holdings Corp.",
+      "symbol": "ACCV",
+      "value": 0.08754258360181906
+     },
+     {
+      "market_cap": 1113497200.0,
+      "name": "American Superconductor Corporation",
+      "symbol": "AMSC",
+      "value": 0.035308533386872155
+     }
+    ],
+    "peer_count": 13,
+    "subject_excluded": true,
+    "value": 0.093709
+   }
+  },
+  "profile_basket_multiples|[[\"US\", \"Capital Goods\"], {\"exclude\": \"PLUG\"}]": {}
+ }
+}
