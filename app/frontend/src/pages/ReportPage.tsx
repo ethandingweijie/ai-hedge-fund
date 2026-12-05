@@ -71,6 +71,7 @@ import { SourcesProvider, registryFor } from '@/components/report/sources/Source
 import { SourcesPanel }        from '@/components/report/sources/SourcesPanel';
 import { useI18n } from '@/i18n';
 import { useHideNav } from '@/lib/navChrome';
+import { useKeyboardViewport } from '@/lib/useKeyboardViewport';
 
 // ── Investor profiles retired (M2 Track E) ──────────────────────────────────
 // ALL_AGENTS / PROFILES lived here: the 12-persona committee and its
@@ -489,6 +490,8 @@ export function ReportPage() {
   );
   // Landing screen: no bottom tab bar, as in the Claude app (owner, 2026-12-05); destinations live in the avatar menu.
   useHideNav(!liveMode);
+  // Keyboard open (phones): the landing pins itself to the area above it so the greeting stays in view (owner).
+  const keyboardVp = useKeyboardViewport();
   const [livePrice, setLivePrice]         = useState<number | null>(null);
   const [activeSection, setActiveSection] = useState<string>('valuation');
   const runStartedAt                      = useRef<string>('');
@@ -1257,7 +1260,10 @@ export function ReportPage() {
       // the floating bar; -mb-24 cancels the pb-24 bar-clearance padding both
       // shells add under the page, so the frame still does NOT scroll. The
       // root's own pb-24 keeps the footer hint clear of the bar instead.
-      <div className="h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] flex flex-col bg-background relative overflow-hidden">
+      <div
+        className={`${keyboardVp ? 'fixed inset-x-0 mx-auto w-full max-w-[430px] z-40' : 'relative h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]'} flex flex-col bg-background overflow-hidden`}
+        style={keyboardVp ? { top: keyboardVp.top, height: keyboardVp.height } : undefined}
+      >
         {/* ── Hero video background — LIGHT MODE ──────────────────────────────
            Slow-motion looped footage, drained to greyscale: grey smoke on white.
            Shared with LoginPage; playbackRate driven below via useEffect. */}
@@ -1319,7 +1325,7 @@ export function ReportPage() {
         </div>
 
         <div className="relative z-10 flex-1 flex flex-col">
-          <div className="flex-1 min-h-[40px]" />
+          <div className={`flex-1 ${keyboardVp ? 'min-h-[56px]' : 'min-h-[40px]'}`} />
 
           {/* Greeting — left-aligned: the top-left hamburger is gone (avatar
               sits top-right), so the hero uses the full left gutter. */}
@@ -1351,7 +1357,7 @@ export function ReportPage() {
 
           {/* Composer at the bottom, as in the Claude app (owner, 2026-12-05): one row to start, grows as you type.
               Cues sit above it; the company list opens upward. The landing advisory footer is gone (owner). */}
-          <div style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
+          <div style={{ paddingBottom: keyboardVp ? '8px' : 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
           {/* Compare mode cue: says what Enter will do, and that it costs nothing. */}
           {isCompare && compareSugg.length === 0 && (
             <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">
