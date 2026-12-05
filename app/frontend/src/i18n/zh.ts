@@ -972,4 +972,5 @@ export const ZH: Record<string, string> = {
   'Microphone access is off. Allow it for this site in your browser settings to speak a search.': '麦克风权限已关闭。请在浏览器设置中允许本网站使用麦克风以进行语音搜索。',
   'Didn’t catch that. Tap the mic and try again.': '没有听清，请点击麦克风再试一次。',
   'Voice input isn’t available right now. Type your search instead.': '语音输入暂不可用，请改为输入搜索。',
+  'Market question': '市场问题',
 };

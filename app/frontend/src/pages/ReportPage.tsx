@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 // `toast` / `Toaster` imports removed — section-completion toasts were
 // removed, so ReportPage doesn't fire toasts directly. Global <Toaster>
 // mount is in App.tsx; other pages (Screener, History) still use toast
@@ -19,7 +19,6 @@ import { API_BASE_URL } from '@/config';
 import { extractLatestFinancials, isBiopharmaSector, isTechSector, classifyTechSubtype } from '@/lib/utils';
 import { cnCanonical } from '@/lib/markets/china';
 // v2 imports
-import { Search as V2Search } from '@/components/v2/shared';
 import { V2ReportView } from '@/components/v2/V2ReportView';
 import { useActiveRun, mergeDataPreserve } from '@/contexts/active-run-context';
 import { useLayoutMode } from '@/contexts/layout-mode-context';
@@ -437,7 +436,14 @@ export function ReportPage() {
   const searchDebounceRef                 = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchReqIdRef                    = useRef(0); // increments on every search; stale responses are ignored
   const searchBarRef                      = useRef<HTMLDivElement>(null);
-  const searchInputRef                    = useRef<HTMLInputElement>(null);
+  const searchInputRef                    = useRef<HTMLTextAreaElement>(null);
+  // The composer grows with its text (to ~8 lines, then scrolls).
+  useLayoutEffect(() => {
+    const el = searchInputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 192)}px`;
+  }, [ticker]);
   // Voice input (owner, 2026-12-05): spoken words go through the same path as typed ones.
   const typedRef                          = useRef<(raw: string) => void>(() => {});
   const speech = useSpeech((text, final) => {
@@ -1226,6 +1232,8 @@ export function ReportPage() {
     const bareAnalyse = route.kind === 'bare' && !bareCompare(ticker);   // "analyse" alone: waiting for a company
     // The company the box is about once intent words are stripped ("analyse nvda" -> NVDA).
     const subjectUpper = route.kind === 'symbol' ? route.subject.toUpperCase() : route.intent.subject.toUpperCase();
+    const sendLabel = isCompare ? tr('Compare') : isQuestion ? tr('Ask')
+      : (route.kind === 'symbol' || bareAnalyse || (matched && matchedFor === subjectUpper)) ? tr('Analyse') : tr('Search');
     // The company the typed name resolved to (CHAGEE -> CHA): the Pulse card and a Pulse run use its ticker.
     const resolvedUpper = matched && matchedFor === subjectUpper ? matched.ticker.toUpperCase() : subjectUpper;
     // Compare-mode autocomplete: the name being typed after the last separator, from names with a stored report.
@@ -1316,26 +1324,22 @@ export function ReportPage() {
             <LandingGreeting name={user?.name ?? user?.email ?? 'friend'} paused={ticker.trim().length > 0} />
           </div>
 
-          {/* Search form */}
-          <form onSubmit={handleSubmit} className="px-4 mt-6 flex items-center gap-2">
-            <div className="flex-1 relative" ref={searchBarRef}>
-              {isQuestion ? (
-                // Question mode: a speech-bubble icon instead of the search glass, so the box says what it will do.
-                <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z" />
-                  <path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.5" /><path d="M12 16.5h.01" />
-                </svg>
-              ) : (
-                <V2Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" width={16} height={16}/>
-              )}
-              <input
+          {/* Search composer (owner, 2026-12-05): full width, grows as you type; mic and a blue send arrow sit under
+              the text. The arrow carries what Enter will do (analyse / compare / ask / search) as its label. */}
+          <form onSubmit={handleSubmit} className="px-4 mt-6">
+            <div
+              ref={searchBarRef}
+              className="relative rounded-3xl border border-border bg-card/90 shadow-sm transition-colors focus-within:bg-card focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10"
+            >
+              <textarea
                 ref={searchInputRef}
+                rows={1}
                 value={ticker}
-                onChange={(e) => onTyped(e.target.value)}
+                onChange={(e) => onTyped(e.target.value.replace(/[\r\n]+/g, ' '))}
                 onKeyDown={(e) => {
-                  if (!showSugg || suggestions.length === 0) return;
-                  const enabled = suggestions.map((s, i) => (suggestionDisabled(s) ? -1 : i)).filter(i => i >= 0);
-                  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  const sugg = showSugg && suggestions.length > 0;
+                  const enabled = sugg ? suggestions.map((s, i) => (suggestionDisabled(s) ? -1 : i)).filter(i => i >= 0) : [];
+                  if (sugg && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
                     e.preventDefault();
                     if (!enabled.length) return;
                     const pos = enabled.indexOf(suggActive);
@@ -1343,9 +1347,10 @@ export function ReportPage() {
                       ? enabled[Math.min(pos + 1, enabled.length - 1)]
                       : (pos <= 0 ? -1 : enabled[pos - 1]);
                     setSuggActive(next);
-                  } else if (e.key === 'Enter' && suggActive >= 0) {
-                    e.preventDefault();              // select the row; a second Enter runs the analysis
-                    pickSuggestion(suggestions[suggActive]);
+                  } else if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();              // Enter sends; the box never takes a new line
+                    if (sugg && suggActive >= 0) pickSuggestion(suggestions[suggActive]);   // a second Enter runs it
+                    else if (canSubmit) e.currentTarget.form?.requestSubmit();
                   } else if (e.key === 'Escape') {
                     setShowSugg(false);
                   }
@@ -1353,30 +1358,64 @@ export function ReportPage() {
                 onFocus={() => { if (suggestions.length > 0) setShowSugg(true); }}
                 onBlur={() => setTimeout(() => setShowSugg(false), 150)}
                 placeholder={speech.listening ? tr('Listening… say a ticker, a company, a comparison or a question') : tr('Ticker, company, or ask about a market development…')}
-                className={`w-full h-11 pl-9 ${matched || namesCmp ? 'pr-[54%] sm:pr-[46%]' : 'pr-4'} ${tickerLike ? 'uppercase placeholder:normal-case' : ''} text-[13px] rounded-full bg-card/90 border border-border focus:bg-card focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/10 placeholder:text-muted-foreground/70 text-foreground shadow-sm transition-colors`}
+                aria-label={tr('Ticker, company, or ask about a market development…')}
+                className={`block w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] leading-6 max-h-48 overflow-y-auto focus:outline-none placeholder:text-muted-foreground/70 text-foreground ${tickerLike ? 'uppercase placeholder:normal-case' : ''}`}
                 maxLength={400}
                 autoFocus
               />
-              {/* Matched-company cue: the typed symbol resolved to this listing (owner, 2026-11-28). */}
-              {matched && (matched.ticker.toUpperCase() === subjectUpper || matchedFor === subjectUpper) && (
-                <span
-                  className="absolute right-3 top-1/2 -translate-y-1/2 max-w-[52%] sm:max-w-[44%] flex items-center gap-1 text-xs text-muted-foreground pointer-events-none"
-                  title={`${matched.name}${matched.exchange ? ` · ${matched.exchange}` : ''}`}
-                  aria-live="polite"
+              <div className="flex items-center gap-2 px-2.5 pb-2.5 pt-1">
+                {/* What the box understood, in place of a worded button. */}
+                <div className="min-w-0 flex-1 flex items-center gap-1.5 pl-1.5 text-xs text-muted-foreground" aria-live="polite">
+                  {matched && (matched.ticker.toUpperCase() === subjectUpper || matchedFor === subjectUpper) ? (
+                    <span className="min-w-0 flex items-center gap-1" title={`${matched.name}${matched.exchange ? ` · ${matched.exchange}` : ''}`}>
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0 text-foreground">
+                        <path d="M3 8.5l3 3 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      <span className="font-semibold text-foreground tabular-nums shrink-0">{matched.ticker.toUpperCase()}</span>
+                      <span className="truncate">{matched.name}</span>
+                      {matched.exchange && <span className="hidden sm:inline shrink-0 text-muted-foreground/70">· {matched.exchange}</span>}
+                    </span>
+                  ) : namesCmp ? (
+                    <span className="truncate">{tr('Compare')} {namesCmp.join(' · ')}</span>
+                  ) : isCompare && ticker.trim() ? (
+                    <span className="truncate">{tr('Compare')}</span>
+                  ) : isQuestion ? (
+                    <span className="flex items-center gap-1 truncate">
+                      <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+                        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z" />
+                      </svg>
+                      {tr('Market question')}
+                    </span>
+                  ) : null}
+                </div>
+                {/* Voice input (owner, 2026-12-05): shown only where the browser can recognise speech. */}
+                {speech.supported && (
+                  <button
+                    type="button"
+                    onClick={() => (speech.listening ? speech.stop() : speech.start())}
+                    aria-label={speech.listening ? tr('Stop listening') : tr('Speak to search')}
+                    aria-pressed={speech.listening}
+                    title={speech.listening ? tr('Stop listening') : tr('Speak to search')}
+                    className={`h-9 w-9 shrink-0 rounded-full flex items-center justify-center transition-colors ${speech.listening ? 'bg-foreground text-background animate-pulse' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}
+                  >
+                    <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="9" y="3" width="6" height="11" rx="3" />
+                      <path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" />
+                    </svg>
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={!canSubmit}
+                  aria-label={sendLabel}
+                  title={sendLabel}
+                  className="h-9 w-9 shrink-0 rounded-full bg-brand text-brand-foreground active:bg-brand/80 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center shadow-sm transition-colors"
                 >
-                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0 text-foreground">
-                    <path d="M3 8.5l3 3 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 19V5" /><path d="M5 12l7-7 7 7" />
                   </svg>
-                  <span className="truncate">{matched.name}</span>
-                  {matched.exchange && <span className="hidden sm:inline shrink-0 text-muted-foreground/70">· {matched.exchange}</span>}
-                </span>
-              )}
-              {/* Names read as a comparison ("Cha and Luckin coffee" -> CHA vs LKNCY), owner 2026-12-05. */}
-              {namesCmp && (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 max-w-[52%] sm:max-w-[44%] flex items-center gap-1 text-xs text-muted-foreground pointer-events-none" aria-live="polite">
-                  <span className="truncate">{tr('Compare')} {namesCmp.join(' · ')}</span>
-                </span>
-              )}
+                </button>
+              </div>
               {/* Compare-mode dropdown: only names with a stored report, so every pick can be compared. */}
               {isCompare && compareSugg.length > 0 && (
                 <div className="absolute top-full left-0 right-0 mt-1 rounded-lg border border-border bg-card shadow-lg max-h-80 overflow-y-auto z-20">
@@ -1443,29 +1482,6 @@ export function ReportPage() {
                 </div>
               )}
             </div>
-            {/* Voice input (owner, 2026-12-05): shown only where the browser can recognise speech. */}
-            {speech.supported && (
-              <button
-                type="button"
-                onClick={() => (speech.listening ? speech.stop() : speech.start())}
-                aria-label={speech.listening ? tr('Stop listening') : tr('Speak to search')}
-                aria-pressed={speech.listening}
-                title={speech.listening ? tr('Stop listening') : tr('Speak to search')}
-                className={`h-11 w-11 shrink-0 rounded-full border flex items-center justify-center shadow-sm transition-colors ${speech.listening ? 'bg-foreground text-background border-foreground animate-pulse' : 'bg-card/90 text-muted-foreground border-border hover:text-foreground'}`}
-              >
-                <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="9" y="3" width="6" height="11" rx="3" />
-                  <path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" />
-                </svg>
-              </button>
-            )}
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className="h-11 px-4 rounded-full bg-primary active:bg-primary/80 text-primary-foreground text-[13px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center shadow-sm transition-colors"
-            >
-              {isCompare ? tr('Compare') : isQuestion ? tr('Ask') : (route.kind === 'symbol' || bareAnalyse || !ticker.trim() || (matched && matchedFor === subjectUpper)) ? tr('Analyse') : tr('Search')}
-            </button>
           </form>
           {/* Compare mode cue: says what Enter will do, and that it costs nothing. */}
           {isCompare && compareSugg.length === 0 && (
