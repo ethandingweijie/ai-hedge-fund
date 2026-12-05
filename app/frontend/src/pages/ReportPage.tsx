@@ -492,6 +492,27 @@ export function ReportPage() {
   useHideNav(!liveMode);
   // Keyboard open (phones): the landing pins itself to the area above it so the greeting stays in view (owner).
   const keyboardVp = useKeyboardViewport();
+  // The greeting and Popular tape keep the screen position they had before the keyboard opened (owner, 2026-12-05):
+  // only the composer moves up. They rise only as far as needed to stay clear of the composer on short screens.
+  const landingTopSpacerRef   = useRef<HTMLDivElement>(null);
+  const landingBottomSpacerRef = useRef<HTMLDivElement>(null);
+  const landingComposerRef    = useRef<HTMLDivElement>(null);
+  const landingRestTopRef     = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const top = landingTopSpacerRef.current, bottom = landingBottomSpacerRef.current, comp = landingComposerRef.current;
+    if (!top || !bottom || !comp) return;
+    if (!keyboardVp) {
+      top.style.height = '';
+      top.style.flex = '';
+      landingRestTopRef.current = top.getBoundingClientRect().bottom;   // where the greeting starts on screen
+      return;
+    }
+    const contentH = bottom.getBoundingClientRect().top - top.getBoundingClientRect().bottom;
+    const room = keyboardVp.height - comp.getBoundingClientRect().height - contentH - 16;
+    const rest = landingRestTopRef.current ?? room;
+    top.style.flex = '0 0 auto';
+    top.style.height = `${Math.max(16, Math.min(rest, room))}px`;
+  });
   const [livePrice, setLivePrice]         = useState<number | null>(null);
   const [activeSection, setActiveSection] = useState<string>('valuation');
   const runStartedAt                      = useRef<string>('');
@@ -1325,7 +1346,7 @@ export function ReportPage() {
         </div>
 
         <div className="relative z-10 flex-1 flex flex-col">
-          <div className={`flex-1 ${keyboardVp ? 'min-h-[56px]' : 'min-h-[40px]'}`} />
+          <div ref={landingTopSpacerRef} className="flex-1 min-h-[40px]" />
 
           {/* Greeting — left-aligned: the top-left hamburger is gone (avatar
               sits top-right), so the hero uses the full left gutter. */}
@@ -1353,11 +1374,11 @@ export function ReportPage() {
             onPick={(sym) => { setTicker(sym); setTimeout(() => { const f = document.querySelector('form'); if (f) (f as HTMLFormElement).requestSubmit(); }, 0); }}
           />
 
-          <div className="flex-1" />
+          <div ref={landingBottomSpacerRef} className="flex-1" />
 
           {/* Composer at the bottom, as in the Claude app (owner, 2026-12-05): one row to start, grows as you type.
               Cues sit above it; the company list opens upward. The landing advisory footer is gone (owner). */}
-          <div style={{ paddingBottom: keyboardVp ? '8px' : 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
+          <div ref={landingComposerRef} style={{ paddingBottom: keyboardVp ? '8px' : 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
           {/* Compare mode cue: says what Enter will do, and that it costs nothing. */}
           {isCompare && compareSugg.length === 0 && (
             <p className="px-6 mt-2 text-xs text-muted-foreground" aria-live="polite">

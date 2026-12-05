@@ -27,14 +27,18 @@ export function useKeyboardViewport(): KeyboardViewport {
       setVp(open ? { top: vv.offsetTop, height: vv.height } : null);
     };
     const onRotate = () => { full = 0; update(); };
+    // Some browsers fire the event before the new height lands; read again on the next frame.
+    const onChange = () => { update(); requestAnimationFrame(update); };
     update();
-    vv.addEventListener('resize', update);
-    vv.addEventListener('scroll', update);
+    vv.addEventListener('resize', onChange);
+    vv.addEventListener('scroll', onChange);
     window.addEventListener('orientationchange', onRotate);
+    window.addEventListener('resize', onChange);          // home-screen apps resize the window with the keyboard
     return () => {
-      vv.removeEventListener('resize', update);
-      vv.removeEventListener('scroll', update);
+      vv.removeEventListener('resize', onChange);
+      vv.removeEventListener('scroll', onChange);
       window.removeEventListener('orientationchange', onRotate);
+      window.removeEventListener('resize', onChange);
     };
   }, []);
   return vp;
