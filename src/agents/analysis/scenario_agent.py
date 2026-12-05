@@ -16,6 +16,7 @@ Why probabilities here instead of inside individual investors:
 """
 
 import os
+from typing import Optional
 
 from langchain_core.prompts import ChatPromptTemplate
 
@@ -130,6 +131,37 @@ Compare EV to current price. Output upside_pct = (EV - current_price) / current_
 Be specific about assumptions (revenue growth rate, margin, exit multiple).
 Output JSON only.
 """.strip()
+
+
+def _apply_direction_guard(scenario_dict: dict, dcf_ticker: Optional[dict], probs: dict) -> Optional[dict]:
+    """CFA round 2, D1: guard and split the unified (two-tier) target in place; None when the run has no bridge.
+
+    Writes `target_decomposition` on the scenario block and, when the guard binds, the guarded scenario targets
+    and weighted target on the scenario block AND on the engine's `pt_bridge` / `12m_targets`, so every reader
+    (PDF, web, workbook, overrides) shows the same number.
+    """
+    from src.agents.analysis.target_guard import direction_guard
+    pb = (dcf_ticker or {}).get("pt_bridge") or {}
+    rows = pb.get("scenarios") or {}
+    if not rows:
+        return None
+    g = direction_guard({s: (rows.get(s) or {}).get("intrinsic_value") for s in ("bear", "base", "bull")}, probs,
+                        spot=pb.get("spot"), capture=pb.get("capture"), carry=(pb.get("carry") or {}).get("factor"))
+    if not g:
+        return None
+    scenario_dict["target_decomposition"] = g
+    pb["direction_guard"] = {k: g[k] for k in ("binds", "carry_nominal", "carry_effective", "sentence")}
+    if g["binds"]:
+        tg = {s: round(g["scenarios"][s]["target"], 2) for s in g["scenarios"]}
+        scenario_dict["12m_targets_by_scenario"] = {**(scenario_dict.get("12m_targets_by_scenario") or {}), **tg}
+        scenario_dict["12m_price_target"] = round(g["weighted"]["target"], 2)
+        for s, v in tg.items():
+            if isinstance(rows.get(s), dict):
+                rows[s]["target_unguarded"] = rows[s].get("target")
+                rows[s]["target"] = v
+        if isinstance(dcf_ticker.get("12m_targets"), dict):
+            dcf_ticker["12m_targets"].update(tg)
+    return g
 
 
 def run_scenario_agent(state: AgentState) -> AgentState:
@@ -381,6 +413,10 @@ def run_scenario_agent(state: AgentState) -> AgentState:
                 dcf_ticker.get("12m_pt_method")
                 or "forward multiple (profile-specific)"
             ) if dcf_ticker else "forward multiple (profile-specific)"
+            # CFA round 2, D1 (owner, 2026-12-05): the weighted target sits on the same side of spot as the
+            # weighted IV, and the target is published split into its carry and capture parts.
+            _apply_direction_guard(scenario_dict, dcf_ticker,
+                                   {"bear": _bear_p, "base": _base_p, "bull": _bull_p})
         else:
             # Fallback: use scenario fair values (same as IV — note in report)
             _fv_bull = _case_fv(result.bull)
