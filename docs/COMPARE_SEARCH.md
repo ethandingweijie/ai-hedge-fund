@@ -139,6 +139,12 @@ above:
   part resolves to its exact ticker or the company its name clearly means (`resolveCompareParts`). The box shows
   "Compare CHA · LKNCY", the button reads Compare, and Enter opens /compare (no run, no credits; a name we hold no
   report on is listed as missing with the offer to run it).
+* Names with only spaces between them ("Can you search Starbucks Chagee luckin") are a comparison too: `spacedNames`
+  accepts 2-6 words with no sentence words (the, of, on, impact, what...), and `segmentNames` looks up every run of up
+  to three words and keeps the cover with the fewest names (SBUX · CHA · LKNCY; "luckin coffee" stays one name). Inside
+  a comparison a part may match by name prefix when every hit is the same company ("luckin" -> Luckin Coffee,
+  `partMatch`); a single name that could start a paid run still needs the exact match. "check point software" stays
+  one company (the list), "what is the impact of tariffs on chips" stays a question.
 * `/analysis/search` now matches Chinese names (`mcp_server.ZH_NAMES`), so 分析腾讯 lists 00700.HK.
 
 **AI theme.** "ai" / "artificial intelligence" / "genai" / "人工智能" / "大模型" is a sector word. It matches the

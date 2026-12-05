@@ -12,7 +12,7 @@ import { cancelAnalysisRun, getPopularTickers, getRunResult, getStockData, searc
 import { useCoverage, readyCovered } from '@/lib/coverage';
 import { getCompareUniverse, type CompareName } from '@/lib/compareApi';
 import { looksLikeCompare, lastToken, bareCompare } from '@/lib/compareQuery';
-import { parseIntent, subjectIsSymbol, subjectCandidates, confidentMatch, splitNames, type SearchIntent } from '@/lib/searchIntent';
+import { parseIntent, subjectIsSymbol, subjectCandidates, confidentMatch, splitNames, spacedNames, partMatch, type SearchIntent } from '@/lib/searchIntent';
 import { API_BASE_URL } from '@/config';
 import { extractLatestFinancials, isBiopharmaSector, isTechSector, classifyTechSubtype } from '@/lib/utils';
 import { cnCanonical } from '@/lib/markets/china';
@@ -260,6 +260,11 @@ export function routeLanding(rawIn: string, known?: Set<string>): LandingRoute {
   // ticker and a company name. Not a question; search decides (one company such as "Procter and Gamble", or several).
   const parts = splitNames(intent.subject);
   if (parts) return { kind: 'search', candidates: subjectCandidates(raw, intent), intent, parts };
+  // Names with only spaces between them ("can you search Starbucks Chagee luckin", owner 2026-12-05): search splits
+  // them into companies; a run of words with sentence words ("impact of tariffs") is never treated as a list.
+  if (spacedNames(intent.subject)) {
+    return { kind: 'search', candidates: subjectCandidates(raw, intent), intent, parts: [intent.subject] };
+  }
   // A question stays a question; with intent words, only what is left after them is tested ("tell me about the
   // impact of tariffs on chips" is still a question, "what do you think of nvda" is a company).
   if (looksLikeQuestion(intent.strength ? intent.subject : raw) && !(intent.strength && intent.subject.split(/\s+/).length <= 3)) {
@@ -280,19 +285,62 @@ async function searchFirstHit(cands: string[]): Promise<{ data: CompanySearchRes
   return { data: [], q: cands[cands.length - 1] ?? '' };
 }
 
-/** Each part of "Cha and Luckin coffee" to one listing: its exact ticker, else the company its name clearly means.
- *  All parts must resolve to different listings, or it is not a comparison (null). */
+// Search results by query for this page session: segmenting "Starbucks Chagee luckin" asks for each run of words.
+const searchCache = new Map<string, Promise<CompanySearchResult[]>>();
+function cachedSearch(q: string): Promise<CompanySearchResult[]> {
+  const k = q.trim().toLowerCase();
+  let p = searchCache.get(k);
+  if (!p) {
+    p = searchCompanies(q.trim()).catch(() => [] as CompanySearchResult[]);
+    searchCache.set(k, p);
+    if (searchCache.size > 300) searchCache.delete(searchCache.keys().next().value as string);
+  }
+  return p;
+}
+
+/** One name inside a comparison to one listing: its exact ticker, else the company the name means (partMatch). */
+async function resolvePart(p: string): Promise<string | null> {
+  if (p.trim().length < 2) return null;
+  const data = await cachedSearch(p);
+  const up = p.trim().toUpperCase();
+  const ok = (s: CompanySearchResult) => !suggestionDisabled(s);
+  const hit = data.find((s) => s.ticker.toUpperCase() === up && ok(s)) ?? partMatch(data, p, ok)
+    ?? data.find((s) => s.ticker.toUpperCase() === up);
+  return hit ? hit.ticker.toUpperCase() : null;
+}
+
+/** Words with only spaces between them into companies, fewest names first ("Starbucks Chagee luckin coffee" ->
+ *  SBUX, CHA, LKNCY): every run of up to three words is looked up, then the shortest full cover wins. */
+async function segmentNames(words: string[]): Promise<string[] | null> {
+  const n = words.length;
+  const spans: [number, number][] = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j <= Math.min(n, i + 3); j++) spans.push([i, j]);
+  const got = new Map<string, string | null>(await Promise.all(spans.map(async ([i, j]) =>
+    [`${i}-${j}`, await resolvePart(words.slice(i, j).join(' '))] as [string, string | null])));
+  const best: (string[] | null)[] = [[], ...Array(n).fill(null)];
+  for (let j = 1; j <= n; j++) {
+    for (let i = Math.max(0, j - 3); i < j; i++) {
+      const t = got.get(`${i}-${j}`);
+      const prev = best[i];
+      if (t && prev && (!best[j] || prev.length + 1 < (best[j] as string[]).length)) best[j] = [...prev, t];
+    }
+  }
+  return best[n];
+}
+
+/** Each part of "Cha and Luckin coffee" (or the one spaced list "Starbucks Chagee luckin") to its listings. Every
+ *  part must resolve, to at least two different listings, or it is not a comparison (null). */
 async function resolveCompareParts(parts: string[]): Promise<string[] | null> {
-  const hits = await Promise.all(parts.map(async (p) => {
-    const data = await searchCompanies(p).catch(() => [] as CompanySearchResult[]);
-    const up = p.trim().toUpperCase();
-    const ok = (s: CompanySearchResult) => !suggestionDisabled(s);
-    const hit = data.find((s) => s.ticker.toUpperCase() === up && ok(s)) ?? confidentMatch(data, p, ok)
-      ?? data.find((s) => s.ticker.toUpperCase() === up) ?? confidentMatch(data, p, () => true);
-    return hit ? hit.ticker.toUpperCase() : null;
+  const per = await Promise.all(parts.map(async (p) => {
+    const words = p.trim().split(/\s+/);
+    if (parts.length > 1) {
+      const one = await resolvePart(p);
+      if (one) return [one];
+    }
+    return words.length >= 2 ? segmentNames(words) : (await resolvePart(p)) ? [(await resolvePart(p)) as string] : null;
   }));
-  if (hits.some((t) => !t)) return null;
-  const uniq = [...new Set(hits as string[])];
+  if (per.some((t) => !t)) return null;
+  const uniq = [...new Set((per as string[][]).flat())];
   return uniq.length >= 2 ? uniq : null;
 }
 

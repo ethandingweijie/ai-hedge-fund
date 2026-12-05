@@ -174,6 +174,38 @@ export function splitNames(subject: string): string[] | null {
   return parts;
 }
 
+// Words that make a run of words a sentence, not a list of names ("impact of tariffs on chips").
+const SENTENCE_WORDS = new Set(['the', 'of', 'on', 'in', 'for', 'to', 'about', 'from', 'at', 'by', 'a', 'an', 'is',
+  'are', 'was', 'were', 'be', 'will', 'would', 'should', 'could', 'can', 'do', 'does', 'did', 'what', 'how', 'why',
+  'when', 'which', 'who', 'whose', 'if', 'impact', 'effect', 'news', 'after', 'before', 'since', 'it', 'its', 'this',
+  'that', 'these', 'those', 'my', 'me', 'i', 'we', 'you', 'not', 'no', 'than', 'then', 'there', 'their']);
+
+/** Two to six words with no separators that may be a list of names ("Starbucks Chagee luckin", "nvda amd avgo"), or
+ *  null. Search segments them into companies (resolveNameList); a word run with sentence words is never a list. */
+export function spacedNames(subject: string): string[] | null {
+  const s = (subject || '').trim();
+  if (!s || /[?？]$/.test(s) || /[一-鿿]/.test(s)) return null;
+  const words = s.split(/\s+/).filter(Boolean);
+  if (words.length < 2 || words.length > 6) return null;
+  if (words.some((w) => SENTENCE_WORDS.has(w.toLowerCase()) || !/^[A-Za-z0-9.\-'’]+$/.test(w))) return null;
+  return words;
+}
+
+/** For one name inside a comparison ("luckin" among "Starbucks Chagee luckin"): the clear match, or, failing that, a
+ *  name that STARTS with it when every such hit is the same company ("luckin" -> Luckin Coffee). Single-name entries
+ *  use the stricter confidentMatch, because they may start a paid run. */
+export function partMatch<T extends { ticker: string; name?: string | null }>(
+  hits: T[], part: string, supported: (h: T) => boolean,
+): T | null {
+  const exact = confidentMatch(hits, part, supported);
+  if (exact) return exact;
+  const key = nameKey(part);
+  if (key.length < 4) return null;
+  const pre = hits.filter((h) => nameKey(h.name || '').startsWith(key));
+  if (!pre.length || new Set(pre.map((h) => nameKey(h.name || ''))).size > 1) return null;
+  return pre.find(supported) ?? pre[0];
+}
+
 /** What to look up, in order: the full text first when only a weak word came off (it may be part of the name). */
 export function subjectCandidates(raw: string, intent: SearchIntent): string[] {
   const r = raw.trim();
