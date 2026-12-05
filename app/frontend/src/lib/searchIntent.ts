@@ -135,6 +135,31 @@ export function subjectIsSymbol(intent: SearchIntent): boolean {
   return typedAsSymbol || s.length <= 4;
 }
 
+// Corporate words that do not tell two companies apart ("Chagee Holdings Limited" = "chagee").
+const CORP_WORDS = new Set(['holdings', 'holding', 'limited', 'ltd', 'inc', 'incorporated', 'corporation', 'corp',
+  'co', 'company', 'group', 'plc', 'international', 'intl', 'sa', 'ag', 'nv', 'se', 'the', 'class', 'ordinary',
+  'shares', 'adr', 'ads', 'and', 'com']);
+
+/** A company name reduced to what identifies it: lower case, no punctuation, no corporate words, no spaces
+ *  ("Pop Mart International Group L" -> "popmart", "NVIDIA Corporation" -> "nvidia"). */
+export function nameKey(name: string): string {
+  const words = (name || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  // Search providers cut names at 30 characters; a dangling single letter ("... Group L") is that cut.
+  while (words.length > 1 && words[words.length - 1].length === 1) words.pop();
+  return words.filter((w) => !CORP_WORDS.has(w)).join('');
+}
+
+/** The one company a typed name clearly means (owner, 2026-12-05: "Can you analyse chagee" must find CHA without a
+ *  pick). The first supported listing whose name, without corporate words, equals what was typed ("chagee",
+ *  "tencent", "pop mart", "nvidia"). Anything less exact ("check point", "bank") still opens the list. */
+export function confidentMatch<T extends { ticker: string; name?: string | null }>(
+  hits: T[], subject: string, supported: (h: T) => boolean,
+): T | null {
+  const key = nameKey(subject);
+  if (key.length < 3) return null;
+  return hits.find((h) => supported(h) && nameKey(h.name || '') === key) ?? null;
+}
+
 /** What to look up, in order: the full text first when only a weak word came off (it may be part of the name). */
 export function subjectCandidates(raw: string, intent: SearchIntent): string[] {
   const r = raw.trim();

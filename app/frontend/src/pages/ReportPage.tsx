@@ -12,7 +12,7 @@ import { cancelAnalysisRun, getPopularTickers, getRunResult, getStockData, searc
 import { useCoverage, readyCovered } from '@/lib/coverage';
 import { getCompareUniverse, type CompareName } from '@/lib/compareApi';
 import { looksLikeCompare, lastToken, bareCompare } from '@/lib/compareQuery';
-import { parseIntent, subjectIsSymbol, subjectCandidates, type SearchIntent } from '@/lib/searchIntent';
+import { parseIntent, subjectIsSymbol, subjectCandidates, confidentMatch, type SearchIntent } from '@/lib/searchIntent';
 import { API_BASE_URL } from '@/config';
 import { extractLatestFinancials, isBiopharmaSector, isTechSector, classifyTechSubtype } from '@/lib/utils';
 import { cnCanonical } from '@/lib/markets/china';
@@ -344,6 +344,7 @@ export function ReportPage() {
   const [suggActive, setSuggActive]       = useState(-1);   // keyboard-highlighted row, -1 = none
   const [ask, setAsk]                     = useState<{ q: string; nonce: number } | null>(null);
   const [matched, setMatched]             = useState<CompanySearchResult | null>(null);  // company the input resolved to
+  const [matchedFor, setMatchedFor]       = useState('');  // the subject (upper case) `matched` was resolved for
   // Covered universe (owner, 2026-12-03): names with a finished system report open instantly instead of running.
   const coverage                          = useCoverage();
   // Compare (2026-12-04): names with a stored report the user can open; feeds compare-mode autocomplete and the
@@ -652,6 +653,19 @@ export function ReportPage() {
       startRun(route.subject);
       return;
     }
+    // A company name that clearly means one listing ("Can you analyse chagee" -> CHA) is treated as its ticker
+    // (owner, 2026-12-05): its ready report opens, otherwise it is analysed -- no pick from the list needed.
+    const runResolved = (hit: CompanySearchResult) => {
+      setShowSugg(false);
+      const r = readyCovered(coverage, hit.ticker);
+      if (r?.run_id) { navigate(`/report/${r.run_id}`); return; }
+      setTicker(hit.ticker.toUpperCase());
+      startRun(hit.ticker.toUpperCase());
+    };
+    if (matched && matchedFor === subject.toUpperCase() && !suggestionDisabled(matched)) {
+      runResolved(matched);
+      return;
+    }
     const reqId = ++searchReqIdRef.current;
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     setSuggLoading(true);
@@ -660,6 +674,8 @@ export function ReportPage() {
       .then(({ data, q }) => {
         if (reqId !== searchReqIdRef.current) return;
         setSuggLoading(false);
+        const sure = confidentMatch(data, subject, (s) => !suggestionDisabled(s));
+        if (sure) { setSuggLoading(false); runResolved(sure); return; }
         const ranked = rankSuggestions(data, q.toUpperCase());
         if (ranked.some(s => !suggestionDisabled(s))) {
           setSuggestions(ranked);
@@ -1048,7 +1064,8 @@ export function ReportPage() {
     // Pulse "Run full analysis" — same path as the form submit button.
     const runFullFromPulse = () => {            // the company, not the phrase ("analyse nvda" runs NVDA)
       const r = routeLanding(ticker, compareKnown.current);
-      startRun(r.kind === 'symbol' ? r.subject : r.intent.subject);
+      const subj = r.kind === 'symbol' ? r.subject : r.intent.subject;
+      startRun(matched && matchedFor === subj.trim().toUpperCase() ? matched.ticker.toUpperCase() : subj);
     };
     // Compare mode wins over question mode: "NVDA vs AMD vs AVGO" has 4+ words but is a comparison, not a question.
     const route = routeLanding(ticker, compareKnown.current);
@@ -1057,6 +1074,8 @@ export function ReportPage() {
     const bareAnalyse = route.kind === 'bare' && !bareCompare(ticker);   // "analyse" alone: waiting for a company
     // The company the box is about once intent words are stripped ("analyse nvda" -> NVDA).
     const subjectUpper = route.kind === 'symbol' ? route.subject.toUpperCase() : route.intent.subject.toUpperCase();
+    // The company the typed name resolved to (CHAGEE -> CHA): the Pulse card and a Pulse run use its ticker.
+    const resolvedUpper = matched && matchedFor === subjectUpper ? matched.ticker.toUpperCase() : subjectUpper;
     // Compare-mode autocomplete: the name being typed after the last separator, from names with a stored report.
     const { head: cmpHead, token: cmpToken } = lastToken(ticker);
     const cmpTok = cmpToken.trim().toUpperCase();
@@ -1189,9 +1208,11 @@ export function ReportPage() {
                           // input shows the company it matched instead
                           // (owner, 2026-11-28: "AMAT ✓ Applied Materials").
                           const typed = typedSubject.toUpperCase();
-                          const exact = data.find(s => s.ticker.toUpperCase() === typed) ?? null;
+                          const exact = data.find(s => s.ticker.toUpperCase() === typed)
+                            ?? confidentMatch(data, typedSubject, (s) => !suggestionDisabled(s));
                           const ranked = exact ? [] : rankSuggestions(data, typed);
                           setMatched(exact);
+                          setMatchedFor(typed);
                           setSuggestions(ranked);
                           setSuggActive(-1);
                           setShowSugg(ranked.length > 0);
@@ -1234,7 +1255,7 @@ export function ReportPage() {
                 autoFocus
               />
               {/* Matched-company cue: the typed symbol resolved to this listing (owner, 2026-11-28). */}
-              {matched && matched.ticker.toUpperCase() === subjectUpper && (
+              {matched && (matched.ticker.toUpperCase() === subjectUpper || matchedFor === subjectUpper) && (
                 <span
                   className="absolute right-3 top-1/2 -translate-y-1/2 max-w-[52%] sm:max-w-[44%] flex items-center gap-1 text-xs text-muted-foreground pointer-events-none"
                   title={`${matched.name}${matched.exchange ? ` · ${matched.exchange}` : ''}`}
@@ -1318,7 +1339,7 @@ export function ReportPage() {
               disabled={!canSubmit}
               className="h-11 px-4 rounded-full bg-primary active:bg-primary/80 text-primary-foreground text-[13px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center shadow-sm transition-colors"
             >
-              {isCompare ? tr('Compare') : isQuestion ? tr('Ask') : (route.kind === 'symbol' || bareAnalyse || !ticker.trim()) ? tr('Analyse') : tr('Search')}
+              {isCompare ? tr('Compare') : isQuestion ? tr('Ask') : (route.kind === 'symbol' || bareAnalyse || !ticker.trim() || (matched && matchedFor === subjectUpper)) ? tr('Analyse') : tr('Search')}
             </button>
           </form>
           {/* Compare mode cue: says what Enter will do, and that it costs nothing. */}
@@ -1346,7 +1367,7 @@ export function ReportPage() {
                      onUpdate={(t, askId) => startRun(t, askId)}
                      onClose={() => setAsk(null)} />
           ) : (
-            <PulseCard ticker={isQuestion || isCompare || bareAnalyse ? '' : subjectUpper} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
+            <PulseCard ticker={isQuestion || isCompare || bareAnalyse ? '' : resolvedUpper} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
           )}
 
           {/* Popular marquee tape: each chip carries the company logo (P0-3, 2026-12-03) */}

@@ -128,6 +128,11 @@ above:
   company, e.g. analyse NVDA or analyse Tencent."; Enter does nothing.
 * An intent phrase with a short subject is never a market question ("tell me about bank of america" searches); a long
   one still is ("tell me about the impact of tariffs on chips").
+* A company name that clearly means one listing is its ticker ("Can you analyse chagee" -> CHA, "analyse tencent" ->
+  0700.HK, "tell me about pop mart" -> 9992.HK): `confidentMatch` takes the first supported listing whose name, without
+  corporate words (Holdings, Limited, Group, Inc...), equals what was typed. The box shows "✓ Chagee Holdings Limited",
+  the button reads Analyse, and Enter opens its ready report or analyses it. Less exact names ("check point", "bank",
+  "tencent music") still open the list.
 * `/analysis/search` now matches Chinese names (`mcp_server.ZH_NAMES`), so 分析腾讯 lists 00700.HK.
 
 **AI theme.** "ai" / "artificial intelligence" / "genai" / "人工智能" / "大模型" is a sector word. It matches the
