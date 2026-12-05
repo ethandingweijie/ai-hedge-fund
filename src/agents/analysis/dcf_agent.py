@@ -11916,6 +11916,43 @@ def _forward_peer_multiple(peer: dict, field: str, default: float) -> tuple[floa
     return float(peer.get(field, default)), f"peer median {field}"
 
 
+#: PROPOSED (2026-12-05, gap 11: WBA). A last trade further than this before the valuation date, with no close in the
+#: week to it, is a listing that no longer trades (a month covers any market holiday and a short suspension).
+LISTING_STALE_DAYS = 30
+
+
+def _listing_inactive(end_date: Optional[str], quote_ts: Optional[float], eod_prices,
+                      is_actively_trading: Optional[bool]) -> Optional[str]:
+    """Why the listing cannot be valued (delisted, taken private, long suspended), or None.
+
+    `is_actively_trading` is the provider profile's own flag; `quote_ts` the quote's last-trade time (epoch seconds);
+    `eod_prices` the closes the run fetched for the week to `end_date`. Any one positive sign of trading wins: a close
+    in that week means the listing trades whatever the other fields say."""
+    from datetime import datetime as _dt, timezone as _tz
+    if eod_prices:
+        return None
+    last = None
+    if isinstance(quote_ts, (int, float)) and quote_ts > 0:
+        try:
+            last = _dt.fromtimestamp(float(quote_ts), tz=_tz.utc).date()
+        except (OverflowError, OSError, ValueError):
+            last = None
+    try:
+        end = _dt.strptime(str(end_date or "")[:10], "%Y-%m-%d").date()
+    except ValueError:
+        end = None
+    age = (end - last).days if (end and last) else None
+    last_txt = f"its last trade was on {last} ({age} days before {end})" if age is not None else ""
+    if is_actively_trading is False:
+        return ("the data provider lists it as no longer actively trading (delisted or taken private)"
+                + (f"; {last_txt}" if last_txt else "") + "; statements and a last price may still be served, but there "
+                "is no market price to value against")
+    if age is not None and age > LISTING_STALE_DAYS:
+        return (f"{last_txt}, with no closing price in the week to the valuation date (more than {LISTING_STALE_DAYS} "
+                "days without a trade: delisted, taken private or suspended)")
+    return None
+
+
 #: PROPOSED (2026-12-05, gap 13: CRWV). An EV/EBITDA multiple read off a basket prices EBITDA as that basket converts
 #: it to operating profit (EBIT / EBITDA, measured per member as EV/EBITDA over EV/EBIT on one EV). When the subject
 #: converts less than this share of the basket's rate, its EBITDA is not on the basket's basis: D&A that the peers do
@@ -14575,6 +14612,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         _price_avg_50:  float | None = None
         _price_avg_200: float | None = None
         _quote_mcap:    float | None = None
+        _quote_ts:      float | None = None
         # Cross-sector audit E17 (owner, 2026-10-10): FMP now quotes Hong Kong and Singapore, so the quote -- and with
         # it the share-count cross-check and the recency rebasing below -- runs there too (it was skipped, leaving
         # HK / SG names on the trailing weighted-average count: Tencent and HSBC buy back stock every year).
@@ -14594,6 +14632,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         except (TypeError, ValueError):
                             return None
                     _spot_price    = _safe_float(_q.get("price"))
+                    _quote_ts      = _safe_float(_q.get("timestamp"))     # gap 11: the last trade's time
                     _year_high     = _safe_float(_q.get("yearHigh"))
                     _year_low      = _safe_float(_q.get("yearLow"))
                     _price_avg_50  = _safe_float(_q.get("priceAvg50"))
@@ -14627,6 +14666,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # fallback for the rare cases where quote was skipped/empty.
         _trailing_pe: float | None = None
         _market_cap:  float | None = _quote_mcap
+        _latest_prices = None
         try:
             _latest_prices = get_prices(ticker, end_date, end_date, api_key=api_key)
             if not _latest_prices:
@@ -14649,6 +14689,24 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _spot_price = _close
         except Exception:
             pass
+
+        # ── Listing guard (gap 11, 2026-12-05: WBA; a bug fix, not behind any flag) ──────────────────────
+        # Walgreens was taken private in August 2025, and FMP still serves its statements and a last quote of 11.98,
+        # so the engine valued a share nobody can buy. A listing is refused when the provider says it is not actively
+        # trading, or when its last trade is more than LISTING_STALE_DAYS before the valuation date with no close in
+        # the week to it. Both read data the run already fetched (the profile behind the peer baskets, the quote and
+        # the EOD probe above).
+        try:
+            from src.data.regional_comps import get_fmp_classification as _gfc_lg
+            _lg_active = (_gfc_lg(ticker) or {}).get("is_actively_trading")
+        except Exception:                                  # noqa: BLE001
+            _lg_active = None
+        _lg_reason = _listing_inactive(end_date, _quote_ts, _latest_prices, _lg_active)
+        if _lg_reason:
+            progress.update_status(agent_id, ticker, f"Not valued: {_lg_reason}")
+            state["data"].setdefault("dcf_skip_reasons", {})[ticker] = f"not_listed: {_lg_reason}"
+            dcf_range[ticker] = {}
+            continue
 
         if not shares or shares <= 0:
             if len(series) >= 2 and series[-2]["shares_outstanding"]:

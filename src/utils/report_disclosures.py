@@ -312,6 +312,10 @@ def data_limitations(data: dict, ticker: str) -> list[str]:
     if _skip.startswith("fx_unavailable"):
         out.append("The valuation was not computed: no exchange rate was available to convert the reported "
                    "statements into the currency the shares trade in, and an unconverted figure would be wrong.")
+    if _skip.startswith("not_listed"):
+        # Gap 11 (2026-12-05, WBA): a delisted or taken-private listing is not valued, and the reason is stated.
+        out.append("The valuation was not computed: the listing is not actively trading -- "
+                   + _skip.split(":", 1)[-1].strip() + ".")
     mu = dcf_t.get("methods_unavailable") or []
     # LOSSMAKER_VALUATION (default OFF): a leg named not applicable is said once, below, not also as "could not be computed".
     _na_names = {str(r.get("method")) for r in (dcf_t.get("methods_not_applicable") or []) if isinstance(r, dict)}

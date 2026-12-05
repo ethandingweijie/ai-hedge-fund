@@ -2612,6 +2612,10 @@ def get_fmp_classification(ticker: str) -> dict:
                 # Domicile (owner, 2026-12-05: a loss-maker with no filed tax rate pays its own market's statutory
                 # rate -- GRAB is Singapore, not the US of its NASDAQ listing). Same request.
                 "country": (row.get("country") or "").strip().upper(),
+                # Gap 11 (2026-12-05, WBA): the provider's own listing status, same request (False = delisted or
+                # taken private; None when the field is absent).
+                "is_actively_trading": (row.get("isActivelyTrading")
+                                        if isinstance(row.get("isActivelyTrading"), bool) else None),
             }
     except Exception as exc:
         logger.debug("get_fmp_classification(%s) failed: %s", ticker, exc)

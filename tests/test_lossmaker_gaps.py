@@ -58,3 +58,64 @@ def test_crwv_ev_ebitda_no_longer_prices_gpu_depreciation_as_profit(flag):
     mv = (e.get("base") or {}).get("method_values") or {}
     assert not (mv.get("EV/EBITDA") or 0) > 100
     assert any("converts" in f and "EBITDA" in f for f in _flags(e))
+
+
+# ── Item 2 (gap 11): a delisted listing is refused, with the reason stated ──────────────────────────────────
+
+WBA_LAST_TRADE = 1756411200          # FMP quote timestamp for WBA, 2025-08-28 (taken private)
+
+
+def test_listing_refused_when_the_provider_says_it_no_longer_trades():
+    r = da._listing_inactive("2026-12-04", WBA_LAST_TRADE, [], False)
+    assert r and "no longer actively trading" in r and "2025-08-28" in r
+
+
+def test_listing_refused_on_a_stale_last_trade_alone():
+    r = da._listing_inactive("2026-12-04", WBA_LAST_TRADE, None, None)
+    assert r and "463 days" in r
+
+
+def test_a_close_in_the_week_wins_over_every_other_field():
+    assert da._listing_inactive("2026-12-04", WBA_LAST_TRADE, [object()], False) is None
+
+
+def test_a_recent_trade_is_a_listing():
+    assert da._listing_inactive("2026-12-04", 1796418001, [], True) is None
+    assert da._listing_inactive("2026-12-04", None, [], None) is None
+
+
+def test_delisted_name_is_not_valued_and_the_report_says_why():
+    """WBA-shaped synthetic run: statements and a last quote are served, there is no price history."""
+    from unittest import mock
+    from scripts import lossmaker_before_after as lba
+    from src.memory import golden_capture as gc
+    from src.tools import api as _api
+    from src.utils.report_disclosures import data_limitations
+
+    case = next(c for c in lba.cases() if c["ticker"] == "SYN_SAAS")
+    t, px = "SYN_WBA", 11.98
+
+    def fmp_get(path, params, api_key, **_k):
+        if (params or {}).get("symbol") != t:
+            return None
+        return [{"symbol": t, "price": px, "marketCap": px * case["shares"], "timestamp": WBA_LAST_TRADE}]
+
+    state = {"data": {"tickers": [t], "end_date": "2026-12-04", "sector": case["sector"],
+                      "profile_names": {t: case["profile"]},
+                      "macro_regime": {"risk_appetite": "neutral", "rate_direction": "neutral",
+                                       "volatility_regime": "medium"}}, "metadata": {}}
+    with gc.pinned_env(), \
+            mock.patch.object(da, "search_line_items", lambda *a, **k: case["rows"]), \
+            mock.patch.object(da, "get_prices", lambda *a, **k: []), \
+            mock.patch.object(da, "get_analyst_estimates", lambda *a, **k: []), \
+            mock.patch.object(da, "get_fx_rate", lambda *a, **k: 1.0), \
+            mock.patch.object(da, "get_revenue_product_segmentation", lambda *a, **k: []), \
+            mock.patch.object(da, "get_price_target_consensus", lambda *a, **k: None), \
+            mock.patch("src.data.regional_comps.get_fmp_classification",
+                       lambda *_a, **_k: {"is_actively_trading": False, "country": "US"}), \
+            mock.patch.object(_api, "_fmp_get", fmp_get):
+        out = da.run_dcf_agent(state)
+    skip = (out["data"].get("dcf_skip_reasons") or {}).get(t)
+    assert str(skip).startswith("not_listed:") and "2025-08-28" in skip
+    assert not (out["data"].get("dcf_range") or {}).get(t)
+    assert any("not actively trading" in ln for ln in data_limitations(out["data"], t))
