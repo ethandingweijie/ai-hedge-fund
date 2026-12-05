@@ -341,3 +341,13 @@ def test_checkout_offers_monthly_and_addon_only():
     with pytest.raises(HTTPException) as e:
         asyncio.run(rb.checkout({"plan": "starter", "interval": "annual"}, user=_user()))
     assert e.value.status_code == 422
+
+
+def test_deleting_the_shared_idea_of_the_day_is_operator_only():
+    """Owner, 2026-12-05: the idea of the day is shared by every user; a member must not remove it for everyone."""
+    from app.backend.routes import api_router
+    from app.backend.routes.deps import operator_gate
+    routes = [r for r in api_router.routes if getattr(r, "path", "") == "/research/ideas/idea-of-the-day/{idea_id}"
+              and "DELETE" in (getattr(r, "methods", None) or set())]
+    assert routes and all(any(getattr(d, "call", None) is operator_gate for d in r.dependant.dependencies)
+                          for r in routes)

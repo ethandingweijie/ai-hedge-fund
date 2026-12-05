@@ -345,6 +345,29 @@ def test_get_filing_alerts(client):
     assert r.get("filings_since_report") is None or all(f["url"] for f in r["filings_since_report"])
 
 
+def test_get_filing_alerts_lists_material_news_events_as_a_sibling(client):
+    """Owner, 2026-12-05: material news events ride beside the filing alerts, marked as news; alerts keep their shape."""
+    from app.backend.services import news_event_watcher as nw
+    nw.ensure_table()
+    at = (datetime.utcnow() - timedelta(days=1)).isoformat(timespec="seconds")
+    base = {"headline": "Nvidia CEO testifies to the Senate on China chip smuggling", "url": "https://reuters.example/a",
+            "first_at": at, "last_at": at, "filed_at": at, "item_count": 12, "reputable_count": 6, "judged_reputable": 6,
+            "triggers": ["testimony"], "terms": ["senate"], "item_ids": ["i1"], "related": [], "severity": "high",
+            "direction": "negative", "drivers": ["risk"], "why": "CEO testimony raises export-control risk.",
+            "judged_by": "model", "judged_at": at,
+            "sources": [{"title": "Huang testifies", "url": "https://reuters.example/a", "site": "reuters.com",
+                         "published_at": at, "outlet": "reputable"}]}
+    nw._write({**base, "event_id": "news:1", "ticker": "AAPL", "material": True})
+    nw._write({**base, "event_id": "news:2", "ticker": "AAPL", "material": False})     # judged, not material
+    _insert("AAPL", None)
+    a = _call(client, _token(), "get_filing_alerts")["structuredContent"]
+    assert a["alerts"] == [] and a["count"] == 0                                       # filings unchanged
+    assert a["news_count"] == 1
+    n = a["news_events"][0]
+    assert n["kind"] == "news" and n["label"] == "Material event (news)" and n["ticker"] == "AAPL"
+    assert n["sources"][0]["outlet"] == "reuters.com" and n["why"].startswith("CEO testimony")
+
+
 # ── metering + rate limit ──────────────────────────────────────────────────
 
 def test_usage_counted_and_enforced_only_when_billing_on(client, monkeypatch):

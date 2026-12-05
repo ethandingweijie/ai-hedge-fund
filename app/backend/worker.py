@@ -877,7 +877,18 @@ async def run_filing_watch_task(ctx: dict) -> dict:
     from app.backend.services import filing_watcher
     res = await filing_watcher.run_poll()
     logger.info("[sched] filing_watch: %s", {k: v for k, v in res.items() if k != "material_events"})
-    return {"ran": True, **{k: res.get(k) for k in ("tickers", "new", "judged", "material", "news_items")}}
+    out = {"ran": True, **{k: res.get(k) for k in ("tickers", "new", "judged", "material", "news_items")}}
+    # Owner, 2026-12-05: material news events, piggy-backed on the same hourly slot and run AFTER the filing poll so
+    # the hour's filings are on file for the judge (NEWS_EVENT_WATCH=off stops it; a failure never fails the task).
+    try:
+        from app.backend.services import news_event_watcher
+        nres = await news_event_watcher.run_poll()
+        logger.info("[sched] news_events: %s", {k: v for k, v in nres.items() if k != "material_events"})
+        out["news_events"] = {k: nres.get(k) for k in ("enabled", "stories", "qualifying", "judged", "material")}
+    except Exception as exc:                               # noqa: BLE001
+        logger.warning("[sched] news_events failed: %s", exc)
+        out["news_events"] = {"error": str(exc)[:200]}
+    return out
 
 
 async def run_steward_task(ctx: dict) -> dict:

@@ -110,6 +110,48 @@ through to a run. The box now routes in this order, and free text never starts a
    picks one (the pick fills in the symbol, so the next Enter analyses it). If nothing matches, it is answered as a
    market question. The button reads "Search".
 
+**Intent words (owner, 2026-12-05).** "analyse NVDA" was treated as one ticker-like phrase. `lib/searchIntent.ts`
+now strips the words around the company before routing, so the subject (not the sentence) goes through the steps
+above:
+
+* STRONG prefixes always mean "this company": analyse/analyze/analysis of, valuation of, fair value of, price target
+  for, how much is, research on, deep dive on, evaluate, assess, tell me about, thoughts on, what do you think of,
+  look at, pull up, report on, rating for, outlook for, and Chinese 分析 / 研究 / 估值 / 看看 / 查一下 / 报告. Politeness
+  in front comes off first ("please can you analyse ...").
+* WEAK prefixes are also ordinary words (check, run, value, open, show, find, get, review, quote, search): taken off
+  only when a name follows, and the rest counts as a symbol only if typed like one ("check NVDA" analyses, "check
+  point software" searches the full text first, then the remainder).
+* Suffixes come off the end: "NVDA valuation", "tencent stock", "Apple's price target", "is nvda a buy", "腾讯股票".
+* A lower-case single word longer than four letters ("nvidia", "tencent") is a company name: it opens the company list
+  rather than starting a run on a guessed ticker. "nvda", "meta" and anything in capitals or with a digit stay symbols.
+* Typed alone, "analyse" (or 分析 / valuation / research) switches the button to Analyse and shows "Add a ticker or
+  company, e.g. analyse NVDA or analyse Tencent."; Enter does nothing.
+* An intent phrase with a short subject is never a market question ("tell me about bank of america" searches); a long
+  one still is ("tell me about the impact of tariffs on chips").
+* A company name that clearly means one listing is its ticker ("Can you analyse chagee" -> CHA, "analyse tencent" ->
+  0700.HK, "tell me about pop mart" -> 9992.HK): `confidentMatch` takes the first supported listing whose name, without
+  corporate words (Holdings, Limited, Group, Inc...), equals what was typed. The box shows "✓ Chagee Holdings Limited",
+  the button reads Analyse, and Enter opens its ready report or analyses it. Less exact names ("check point", "bank",
+  "tencent music") still open the list.
+* Mixed tickers and company names joined by and / & / , / vs / 和 ("Check Cha and Luckin coffee") are a comparison:
+  `splitNames` splits short parts (at most three words each, so a sentence that merely contains "and" stays a
+  question); when the whole text is not one company ("Procter and Gamble", "Johnson & Johnson" resolve as one), each
+  part resolves to its exact ticker or the company its name clearly means (`resolveCompareParts`). The box shows
+  "Compare CHA · LKNCY", the button reads Compare, and Enter opens /compare (no run, no credits; a name we hold no
+  report on is listed as missing with the offer to run it).
+* Names with only spaces between them ("Can you search Starbucks Chagee luckin") are a comparison too: `spacedNames`
+  accepts 2-6 words with no sentence words (the, of, on, impact, what...), and `segmentNames` looks up every run of up
+  to three words and keeps the cover with the fewest names (SBUX · CHA · LKNCY; "luckin coffee" stays one name). Inside
+  a comparison a part may match by name prefix when every hit is the same company ("luckin" -> Luckin Coffee,
+  `partMatch`); a single name that could start a paid run still needs the exact match. "check point software" stays
+  one company (the list), "what is the impact of tariffs on chips" stays a question.
+* Voice input: a mic button beside the box (only where the browser has speech recognition -- Chrome, Edge, Safari
+  incl. iOS) fills the box as you speak (`lib/useSpeech.ts`, English or Chinese by the app language) and the words go
+  through the same routing as typed ones; the closing full stop speech engines add is dropped. It never submits by
+  itself: the button still says Analyse / Compare / Ask / Search and the user confirms. Denied microphone, no speech and
+  failure each get a one-line hint.
+* `/analysis/search` now matches Chinese names (`mcp_server.ZH_NAMES`), so 分析腾讯 lists 00700.HK.
+
 **AI theme.** "ai" / "artificial intelligence" / "genai" / "人工智能" / "大模型" is a sector word. It matches the
 AI-specific industries (AI / vision, AI infrastructure, neoclouds, hyperscalers, cloud computing, semiconductors)
 plus `AI_THEME_LISTINGS` (Alibaba, Tencent, Baidu, all lines), which the owner edits like the China list: a "China

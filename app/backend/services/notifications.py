@@ -228,6 +228,9 @@ def _create(user_id: int, kind: str, ticker: Optional[str], title: str, body: st
 
 
 def filing_title(e: dict) -> str:
+    if e.get("kind") == "news":
+        # Owner, 2026-12-05: a press-reported event is labelled as one, never as a filing.
+        return f"{e['ticker']}: material event (news)" + (" (high impact)" if e.get("severity") == "high" else "")
     form = f" {e.get('form')}" if e.get("form") and len(str(e.get("form"))) <= 12 else ""
     return f"{e['ticker']}: new {e.get('source')}{form} filing" + (" (high impact)" if e.get("severity") == "high" else "")
 
@@ -251,13 +254,16 @@ def fanout_filings(events: list[dict], *, send=None, recipients=recipients_for) 
             url = f"/#/report/{rec['run_id']}" if rec.get("run_id") else "/#/news"
             title = filing_title({**e, "ticker": t})
             body = e.get("why") or e.get("title") or ""
-            nid = _create(uid, "filing", t, title, body, url, sev, f"filing:{e.get('event_id')}")
+            news = e.get("kind") == "news"
+            # a news event's id is stable across re-judgements, so a story that grows is announced once per user
+            nid = _create(uid, "news_event" if news else "filing", t, title, body, url, sev,
+                          f"{'news' if news else 'filing'}:{e.get('event_id')}")
             if not nid:
                 continue
             created += 1
             if (web_push.enabled() and prefs["push_enabled"]
                     and SEV_RANK.get(sev, 1) >= SEV_RANK.get(prefs["push_min_severity"], 2)):
-                msg = {"title": title, "body": body[:240], "url": url, "tag": f"filing-{t}", "id": nid,
+                msg = {"title": title, "body": body[:240], "url": url, "tag": f"{'news' if news else 'filing'}-{t}", "id": nid,
                        "note": "Research notice: general information, not personal advice."}
                 if push_to_user(uid, msg, urgency="high" if sev == "high" else "normal", send=send):
                     pushed += 1

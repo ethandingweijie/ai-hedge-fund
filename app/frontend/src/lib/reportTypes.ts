@@ -984,8 +984,18 @@ export interface ResearchProvenance {
 export interface FilingWatchEvent {
   event_id: string; ticker: string; source: string; form?: string | null; title: string; url?: string | null;
   filed_at: string; severity?: 'high' | 'medium' | 'low' | null; direction?: string | null; drivers?: string[]; why?: string | null;
+  /** Owner, 2026-12-05: 'news' = a material news event (a cluster of reputable reporting), not a regulatory filing. */
+  kind?: 'news' | null;
+  label?: string | null;
+  sources?: { title?: string | null; url?: string | null; site?: string | null; published_at?: string | null }[];
+  reputable_count?: number | null;
+  item_count?: number | null;
 }
-export interface FilingWatch { since: string; count: number; highest: 'high' | 'medium'; events: FilingWatchEvent[] }
+export interface FilingWatch {
+  since: string; count: number; highest: 'high' | 'medium'; events: FilingWatchEvent[];
+  /** split of `count` (owner, 2026-12-05); absent on payloads attached before news events */
+  filings?: number; news?: number;
+}
 
 /** D3 (owner, 2026-11-28): 'range' when the valuation methods disagree -- no single target is headlined. */
 export interface Publication { mode: 'point' | 'range'; low?: number; high?: number; reason?: string }

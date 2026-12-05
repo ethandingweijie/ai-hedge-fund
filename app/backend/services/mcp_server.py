@@ -97,8 +97,8 @@ TOOLS: list[dict] = [
         "title": "Get the latest research report",
         "description": ("Summary of the latest research report on a company: rating, 12-month target, intrinsic value, "
                         "price at report, upside, valuation methods with weights, bull/base/bear scenarios, key risks, "
-                        "thesis, data limitations, material filings since the report, sources with URLs and a link to "
-                        "the full report."),
+                        "thesis, data limitations, material filings and material news events since the report, "
+                        "sources with URLs and a link to the full report."),
         "inputSchema": {"type": "object", "properties": {"ticker": _TICKER_SCHEMA}, "required": ["ticker"],
                         "additionalProperties": False},
         "annotations": {"title": "Get the latest research report", **_READ_ONLY},
@@ -118,7 +118,9 @@ TOOLS: list[dict] = [
         "title": "Get material filing alerts",
         "description": ("Material regulatory filings (SEC EDGAR, HKEXnews, TDnet, DART, cninfo) judged against what the "
                         "last report assumed: date, form, title, severity, direction, why it matters and the filing URL. "
-                        "For one ticker, or for every company you follow (watchlist, holdings, readable reports)."),
+                        "For one ticker, or for every company you follow (watchlist, holdings, readable reports). "
+                        "news_events lists material press-reported events (clusters of reputable reporting, judged the "
+                        "same way) separately from the filing alerts, with their source links."),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -582,10 +584,12 @@ def get_report(user, ticker) -> dict:
     from src.utils.report_disclosures import is_corrected_divergence
     limitations = [_text(x, 240) for x in _l(disc.get("data_limitations"))
                    + [r for r in _l(data.get("research_degraded_reasons")) if not is_corrected_divergence(r)]]
+    _fw_events = [e for e in _l(_d(rv.get("filing_watch")).get("events")) if isinstance(e, dict)]
     filings = [{k: v for k, v in {"filed_at": _date(e.get("filed_at")), "form": e.get("form"),
                                   "title": _text(e.get("title"), 160), "severity": e.get("severity"),
                                   "why": _text(e.get("why"), 240), "url": e.get("url")}.items() if v}
-               for e in _l(_d(rv.get("filing_watch")).get("events"))]
+               for e in _fw_events if e.get("kind") != "news"]
+    news_events = [_news_alert(e) for e in _fw_events if e.get("kind") == "news"]
     cons = _d(entry.get("consensus_pt"))
     out = {
         "ticker": key,
@@ -621,6 +625,7 @@ def get_report(user, ticker) -> dict:
         "data_limitations": [x for x in limitations if x][:6],
         "coverage_note": _text(_d(rv.get("coverage")).get("note"), 240),
         "filings_since_report": filings or None,
+        "news_events_since_report": news_events or None,
         "sources": _sources(data),
         "disclaimer": DISCLAIMER,
     }
@@ -887,14 +892,34 @@ def get_filing_alerts(user, ticker=None, days=30) -> dict:
                             + ", ".join("?" * len(chunk)) + ") ORDER BY filed_at DESC LIMIT 50", [since, *chunk]) or []
             events.extend(fw._ev_row(r) for r in rows)
     events.sort(key=lambda e: str(e.get("filed_at") or ""), reverse=True)
+    # Owner, 2026-12-05: material news events, a sibling list (the alerts keep their filings-only shape).
+    news: list[dict] = []
+    if tickers:
+        try:
+            from app.backend.services import news_event_watcher as nw
+            news = [_news_alert(e) for e in nw.material_for(tickers, since, limit=25)]
+        except Exception as exc:                            # noqa: BLE001
+            logger.info("mcp: news events unavailable: %s", exc)
     alerts = [{k: v for k, v in {"ticker": e.get("ticker"), "filed_at": _date(e.get("filed_at")), "source": e.get("source"),
                                  "form": e.get("form"), "title": _text(e.get("title"), 160), "severity": e.get("severity"),
                                  "direction": e.get("direction"), "why": _text(e.get("why"), 300),
                                  "url": e.get("url")}.items() if v}
               for e in events[:25]]
     return {"days": days, "tickers_checked": len(tickers), "count": len(alerts), "alerts": alerts,
-            "note": ("Material filings judged against each company's last report; the report's figures do not reflect "
-                     "filings made after its date. " + DISCLAIMER)}
+            "news_events": news, "news_count": len(news),
+            "note": ("Material filings and material news events judged against each company's last report; the "
+                     "report's figures do not reflect filings or events after its date. " + DISCLAIMER)}
+
+
+def _news_alert(e: dict) -> dict:
+    """A material news event for the connector, marked as one (kind "news", label "Material event (news)")."""
+    return {k: v for k, v in {
+        "kind": "news", "label": "Material event (news)", "ticker": e.get("ticker"), "date": _date(e.get("filed_at")),
+        "headline": _text(e.get("title"), 160), "severity": e.get("severity"), "direction": e.get("direction"),
+        "why": _text(e.get("why"), 300), "url": e.get("url"),
+        "sources": [{k2: v2 for k2, v2 in {"outlet": s.get("site"), "title": _text(s.get("title"), 160),
+                                           "date": _date(s.get("published_at")), "url": s.get("url")}.items() if v2}
+                    for s in _l(e.get("sources"))[:5] if isinstance(s, dict)] or None}.items() if v}
 
 
 # ── JSON-RPC dispatch ──────────────────────────────────────────────────────

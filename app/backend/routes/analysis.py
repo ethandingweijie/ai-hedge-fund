@@ -1622,6 +1622,28 @@ async def search_companies(q: str = Query(default="", min_length=1), limit: int 
     except Exception:
         pass
 
+    # ── 0b. Chinese names of covered names ("腾讯", "苹果", "星展银行") -- the connector's map (owner, 2026-12-05) ─
+    if any("一" <= ch <= "鿿" for ch in q):
+        try:
+            from app.backend.services.mcp_server import ZH_NAMES as _ZH
+            try:
+                from src.data.covered_universe import load as _load_uni
+                _uni = {e["ticker"]: e for e in _load_uni()}
+            except Exception:
+                _uni = {}
+            for _t, _names in _ZH.items():
+                if len(results) >= limit:
+                    break
+                if _t in seen or not any(q in n or n in q for n in _names.split()):
+                    continue
+                _e = _uni.get(_t) or {}
+                _ex = "HKSE" if _t.endswith(".HK") else "SES" if _t.endswith(".SI") else "JPX" if _t.endswith(".T") else "US"
+                seen.add(_t)
+                results.append({"ticker": _t, "name": f"{_names.split()[0]} · {_e.get('name') or _t}",
+                                "exchange": _ex, "type": "equity"})
+        except Exception:
+            pass
+
     # ── 1. yfinance Search — primary, handles name + symbol ──────────────────
     def _yf_search() -> list[dict]:
         import yfinance as yf

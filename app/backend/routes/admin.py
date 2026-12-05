@@ -2116,6 +2116,38 @@ async def filing_watch_poll(request: Request, secret: str = ""):
     return {k: v for k, v in res.items() if k != "_new_events"}
 
 
+# ── Material news events (owner, 2026-12-05) ────────────────────────────────
+
+@router.get("/admin/news-events")
+async def news_events_list(request: Request, secret: str = "", ticker: str = "", days: int = 7, material: int = 0):
+    """Judged news events (all verdicts by default; material=1 for material only), newest first."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from app.backend.services import news_event_watcher as nw
+    return {"events": await asyncio.to_thread(nw.list_events, ticker or None, days, bool(material))}
+
+
+@router.get("/admin/news-events/preview")
+async def news_events_preview(request: Request, ticker: str, secret: str = ""):
+    """Dry run for one ticker: the window's stories, which qualify and why. No model call, nothing written."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    import asyncio
+    from app.backend.services import news_event_watcher as nw
+    return await asyncio.to_thread(nw.preview, ticker)
+
+
+@router.post("/admin/news-events/poll")
+async def news_events_poll(request: Request, secret: str = ""):
+    """Run one news-event poll now (the hourly job runs it after the filing poll)."""
+    if not _secret_ok(request, secret):
+        raise HTTPException(status_code=403, detail="Invalid secret")
+    from app.backend.services import news_event_watcher as nw
+    res = await nw.run_poll()
+    return {k: v for k, v in res.items() if k != "_new_events"}
+
+
 # ── Owner review holds (owner, 2026-12-02) ──────────────────────────────────
 
 @router.get("/admin/review-holds")

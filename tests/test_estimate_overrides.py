@@ -207,7 +207,8 @@ def test_the_override_is_applied_on_read_to_every_surface_the_exports_use():
     from reportlab.lib.styles import getSampleStyleSheet
     flow = pr._guidance_forecast_block_pdf(dr, getSampleStyleSheet(), 500.0)
     texts = " ".join(getattr(f, "text", "") for f in flow)
-    assert "USER OVERRIDE (2026-10-03)" in texts and "1. Read the guidance" in texts
+    # CFA review 2026-12: the PDF no longer prints the nine-step build trace (the workbook's Guidance tab does, above).
+    assert "USER OVERRIDE (2026-10-03)" in texts and "1. Read the guidance" not in texts
 
 
 # ── persistence on the run archive (SQLite here; the same statements run on Postgres) ──

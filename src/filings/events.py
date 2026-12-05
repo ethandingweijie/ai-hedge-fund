@@ -445,6 +445,16 @@ def judge_prompt(ticker: str, prior: Optional[dict], events: list[dict]) -> tupl
               "only what the filing says; never guess figures it does not contain. Write `why` for a customer: what was "
               "filed and its effect, with the figures it states; never mention our report, its existence, or this "
               "review. Respond in JSON format.")
+    if any(e.get("source") == "News event" for e in events):
+        # Owner, 2026-12-05 (material news events): a press-reported event, judged by the same desk. The item lists the
+        # story's headlines and outlets instead of a filing's text, and the company's own filings in the same window.
+        system += (" Some items are NEWS EVENTS, not filings: a cluster of press reports about one development, with "
+                   "its headlines, outlets and dates. Judge the development the reports describe (a congressional "
+                   "hearing, an investigation, a lawsuit, export controls, a management change, an accounting or "
+                   "filing delay), not the volume of coverage: commentary, opinion and stock-move stories are not "
+                   "material on their own, and a law firm advertising for plaintiffs is not a lawsuit unless one is "
+                   "filed. State only facts the headlines carry. When the company's own filings in the same window "
+                   "bear on the development (a late-filing notice, an 8-K), name them in `why`.")
     ctx = "No prior report on file."
     if prior:
         ctx = (f"Our last report ({str(prior.get('run_at') or '')[:10]}): rating {prior.get('rating') or 'n/a'}, "
@@ -459,7 +469,7 @@ def judge_prompt(ticker: str, prior: Optional[dict], events: list[dict]) -> tupl
         if e.get("forecast_change"):
             bit += f" | filed forecast: {e['forecast_change']}"
         if e.get("text"):
-            bit += f"\n    excerpt: {e['text'][:1500]}"
+            bit += f"\n    excerpt: {e['text'][:3000 if e.get('source') == 'News event' else 1500]}"
         lines.append(bit)
     human = (f"Ticker: {ticker}\n{ctx}\n\nNew filings:\n" + "\n".join(lines) +
              "\n\nReturn a JSON object: {\"judgements\": [{\"index\": 0, \"material\": true|false, "

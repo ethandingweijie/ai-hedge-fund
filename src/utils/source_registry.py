@@ -574,6 +574,16 @@ def _filing_watch(reg: _Registry, ticker: str, payload: dict, data: dict) -> Non
         for ev in fw.get("events") or []:
             if not isinstance(ev, dict):
                 continue
+            if ev.get("kind") == "news":
+                # Owner, 2026-12-05: a material news event's sources are the reports themselves, typed as news.
+                for s in ev.get("sources") or []:
+                    if isinstance(s, dict) and (s.get("url") or s.get("title")):
+                        sid = reg.add(_s(s.get("title")) or _s(ev.get("title")), "news", url=s.get("url"),
+                                      date=_s(s.get("published_at"))[:10] or None, publisher=s.get("site"),
+                                      snippet=ev.get("why"), where="reported after this report",
+                                      origin="material news event")
+                        reg.link("filing_watch", sid)
+                continue
             title = " ".join(x for x in (_s(ev.get("form")), _s(ev.get("title"))) if x) or _s(ev.get("source"))
             sid = reg.add(title, "filing", url=ev.get("url"), date=_s(ev.get("filed_at"))[:10] or None,
                           publisher=ev.get("source"), snippet=ev.get("why"),
