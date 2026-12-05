@@ -9577,6 +9577,11 @@ def _compute_method_value(
             mult *= peer.get("cn_adr_haircut", 1.0)
         mult *= _own_disc
         metric = ebit if method_name in _EV_EBIT_METHODS else ebitda
+        if method_name not in _EV_EBIT_METHODS and "EBITDAR" not in method_name:
+            # Gap 13 (2026-12-05): the subject's EBITDA on the basket's operating basis.
+            metric, _cv = _ebitda_on_basket_basis(peer, ebitda, ebit, "trailing")
+            if _cv:
+                _leg_trace(ebitda_conversion=_cv)
         if metric and metric > 0 and shares > 0:
             ev = metric * mult
             _leg_trace(kind="ev_multiple",
@@ -10371,6 +10376,10 @@ def _compute_method_value(
         _fwd_ev, _fwd_ev_src = _forward_peer_multiple(peer, "ev_ebitda", 12.0)
         # Cross-sector audit E6: no forward peer EV/EBITDA -> relabelled trailing, TTM EBITDA on the trailing multiple.
         if _ntm_forward_enabled() and "forward basis" not in _fwd_ev_src:
+            # Gap 13 (2026-12-05): the subject's EBITDA on the basket's operating basis.
+            ebitda, _cv = _ebitda_on_basket_basis(peer, ebitda, ebit, "trailing")
+            if _cv:
+                _leg_trace(ebitda_conversion=_cv)
             if not (ebitda and ebitda > 0):
                 return None
             mult = _fwd_ev * sm * growth_premium * _own_disc
@@ -10385,6 +10394,23 @@ def _compute_method_value(
                                        "cn_adr_haircut": (peer.get("cn_adr_haircut", 1.0) if reported_currency == "CNY" else 1.0),
                                        **({"owner_multiple_discount": _own_disc} if _own_disc != 1.0 else {})})
             return _ev_to_equity_ps(float(ebitda) * mult, net_debt, most_recent, shares)
+        # Gap 13 (2026-12-05, CRWV): the consensus EBITDA on the basket's operating basis. The conversion is the
+        # base-case consensus EBIT / EBITDA (a structural ratio: the low EBIT and the low EBITDA are different analysts'
+        # figures), carried to this scenario's EBITDA; without a consensus EBIT, the trailing conversion.
+        _eb_b = (forward_consensus.get("ebit") or {}).get("base")
+        _ed_b = (forward_consensus.get("ebitda") or {}).get("base")
+        if isinstance(_eb_b, (int, float)) and isinstance(_ed_b, (int, float)) and _ed_b > 0:
+            ebitda_fwd, _cv = _ebitda_on_basket_basis(peer, ebitda_fwd, float(ebitda_fwd) * float(_eb_b) / float(_ed_b),
+                                                      "NTM consensus")
+        elif isinstance(ebit, (int, float)) and isinstance(ebitda, (int, float)) and ebitda > 0:
+            ebitda_fwd, _cv = _ebitda_on_basket_basis(peer, ebitda_fwd, float(ebitda_fwd) * float(ebit) / float(ebitda),
+                                                      "NTM consensus (trailing conversion)")
+        else:
+            _cv = None
+        if _cv:
+            _leg_trace(ebitda_conversion=_cv)
+        if not (ebitda_fwd and ebitda_fwd > 0):
+            return None
         _fga, _fga_note = _forward_growth_adjustment(forward_consensus, peer, most_recent.get("_forecast_cagr5"))
         _gp_used = _fga if _fga is not None else growth_premium
         mult = _fwd_ev * _gp_used
@@ -11888,6 +11914,77 @@ def _forward_peer_multiple(peer: dict, field: str, default: float) -> tuple[floa
             and _basket_rank(peer, f"{field}_ntm") >= _basket_rank(peer, field)):
         return float(ntm), f"peer median {field}_ntm (forward basis)"
     return float(peer.get(field, default)), f"peer median {field}"
+
+
+#: PROPOSED (2026-12-05, gap 13: CRWV). An EV/EBITDA multiple read off a basket prices EBITDA as that basket converts
+#: it to operating profit (EBIT / EBITDA, measured per member as EV/EBITDA over EV/EBIT on one EV). When the subject
+#: converts less than this share of the basket's rate, its EBITDA is not on the basket's basis: D&A that the peers do
+#: not carry would be priced as profit. CoreWeave's EBITDA (GPU fleet depreciation 48% of revenue) on the US
+#: "Software - Infrastructure" basket (median conversion ~0.7) priced the forward leg at 463 per share against a
+#: 47.94 spot.
+EBITDA_CONVERSION_MIN_RATIO = 0.5
+#: Members carrying both trailing EV/EBITDA and EV/EBIT needed to measure a basket's conversion.
+_EBITDA_CONVERSION_MIN_MEMBERS = 3
+
+
+def _basket_ebit_conversion(peer: Optional[dict]) -> Optional[dict]:
+    """The peer basket's median EBIT / EBITDA conversion, or None when it cannot be measured.
+
+    Each member's conversion is its EV/EBITDA divided by its EV/EBIT (one EV, so the ratio is EBIT / EBITDA). Both
+    readings must come from the same basket (basis, key, exchange) and at least _EBITDA_CONVERSION_MIN_MEMBERS members
+    must carry both with a conversion in (0, 1]."""
+    cb = (peer or {}).get("_comp_basis") or {}
+    a, b = cb.get("ev_ebitda") or {}, cb.get("ev_ebit") or {}
+    if not a or not b or (a.get("basis"), a.get("key"), a.get("exchange")) != (b.get("basis"), b.get("key"), b.get("exchange")):
+        return None
+    ma = {m.get("symbol"): m.get("value") for m in (a.get("members_used") or []) if isinstance(m, dict)}
+    rows = []
+    for m in (b.get("members_used") or []):
+        if not isinstance(m, dict):
+            continue
+        ea, eb = ma.get(m.get("symbol")), m.get("value")
+        if isinstance(ea, (int, float)) and isinstance(eb, (int, float)) and ea > 0 and eb > 0 and 0 < ea / eb <= 1.0:
+            rows.append({"symbol": m.get("symbol"), "ev_ebitda": round(float(ea), 4), "ev_ebit": round(float(eb), 4),
+                         "conversion": round(float(ea) / float(eb), 4)})
+    if len(rows) < _EBITDA_CONVERSION_MIN_MEMBERS:
+        return None
+    import statistics as _st
+    return {"conversion": float(_st.median(r["conversion"] for r in rows)), "key": b.get("key"),
+            "basis": b.get("basis"), "exchange": b.get("exchange"), "members": rows}
+
+
+def _ebitda_on_basket_basis(peer: Optional[dict], ebitda: Optional[float], ebit: Optional[float],
+                            period: str) -> tuple[Optional[float], Optional[dict]]:
+    """(EBITDA to price, record) for an EV/EBITDA leg (gap 13, bug fix that applies regardless of any flag).
+
+    Unchanged (record None) unless the subject's EBIT / EBITDA is below EBITDA_CONVERSION_MIN_RATIO of the basket's
+    median conversion (`_basket_ebit_conversion`). Then the EBITDA is restated onto the basket's basis, EBIT over the
+    basket's conversion; with EBIT <= 0 there is no EBITDA on that basis and the leg is not computed (None)."""
+    if not (isinstance(ebitda, (int, float)) and ebitda > 0 and isinstance(ebit, (int, float))):
+        return ebitda, None
+    bc = _basket_ebit_conversion(peer)
+    if not bc or bc["conversion"] <= 0:
+        return ebitda, None
+    cs = float(ebit) / float(ebitda)
+    if cs >= bc["conversion"] * EBITDA_CONVERSION_MIN_RATIO:
+        return ebitda, None
+    restated = (float(ebit) / bc["conversion"]) if ebit > 0 else None
+    return restated, {"period": period, "ebitda": float(ebitda), "ebit": float(ebit), "subject_conversion": round(cs, 4),
+                      "basket_conversion": round(bc["conversion"], 4), "min_ratio": EBITDA_CONVERSION_MIN_RATIO,
+                      "basket_key": bc.get("key"), "basket_exchange": bc.get("exchange"),
+                      "basket_members": bc["members"], "restated_ebitda": restated, "status": "PROPOSED"}
+
+
+def _ebitda_conversion_flag(method: str, rec: dict) -> str:
+    """One forward-flag line for an EV/EBITDA leg `_ebitda_on_basket_basis` restated or stood down."""
+    head = (f"{method}: the {rec['period']} EBITDA {rec['ebitda'] / 1e9:,.2f}bn converts {rec['subject_conversion']:.1%} "
+            f"to EBIT ({rec['ebit'] / 1e9:,.2f}bn), against {rec['basket_conversion']:.1%} for the {rec.get('basket_key')} "
+            f"basket ({len(rec.get('basket_members') or [])} members, EV/EBITDA over EV/EBIT); below "
+            f"{rec['min_ratio']:.0%} of the basket's rate the basket's multiple would price depreciation as profit")
+    if rec.get("restated_ebitda") is None:
+        return head + ", and EBIT is not positive, so the leg is not computed (PROPOSED)"
+    return (head + f", so the EBITDA priced is EBIT on the basket's basis, {rec['restated_ebitda'] / 1e9:,.2f}bn "
+                   "(PROPOSED)")
 
 
 def _basket_rank(peer: dict, field: str) -> int:
@@ -20298,6 +20395,13 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                             ticker=ticker,
                             end_date=end_date,
                         )
+
+                # Gap 13 (2026-12-05): an EV/EBITDA leg whose EBITDA was restated onto the basket's operating basis, or
+                # stood down, says so (in each scenario's own flags; one line per leg).
+                for _cv_m, _cv_t in (leg_inputs or {}).items():
+                    _cv_r = (_cv_t or {}).get("ebitda_conversion") if isinstance(_cv_t, dict) else None
+                    if _cv_r and _cv_m not in profile_data.get("excluded", []):
+                        forward_flags.append(_ebitda_conversion_flag(_cv_m, _cv_r))
 
                 # Check excluded methods are not used
                 excluded = profile_data.get("excluded", [])

@@ -368,7 +368,9 @@ def test_engine_flag_on_values_the_path_to_profitability():
     assert out["fcf_margin_start"] == pytest.approx(path["target"]["fcf_margin"], abs=1e-4)
     assert out["weight_dcf"] > 0 and "DCF (FCF+)" in out["legs"]
     assert "P/E" not in out["legs"] and out["methods_not_applicable"] == ["P/E"]
-    assert out["methods_unavailable"] == []
+    # Gap 13 (2026-12-05, general): EBITDA +6% on EBIT -4% does not cover D&A, so the basket's EV/EBITDA (a basket that
+    # converts EBITDA to EBIT) prices nothing, so the leg is unavailable (tests/test_lossmaker_gaps.py checks the flag).
+    assert out["methods_unavailable"] == ["EV/EBITDA"]
     assert not any(f.startswith("OE≤0") for f in out["flags"])     # the superseded cascade line is gone
     # The multiples are untouched by the path: no growth premium is read off an assumed margin.
     before = h.run_case(case, "off")
