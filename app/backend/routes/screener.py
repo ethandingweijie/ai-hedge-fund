@@ -173,7 +173,7 @@ async def get_screener_stocks(
         offset = (page - 1) * limit if page else 0
     try:
         # Run in thread so blocking FMP/SQLite calls don't stall the event loop.
-        return await asyncio.to_thread(
+        result = await asyncio.to_thread(
             screener_service.get_screener_stocks,
             sector=sector,
             exchange=exchange,
@@ -187,6 +187,7 @@ async def get_screener_stocks(
             live=live,
             force_refresh=refresh,
         )
+        return screener_ai.tag_themes(result)
     except Exception:
         raise internal_error(logger, "get_screener_stocks")
 
@@ -195,13 +196,13 @@ def _hk_result(refresh: bool) -> dict:
     result = screener_service.get_hk_screener_stocks(force_refresh=refresh)
     # Live price + day change on every row (one FMP call per exchange).
     result = screener_service.overlay_exchange_quotes(result, "HKSE")
-    return screener_service.annotate_currency(result, "HK")
+    return screener_ai.tag_themes(screener_service.annotate_currency(result, "HK"))
 
 
 def _sg_result(refresh: bool) -> dict:
     result = screener_service.get_sg_screener_stocks(force_refresh=refresh)
     result = screener_service.overlay_exchange_quotes(result, "SES")
-    return screener_service.annotate_currency(result, "SG")
+    return screener_ai.tag_themes(screener_service.annotate_currency(result, "SG"))
 
 
 @router.get("/hk-stocks")
@@ -233,7 +234,7 @@ def _intl_result(market: str, refresh: bool) -> dict:
     result = screener_service.get_intl_screener_stocks(market, force_refresh=refresh)
     for ex in screener_service.INTL_SCREENERS[market]["quote_exchanges"]:
         result = screener_service.overlay_exchange_quotes(result, ex)
-    return screener_service.annotate_currency(result, market)
+    return screener_ai.tag_themes(screener_service.annotate_currency(result, market))
 
 
 @router.get("/jp-stocks")

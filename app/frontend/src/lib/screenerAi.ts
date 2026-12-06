@@ -35,6 +35,8 @@ export const FIELD_META: Record<string, FieldMeta> = {
   market: { label: 'Market', kind: 'enum', source: 'control' },
   sector: { label: 'Sector', kind: 'enum', source: 'row' },
   industry: { label: 'Industry', kind: 'text', source: 'row' },
+  theme: { label: 'Theme', kind: 'enum', source: 'row' },
+  exchange: { label: 'Exchange', kind: 'enum', source: 'row' },
   sort: { label: 'Sort', kind: 'enum', source: 'control' },
   market_cap_usd: { label: 'Market cap', kind: 'number', source: 'row', unit: 'usd' },
   composite: { label: 'Overall score', kind: 'number', source: 'row', unit: 'score' },
@@ -170,9 +172,17 @@ const OP_SYMBOL: Record<FilterOp, string> = {
   eq: '', in: 'in', contains: '~', gt: '>', gte: '≥', lt: '<', lte: '≤', between: '',
 };
 
+/** Theme ids -> labels (screener_ai.THEMES; rows carry the ids in `themes`). */
+export const THEME_LABELS: Record<string, string> = {
+  china_tech: 'China tech incl. internet platforms',
+  ecommerce: 'E-commerce platforms',
+};
+
 export function describeFilter(f: ScreenFilter): string {
   const meta = FIELD_META[f.field];
   const label = meta?.label ?? f.field;
+  if (f.field === 'theme') return THEME_LABELS[String(f.value)] ?? String(f.value);
+  if (f.field === 'industry' && Array.isArray(f.value)) return `${label}: ${(f.value as string[]).join(' or ')}`;
   if (Array.isArray(f.value)) {
     if (meta?.kind === 'number' && f.value.length === 2) {
       const [lo, hi] = f.value as number[];
@@ -231,7 +241,14 @@ export function rowPasses(f: ScreenFilter, r: ScreenerStock, metrics: MetricMap)
     return want.includes(sec);
   }
   if (f.field === 'industry') {
-    return (r.industry || '').toLowerCase().includes(String(f.value).toLowerCase());
+    const ind = (r.industry || '').toLowerCase();
+    const want = Array.isArray(f.value) ? (f.value as string[]) : [String(f.value)];
+    return want.some(w => ind.includes(String(w).toLowerCase()));
+  }
+  if (f.field === 'theme') return (r.themes || []).includes(String(f.value));
+  if (f.field === 'exchange') {
+    const want = Array.isArray(f.value) ? (f.value as string[]) : [String(f.value)];
+    return want.includes((r.exchange || '').toUpperCase());
   }
   const v = numericValue(f.field, r, metrics);
   if (v == null) return false;

@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
 
 PARSE_MODEL_NAME = "deepseek-v4-flash"      # override: SCREENER_PARSE_MODEL env
 #: Bump when FIELDS or the rules change what a query parses to; it is part of the cache key.
-CATALOGUE_VERSION = 3   # v2 2026-12-06: S-REITs, REIT sub-types, property developers, below book, negation guard; v3: JP + KR markets, yen/won amounts, "high dividend"
+CATALOGUE_VERSION = 5   # v5: vague terms (low valuation, growth, quality, momentum) read by rules; v4: themes (China tech, e-commerce), biopharma = biotech + pharma, NASDAQ/NYSE exchange filter; v2 2026-12-06: S-REITs, REIT sub-types, property developers, below book, negation guard; v3: JP + KR markets, yen/won amounts, "high dividend"
 
 MAX_QUERY_CHARS = 300
 
@@ -66,14 +66,59 @@ INDUSTRY_EXAMPLES = [
 
 NUM_OPS = ("gt", "gte", "lt", "lte", "between")
 
+#: Online marketplaces / e-commerce platforms by name (owner, 2026-12-06). FMP files Alibaba, JD and Meituan under
+#: "Specialty Retail" (with ordinary retailers) and Amazon likewise, so no industry label finds them: a named list.
+ECOMMERCE_PLATFORMS = frozenset({
+    "09988.HK", "09618.HK", "03690.HK",                                   # Alibaba, JD, Meituan (HK lines)
+    "BABA", "JD", "PDD", "VIPS",                                          # Chinese platforms, US lines
+    "AMZN", "EBAY", "ETSY", "CHWY", "W", "MELI", "SE", "CPNG",
+})
+#: Themes a screener row is tagged with (row_themes); one filter that spans sectors (owner, 2026-12-06).
+THEMES: dict[str, dict] = {
+    "china_tech": {"label": "China tech incl. internet platforms",
+                   "help": "HK listings: Technology sector, internet content and gaming, plus the e-commerce "
+                           "platforms (Alibaba, JD, Meituan)"},
+    "ecommerce": {"label": "E-commerce platforms",
+                  "help": "named list: Alibaba, JD, Meituan, PDD, Vipshop, Amazon, eBay, Etsy, Chewy, Wayfair, "
+                          "MercadoLibre, Sea, Coupang"},
+}
+_CHINA_TECH_INDUSTRIES = ("internet content", "electronic gaming", "internet retail")
+
+
+def row_themes(row: dict) -> list[str]:
+    """The THEMES a screener row belongs to (tag_themes writes them on every response row)."""
+    sym = str(row.get("symbol") or "").upper()
+    ind = str(row.get("industry") or "").lower()
+    out = []
+    if sym.endswith(".HK") and (row.get("sector") == "Technology" or sym in ECOMMERCE_PLATFORMS
+                                or any(k in ind for k in _CHINA_TECH_INDUSTRIES)):
+        out.append("china_tech")
+    if sym in ECOMMERCE_PLATFORMS or "internet retail" in ind:
+        out.append("ecommerce")
+    return out
+
+
+def tag_themes(result: dict) -> dict:
+    """Write `themes` on every row of a screener response, in place. Never raises."""
+    try:
+        for item in (result or {}).get("items") or []:
+            item["themes"] = row_themes(item)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("screener theme tagging failed: %s", exc)
+    return result
+
 #: source: "row" = a value on the screener row itself; "metrics" = from metrics_for (TTM cache).
 #: positive_only: a multiple is only meaningful when positive (a loss-maker's P/E is not "under 15x").
 FIELDS: dict[str, dict] = {
     "market": {"kind": "enum", "label": "Market", "ops": ["eq"], "values": MARKETS, "source": "control"},
     "sector": {"kind": "enum", "label": "Sector", "ops": ["eq", "in"], "values": SECTORS + ["Other"],
                "source": "row"},
-    "industry": {"kind": "text", "label": "Industry", "ops": ["contains"], "source": "row",
-                 "help": "substring of the FMP industry name"},
+    "industry": {"kind": "text", "label": "Industry", "ops": ["contains", "in"], "source": "row",
+                 "help": "substring of the FMP industry name; 'in' takes a list and matches any of them"},
+    "theme": {"kind": "enum", "label": "Theme", "ops": ["eq"], "values": list(THEMES), "source": "row",
+              "help": "; ".join(f"{k}: {v['help']}" for k, v in THEMES.items())},
+    "exchange": {"kind": "enum", "label": "Exchange", "ops": ["eq", "in"], "values": ["NASDAQ", "NYSE", "AMEX"],
+                 "source": "row", "help": "US listings only"},
     "sort": {"kind": "enum", "label": "Sort", "ops": ["eq"], "values": SORTS, "source": "control"},
     "market_cap_usd": {"kind": "number", "label": "Market cap", "unit": "usd", "min": 0, "max": 5e13,
                        "source": "row", "help": "US dollars; HK/SG/JP/KR caps converted at live FX"},
@@ -326,6 +371,12 @@ def validate_filters(raw: Any, fx: Callable[[str], Optional[float]] = None
                         value = canon
                 else:
                     value = canon[0]
+            elif f["kind"] == "text" and op == "in":
+                vals = [str(v).strip()[:60] for v in (value if isinstance(value, list) else [value]) if str(v).strip()]
+                vals = list(dict.fromkeys(vals))[:8]
+                if not vals:
+                    raise _BadValue("empty text")
+                op, value = ("contains", vals[0]) if len(vals) == 1 else ("in", vals)
             elif f["kind"] == "text":
                 value = str(value or "").strip()[:60]
                 if not value:
@@ -426,6 +477,24 @@ _SORT_WORDS: list[tuple[str, str]] = [
     (r"best\s+momentum|strongest\s+momentum|top\s+performers?", "momentum"),
     (r"biggest|largest", "marketCap"),
 ]
+#: Vague words -> a VGPM score filter (run after _SORT_WORDS, so "most undervalued" stays a sort).
+_VAGUE_SCORE_WORDS: list[tuple[str, str, str, float]] = [
+    (r"(?:low|cheap|attractive|undemanding|depressed|modest|reasonable)\s+valuations?|cheaply\s+valued|cheap|"
+     r"under-?valued|inexpensive|bargains?|value\s+(?:stocks|plays|names|picks)", "score_valuation", "gte", 70.0),
+    (r"(?:high|rich|stretched|demanding|expensive|lofty|full)\s+valuations?|richly\s+valued|expensive|"
+     r"over-?valued|pricey", "score_valuation", "lte", 30.0),
+    (r"growth\s+(?:stocks|names|companies|plays|picks)|high[- ]growth|fast[- ]growing|rapidly\s+growing|growing",
+     "score_growth", "gte", 70.0),
+    (r"(?:high[- ])?quality(?:\s+(?:stocks|names|companies|compounders))?|compounders", "score_profitability", "gte", 70.0),
+    (r"(?:strong|positive|good)\s+momentum|momentum\s+(?:stocks|names|plays)|trending\s+up|winners",
+     "score_momentum", "gte", 70.0),
+    (r"beaten[- ]down|out\s+of\s+favou?r|laggards|losers", "score_momentum", "lte", 30.0),
+    # The model read these as beta < 1, <= 1 or <= 0.8 on different runs; one fixed reading.
+    (r"defensive(?:\s+(?:stocks|names|plays))?|low[- ]risk|low[- ]vol(?:atility)?", "beta", "lte", 0.8),
+]
+#: The US screener's universe floor (screener_service._US_UNIVERSE_FLOOR); a smaller cap finds no US rows.
+_US_FLOOR_USD = 2e9
+
 _SIZE_WORDS: list[tuple[str, str, Any]] = [
     (r"mega[- ]?caps?", "gte", 200e9),
     (r"large[- ]?caps?|big[- ]?caps?", "gte", 10e9),
@@ -471,6 +540,10 @@ def market_notes(query: str) -> tuple[list[str], list[str]]:
                  for pat, name in _UNCOVERED_NAMES if re.search(pat, q)]
     notes = (["China: screened through Hong Kong listings"]
              if re.search(_CHINA_RE, q) and "mainland A-shares" not in " ".join(unapplied) else [])
+    if re.search(r"\b(?:us|u\.s\.?|usa|american|nasdaq|nyse)\b", q) and re.search(r"\btech(?:nology)?\b", q) \
+            and not re.search(_CHINA_RE, q):
+        notes.append("Alphabet and Meta are classified Communication Services and Amazon Consumer Cyclical, "
+                     "so the Technology sector leaves them out")
     if re.search(_HIGH_YIELD_RE, q):
         notes.append(f"\"High dividend\" read as a dividend yield of at least {HIGH_YIELD_PCT:g}%; edit the filter to change it")
     return unapplied, notes
@@ -498,7 +571,23 @@ def parse_rules(query: str, fx: Callable[[str], Optional[float]] = None
     if re.search(r"\b(?:US|USA)\b(?!\$)|\bU\.S\.", original):
         raw.append({"field": "market", "op": "eq", "value": "US"})
         text = re.sub(r"\b(?:us|u\.s\.?|usa)(?=\s|$)", " ", text)
-    eat(r"\b(?:american|nasdaq|nyse)\b", lambda m: raw.append({"field": "market", "op": "eq", "value": "US"}))
+    eat(r"\bamerican\b", lambda m: raw.append({"field": "market", "op": "eq", "value": "US"}))
+    for _ex in ("nasdaq", "nyse"):
+        eat(r"\b" + _ex + r"(?:[- ]listed)?\b", lambda m, ex=_ex.upper(): raw.extend([
+            {"field": "market", "op": "eq", "value": "US"}, {"field": "exchange", "op": "eq", "value": ex}]))
+    # "Chinese tech" means the platforms too (owner, 2026-12-06): Tencent, Baidu and Kuaishou are FMP
+    # Communication Services and Alibaba, JD and Meituan Consumer Cyclical, so the Technology sector misses them.
+    # "HK tech" too: the Hang Seng Tech index itself is mostly these platforms.
+    if re.search(_CHINA_RE, text) or re.search(r"\b(?:hk|hong\s+kong|hang\s+seng)\b", text):
+        eat(r"\b(?:tech(?:nology)?|internet\s+platforms?)(?:\s+(?:stocks|names|companies|sector))?\b",
+            lambda m: raw.extend([{"field": "market", "op": "eq", "value": "HK"},
+                                  {"field": "theme", "op": "eq", "value": "china_tech"}]))
+    eat(r"\b(?:e-?\s?commerce|online\s+(?:retail(?:ers)?|shopping|marketplaces?)|internet\s+retail(?:ers)?)"
+        r"(?:\s+(?:platforms?|stocks|names|companies))?\b",
+        lambda m: raw.append({"field": "theme", "op": "eq", "value": "ecommerce"}))
+    # "biopharma" is both industries: biotech alone dropped every large pharma name.
+    eat(r"\bbio-?\s?pharma(?:ceuticals?)?(?:\s+(?:stocks|names|companies))?\b",
+        lambda m: raw.append({"field": "industry", "op": "in", "value": ["Biotechnology", "Drug Manufacturers"]}))
     eat(r"\b(?:hk|hong\s+kong|hkex|hang\s+seng)\b(?!\$)",
         lambda m: raw.append({"field": "market", "op": "eq", "value": "HK"}))
     eat(r"\b(?:sg|singapore|sgx)\b(?!\$)", lambda m: raw.append({"field": "market", "op": "eq", "value": "SG"}))
@@ -590,6 +679,13 @@ def parse_rules(query: str, fx: Callable[[str], Optional[float]] = None
     for pat, key in _SORT_WORDS:
         eat(r"\b(?:" + pat + r")\b", lambda m, k=key: raw.append({"field": "sort", "op": "eq", "value": k}))
 
+    # Vague terms (owner, 2026-12-06): read by fixed rules so the same words give the same screen every time and
+    # cost no model call. "valuation", "low" and "high" are stopwords, which made "US tech with low valuation" read
+    # as all of US tech with nothing reported. Thresholds are the model prompt's: 70 = top of the market's peer
+    # ranking, 30 = bottom; parse_query adds a note saying so.
+    for pat, field, op, v in _VAGUE_SCORE_WORDS:
+        eat(r"\b(?:" + pat + r")\b", lambda m, f=field, o=op, x=v: raw.append({"field": f, "op": o, "value": x}))
+
     leftover = [w for w in re.findall(r"[a-z0-9$%.\-/']+", text)
                 if w.strip(".-/'") and w.strip(".-/'") not in _STOPWORDS]
     return raw, negated + leftover
@@ -608,11 +704,16 @@ Value rules:
 - enum fields: value must be one of "values" exactly; sector "in" takes a list.
 - industry "contains": a short substring of an FMP industry name (see examples), e.g. "Semiconductor".
 - "profitable" -> net_margin gt 0. "net cash" -> net_cash_pct_mcap gt 0. "net debt" -> net_cash_pct_mcap lt 0.
-- "cheap"/"expensive" without a number: use score_valuation (gte 70 cheap, lte 30 expensive).
+- "cheap"/"expensive"/"low valuation" without a number: use score_valuation (gte 70 cheap, lte 30 expensive).
+- "growth stocks" -> score_growth gte 70. "quality" -> score_profitability gte 70. "momentum" -> score_momentum
+  gte 70; "beaten down" -> score_momentum lte 30. Use hq_score ONLY when the user names the 100-question checklist.
 - Only add "market" when the user names one: US, HK (Hong Kong), SG (Singapore), JP (Japan, Tokyo, TSE, TOPIX,
   Nikkei), KR (Korea, KOSPI, KOSDAQ). China / Chinese companies -> market HK (screened through their Hong Kong
   listings). Mainland A-shares are not in the screener: put them in "unparsed". Only add "sort" when asked to rank.
 - "high dividend" / "high yield" with no number -> div_yield gte 4.
+- "Chinese tech" / "China tech" -> market HK + theme china_tech (it includes the internet and e-commerce
+  platforms). "e-commerce" / "online retail" -> theme ecommerce. "biopharma" -> industry in
+  ["Biotechnology", "Drug Manufacturers"]. "NASDAQ" / "NYSE" -> market US + exchange.
 - unit "usd" amounts may be in yen or won ("¥1tn", "5tn won"); keep the currency in the string.
 - "100-question score" / "the 100-question checklist" -> hq_score (percent of checklist questions passed).
 - Anything you cannot express with these fields goes in "unparsed" as the user's own words. Do not guess.
@@ -767,8 +868,10 @@ def _fmt_value(field: str, value: Any) -> str:
                     return f"${v / div:g}{suf}"
             return f"${v:g}"
         return f"{v:g}" if isinstance(v, (int, float)) else str(v)
+    if field == "theme":
+        return THEMES.get(str(value), {}).get("label", str(value))
     if isinstance(value, list):
-        return " – ".join(one(v) for v in value) if f["kind"] == "number" else ", ".join(map(str, value))
+        return " – ".join(one(v) for v in value) if f["kind"] == "number" else " or ".join(map(str, value))
     return one(value)
 
 
@@ -828,7 +931,17 @@ def parse_query(query: str, *, user_id: Optional[int] = None, rate_key: Optional
     result["unparsed"] = list(dict.fromkeys(m_unapplied + [
         u for u in result["unparsed"]
         if not re.fullmatch(r"(?i)\s*(a[- ]shares?|shanghai|shenzhen)\s*", u)]))
-    result["notes"] = list(dict.fromkeys(m_notes + result["notes"]))
+    extra = []
+    if any(f["field"].startswith("score_") for f in result["filters"]):
+        extra.append("Scores are 0-100 grades against the stock's own market and industry peers: 70+ is the top of "
+                     "the ranking, 30 and below the bottom")
+    mkt = next((f["value"] for f in result["filters"] if f["field"] == "market"), "US")
+    cap_hi = [f["value"] if f["op"] in ("lt", "lte") else f["value"][1] for f in result["filters"]
+              if f["field"] == "market_cap_usd" and f["op"] in ("lt", "lte", "between")]
+    if mkt == "US" and cap_hi and min(cap_hi) < _US_FLOOR_USD:
+        extra.append("The US screener holds companies above $2bn, so a smaller US market cap finds nothing; try HK, "
+                     "SG, Japan or Korea for smaller companies")
+    result["notes"] = list(dict.fromkeys(m_notes + result["notes"] + extra))
     result["explanation"] = _explain(result)
     result["cached"] = False
     # A degraded parse is not cached: the next try may reach the model.

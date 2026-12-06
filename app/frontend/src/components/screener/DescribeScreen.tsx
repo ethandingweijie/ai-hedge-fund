@@ -101,13 +101,16 @@ function ChipEditor({ filter, onSave, onClose }: {
   const [op, setOp] = useState<FilterOp>(filter.op);
   const [a, setA] = useState(() => isNum
     ? String(toEditScale(filter.field, pair ? pair[0] : (filter.value as number)))
-    : String(filter.value));
+    : Array.isArray(filter.value) ? (filter.value as string[]).join(', ') : String(filter.value));
   const [b, setB] = useState(() => (isNum && pair ? String(toEditScale(filter.field, pair[1])) : ''));
   const suffix = editSuffix(filter.field);
 
   const save = () => {
     if (!isNum) {
-      if (a.trim()) onSave({ ...filter, value: a.trim() });
+      // An "any of" list edits as comma-separated text (industry: Biotechnology, Drug Manufacturers).
+      const parts = a.split(',').map(s => s.trim()).filter(Boolean);
+      if (parts.length > 1) onSave({ ...filter, op: 'in', value: parts });
+      else if (parts.length === 1) onSave({ ...filter, op: filter.op === 'in' ? 'contains' : filter.op, value: parts[0] });
       return;
     }
     const x = Number(a);

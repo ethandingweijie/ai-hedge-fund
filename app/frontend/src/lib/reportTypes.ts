@@ -1176,6 +1176,8 @@ export interface ScreenerStock {
   currency?: string;
   /** marketCap in USD; null when no FX rate was available. */
   marketCapUsd?: number | null;
+  /** Screener themes the row belongs to (server-tagged: screener_ai.row_themes). */
+  themes?: string[];
 }
 
 export interface ScreenerResponse {

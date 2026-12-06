@@ -125,7 +125,7 @@ def _rules(q):
 def test_rules_owner_example_hk_tech():
     got, left, dropped = _rules("profitable HK tech under 15x earnings with net cash")
     assert left == [] and dropped == []
-    assert got == {("market", "eq"): "HK", ("sector", "eq"): "Technology", ("pe", "lte"): 15.0,
+    assert got == {("market", "eq"): "HK", ("theme", "eq"): "china_tech", ("pe", "lte"): 15.0,
                    ("net_margin", "gt"): 0.0, ("net_cash_pct_mcap", "gt"): 0.0}
 
 
@@ -244,8 +244,8 @@ def test_hundred_q_score_rule():
 
 
 def test_rules_leave_vague_words_for_the_model():
-    _, left, _ = _rules("cheap stocks with strong balance sheets")
-    assert "cheap" in left and "balance" in left
+    _, left, _ = _rules("turnaround stocks with strong balance sheets")
+    assert "turnaround" in left and "balance" in left
 
 
 # ── parse_query: fast path, model path, cache, rate limit ─────────────────
@@ -285,8 +285,8 @@ def test_model_path_validates_and_reports_unparsed(temp_db):
 
 def test_cache_by_normalized_query(temp_db):
     stub = _Stub(A._ParseOut(filters=[{"field": "score_valuation", "op": "gte", "value": 70}]))
-    a = A.parse_query("Cheap   stocks!", llm_caller=stub, fx=FX)
-    b = A.parse_query("cheap stocks", llm_caller=stub, fx=FX)
+    a = A.parse_query("Turnaround   stocks!", llm_caller=stub, fx=FX)
+    b = A.parse_query("turnaround stocks", llm_caller=stub, fx=FX)
     assert stub.calls == 1
     assert a["cached"] is False and b["cached"] is True and b["cost_usd"] == 0.0
     assert a["filters"] == b["filters"]
@@ -296,7 +296,7 @@ def test_model_unavailable_falls_back_to_rules_and_is_not_cached(temp_db):
     stub = _Stub(None)
     res = A.parse_query("HK tech with great management", llm_caller=stub, fx=FX)
     assert res["source"] == "rules_partial"
-    assert _by_field(res["filters"]) == {("market", "eq"): "HK", ("sector", "eq"): "Technology"}
+    assert _by_field(res["filters"]) == {("market", "eq"): "HK", ("theme", "eq"): "china_tech"}
     assert any("management" in u for u in res["unparsed"])
     A.parse_query("HK tech with great management", llm_caller=stub, fx=FX)
     assert stub.calls == 2
@@ -640,3 +640,107 @@ def test_trading_houses_are_an_industry_not_stopwords():
     for q in ("japanese trading companies", "Tokyo trading houses", "sogo shosha"):
         got, left, _ = _rules(q)
         assert got[("industry", "contains")] == "Conglomerates", q
+
+
+# ── 2026-12-06 variant sweep (owner): names that fell off ──────────────────
+
+@pytest.mark.parametrize("q", ["Chinese tech", "China tech stocks", "Hong Kong listed Chinese technology", "HK tech",
+                               "Hang Seng tech names"])
+def test_china_tech_is_the_theme_not_the_technology_sector(q):
+    got, left, _ = _rules(q)
+    assert got[("market", "eq")] == "HK" and got[("theme", "eq")] == "china_tech", q
+    assert ("sector", "eq") not in got and left == []
+
+
+def test_china_tech_theme_holds_the_platforms_and_not_telecoms():
+    rt = A.row_themes
+    assert "china_tech" in rt({"symbol": "00700.HK", "sector": "Communication Services",
+                               "industry": "Internet Content & Information"})         # Tencent
+    assert "china_tech" in rt({"symbol": "09988.HK", "sector": "Consumer Cyclical", "industry": "Specialty Retail"})
+    assert "china_tech" in rt({"symbol": "09999.HK", "sector": "Technology", "industry": "Electronic Gaming & Multimedia"})
+    assert "china_tech" not in rt({"symbol": "00941.HK", "sector": "Communication Services",
+                                   "industry": "Telecommunications Services"})          # China Mobile
+    assert "china_tech" not in rt({"symbol": "02331.HK", "sector": "Consumer Cyclical", "industry": "Specialty Retail"})
+    assert rt({"symbol": "MSFT", "sector": "Technology", "industry": "Software"}) == []  # HK listings only
+
+
+def test_ecommerce_is_a_named_list_not_specialty_retail():
+    got, _, _ = _rules("Chinese e-commerce")
+    assert got[("theme", "eq")] == "ecommerce"
+    assert "ecommerce" in A.row_themes({"symbol": "03690.HK", "industry": "Specialty Retail"})
+    assert "ecommerce" in A.row_themes({"symbol": "AMZN", "industry": "Specialty Retail"})
+    assert "ecommerce" not in A.row_themes({"symbol": "HD", "industry": "Home Improvement"})
+
+
+def test_biopharma_is_biotech_and_pharma():
+    got, left, _ = _rules("US biopharma")
+    assert got[("industry", "in")] == ["Biotechnology", "Drug Manufacturers"] and left == []
+    assert "Biotechnology or Drug Manufacturers" in A.describe_filter(
+        {"field": "industry", "op": "in", "value": ["Biotechnology", "Drug Manufacturers"]})
+
+
+def test_industry_in_validates_a_list():
+    f, dropped, _ = A.validate_filters([{"field": "industry", "op": "in", "value": ["Biotechnology", " "]}])
+    assert f == [{"field": "industry", "op": "contains", "value": "Biotechnology"}] and not dropped
+
+
+@pytest.mark.parametrize("q, ex", [("NASDAQ tech stocks", "NASDAQ"), ("NYSE banks", "NYSE"), ("nasdaq-listed software", "NASDAQ")])
+def test_nasdaq_and_nyse_filter_the_exchange(q, ex):
+    got, _, _ = _rules(q)
+    assert got[("market", "eq")] == "US" and got[("exchange", "eq")] == ex
+
+
+def test_us_tech_discloses_where_the_platforms_sit():
+    assert any("Alphabet" in n for n in A.market_notes("US tech")[1])
+    assert not any("Alphabet" in n for n in A.market_notes("Chinese tech")[1])
+
+
+def test_every_screener_route_tags_themes():
+    src = (Path(__file__).resolve().parents[1] / "app" / "backend" / "routes" / "screener.py").read_text(encoding="utf-8")
+    assert src.count("tag_themes(") >= 4                                       # US, HK, SG, JP/KR
+
+
+def test_intl_universe_loads_deeper_in_financials_and_consumer(monkeypatch):
+    from app.backend.services import screener_service as S
+    import src.data.regional_comps as rc
+    rows = [{"symbol": f"{sec[:2]}{i:04d}.T", "name": f"Co{sec}{i}", "sector": sec, "industry": "X", "market_cap": 1e12 - i,
+             "price": 1.0, "beta": 1.0} for sec in ("Financial Services", "Technology") for i in range(80)]
+    monkeypatch.setattr(rc, "fetch_universe", lambda m, **k: rows)
+    monkeypatch.setattr(rc, "dedupe_universe", lambda r, exclude_names=None: r)
+    out, sectors, *_ = S._intl_universe("JPX")
+    counts = {s: list(sectors.values()).count(s) for s in set(sectors.values())}
+    assert counts == {"Financial Services": 60, "Technology": 30}
+
+
+# ── vague terms (owner, 2026-12-06) ────────────────────────────────────────
+
+@pytest.mark.parametrize("q, field, op, v", [
+    ("US tech with low valuation", "score_valuation", "gte", 70.0),       # used to vanish: "low"/"valuation" stopwords
+    ("cheap Chinese tech", "score_valuation", "gte", 70.0),
+    ("value stocks in Japan", "score_valuation", "gte", 70.0),
+    ("expensive US tech", "score_valuation", "lte", 30.0),
+    ("high valuation tech", "score_valuation", "lte", 30.0),
+    ("growth stocks for Chinese tech", "score_growth", "gte", 70.0),
+    ("high quality Japanese stocks", "score_profitability", "gte", 70.0),  # not the 100-question score
+    ("quality compounders", "score_profitability", "gte", 70.0),
+    ("Chinese tech with strong momentum", "score_momentum", "gte", 70.0),
+    ("beaten down Chinese tech", "score_momentum", "lte", 30.0),
+    ("defensive US stocks", "beta", "lte", 0.8),
+    ("low risk high yield HK stocks", "beta", "lte", 0.8),
+])
+def test_vague_terms_have_fixed_readings(q, field, op, v):
+    got, left, _ = _rules(q)
+    assert got[(field, op)] == v and left == [], q
+
+
+def test_sort_words_still_win_over_vague_words():
+    got, _, _ = _rules("most undervalued US banks")
+    assert got[("sort", "eq")] == "valuation" and ("score_valuation", "gte") not in got
+
+
+def test_score_and_us_small_cap_notes():
+    stub = _Stub(None)
+    res = A.parse_query("cheap US tech", llm_caller=stub, fx=FX)
+    assert stub.calls == 0 and any("0-100 grades" in n for n in res["notes"])
+    res = A.parse_query("US companies under $1bn", llm_caller=stub, fx=FX)
+    assert any("above $2bn" in n for n in res["notes"])

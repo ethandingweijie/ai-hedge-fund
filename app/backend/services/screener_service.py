@@ -48,6 +48,10 @@ _SCREENER_SECTORS = [
 ]
 # How many stocks per sector when fetching the "All sectors" universe.
 _PER_SECTOR_LIMIT = 30
+#: International markets load deeper in the sectors people screen within most (owner, 2026-12-06): with 30 per
+#: sector Japan had 17 of its ~80 listed banks and HK consumer stopped at 60 names. ~+1,800 FMP calls a week.
+_WIDE_SECTORS = frozenset({"Financial Services", "Consumer Cyclical", "Consumer Defensive"})
+_WIDE_SECTOR_LIMIT = 60
 
 # FMP /stable/company-screener ignores the `country` parameter (verified
 # 2026-08-27: a country=US call returned LSE/XETRA/TSX/NEO rows), so the US
@@ -2924,7 +2928,9 @@ def _intl_universe(market: str,
     by_sector: dict[str, list] = {}
     for r in raw:                       # already sorted by market cap desc
         by_sector.setdefault(r["sector"] or "Unknown", []).append(r)
-    raw = [r for group in by_sector.values() for r in group[:per_sector_limit]]
+    wide = max(per_sector_limit, _WIDE_SECTOR_LIMIT) if per_sector_limit == _PER_SECTOR_LIMIT else per_sector_limit
+    raw = [r for sec, group in by_sector.items()
+           for r in group[:(wide if sec in _WIDE_SECTORS else per_sector_limit)]]
     raw.sort(key=lambda r: -(r["market_cap"] or 0))
 
     rows: list[dict] = []
