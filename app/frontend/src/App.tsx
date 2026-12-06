@@ -6,6 +6,7 @@ import { HistoryPage } from './pages/HistoryPage';
 import { ScreenerPage } from './pages/ScreenerPage';
 import { WatchlistPage } from './pages/WatchlistPage';
 import { NewsPage } from '@/pages/NewsPage';
+import { CalendarPage } from '@/pages/CalendarPage';
 import { DiscussPage } from './pages/DiscussPage';
 import { TickerChatPage } from './pages/TickerChatPage';
 import { ResearchIdeasPage } from './pages/ResearchIdeasPage';
@@ -102,6 +103,7 @@ export default function App() {
           <Route path="/screener" element={<RequireAuth><ScreenerPage /></RequireAuth>} />
           <Route path="/watchlist" element={<RequireAuth><WatchlistPage /></RequireAuth>} />
           <Route path="/news" element={<RequireAuth><NewsPage /></RequireAuth>} />
+          <Route path="/calendar" element={<RequireAuth><CalendarPage /></RequireAuth>} />
           <Route path="/portfolio" element={<RequireAuth><PortfolioPage /></RequireAuth>} />
           <Route path="/notifications" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
           <Route path="/owner" element={<RequireAuth><OwnerConsolePage /></RequireAuth>} />

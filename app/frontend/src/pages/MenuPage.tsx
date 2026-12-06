@@ -210,6 +210,7 @@ export function MenuPage() {
             <Row icon={byPath('/coverage').icon} label="Coverage" onClick={() => handleNav(byPath('/coverage'))} />
             <Row icon={BookMarked} label="Watchlist" onClick={() => handleNav(byPath('/watchlist'))} />
             <Row icon={Newspaper} label="News" onClick={() => handleNav(byPath('/news'))} />
+            <Row icon={byPath('/calendar').icon} label="Earnings" onClick={() => handleNav(byPath('/calendar'))} />
             <Row icon={PieChart} label="Portfolio" onClick={() => handleNav(byPath('/portfolio'))} />
             <Row icon={MessageSquare} label="Discuss" onClick={() => handleNav(byPath('/discuss'))} />
             {/* Connections (owner, 2026-12-04): the Claude / ChatGPT connector opens on its own page. */}

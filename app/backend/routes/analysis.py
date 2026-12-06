@@ -2894,6 +2894,44 @@ async def get_news_feed(limit: int = 40,
             "articles": [_news_article(i) for i in items]}
 
 
+@router.get("/news/terminal")
+async def get_news_terminal(scope: Optional[str] = None, min_importance: int = 0, sort: str = "latest",
+                            hours: int = 48, ticker: Optional[str] = None, limit: int = 150,
+                            user_id: Optional[int] = Depends(_news_user_id)):
+    """The news terminal: stories (clustered news + non-routine filings) across a scope, scored and ranked.
+
+    scope: mine (holdings + watchlist) | holdings | watchlist | covered; omitted -> mine, or covered when the reader
+    follows nothing. Served from the stores the sweeps write; see services/news_terminal.py.
+    """
+    from app.backend.services import news_ingest, news_store, news_terminal
+    # A ticker the store has never polled (just added to a watchlist) is ingested once here, as the old feed did;
+    # everything else is the sweep's job, so a warm scope costs nothing.
+    if scope == "ticker" and ticker:
+        sc, tickers = "ticker", [ticker.strip().upper()]
+    else:
+        sc = scope if scope in news_terminal.SCOPES else await asyncio.to_thread(news_terminal.default_scope, user_id)
+        tickers = await asyncio.to_thread(news_terminal.scope_tickers, sc, user_id)
+    # one company (the report's News tab) keeps the old per-ticker endpoint's 15-minute freshness
+    max_age = _NEWS_MAX_AGE_MINUTES if sc == "ticker" else 60 * 24 * 365
+    never = (await asyncio.to_thread(
+        lambda: [t for t in tickers if not news_store.is_fresh(t, max_age)]))[:12]
+    if never:
+        await asyncio.gather(*[news_ingest.ingest_ticker(t) for t in never], return_exceptions=True)
+    scope = sc
+    return await asyncio.to_thread(
+        news_terminal.feed, scope, user_id, min_importance=min_importance,
+        sort="top" if sort == "top" else "latest", hours=hours, ticker=ticker, limit=max(1, min(limit, 300)))
+
+
+@router.get("/earnings-calendar")
+async def get_earnings_calendar(scope: Optional[str] = None, days: int = 60, ticker: Optional[str] = None,
+                                user_id: Optional[int] = Depends(_news_user_id)):
+    """Next results date, FMP consensus and last quarter's actual vs estimate per ticker in the scope, with the
+    results filing linked as soon as the filing watcher sees it. See services/earnings_board.py."""
+    from app.backend.services import earnings_board
+    return await asyncio.to_thread(earnings_board.calendar, scope, user_id, days=days, ticker=ticker)
+
+
 @router.get("/news/{ticker}")
 async def get_news(ticker: str, limit: int = 8):
     """Latest news for one ticker, served from the store.

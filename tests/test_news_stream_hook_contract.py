@@ -55,12 +55,15 @@ class TestConsumers:
         for path in (PANEL, PAGE):
             assert "useNewsStream" in path.read_text(encoding="utf-8"), path.name
 
-    def test_both_deduplicate_pushed_items(self):
-        """The snapshot and the stream can carry the same item when a poll
-        lands between them; the store id is the same either way."""
+    def test_both_reread_the_feed_instead_of_prepending_pushed_items(self):
+        """News terminal (owner, 2026-12-06): a pushed article may extend a story rather than start one, so both
+        consumers re-read the grouped feed (debounced, quietly) instead of prepending the raw headline. The old
+        de-duplication (`prev.some`) is unnecessary by construction: the server returns each story once."""
         for path in (PANEL, PAGE):
             src = path.read_text(encoding="utf-8")
-            assert "prev.some" in src, path.name
+            assert "setTimeout(() => load(true)" in src, path.name
+            assert "clearTimeout" in src, path.name
+            assert "[a, ...prev]" not in src, path.name
 
     def test_the_panel_resyncs_quietly(self):
         """A reconnect must not flash the panel back to a Loading state."""

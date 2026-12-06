@@ -1405,6 +1405,102 @@ export function getNewsFeed(limit = 40): Promise<NewsFeed> {
   return fetchJson(`${BASE}/analysis/news/feed?limit=${limit}`);
 }
 
+// ── News terminal + earnings calendar (owner, 2026-12-06) ──────────────────
+
+/** 'ticker' = one company (the report's News tab), with `ticker`. */
+export type TerminalScope = 'mine' | 'holdings' | 'watchlist' | 'covered' | 'ticker';
+
+export interface TerminalReportLink {
+  run_id: string | null;
+  name?: string | null;
+  rating?: string | null;
+  target?: number | null;
+  currency?: string | null;
+}
+
+export interface TerminalStory {
+  id: string;
+  kind: 'news' | 'filing';
+  ticker: string;
+  headline: string;
+  url?: string | null;
+  first_at: string;
+  last_at: string;
+  item_count: number;
+  reputable_count: number;
+  reputable_outlets: string[];
+  triggers: string[];
+  sources: { title?: string | null; url?: string | null; site?: string | null; published_at?: string | null }[];
+  judged: boolean;
+  material: boolean;
+  severity?: string | null;
+  direction?: string | null;
+  drivers: string[];
+  why?: string | null;
+  importance: number;
+  importance_basis: string;
+  form_label?: string;
+  category?: string | null;
+  report?: TerminalReportLink;
+}
+
+export interface TerminalFeed {
+  scope: TerminalScope;
+  tickers: string[];
+  hours: number;
+  total: number;
+  shown: number;
+  stories: TerminalStory[];
+  as_of: string;
+}
+
+export function getNewsTerminal(params: {
+  scope?: TerminalScope; minImportance?: number; sort?: 'latest' | 'top'; hours?: number; ticker?: string;
+  limit?: number;
+}): Promise<TerminalFeed> {
+  const q = new URLSearchParams();
+  if (params.scope) q.set('scope', params.scope);
+  if (params.ticker) q.set('ticker', params.ticker);
+  if (params.limit) q.set('limit', String(params.limit));
+  if (params.minImportance) q.set('min_importance', String(params.minImportance));
+  if (params.sort) q.set('sort', params.sort);
+  if (params.hours) q.set('hours', String(params.hours));
+  return fetchJson(`${BASE}/analysis/news/terminal?${q.toString()}`);
+}
+
+export interface EarningsRow {
+  ticker: string;
+  name?: string | null;
+  status: 'scheduled' | 'awaiting' | 'results_filed' | 'reported' | 'no_data';
+  next: { date: string; days: number; eps_estimate: number | null; revenue_estimate: number | null } | null;
+  last: {
+    date: string;
+    eps_actual: number | null; eps_estimate: number | null; eps_surprise_pct: number | null;
+    revenue_actual: number | null; revenue_estimate: number | null; revenue_surprise_pct: number | null;
+    revenue_basis_mismatch: boolean;
+  } | null;
+  results_filing: { filed_at: string; title?: string | null; url?: string | null; source?: string } | null;
+  report?: TerminalReportLink;
+}
+
+export interface EarningsCalendar {
+  scope: TerminalScope;
+  tickers: string[];
+  days: number;
+  recent: EarningsRow[];
+  upcoming: EarningsRow[];
+  later: EarningsRow[];
+  source: string;
+  as_of: string;
+}
+
+export function getEarningsCalendar(scope?: TerminalScope, days = 60, ticker?: string): Promise<EarningsCalendar> {
+  const q = new URLSearchParams({ days: String(days) });
+  if (scope) q.set('scope', scope);
+  if (ticker) q.set('ticker', ticker);
+  return fetchJson(`${BASE}/analysis/earnings-calendar?${q.toString()}`);
+}
+
 // ── Financials types ────────────────────────────────────────────────────────
 
 export interface FinancialsItem {

@@ -296,6 +296,15 @@ def watched_tickers(recent_days: int = 7, limit: int = 200,
               else all_watchlist_tickers()):
         _add(t)
 
+    # The covered universe (~35 names, owner 2026-12-06): the news terminal's "Covered" scope reads their stories,
+    # and a list this short is not the universe-wide polling the docstring rules out.
+    try:
+        from src.data.covered_universe import tickers as _covered
+        for t in _covered():
+            _add(t)
+    except Exception:                                      # noqa: BLE001
+        pass
+
     for sql, params in (
         ("SELECT DISTINCT ticker FROM user_holdings", []),
         ("SELECT DISTINCT ticker FROM web_runs WHERE run_at > ?",

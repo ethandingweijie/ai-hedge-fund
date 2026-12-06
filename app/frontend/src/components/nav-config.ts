@@ -21,7 +21,7 @@
  */
 import {
   Plus, BarChart2, Filter, BookMarked, Lightbulb, History, Wallet, MessageSquare, PieChart,
-  Newspaper, Gauge, ShieldCheck, LibraryBig, Plug, type LucideIcon } from 'lucide-react';
+  Newspaper, Gauge, ShieldCheck, LibraryBig, Plug, CalendarDays, type LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export interface NavItem {
@@ -45,7 +45,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Coverage',         icon: LibraryBig, path: '/coverage',       hint: 'Companies Equitable keeps a current report on' },
   { label: 'Screener',         icon: Filter,     path: '/screener'       },
   { label: 'Watchlist',        icon: BookMarked, path: '/watchlist'      },
-  { label: 'News',             icon: Newspaper,  path: '/news',           hint: 'Latest coverage across everything on your watchlist' },
+  { label: 'News',             icon: Newspaper,  path: '/news',           hint: 'Stories and filings across your holdings, watchlist or the covered companies, ranked' },
+  { label: 'Earnings',         icon: CalendarDays, path: '/calendar',     hint: 'Results dates, consensus and what was reported' },
   { label: 'Portfolio',        icon: PieChart,   path: '/portfolio',     hint: 'Your holdings vs the system\'s latest valuation signals' },
   { label: 'Discuss',          icon: MessageSquare, path: '/discuss'     },
   { label: 'Connections',      icon: Plug,       path: '/connections',    hint: 'Use Equitable research inside Claude or ChatGPT' },
