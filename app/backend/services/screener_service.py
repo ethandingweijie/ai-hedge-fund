@@ -717,6 +717,18 @@ def _serve_stale_and_refresh(cache_key: str, build: "Callable[[], dict]",
     stale = _get_cached_stale(cache_key)
     if not stale:
         return None
+    # The rebuild is skipped only when the cache was written AFTER this request asked for it (another waiter
+    # rebuilt while this thread queued). The old test -- "the cache is unexpired" -- made every forced refresh a
+    # no-op while the 8-day TTL ran: refresh=true and the weekly job served the old rows and rebuilt nothing
+    # (2026-12-06: the SG metrics fix never reached prod's metric store until the cache expired).
+    requested_at = datetime.now(timezone.utc).isoformat()
+
+    def _rebuilt_since_request() -> bool:
+        try:
+            row = _db.query_one("SELECT fetched_at FROM screener_cache WHERE cache_key = ?", [cache_key])
+        except Exception:                                  # noqa: BLE001
+            return False
+        return bool(row and (row["fetched_at"] or "") >= requested_at)
 
     def _refresh() -> None:
         # Blocking acquire, NOT try-acquire: the request thread is still
@@ -727,7 +739,7 @@ def _serve_stale_and_refresh(cache_key: str, build: "Callable[[], dict]",
         lock.acquire()
         try:
             # Another waiter may have rebuilt while this thread queued.
-            if _get_cached(cache_key) is not None:
+            if _rebuilt_since_request():
                 return
             build()
         except Exception as exc:

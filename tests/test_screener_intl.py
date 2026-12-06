@@ -451,6 +451,37 @@ class TestServeStaleAndRefresh:
             time.sleep(0.01)
         assert built, "background refresh never ran"
 
+    def test_forced_refresh_rebuilds_while_the_cache_is_unexpired(self, stubbed, monkeypatch):
+        """2026-12-06: refresh=true and the weekly job served the old rows and the background thread then saw an
+        unexpired cache and returned without building, so nothing was rebuilt until the 8-day TTL ran out."""
+        from datetime import datetime, timedelta, timezone
+        built: list[int] = []
+        monkeypatch.setattr(ss, "_build_sg_screener", lambda *a, **k: built.append(1) or {"items": [], "total": 0})
+        monkeypatch.setattr(ss, "_get_cached_stale", lambda key: [{"symbol": "D05.SI"}])
+        monkeypatch.setattr(ss, "_get_cached", lambda key: [{"symbol": "D05.SI"}])          # unexpired
+        written = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()                # before the request
+        monkeypatch.setattr(ss._db, "query_one", lambda *a, **k: {"fetched_at": written})
+        out = ss.get_sg_screener_stocks(force_refresh=True)
+        assert out["stale"] is True
+        import time
+        for _ in range(100):
+            if built:
+                break
+            time.sleep(0.01)
+        assert built, "forced refresh rebuilt nothing"
+
+    def test_a_rebuild_written_after_the_request_is_not_repeated(self, stubbed, monkeypatch):
+        from datetime import datetime, timedelta, timezone
+        built: list[int] = []
+        monkeypatch.setattr(ss, "_build_sg_screener", lambda *a, **k: built.append(1) or {"items": [], "total": 0})
+        monkeypatch.setattr(ss, "_get_cached_stale", lambda key: [{"symbol": "D05.SI"}])
+        later = (datetime.now(timezone.utc) + timedelta(minutes=1)).isoformat()
+        monkeypatch.setattr(ss._db, "query_one", lambda *a, **k: {"fetched_at": later})
+        ss.get_sg_screener_stocks(force_refresh=True)
+        import time
+        time.sleep(0.3)
+        assert not built
+
     def test_first_ever_build_still_runs_inline(self, stubbed, monkeypatch):
         """Nothing to serve — blocking once per market is unavoidable."""
         monkeypatch.setattr(ss, "_intl_universe", lambda m, **k: _universe("D0", 4))
