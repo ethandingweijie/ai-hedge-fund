@@ -20,7 +20,7 @@ Pieces
 Units (one convention, used by the catalogue, the parser, the metric map and the frontend):
   pct   -> percent numbers (30 = 30%); stored metrics are fractions and are x100 in metrics_for
   x     -> a multiple (15 = 15x)
-  usd   -> absolute US dollars (10e9 = $10bn); HK$/S$ amounts are converted at live FX
+  usd   -> absolute US dollars (10e9 = $10bn); HK$/S$/¥/₩ amounts are converted at live FX
   score -> 0-100 (VGPM grades and the composite)
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
 
 PARSE_MODEL_NAME = "deepseek-v4-flash"      # override: SCREENER_PARSE_MODEL env
 #: Bump when FIELDS or the rules change what a query parses to; it is part of the cache key.
-CATALOGUE_VERSION = 1
+CATALOGUE_VERSION = 3   # v2 2026-12-06: S-REITs, REIT sub-types, property developers, below book, negation guard; v3: JP + KR markets, yen/won amounts, "high dividend"
 
 MAX_QUERY_CHARS = 300
 
@@ -54,7 +54,7 @@ SECTORS = [
     "Technology", "Financial Services", "Healthcare", "Consumer Cyclical", "Consumer Defensive",
     "Industrials", "Communication Services", "Energy", "Basic Materials", "Real Estate", "Utilities",
 ]
-MARKETS = ["US", "HK", "SG"]
+MARKETS = ["US", "HK", "SG", "JP", "KR"]
 SORTS = ["composite", "valuation", "growth", "profitability", "momentum", "marketCap", "price", "change"]
 #: Examples shown to the model; the filter is a case-insensitive substring of FMP's industry name.
 INDUSTRY_EXAMPLES = [
@@ -76,7 +76,7 @@ FIELDS: dict[str, dict] = {
                  "help": "substring of the FMP industry name"},
     "sort": {"kind": "enum", "label": "Sort", "ops": ["eq"], "values": SORTS, "source": "control"},
     "market_cap_usd": {"kind": "number", "label": "Market cap", "unit": "usd", "min": 0, "max": 5e13,
-                       "source": "row", "help": "US dollars; HK/SG caps converted at live FX"},
+                       "source": "row", "help": "US dollars; HK/SG/JP/KR caps converted at live FX"},
     # VGPM grades (0-100, peer-relative within the market) -- on every row
     "composite": {"kind": "number", "label": "Overall score", "unit": "score", "min": 0, "max": 100, "source": "row"},
     "score_valuation": {"kind": "number", "label": "Valuation score", "unit": "score", "min": 0, "max": 100, "source": "row"},
@@ -187,7 +187,10 @@ def public_catalogue() -> dict:
 _MAG = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "mm": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9,
         "billion": 1e9, "t": 1e12, "tn": 1e12, "trillion": 1e12}
 _CCY_PREFIX = [("us$", "USD"), ("usd", "USD"), ("hk$", "HKD"), ("hkd", "HKD"), ("s$", "SGD"), ("sgd", "SGD"),
-               ("$", "USD")]
+               ("jp¥", "JPY"), ("¥", "JPY"), ("jpy", "JPY"), ("₩", "KRW"), ("krw", "KRW"), ("$", "USD")]
+#: A currency written after the amount ("¥1tn" is a prefix; "1 trillion yen" and "5tn won" are suffixes).
+_CCY_SUFFIX = [("yen", "JPY"), ("jpy", "JPY"), ("won", "KRW"), ("krw", "KRW"), ("hkd", "HKD"), ("sgd", "SGD"),
+               ("usd", "USD")]
 _AMOUNT_RE = re.compile(r"^(-?\d+(?:\.\d+)?)\s*(trillion|thousand|billion|million|tn|bn|mn|mm|k|m|b|t)?$")
 
 
@@ -230,6 +233,11 @@ def to_unit(value: Any, unit: str, fx: Callable[[str], Optional[float]] = None) 
         if s.startswith(pre):
             ccy, s = code, s[len(pre):]
             break
+    if ccy is None:
+        for suf, code in _CCY_SUFFIX:
+            if s.endswith(suf):
+                ccy, s = code, s[:-len(suf)]
+                break
     if s.endswith("%"):
         s = s[:-1]
     elif s.endswith("percent"):
@@ -371,7 +379,20 @@ _PCT_ALIASES: list[tuple[str, str]] = [
     ("price_1y", r"(?:1|one)[- ]?y(?:ea)?r?\s+(?:return|performance)|return\s+over\s+the\s+(?:past|last)\s+year"),
 ]
 _INDUSTRY_WORDS: list[tuple[str, str]] = [
-    (r"semis|semiconductors?|chip\s*makers?|chips", "Semiconductor"),
+    # REIT sub-types first: "industrial REITs" is FMP industry "REIT - Industrial" (sector Real
+    # Estate), never sector Industrials -- that combination matched no row at all.
+    (r"industrial\s+reits?", "REIT - Industrial"),
+    (r"office\s+reits?", "REIT - Office"),
+    (r"retail\s+reits?", "REIT - Retail"),
+    (r"(?:health\s*care|healthcare|medical)\s+reits?", "REIT - Healthcare"),
+    (r"residential\s+reits?", "REIT - Residential"),
+    (r"(?:hotel|hospitality|lodging)\s+reits?", "REIT - Hotel"),
+    (r"diversified\s+reits?", "REIT - Diversified"),
+    (r"mortgage\s+reits?", "REIT - Mortgage"),
+    (r"(?:property|real\s+estate|land)\s+developers?", "Real Estate - Development"),
+    # Japan's sogo shosha carry FMP's "Conglomerates" label on the JPX (with some industrial groups beside them).
+    (r"(?:general\s+)?trading\s+(?:houses?|compan(?:y|ies)|firms?)|sogo\s+shosha", "Conglomerates"),
+    (r"semis|semiconductors?|chip\s*makers?|chips?", "Semiconductor"),
     (r"software|saas", "Software"),
     (r"banks|banking|lenders", "Banks"),
     (r"insurers|insurance", "Insurance"),
@@ -432,18 +453,26 @@ def normalize_query(q: str) -> str:
 
 
 _CHINA_RE = r"\b(?:china|chinese|prc)\b"
-_UNCOVERED_RE = r"\b(?:japan(?:ese)?|tse|tokyo|korea(?:n)?|kospi|kosdaq|a[- ]shares?)\b"
-_UNCOVERED_NAMES = [(r"\b(?:japan(?:ese)?|tse|tokyo)\b", "Japan"), (r"\b(?:korea(?:n)?|kospi|kosdaq)\b", "Korea"),
-                    (r"\ba[- ]shares?\b", "mainland A-shares")]
+#: Japan and Korea joined the screener 2026-12-06 (owner); mainland A-shares are still not held.
+_JAPAN_RE = r"\b(?:japan(?:ese)?|tse|tokyo|topix|nikkei|jpx)\b"
+_KOREA_RE = r"\b(?:(?:south\s+)?korea(?:n)?|kospi|kosdaq|krx)\b"
+_UNCOVERED_RE = r"\b(?:a[- ]shares?|shanghai|shenzhen)\b"
+_UNCOVERED_NAMES = [(r"\b(?:a[- ]shares?|shanghai|shenzhen)\b", "mainland A-shares")]
+_COVERED_TEXT = "the screener covers US, Hong Kong, Singapore, Japan and Korea listings"
+#: "high dividend" names no number; the owner's reading (2026-12-06) is a 4% yield, shown as an editable chip.
+HIGH_YIELD_PCT = 4.0
+_HIGH_YIELD_RE = r"\b(?:high[- ](?:dividends?|yield(?:ing|s)?|dividend[- ]yield)|big\s+dividends?)\b"
 
 
 def market_notes(query: str) -> tuple[list[str], list[str]]:
-    """(not applied, notes) for markets: the screener holds US, Hong Kong and Singapore."""
+    """(not applied, notes) for markets: the screener holds US, Hong Kong, Singapore, Japan and Korea."""
     q = normalize_query(query)
-    unapplied = [f"{name} (the screener covers US, Hong Kong and Singapore listings)"
+    unapplied = [f"{name} ({_COVERED_TEXT})"
                  for pat, name in _UNCOVERED_NAMES if re.search(pat, q)]
     notes = (["China: screened through Hong Kong listings"]
              if re.search(_CHINA_RE, q) and "mainland A-shares" not in " ".join(unapplied) else [])
+    if re.search(_HIGH_YIELD_RE, q):
+        notes.append(f"\"High dividend\" read as a dividend yield of at least {HIGH_YIELD_PCT:g}%; edit the filter to change it")
     return unapplied, notes
 
 
@@ -473,6 +502,11 @@ def parse_rules(query: str, fx: Callable[[str], Optional[float]] = None
     eat(r"\b(?:hk|hong\s+kong|hkex|hang\s+seng)\b(?!\$)",
         lambda m: raw.append({"field": "market", "op": "eq", "value": "HK"}))
     eat(r"\b(?:sg|singapore|sgx)\b(?!\$)", lambda m: raw.append({"field": "market", "op": "eq", "value": "SG"}))
+    eat(_JAPAN_RE, lambda m: raw.append({"field": "market", "op": "eq", "value": "JP"}))
+    eat(_KOREA_RE, lambda m: raw.append({"field": "market", "op": "eq", "value": "KR"}))
+    # "S-REITs" is Singapore's own word for its REITs: the market and the industry in one.
+    eat(r"\bs-?\s?reits?\b", lambda m: raw.extend([{"field": "market", "op": "eq", "value": "SG"},
+                                                  {"field": "industry", "op": "contains", "value": "REIT"}]))
     # China is screened through its Hong Kong listings (parse_query adds a note); markets the
     # screener does not hold are consumed here and reported by parse_query as not applied.
     eat(_CHINA_RE, lambda m: raw.append({"field": "market", "op": "eq", "value": "HK"}))
@@ -485,15 +519,15 @@ def parse_rules(query: str, fx: Callable[[str], Optional[float]] = None
             lambda m, o=op: raw.append({"field": "hq_score", "op": o, "value": float(m.group(1))}))
 
     # Market cap with an amount: "over $10bn", "market cap under HK$50b".
-    cur = r"(us\$|hk\$|s\$|\$|usd\s?|hkd\s?|sgd\s?)?"
-    mag = r"\s?(trillion|billion|million|tn|bn|mn|t|b|m)\b"
+    cur = r"(us\$|hk\$|s\$|jp¥|¥|₩|\$|usd\s?|hkd\s?|sgd\s?|jpy\s?|krw\s?)?"
+    mag = r"\s?(trillion|billion|million|tn|bn|mn|t|b|m)\b(?:\s?(yen|won|jpy|krw))?"
     cap_pre = r"(?:(?:market\s+cap(?:itali[sz]ation)?|mkt\s+cap|valued\s+at|worth)\s+(?:of\s+)?)?"
     cap_post = r"(?:\s+(?:in\s+)?(?:market\s+cap(?:itali[sz]ation)?|mkt\s+cap|valuation))?"
 
     def _cap(op):
         def fn(m):
             raw.append({"field": "market_cap_usd", "op": op,
-                        "value": f"{m.group(1) or ''}{m.group(2)}{m.group(3)}".replace(" ", "")})
+                        "value": f"{m.group(1) or ''}{m.group(2)}{m.group(3)}{m.group(4) or ''}".replace(" ", "")})
         return fn
     eat(cap_pre + _LT + r"\s*" + cur + _NUM + mag + cap_post, _cap("lte"))
     eat(cap_pre + _GT + r"\s*" + cur + _NUM + mag + cap_post, _cap("gte"))
@@ -525,8 +559,22 @@ def parse_rules(query: str, fx: Callable[[str], Optional[float]] = None
     eat(r"\b(?:net[- ]cash(?:\s+(?:balance\s+sheets?|positions?))?|cash[- ]rich|debt[- ]free|no\s+net\s+debt)\b",
         lambda m: raw.append({"field": "net_cash_pct_mcap", "op": "gt", "value": 0}))
     eat(r"\bnet[- ]debt\b", lambda m: raw.append({"field": "net_cash_pct_mcap", "op": "lt", "value": 0}))
+    eat(_HIGH_YIELD_RE + r"(?:\s+(?:stocks|names|payers|plays))?",
+        lambda m: raw.append({"field": "div_yield", "op": "gte", "value": HIGH_YIELD_PCT}))
     eat(r"\b(?:dividend[- ](?:payers?|paying)|pays?\s+(?:a\s+)?dividends?|dividend\s+stocks)\b",
         lambda m: raw.append({"field": "div_yield", "op": "gt", "value": 0}))
+    # "trading below book" is P/B under 1x by definition (no threshold is being picked).
+    eat(r"\b(?:below|under|beneath|less\s+than)\s+(?:their\s+|its\s+)?book(?:\s+value)?\b",
+        lambda m: raw.append({"field": "pb", "op": "lt", "value": 1}))
+
+    # A negated industry or sector ("excluding semiconductors", "not regional banks") must never
+    # become the positive filter: there is no exclusion operator, so the phrase is left unread
+    # (the model gets it; with no model it is reported as unparsed).
+    negated: list[str] = []
+    _neg_alt = "|".join(p for p, _ in _INDUSTRY_WORDS + _SECTOR_WORDS)
+    eat(r"\b(?:not|no|excluding|exclude|excludes|except(?:\s+for)?|without|other\s+than|apart\s+from|ex)\s+"
+        r"(?:(?:any|the|in)\s+)?(?:[a-z]+\s+)?(?:" + _neg_alt + r")\b",
+        lambda m: negated.extend(m.group(0).split()))
 
     # Industry before sector: "semis" is an industry, not a sector.
     for pat, sub in _INDUSTRY_WORDS:
@@ -544,7 +592,7 @@ def parse_rules(query: str, fx: Callable[[str], Optional[float]] = None
 
     leftover = [w for w in re.findall(r"[a-z0-9$%.\-/']+", text)
                 if w.strip(".-/'") and w.strip(".-/'") not in _STOPWORDS]
-    return raw, leftover
+    return raw, negated + leftover
 
 
 # ── LLM path ───────────────────────────────────────────────────────────────
@@ -561,9 +609,11 @@ Value rules:
 - industry "contains": a short substring of an FMP industry name (see examples), e.g. "Semiconductor".
 - "profitable" -> net_margin gt 0. "net cash" -> net_cash_pct_mcap gt 0. "net debt" -> net_cash_pct_mcap lt 0.
 - "cheap"/"expensive" without a number: use score_valuation (gte 70 cheap, lte 30 expensive).
-- Only add "market" when the user names one (US, Hong Kong, Singapore). China / Chinese companies -> market HK
-  (screened through their Hong Kong listings). Japan, Korea and mainland A-shares are not in the screener: put
-  them in "unparsed". Only add "sort" when asked to rank.
+- Only add "market" when the user names one: US, HK (Hong Kong), SG (Singapore), JP (Japan, Tokyo, TSE, TOPIX,
+  Nikkei), KR (Korea, KOSPI, KOSDAQ). China / Chinese companies -> market HK (screened through their Hong Kong
+  listings). Mainland A-shares are not in the screener: put them in "unparsed". Only add "sort" when asked to rank.
+- "high dividend" / "high yield" with no number -> div_yield gte 4.
+- unit "usd" amounts may be in yen or won ("¥1tn", "5tn won"); keep the currency in the string.
 - "100-question score" / "the 100-question checklist" -> hq_score (percent of checklist questions passed).
 - Anything you cannot express with these fields goes in "unparsed" as the user's own words. Do not guess.
 
@@ -777,7 +827,7 @@ def parse_query(query: str, *, user_id: Optional[int] = None, rate_key: Optional
     m_unapplied, m_notes = market_notes(q)
     result["unparsed"] = list(dict.fromkeys(m_unapplied + [
         u for u in result["unparsed"]
-        if not re.fullmatch(r"(?i)\s*(japan(ese)?|korea(n)?|tokyo|kospi|kosdaq|a[- ]shares?)\s*", u)]))
+        if not re.fullmatch(r"(?i)\s*(a[- ]shares?|shanghai|shenzhen)\s*", u)]))
     result["notes"] = list(dict.fromkeys(m_notes + result["notes"]))
     result["explanation"] = _explain(result)
     result["cached"] = False

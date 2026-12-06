@@ -1578,6 +1578,15 @@ export function getSgScreenerStocks(refresh = false, signal?: AbortSignal): Prom
   return fetchJson<ScreenerResponse>(`${BASE}/screener/sg-stocks${refresh ? '?refresh=true' : ''}`, { signal });
 }
 
+/** Japan (TSE) and Korea (KOSPI + KOSDAQ) screeners, added 2026-12-06; same response shape as HK/SG. */
+export function getJpScreenerStocks(refresh = false, signal?: AbortSignal): Promise<ScreenerResponse> {
+  return fetchJson<ScreenerResponse>(`${BASE}/screener/jp-stocks${refresh ? '?refresh=true' : ''}`, { signal });
+}
+
+export function getKrScreenerStocks(refresh = false, signal?: AbortSignal): Promise<ScreenerResponse> {
+  return fetchJson<ScreenerResponse>(`${BASE}/screener/kr-stocks${refresh ? '?refresh=true' : ''}`, { signal });
+}
+
 /** Live quotes for up to 200 symbols: {quotes, missing, stale, as_of}.
  *  `stale` symbols' prices are not live (provider failed / delisted). */
 export function getScreenerPrices(

@@ -60,22 +60,25 @@ export function DescribeScreenInput({
         </button>
       </form>
       {showExamples && (
-        <p className="mt-1.5 px-1 text-xs text-muted-foreground leading-relaxed">
-          <span className="mr-1">{t('For example:')}</span>
+        // One line, never wrapping (owner, 2026-12-06: seven wrapped examples pushed the results off a phone
+        // screen). The row scrolls sideways; each example is cut with an ellipsis and its full text is the tooltip.
+        <div className="mt-1.5 px-1 flex items-center gap-1 overflow-x-auto scrollbar-hide whitespace-nowrap text-xs text-muted-foreground">
+          <span className="shrink-0">{t('For example:')}</span>
           {EXAMPLE_PROMPTS.map((p, i) => (
-            <span key={p}>
-              {i > 0 && <span className="mx-1 text-muted-foreground/50">·</span>}
+            <span key={p} className="flex items-center gap-1 shrink-0">
+              {i > 0 && <span className="text-muted-foreground/50">·</span>}
               <button
                 type="button"
                 disabled={busy}
+                title={t(p)}
                 onClick={() => { onQueryChange(p); onSubmit(p); }}
-                className="underline decoration-dotted underline-offset-2 hover:text-foreground disabled:opacity-50"
+                className="max-w-[11rem] md:max-w-[15rem] truncate underline decoration-dotted underline-offset-2 hover:text-foreground disabled:opacity-50"
               >
                 {t(p)}
               </button>
             </span>
           ))}
-        </p>
+        </div>
       )}
     </div>
   );

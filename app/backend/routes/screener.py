@@ -229,6 +229,33 @@ async def get_sg_screener_stocks(
         raise internal_error(logger, "get_sg_screener_stocks")
 
 
+def _intl_result(market: str, refresh: bool) -> dict:
+    result = screener_service.get_intl_screener_stocks(market, force_refresh=refresh)
+    for ex in screener_service.INTL_SCREENERS[market]["quote_exchanges"]:
+        result = screener_service.overlay_exchange_quotes(result, ex)
+    return screener_service.annotate_currency(result, market)
+
+
+@router.get("/jp-stocks")
+async def get_jp_screener_stocks(refresh: bool = Query(False, description="Force a fresh FMP build")):
+    """Tokyo Stock Exchange universe (largest names per sector) with VGPM scores computed within Japan;
+    currency fields as for /hk-stocks (JPY)."""
+    try:
+        return await asyncio.to_thread(_intl_result, "JP", refresh)
+    except Exception:
+        raise internal_error(logger, "get_jp_screener_stocks")
+
+
+@router.get("/kr-stocks")
+async def get_kr_screener_stocks(refresh: bool = Query(False, description="Force a fresh FMP build")):
+    """KOSPI + KOSDAQ universe (largest names per sector) with VGPM scores computed within Korea;
+    currency fields as for /hk-stocks (KRW)."""
+    try:
+        return await asyncio.to_thread(_intl_result, "KR", refresh)
+    except Exception:
+        raise internal_error(logger, "get_kr_screener_stocks")
+
+
 @router.get("/lookup")
 async def lookup_ticker(symbol: str = Query(..., description="Ticker symbol or company name to look up")):
     try:

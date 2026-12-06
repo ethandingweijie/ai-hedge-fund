@@ -78,6 +78,8 @@ export const EXAMPLE_PROMPTS = [
   'Singapore REITs yielding over 6%',
   'US software with revenue growth above 25% and positive margins',
   'Hong Kong banks under 1x book',
+  'Japanese banks under 1x book',
+  'Korean chip stocks with P/E under 15',
   'US names scoring over 70% on the 100-question checklist',
 ];
 

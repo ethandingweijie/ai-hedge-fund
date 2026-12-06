@@ -23,6 +23,8 @@ import {
   getScreenerStocks,
   getHkScreenerStocks,
   getSgScreenerStocks,
+  getJpScreenerStocks,
+  getKrScreenerStocks,
   getScreenerPrices,
   addToWatchlist,
   lookupScreenerTicker,
@@ -57,7 +59,8 @@ import {
   type ScreenFilter,
 } from '@/lib/screenerAi';
 
-type Market = 'US' | 'HK' | 'SG';
+type Market = 'US' | 'HK' | 'SG' | 'JP' | 'KR';
+const MARKETS: Market[] = ['US', 'HK', 'SG', 'JP', 'KR'];
 type SortKey =
   | 'composite' | 'valuation' | 'growth' | 'profitability' | 'momentum'
   | 'marketCap' | 'price' | 'change';
@@ -80,7 +83,7 @@ const PRICE_TICK_MS = 15_000;
 const CCY_SYMBOL: Record<string, string> = {
   USD: '$', HKD: 'HK$', SGD: 'S$', CNY: 'RMB ', JPY: 'JP¥', KRW: '₩',
 };
-const MARKET_CCY: Record<Market, string> = { US: 'USD', HK: 'HKD', SG: 'SGD' };
+const MARKET_CCY: Record<Market, string> = { US: 'USD', HK: 'HKD', SG: 'SGD', JP: 'JPY', KR: 'KRW' };
 
 function ccySymbol(ccy?: string | null): string {
   if (!ccy) return '$';
@@ -111,6 +114,8 @@ const MARKET_LABELS: Record<Market, string> = {
   US: 'US · NASDAQ/NYSE',
   HK: 'HK · HKEX',
   SG: 'SG · SGX',
+  JP: 'JP · TSE',
+  KR: 'KR · KRX',
 };
 
 const SORTS: { id: SortKey; label: string }[] = [
@@ -390,6 +395,8 @@ export function ScreenerPage() {
       let result: ScreenerResponse;
       if (market === 'HK') result = await getHkScreenerStocks(forceRefresh, ctrl.signal);
       else if (market === 'SG') result = await getSgScreenerStocks(forceRefresh, ctrl.signal);
+      else if (market === 'JP') result = await getJpScreenerStocks(forceRefresh, ctrl.signal);
+      else if (market === 'KR') result = await getKrScreenerStocks(forceRefresh, ctrl.signal);
       else result = await getScreenerStocks({
         marketCapMin: 2_000_000_000,
         limit: US_FETCH_PAGE,
@@ -520,7 +527,7 @@ export function ScreenerPage() {
     const conds: ScreenFilter[] = [];
     for (const f of filters) {
       if (f.field === 'market' && typeof f.value === 'string') {
-        if (f.value === 'US' || f.value === 'HK' || f.value === 'SG') nextMarket = f.value;
+        if ((MARKETS as string[]).includes(f.value)) nextMarket = f.value as Market;
       } else if (f.field === 'sort' && typeof f.value === 'string') {
         if (SORTS.some(s => s.id === f.value)) nextSort = f.value as SortKey;
       } else if (f.field === 'sector' && f.op === 'eq' && typeof f.value === 'string') {
@@ -767,7 +774,7 @@ export function ScreenerPage() {
       {/* Market segmented control */}
       <div className="px-3 md:px-6 pt-3">
         <div className="flex items-center gap-1 p-1 bg-muted/60 border border-border/60 rounded-lg">
-          {(['US', 'HK', 'SG'] as Market[]).map(m => (
+          {MARKETS.map(m => (
             <button
               key={m}
               onClick={() => {
@@ -783,7 +790,9 @@ export function ScreenerPage() {
               className={`flex-1 h-8 md:h-9 rounded-md text-xs md:text-[12.5px] font-medium transition-colors
                 ${market === m ? 'bg-card text-foreground shadow-sm border border-border' : 'text-muted-foreground active:text-foreground'}`}
             >
-              {MARKET_LABELS[m]}
+              {/* Five markets do not fit their full labels on a phone: the code alone there. */}
+              <span className="md:hidden">{m}</span>
+              <span className="hidden md:inline">{MARKET_LABELS[m]}</span>
             </button>
           ))}
         </div>

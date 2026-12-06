@@ -65,7 +65,16 @@ _CACHE_V = 3
 
 
 def _us_listing(s: dict) -> bool:
-    """True when an FMP screener row is a US-exchange listing."""
+    """True when an FMP screener row is a US-exchange listing of common stock.
+
+    Preferreds and baby bonds (MER-PK, FITB-PA) are dropped (owner, 2026-12-06): they surfaced in bank screens
+    as if they were banks. Same test the regional comps use."""
+    try:
+        from src.data.regional_comps import is_non_common_security
+        if is_non_common_security(s.get("companyName") or s.get("name"), s.get("symbol")):
+            return False
+    except Exception:                                      # noqa: BLE001
+        pass
     ex = (s.get("exchangeShortName") or s.get("exchange") or "").strip().upper()
     if ex:
         return ex in _US_EXCHANGES
@@ -2782,7 +2791,7 @@ def _drop_sgx_receipts(result: dict) -> dict:
 
 
 # ── Listing currency (HK / SG screener rows) ─────────────────────────────────
-_MARKET_CCY = {"US": "USD", "HK": "HKD", "SG": "SGD"}
+_MARKET_CCY = {"US": "USD", "HK": "HKD", "SG": "SGD", "JP": "JPY", "KR": "KRW"}
 _HK_RMB_COUNTER = re.compile(r"^8\d{4}\.HK$")
 
 
@@ -2903,9 +2912,10 @@ def _intl_universe(market: str,
     sector_map: dict[str, str] = {}
     industry_map: dict[str, str] = {}
     name_map: dict[str, str] = {}
-    mkt = "hk" if market == "HKSE" else "sg"
+    # JP/KR symbols (8306.T, 005930.KS) are already the repo's canonical form.
+    mkt = {"HKSE": "hk", "SES": "sg"}.get(market)
     for r in raw:
-        canonical = canonical_symbol(r["symbol"], mkt) or r["symbol"]
+        canonical = (canonical_symbol(r["symbol"], mkt) if mkt else None) or r["symbol"]
         rows.append({
             "canonical": canonical,
             "name": r["name"],
@@ -3130,44 +3140,69 @@ def get_sg_screener_stocks(force_refresh: bool = False) -> dict:
     return _drop_sgx_receipts(_get_sg_screener_stocks(force_refresh))
 
 
+#: The FMP-built international screeners that share one build (_build_intl_screener). HK keeps its own
+#: build (RMB counters, legacy fallback). Japan and Korea added 2026-12-06 (owner): the same FMP exchange universe
+#: the valuation comps use (regional_comps.MARKETS), largest _PER_SECTOR_LIMIT names per sector, the shared
+#: _fetch_ticker_metrics pipeline, VGPM ranked within the market. Korea pools KOSPI (KSC) and KOSDAQ (KOE).
+INTL_SCREENERS: dict[str, dict] = {
+    "SG": {"universe": "SES", "quote_exchanges": ("SES",), "cache_key": "sg_fmp_v4", "exchange": "SGX",
+           "label": "SGX screener"},
+    "JP": {"universe": "JPX", "quote_exchanges": ("JPX",), "cache_key": "jp_fmp_v1", "exchange": "TSE",
+           "label": "JPX screener"},
+    "KR": {"universe": "KSC", "quote_exchanges": ("KSC", "KOE"), "cache_key": "kr_fmp_v1", "exchange": "KRX",
+           "label": "KRX screener"},
+}
+
+
 def _get_sg_screener_stocks(force_refresh: bool = False) -> dict:
-    """
-    Return the SGX universe with VGPM scores.
+    """The SGX universe with VGPM scores (see get_intl_screener_stocks).
 
-    Universe source: FMP company-screener, exchange=SES — the same call the
-                     US screener uses (was a hand-curated ~80-name list in
-                     src/tools/sg/universe.py, now the fallback).
+    SGX is small (~150 names above the market-cap floor), so most stocks resolve at the sector tier rather
+    than industry -- reported as such rather than presented as industry-relative."""
+    return get_intl_screener_stocks("SG", force_refresh)
+
+
+def get_jp_screener_stocks(force_refresh: bool = False) -> dict:
+    return get_intl_screener_stocks("JP", force_refresh)
+
+
+def get_kr_screener_stocks(force_refresh: bool = False) -> dict:
+    return get_intl_screener_stocks("KR", force_refresh)
+
+
+def get_intl_screener_stocks(market: str, force_refresh: bool = False) -> dict:
+    """
+    Return an FMP-built international universe (SG, JP, KR) with VGPM scores.
+
+    Universe source: FMP company-screener for the market's exchange(s) -- the same call the
+                     US screener and the regional comps use.
     Metrics source:  the shared _fetch_ticker_metrics FMP pipeline.
-    VGPM:            peer-relative percentile ranks, industry-first.
-    Caching:         8d in screener_cache under "sg_fmp_v4" (the weekly
-                     scheduler job rewrites it; prices via write-back).
-
-    SGX is small (~150 names above the market-cap floor), so most stocks
-    resolve at the sector tier rather than industry — reported as such
-    rather than presented as industry-relative.
+    VGPM:            peer-relative percentile ranks, industry-first, within the market.
+    Caching:         8d in screener_cache under the market's cache_key (the weekly scheduler
+                     job rewrites it; prices via write-back).
     """
+    spec = INTL_SCREENERS[market]
     _ensure_tables()
-    cache_key = "sg_fmp_v4"   # v4: depositary receipts out of the universe + VGPM peer set (v3: marketCap fix)
+    cache_key = spec["cache_key"]
+    label = spec["label"]
 
     if not force_refresh:
         cached = _get_cached(cache_key)
         if cached is not None:
-            # No blocking full-universe re-quote here — that cost seconds on
+            # No blocking full-universe re-quote here -- that cost seconds on
             # every page load (SGX: 128 individual FMP /stable/quote calls,
             # 5-11 s). Prices stay live via the frontend's 15 s
             # /screener/prices tick, whose write-back (update_cached_prices)
             # also keeps these rows fresh between weekly refreshes.
             return {"items": cached, "total": len(cached), "cached": True}
 
-    # Same cold-build protection as HK. SGX is smaller (~130 names) so its
-    # build fits inside a request today, but the failure mode is identical
-    # if the universe grows or FMP slows, and the herd behaviour is worse
-    # than the latency.
+    # Same cold-build protection as HK: a JP/KR build is ~2,600 FMP calls and cannot finish inside a
+    # request, and the herd behaviour is worse than the latency.
     _lock = _build_lock(cache_key)
     if not _lock.acquire(blocking=False):
         _stale = _get_cached_stale(cache_key)
         if _stale:
-            _sqlog.info("SGX screener: build in progress — serving stale rows")
+            _sqlog.info("%s: build in progress -- serving stale rows", label)
             return {"items": _stale, "total": len(_stale),
                     "cached": True, "stale": True}
         _lock.acquire()
@@ -3178,28 +3213,75 @@ def _get_sg_screener_stocks(force_refresh: bool = False) -> dict:
         return {"items": _done, "total": len(_done), "cached": bool(_done)}
 
     # Ownership of the lock is handed to the background refresh, so track
-    # the release explicitly — Lock.locked() cannot tell WHICH thread holds
+    # the release explicitly -- Lock.locked() cannot tell WHICH thread holds
     # it, and releasing another thread's lock would let two builds run.
+    build = (lambda: _build_sg_screener(cache_key)) if market == "SG" else (
+        lambda: _build_intl_screener(market, cache_key))
     _released = False
     try:
-        served = _serve_stale_and_refresh(
-            cache_key, lambda: _build_sg_screener(cache_key), "SGX screener")
+        served = _serve_stale_and_refresh(cache_key, build, label)
         if served is not None:
             _lock.release()
             _released = True
             return served
-        return _build_sg_screener(cache_key)
+        return build()
     finally:
         if not _released:
             _lock.release()
 
 
+#: A fetched metrics dict is cached only when one of these is real: a
+#: rate-limited response is all-None and caching it would block retries
+#: (same rule as the US backfill in _get_or_compute_fast_vgpm).
+_REAL_METRIC_KEYS = ("pe", "pb", "roe", "rev_growth", "price_1y")
+
+
+def _persist_sg_metrics(raw_metrics: dict[str, dict], already_cached: dict[str, dict]) -> int:
+    """Write an SG/JP/KR build's freshly fetched metrics to kg_ticker_metrics.
+
+    Rows served from the cache are not rewritten (that would extend their TTL
+    without new data); the build's private keys (_sector/_industry/_name) are
+    stripped and carried in the sector/industry columns instead. Returns the
+    number of rows written."""
+    fresh: dict[str, dict] = {}
+    sectors: dict[str, str] = {}
+    industries: dict[str, str] = {}
+    for t, m in raw_metrics.items():
+        if t in already_cached:
+            continue
+        clean = {k: v for k, v in m.items() if not k.startswith("_")}
+        if not any(clean.get(k) is not None for k in _REAL_METRIC_KEYS):
+            continue
+        clean["ticker"] = t
+        fresh[t] = clean
+        if m.get("_sector"):
+            sectors[t] = m["_sector"]
+        if m.get("_industry"):
+            industries[t] = m["_industry"]
+    if not fresh:
+        return 0
+    try:
+        from app.backend.services import knowledge_graph as _kg
+        _kg.set_ttm_metrics(fresh, sector_map=sectors, industry_map=industries)
+    except Exception as exc:
+        _sqlog.warning("intl screener: KG metrics write failed: %s", exc)
+        return 0
+    return len(fresh)
+
+
 def _build_sg_screener(cache_key: str) -> dict:
     """Cold-path build for the SGX screener. Callers hold the build lock."""
+    return _build_intl_screener("SG", cache_key)
+
+
+def _build_intl_screener(market: str, cache_key: str) -> dict:
+    """Cold-path build for an INTL_SCREENERS market. Callers hold the build lock."""
+    spec = INTL_SCREENERS[market]
+    label = spec["label"]
     try:
-        universe_rows, sector_map, industry_map, name_map = _intl_universe("SES")
+        universe_rows, sector_map, industry_map, name_map = _intl_universe(spec["universe"])
     except Exception as exc:
-        _sqlog.error("SGX screener universe fetch failed: %s", exc)
+        _sqlog.error("%s universe fetch failed: %s", label, exc)
         return {"items": [], "total": 0, "cached": False}
     if not universe_rows:
         return {"items": [], "total": 0, "cached": False}
@@ -3215,7 +3297,7 @@ def _build_sg_screener(cache_key: str) -> dict:
     except Exception:
         _sg_cached = {}
     if _sg_cached:
-        _sqlog.info("SGX screener: %d/%d metrics served from KG cache",
+        _sqlog.info("%s: %d/%d metrics served from KG cache", label,
                     len(_sg_cached), len(universe))
 
     def _fetch_one(stock: dict) -> tuple[str, dict]:
@@ -3236,7 +3318,7 @@ def _build_sg_screener(cache_key: str) -> dict:
                 metrics["beta"] = stock["beta"]
             return canonical, metrics
         except Exception as e:
-            _sqlog.warning("SGX metric fetch failed for %s: %s", canonical, e)
+            _sqlog.warning("%s metric fetch failed for %s: %s", label, canonical, e)
             return canonical, {"_sector": stock.get("sector"),
                                "_industry": stock.get("industry"),
                                "_name": stock.get("name")}
@@ -3247,7 +3329,14 @@ def _build_sg_screener(cache_key: str) -> dict:
             canonical, metrics = future.result()
             raw_metrics[canonical] = metrics
 
-    _sqlog.info("SGX screener: fetched metrics for %d tickers", len(raw_metrics))
+    _sqlog.info("%s: fetched metrics for %d tickers", label, len(raw_metrics))
+
+    # Persist freshly fetched metrics to the knowledge-graph TTM cache, as the
+    # US and HK builds do. The SG build used to score them and throw them
+    # away, so kg_ticker_metrics held almost no .SI rows and every "describe
+    # a screen" metric filter (POST /screener/metrics reads only that cache)
+    # failed every SG row: "Singapore REITs yielding over 6%" returned zero.
+    _persist_sg_metrics(raw_metrics, _sg_cached)
 
     # Convert dict[str, dict] → list[dict] with ticker/sector/industry keys
     # as expected by _compute_fast_vgpm_universe
@@ -3286,8 +3375,8 @@ def _build_sg_screener(cache_key: str) -> dict:
             "change_pct":      metrics.get("change_pct"),
             "volume":          metrics.get("volume"),
             "beta":            metrics.get("beta"),
-            "exchange":        "SGX",
-            "country":         "SG",
+            "exchange":        spec["exchange"],
+            "country":         market,
             "vgpm":            vgpm,
             "vgpm_estimated":  True,
             "composite_score": composite,
@@ -3297,7 +3386,8 @@ def _build_sg_screener(cache_key: str) -> dict:
 
     # Day change from FMP's whole-exchange quote (the metrics pipeline
     # carries none) so even the cached rows have one.
-    overlay_exchange_quotes({"items": items}, "SES")
+    for _qx in spec["quote_exchanges"]:
+        overlay_exchange_quotes({"items": items}, _qx)
     _set_cached(cache_key, items, ttl_hours=_WEEKLY_TTL_HOURS)
     return {"items": items, "total": len(items), "cached": False}
 
@@ -3305,7 +3395,7 @@ def _build_sg_screener(cache_key: str) -> dict:
 # ── Weekly refresh (scheduler job + manual prod seed) ────────────────────────
 #: Primary structure caches the weekly job keeps warm. US needs no entry:
 #: its read path filters the daily-backfilled master_universe in-memory.
-_PRIMARY_KEYS = ("hk_fmp_v7", "sg_fmp_v4")
+_PRIMARY_KEYS = ("hk_fmp_v7", "sg_fmp_v4", "jp_fmp_v1", "kr_fmp_v1")
 
 #: A refresh younger than this counts as "already ran this week" — the
 #: worker-side idempotency gate (mirrors regional_comps' ~6-day window).
@@ -3343,6 +3433,8 @@ def run_weekly_screener_refresh(force: bool = False) -> Optional[dict]:
                                            force_refresh=True)),
         ("HK", lambda: get_hk_screener_stocks(force_refresh=True)),
         ("SG", lambda: get_sg_screener_stocks(force_refresh=True)),
+        ("JP", lambda: get_jp_screener_stocks(force_refresh=True)),
+        ("KR", lambda: get_kr_screener_stocks(force_refresh=True)),
     ):
         try:
             out = fn()

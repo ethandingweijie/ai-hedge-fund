@@ -188,11 +188,52 @@ def test_china_maps_to_hong_kong_listings_with_a_note():
 
 
 def test_uncovered_markets_reported_not_applied():
+    """Mainland A-shares are still not held: reported, never applied to whichever market is on screen."""
     stub = _Stub(None)
-    res = A.parse_query("Japanese banks under 10x earnings", llm_caller=stub, fx=FX)
-    assert stub.calls == 0                                   # read fully; Japan is reported, not guessed
+    res = A.parse_query("A-shares under 10x earnings", llm_caller=stub, fx=FX)
+    assert stub.calls == 0
     assert not any(f["field"] == "market" for f in res["filters"])
-    assert any(u.startswith("Japan") for u in res["unparsed"])
+    assert any(u.startswith("mainland A-shares") for u in res["unparsed"])
+
+
+# ── Japan and Korea (owner, 2026-12-06) ─────────────────────────────────────
+
+FX_JK = {"HKD": 0.128, "SGD": 0.74, "JPY": 0.0067, "KRW": 0.00072}.get
+
+
+@pytest.mark.parametrize("q, market", [
+    ("Japanese banks under 1x book", "JP"), ("TOPIX stocks with net cash", "JP"), ("Nikkei names ROE above 10%", "JP"),
+    ("tokyo listed autos", "JP"), ("Korean chip stocks with P/E under 15", "KR"), ("KOSDAQ biotech", "KR"),
+    ("south korea banks", "KR"), ("KOSPI dividend stocks", "KR"),
+])
+def test_japan_and_korea_are_markets(q, market):
+    got, _, _ = _rules(q)
+    assert got[("market", "eq")] == market
+    assert not A.market_notes(q)[0]                          # nothing reported as uncovered
+
+
+def test_japan_korea_in_the_catalogue():
+    assert {"JP", "KR"} <= set(A.FIELDS["market"]["values"])
+
+
+@pytest.mark.parametrize("q, usd", [
+    ("Japan companies over ¥1tn", 1e12 * 0.0067), ("japan market cap over JPY 500bn", 500e9 * 0.0067),
+    ("korea market cap over 5tn won", 5e12 * 0.00072), ("korean names over ₩10tn", 10e12 * 0.00072),
+])
+def test_yen_and_won_amounts_convert_at_fx(q, usd):
+    raw, left = A.parse_rules(q, fx=FX_JK)
+    filters, dropped, _ = A.validate_filters(raw, fx=FX_JK)
+    cap = [f for f in filters if f["field"] == "market_cap_usd"]
+    assert cap and cap[0]["value"] == pytest.approx(usd) and not dropped
+
+
+def test_high_dividend_is_a_disclosed_four_percent():
+    stub = _Stub(None)
+    res = A.parse_query("Japan high dividend stocks", llm_caller=stub, fx=FX_JK)
+    assert stub.calls == 0
+    f = _by_field(res["filters"])
+    assert f[("market", "eq")] == "JP" and f[("div_yield", "gte")] == A.HIGH_YIELD_PCT == 4.0
+    assert any("High dividend" in n for n in res["notes"])
 
 
 def test_hundred_q_score_rule():
@@ -443,3 +484,159 @@ def test_frontend_field_meta_covers_catalogue():
     block = ts.split("export const FIELD_META", 1)[1].split("\n};", 1)[0]
     keys = set(re.findall(r"^\s+([a-z_0-9]+):\s*\{", block, flags=re.M))
     assert keys == set(A.FIELDS), (keys ^ set(A.FIELDS))
+
+
+# ── 2026-12-06 stress-test regressions ─────────────────────────────────────
+# Owner: "Singapore REIT with yield more than 6%" returned zero rows. The parse was right; the SG
+# screener build fetched every .SI metric, scored it and threw it away, so kg_ticker_metrics (the
+# only source of POST /screener/metrics) held no SG rows and every metric filter failed every row.
+
+def _sg_build(monkeypatch):
+    from app.backend.services import screener_service as S
+    universe = [
+        {"canonical": "N2IU.SI", "sector": "Real Estate", "industry": "REIT - Diversified", "name": "MPACT",
+         "market_cap": 5.9e9},
+        {"canonical": "D05.SI", "sector": "Financial Services", "industry": "Banks - Regional", "name": "DBS",
+         "market_cap": 1.2e11},
+        {"canonical": "ZZZ.SI", "sector": "Industrials", "industry": "Conglomerates", "name": "Rate-limited",
+         "market_cap": 1e9},
+    ]
+    fetched = {
+        "N2IU.SI": {"ticker": "N2IU.SI", "metric_units": 2, "pe": 14.0, "pb": 0.63, "roe": 0.04,
+                    "div_yield": 0.0714},
+        "D05.SI": {"ticker": "D05.SI", "metric_units": 2, "pe": 11.0, "pb": 1.9, "roe": 0.17, "div_yield": 0.055},
+        "ZZZ.SI": {"ticker": "ZZZ.SI", "metric_units": 2, "pe": None, "pb": None, "roe": None,
+                   "rev_growth": None, "price_1y": None},
+    }
+    monkeypatch.setattr(S, "_intl_universe", lambda m: (universe, {}, {}, {}))
+    monkeypatch.setattr(S, "_get_fmp_key", lambda: None)
+    monkeypatch.setattr(S, "_fetch_ticker_metrics", lambda t, k: dict(fetched[t]))
+    monkeypatch.setattr(S, "_compute_fast_vgpm_universe", lambda rows: {})
+    monkeypatch.setattr(S, "overlay_exchange_quotes", lambda res, ex: res)
+    monkeypatch.setattr(S, "_set_cached", lambda *a, **k: None)
+    return S._build_sg_screener("sg_test")
+
+
+def test_sg_build_persists_metrics_so_sreit_yield_screen_has_rows(temp_db, monkeypatch):
+    res = _sg_build(monkeypatch)
+    assert res["total"] == 3
+    out = A.metrics_for(["N2IU.SI", "D05.SI", "ZZZ.SI"])
+    assert out["metrics"]["N2IU.SI"]["div_yield"] == pytest.approx(7.14)
+    assert out["metrics"]["D05.SI"]["roe"] == pytest.approx(17.0)
+    assert out["missing"] == ["ZZZ.SI"]                     # an all-None (rate-limited) fetch is not cached
+    # sector/industry land in their columns; the build's private keys are not stored
+    row = dict(temp_db.query("SELECT sector, industry, ttm_metrics_json FROM kg_ticker_metrics "
+                             "WHERE ticker = ?", ["N2IU.SI"])[0])
+    assert (row["sector"], row["industry"]) == ("Real Estate", "REIT - Diversified")
+    assert not any(k.startswith("_") for k in json.loads(row["ttm_metrics_json"]))
+    # the owner's query, end to end, keeps the REIT
+    parsed = A.parse_query("Singapore REIT with yield more than 6%", llm_caller=_Stub(None), fx=FX)
+    by = _by_field(parsed["filters"])
+    reit = next(i for i in res["items"] if i["symbol"] == "N2IU.SI")
+    assert by[("market", "eq")] == "SG"
+    assert by[("industry", "contains")].lower() in reit["industry"].lower()
+    assert out["metrics"]["N2IU.SI"]["div_yield"] >= by[("div_yield", "gte")]
+
+
+def test_sg_persist_skips_rows_served_from_kg_cache(temp_db):
+    from app.backend.services import screener_service as S
+    n = S._persist_sg_metrics({"A.SI": {"pe": 5.0, "_sector": "X"}, "B.SI": {"pe": 6.0}}, {"A.SI": {"pe": 5.0}})
+    assert n == 1
+    assert set(A.metrics_for(["A.SI", "B.SI"])["metrics"]) == {"B.SI"}
+
+
+@pytest.mark.parametrize("q,expect", [
+    ("S-REITs yielding above 7%", {("market", "eq"): "SG", ("industry", "contains"): "REIT",
+                                   ("div_yield", "gte"): 7.0}),
+    ("S-REITs trading below book", {("market", "eq"): "SG", ("industry", "contains"): "REIT", ("pb", "lt"): 1.0}),
+    ("singapore industrial reits", {("market", "eq"): "SG", ("industry", "contains"): "REIT - Industrial"}),
+    ("HK property developers trading below book", {("market", "eq"): "HK", ("pb", "lt"): 1.0,
+                                                   ("industry", "contains"): "Real Estate - Development"}),
+    ("chip stocks with P/E under 30", {("industry", "contains"): "Semiconductor", ("pe", "lte"): 30.0}),
+    ("US healthcare REITs yielding over 5%", {("market", "eq"): "US", ("div_yield", "gte"): 5.0,
+                                              ("industry", "contains"): "REIT - Healthcare"}),
+])
+def test_rules_stress_regressions(q, expect):
+    got, left, dropped = _rules(q)
+    assert left == [] and dropped == [], (left, dropped)
+    assert got == expect          # "industrial REITs" is never sector Industrials (matched no row)
+
+
+@pytest.mark.parametrize("q,absent", [
+    ("tech stocks excluding semiconductors", "Semiconductor"),
+    ("banks but not regional banks", None),
+])
+def test_negated_industry_is_never_applied_as_a_filter(q, absent):
+    stub = _Stub(None)                                    # model down -> rules_partial
+    res = A.parse_query(q, llm_caller=stub, fx=FX)
+    assert stub.calls == 1 and res["source"] == "rules_partial"
+    vals = [f["value"] for f in res["filters"] if f["field"] == "industry"]
+    if absent:
+        assert absent not in vals
+    assert any(w in " ".join(res["unparsed"]) for w in ("excluding", "not"))
+
+
+# ── shared international build (SG, JP, KR) ─────────────────────────────────
+
+def test_jp_kr_screeners_are_registered_and_refreshed_weekly():
+    from app.backend.services import screener_service as S
+    assert S.INTL_SCREENERS["JP"]["universe"] == "JPX"
+    assert S.INTL_SCREENERS["KR"]["quote_exchanges"] == ("KSC", "KOE")    # KOSPI + KOSDAQ, as the comps pool them
+    assert {"jp_fmp_v1", "kr_fmp_v1"} <= set(S._PRIMARY_KEYS)
+    import inspect
+    src = inspect.getsource(S.run_weekly_screener_refresh)
+    assert "get_jp_screener_stocks" in src and "get_kr_screener_stocks" in src
+    assert S._MARKET_CCY["JP"] == "JPY" and S._MARKET_CCY["KR"] == "KRW"
+
+
+def test_jp_build_persists_metrics_and_labels_rows(monkeypatch):
+    from app.backend.services import screener_service as S
+    from app.backend.services import knowledge_graph as kg
+    rows = [{"canonical": "8306.T", "name": "MUFG", "sector": "Financial Services", "industry": "Banks - Diversified",
+             "market_cap": 2.5e13, "price": 2000.0, "beta": 0.8},
+            {"canonical": "7203.T", "name": "Toyota", "sector": "Consumer Cyclical", "industry": "Auto - Manufacturers",
+             "market_cap": 4.0e13, "price": 2800.0, "beta": 0.9}]
+    monkeypatch.setattr(S, "_intl_universe", lambda ex: (rows, {}, {}, {}) if ex == "JPX" else ([], {}, {}, {}))
+    monkeypatch.setattr(kg, "get_ttm_metrics_cached", lambda tickers: {})
+    monkeypatch.setattr(S, "_fetch_ticker_metrics", lambda t, k: {"pe": 10.0, "pb": 0.9, "roe": 0.08,
+                                                                  "div_yield": 0.035, "metric_units": 2})
+    written = {}
+    monkeypatch.setattr(kg, "set_ttm_metrics", lambda m, **kw: written.update(m))
+    quoted = []
+    monkeypatch.setattr(S, "overlay_exchange_quotes", lambda res, ex: quoted.append(ex) or res)
+    monkeypatch.setattr(S, "_set_cached", lambda *a, **k: None)
+    out = S._build_intl_screener("JP", "jp_test")
+    assert {i["symbol"] for i in out["items"]} == {"8306.T", "7203.T"}
+    assert all(i["country"] == "JP" and i["exchange"] == "TSE" for i in out["items"])
+    assert set(written) == {"8306.T", "7203.T"}              # the metric filters can read them
+    assert quoted == ["JPX"]
+
+
+def test_kr_build_quotes_both_boards(monkeypatch):
+    from app.backend.services import screener_service as S
+    from app.backend.services import knowledge_graph as kg
+    rows = [{"canonical": "005930.KS", "name": "Samsung", "sector": "Technology", "industry": "Semiconductors",
+             "market_cap": 4e14, "price": 70000.0, "beta": 1.0}]
+    monkeypatch.setattr(S, "_intl_universe", lambda ex: (rows, {}, {}, {}))
+    monkeypatch.setattr(kg, "get_ttm_metrics_cached", lambda tickers: {})
+    monkeypatch.setattr(kg, "set_ttm_metrics", lambda m, **kw: None)
+    monkeypatch.setattr(S, "_fetch_ticker_metrics", lambda t, k: {"pe": 12.0, "metric_units": 2})
+    quoted = []
+    monkeypatch.setattr(S, "overlay_exchange_quotes", lambda res, ex: quoted.append(ex) or res)
+    monkeypatch.setattr(S, "_set_cached", lambda *a, **k: None)
+    out = S._build_intl_screener("KR", "kr_test")
+    assert out["items"][0]["country"] == "KR" and quoted == ["KSC", "KOE"]
+
+
+def test_us_universe_drops_preferreds():
+    from app.backend.services import screener_service as S
+    assert not S._us_listing({"symbol": "MER-PK", "companyName": "Bank of America Corp Pref", "exchangeShortName": "NYSE"})
+    assert not S._us_listing({"symbol": "FITB-PA", "companyName": "Fifth Third Bancorp", "exchangeShortName": "NASDAQ"})
+    assert S._us_listing({"symbol": "BAC", "companyName": "Bank of America Corporation", "exchangeShortName": "NYSE"})
+
+
+def test_trading_houses_are_an_industry_not_stopwords():
+    """'trading' and 'companies' are stopwords; 'japanese trading companies' used to read as the whole of Japan."""
+    for q in ("japanese trading companies", "Tokyo trading houses", "sogo shosha"):
+        got, left, _ = _rules(q)
+        assert got[("industry", "contains")] == "Conglomerates", q
