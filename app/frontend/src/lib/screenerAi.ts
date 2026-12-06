@@ -182,6 +182,7 @@ export function describeFilter(f: ScreenFilter): string {
   const meta = FIELD_META[f.field];
   const label = meta?.label ?? f.field;
   if (f.field === 'theme') return THEME_LABELS[String(f.value)] ?? String(f.value);
+  if (f.field === 'market' && Array.isArray(f.value)) return `Markets: ${(f.value as string[]).join(', ')}`;
   if (f.field === 'industry' && Array.isArray(f.value)) return `${label}: ${(f.value as string[]).join(' or ')}`;
   if (Array.isArray(f.value)) {
     if (meta?.kind === 'number' && f.value.length === 2) {
@@ -231,8 +232,20 @@ function numericValue(field: string, r: ScreenerStock, metrics: MetricMap): numb
 }
 
 /** True when the row passes; a row with no value for the field fails (cannot verify -> exclude). */
+/** The market a row is listed in, from its symbol (the merged "All markets" view mixes them). */
+export function rowMarket(r: ScreenerStock): 'US' | 'HK' | 'SG' | 'JP' | 'KR' {
+  const s = (r.symbol || '').toUpperCase();
+  if (s.endsWith('.HK')) return 'HK';
+  if (s.endsWith('.SI')) return 'SG';
+  if (s.endsWith('.T')) return 'JP';
+  if (s.endsWith('.KS') || s.endsWith('.KQ')) return 'KR';
+  return 'US';
+}
+
 export function rowPasses(f: ScreenFilter, r: ScreenerStock, metrics: MetricMap): boolean {
   const meta = FIELD_META[f.field];
+  // A list of markets narrows the merged view; a single market is the control (the page switches to it).
+  if (f.field === 'market' && f.op === 'in' && Array.isArray(f.value)) return (f.value as string[]).includes(rowMarket(r));
   if (!meta || meta.source === 'control') return true;
   if (f.field === 'sector') {
     const s = (r.sector || '').trim();

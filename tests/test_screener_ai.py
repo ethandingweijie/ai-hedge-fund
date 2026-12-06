@@ -744,3 +744,34 @@ def test_score_and_us_small_cap_notes():
     assert stub.calls == 0 and any("0-100 grades" in n for n in res["notes"])
     res = A.parse_query("US companies under $1bn", llm_caller=stub, fx=FX)
     assert any("above $2bn" in n for n in res["notes"])
+
+
+# ── All markets + market lists (owner, 2026-12-06) ──────────────────────────
+
+def _market_filter(q):
+    raw, _ = A.parse_rules(q)
+    filters, _, _ = A.validate_filters(raw)
+    return [(f["op"], f["value"]) for f in filters if f["field"] == "market"]
+
+
+@pytest.mark.parametrize("q, want", [
+    ("global banks with dividend yield above 5%", [("eq", "ALL")]),
+    ("banks across all markets", [("eq", "ALL")]),
+    ("worldwide semiconductor stocks", [("eq", "ALL")]),
+    ("Asian banks under 1x book", [("in", ["HK", "SG", "JP", "KR"])]),
+    ("APAC REITs", [("in", ["HK", "SG", "JP", "KR"])]),
+    ("Japanese and Korean chip stocks", [("in", ["JP", "KR"])]),
+    ("HK and Singapore REITs", [("in", ["HK", "SG"])]),
+    ("global banks in Japan", [("eq", "JP")]),
+    ("Singapore reit with yield more than 6%", [("eq", "SG")]),
+])
+def test_all_markets_and_market_lists(q, want):
+    assert _market_filter(q) == want
+
+
+def test_market_list_of_one_collapses_to_eq_and_all_is_allowed():
+    for item, want in [({"field": "market", "op": "in", "value": ["jp"]}, ("eq", "JP")),
+                       ({"field": "market", "op": "eq", "value": "all"}, ("eq", "ALL")),
+                       ({"field": "market", "op": "in", "value": ["kr", "HK"]}, ("in", ["KR", "HK"]))]:
+        filters, dropped, _ = A.validate_filters([item])
+        assert [(f["op"], f["value"]) for f in filters] == [want] and not dropped

@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
 
 PARSE_MODEL_NAME = "deepseek-v4-flash"      # override: SCREENER_PARSE_MODEL env
 #: Bump when FIELDS or the rules change what a query parses to; it is part of the cache key.
-CATALOGUE_VERSION = 5   # v5: vague terms (low valuation, growth, quality, momentum) read by rules; v4: themes (China tech, e-commerce), biopharma = biotech + pharma, NASDAQ/NYSE exchange filter; v2 2026-12-06: S-REITs, REIT sub-types, property developers, below book, negation guard; v3: JP + KR markets, yen/won amounts, "high dividend"
+CATALOGUE_VERSION = 6   # v6: ALL markets view, market lists (Asian, "Japanese and Korean"); v5: vague terms (low valuation, growth, quality, momentum) read by rules; v4: themes (China tech, e-commerce), biopharma = biotech + pharma, NASDAQ/NYSE exchange filter; v2 2026-12-06: S-REITs, REIT sub-types, property developers, below book, negation guard; v3: JP + KR markets, yen/won amounts, "high dividend"
 
 MAX_QUERY_CHARS = 300
 
@@ -55,6 +55,9 @@ SECTORS = [
     "Industrials", "Communication Services", "Energy", "Basic Materials", "Real Estate", "Utilities",
 ]
 MARKETS = ["US", "HK", "SG", "JP", "KR"]
+#: "ALL" is the screener's merged view of every market (owner, 2026-12-06); a list of markets narrows it.
+MARKET_VALUES = MARKETS + ["ALL"]
+ASIA_MARKETS = ["HK", "SG", "JP", "KR"]
 SORTS = ["composite", "valuation", "growth", "profitability", "momentum", "marketCap", "price", "change"]
 #: Examples shown to the model; the filter is a case-insensitive substring of FMP's industry name.
 INDUSTRY_EXAMPLES = [
@@ -110,7 +113,8 @@ def tag_themes(result: dict) -> dict:
 #: source: "row" = a value on the screener row itself; "metrics" = from metrics_for (TTM cache).
 #: positive_only: a multiple is only meaningful when positive (a loss-maker's P/E is not "under 15x").
 FIELDS: dict[str, dict] = {
-    "market": {"kind": "enum", "label": "Market", "ops": ["eq"], "values": MARKETS, "source": "control"},
+    "market": {"kind": "enum", "label": "Market", "ops": ["eq", "in"], "values": MARKET_VALUES, "source": "control",
+               "help": "ALL = every market merged; 'in' takes a list of markets"},
     "sector": {"kind": "enum", "label": "Sector", "ops": ["eq", "in"], "values": SECTORS + ["Other"],
                "source": "row"},
     "industry": {"kind": "text", "label": "Industry", "ops": ["contains", "in"], "source": "row",
@@ -571,6 +575,10 @@ def parse_rules(query: str, fx: Callable[[str], Optional[float]] = None
     if re.search(r"\b(?:US|USA)\b(?!\$)|\bU\.S\.", original):
         raw.append({"field": "market", "op": "eq", "value": "US"})
         text = re.sub(r"\b(?:us|u\.s\.?|usa)(?=\s|$)", " ", text)
+    eat(r"\b(?:global(?:ly)?|worldwide|world|international(?:ly)?|all\s+markets|across\s+(?:all\s+)?markets|any\s+market)\b",
+        lambda m: raw.append({"field": "market", "op": "eq", "value": "ALL"}))
+    eat(r"\b(?:asia(?:n)?(?:[- ]pacific)?|apac)\b",
+        lambda m: raw.append({"field": "market", "op": "in", "value": list(ASIA_MARKETS)}))
     eat(r"\bamerican\b", lambda m: raw.append({"field": "market", "op": "eq", "value": "US"}))
     for _ex in ("nasdaq", "nyse"):
         eat(r"\b" + _ex + r"(?:[- ]listed)?\b", lambda m, ex=_ex.upper(): raw.extend([
@@ -686,6 +694,17 @@ def parse_rules(query: str, fx: Callable[[str], Optional[float]] = None
     for pat, field, op, v in _VAGUE_SCORE_WORDS:
         eat(r"\b(?:" + pat + r")\b", lambda m, f=field, o=op, x=v: raw.append({"field": f, "op": o, "value": x}))
 
+    # Two or more named markets ("Japanese and Korean banks") are a list, not the last one named.
+    named = list(dict.fromkeys(f["value"] for f in raw if f["field"] == "market" and f["op"] == "eq"
+                               and f["value"] != "ALL"))
+    listed = [v for f in raw if f["field"] == "market" and f["op"] == "in" for v in f["value"]]
+    if len(named) > 1 or (listed and named):
+        raw = [f for f in raw if f["field"] != "market"] + [
+            {"field": "market", "op": "in", "value": list(dict.fromkeys(listed + named))}]
+    elif named or listed:
+        # A named market narrows "global" ("global banks in Japan" is Japan).
+        raw = [f for f in raw if not (f["field"] == "market" and f["value"] == "ALL")]
+
     leftover = [w for w in re.findall(r"[a-z0-9$%.\-/']+", text)
                 if w.strip(".-/'") and w.strip(".-/'") not in _STOPWORDS]
     return raw, negated + leftover
@@ -708,7 +727,8 @@ Value rules:
 - "growth stocks" -> score_growth gte 70. "quality" -> score_profitability gte 70. "momentum" -> score_momentum
   gte 70; "beaten down" -> score_momentum lte 30. Use hq_score ONLY when the user names the 100-question checklist.
 - Only add "market" when the user names one: US, HK (Hong Kong), SG (Singapore), JP (Japan, Tokyo, TSE, TOPIX,
-  Nikkei), KR (Korea, KOSPI, KOSDAQ). China / Chinese companies -> market HK (screened through their Hong Kong
+  Nikkei), KR (Korea, KOSPI, KOSDAQ). "global"/"all markets" -> market eq ALL. Several markets, or "Asian" ->
+  market in [list] (Asian = HK, SG, JP, KR). China / Chinese companies -> market HK (screened through their Hong Kong
   listings). Mainland A-shares are not in the screener: put them in "unparsed". Only add "sort" when asked to rank.
 - "high dividend" / "high yield" with no number -> div_yield gte 4.
 - "Chinese tech" / "China tech" -> market HK + theme china_tech (it includes the internet and e-commerce

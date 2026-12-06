@@ -54,13 +54,15 @@ import {
   parseScreen,
   rowHasData,
   rowPasses,
+  rowMarket,
   type MetricMap,
   type SavedScreen,
   type ScreenFilter,
 } from '@/lib/screenerAi';
 
-type Market = 'US' | 'HK' | 'SG' | 'JP' | 'KR';
-const MARKETS: Market[] = ['US', 'HK', 'SG', 'JP', 'KR'];
+type Market = 'ALL' | 'US' | 'HK' | 'SG' | 'JP' | 'KR';
+/** 'ALL' is every market's rows merged (owner, 2026-12-06); scores stay ranked within each stock's own market. */
+const MARKETS: Market[] = ['ALL', 'US', 'HK', 'SG', 'JP', 'KR'];
 type SortKey =
   | 'composite' | 'valuation' | 'growth' | 'profitability' | 'momentum'
   | 'marketCap' | 'price' | 'change';
@@ -83,7 +85,7 @@ const PRICE_TICK_MS = 15_000;
 const CCY_SYMBOL: Record<string, string> = {
   USD: '$', HKD: 'HK$', SGD: 'S$', CNY: 'RMB ', JPY: 'JP¥', KRW: '₩',
 };
-const MARKET_CCY: Record<Market, string> = { US: 'USD', HK: 'HKD', SG: 'SGD', JP: 'JPY', KR: 'KRW' };
+const MARKET_CCY: Record<Market, string> = { ALL: 'USD', US: 'USD', HK: 'HKD', SG: 'SGD', JP: 'JPY', KR: 'KRW' };
 
 function ccySymbol(ccy?: string | null): string {
   if (!ccy) return '$';
@@ -111,6 +113,7 @@ const DESK_GRID =
   'lg:grid-cols-[minmax(0,1fr)_96px_84px_112px_144px_76px]';
 
 const MARKET_LABELS: Record<Market, string> = {
+  ALL: 'All markets',
   US: 'US · NASDAQ/NYSE',
   HK: 'HK · HKEX',
   SG: 'SG · SGX',
@@ -393,7 +396,23 @@ export function ScreenerPage() {
     const timeout = setTimeout(() => ctrl.abort(), LOAD_TIMEOUT_MS);
     try {
       let result: ScreenerResponse;
-      if (market === 'HK') result = await getHkScreenerStocks(forceRefresh, ctrl.signal);
+      if (market === 'ALL') {
+        // Every market at once; a market that fails to load is left out rather than failing the view.
+        const parts = await Promise.allSettled([
+          getScreenerStocks({ marketCapMin: 2_000_000_000, limit: US_FETCH_PAGE, offset: 0, refresh: forceRefresh },
+            ctrl.signal),
+          getHkScreenerStocks(forceRefresh, ctrl.signal),
+          getSgScreenerStocks(forceRefresh, ctrl.signal),
+          getJpScreenerStocks(forceRefresh, ctrl.signal),
+          getKrScreenerStocks(forceRefresh, ctrl.signal),
+        ]);
+        const ok = parts.flatMap(p => (p.status === 'fulfilled' ? [p.value] : []));
+        if (!ok.length) throw (parts[0] as PromiseRejectedResult).reason;
+        const us = parts[0].status === 'fulfilled' ? parts[0].value : null;
+        const items = ok.flatMap(p => p.items);
+        result = { ...(us ?? ok[0]), items, total: items.length, has_more: us?.has_more ?? false,
+                   stale: ok.some(p => p.stale) };
+      } else if (market === 'HK') result = await getHkScreenerStocks(forceRefresh, ctrl.signal);
       else if (market === 'SG') result = await getSgScreenerStocks(forceRefresh, ctrl.signal);
       else if (market === 'JP') result = await getJpScreenerStocks(forceRefresh, ctrl.signal);
       else if (market === 'KR') result = await getKrScreenerStocks(forceRefresh, ctrl.signal);
@@ -410,7 +429,7 @@ export function ScreenerPage() {
       clearTimeout(timeout);
 
       // Remaining US pages.
-      if (market === 'US' && result.has_more) {
+      if ((market === 'US' || market === 'ALL') && result.has_more) {
         setLoadingMore(true);
         let offset = result.items.length;
         for (let p = 1; p < US_MAX_PAGES; p++) {
@@ -424,10 +443,9 @@ export function ScreenerPage() {
           setData(prev => {
             if (!prev) return prev;
             const have = new Set(prev.items.map(i => i.symbol));
-            return {
-              ...next,
-              items: [...prev.items, ...next.items.filter(i => !have.has(i.symbol))],
-            };
+            const items = [...prev.items, ...next.items.filter(i => !have.has(i.symbol))];
+            // The merged view counts what it holds; US alone keeps the server's whole-universe total.
+            return market === 'ALL' ? { ...next, items, total: items.length, stale: prev.stale } : { ...next, items };
           });
           offset += next.items.length;
           if (!next.has_more || next.items.length === 0) break;
@@ -528,6 +546,10 @@ export function ScreenerPage() {
     for (const f of filters) {
       if (f.field === 'market' && typeof f.value === 'string') {
         if ((MARKETS as string[]).includes(f.value)) nextMarket = f.value as Market;
+      } else if (f.field === 'market' && f.op === 'in' && Array.isArray(f.value)) {
+        // Several markets ("Asian banks", "Japanese and Korean banks"): the merged view, narrowed to them.
+        nextMarket = 'ALL';
+        conds.push(f);
       } else if (f.field === 'sort' && typeof f.value === 'string') {
         if (SORTS.some(s => s.id === f.value)) nextSort = f.value as SortKey;
       } else if (f.field === 'sector' && f.op === 'eq' && typeof f.value === 'string') {
@@ -773,7 +795,8 @@ export function ScreenerPage() {
       <TabHero title={t("Screener")} />
       {/* Market segmented control */}
       <div className="px-3 md:px-6 pt-3">
-        <div className="flex items-center gap-1 p-1 bg-muted/60 border border-border/60 rounded-lg">
+        {/* Scrolls sideways (owner, 2026-12-06): six markets do not fit as fixed tabs on a phone. */}
+        <div className="flex items-center gap-1 p-1 bg-muted/60 border border-border/60 rounded-lg overflow-x-auto scrollbar-hide">
           {MARKETS.map(m => (
             <button
               key={m}
@@ -787,12 +810,10 @@ export function ScreenerPage() {
                 setLoading(true);
                 setMarket(m); setSector('all'); setCapId('all');
               }}
-              className={`flex-1 h-8 md:h-9 rounded-md text-xs md:text-[12.5px] font-medium transition-colors
+              className={`shrink-0 md:flex-1 px-3 h-8 md:h-9 rounded-md text-xs md:text-[12.5px] font-medium whitespace-nowrap transition-colors
                 ${market === m ? 'bg-card text-foreground shadow-sm border border-border' : 'text-muted-foreground active:text-foreground'}`}
             >
-              {/* Five markets do not fit their full labels on a phone: the code alone there. */}
-              <span className="md:hidden">{m}</span>
-              <span className="hidden md:inline">{MARKET_LABELS[m]}</span>
+              {MARKET_LABELS[m]}
             </button>
           ))}
         </div>
@@ -952,6 +973,7 @@ export function ScreenerPage() {
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2 min-w-0">
                       <span className="text-[13.5px] font-semibold text-foreground tabular-nums shrink-0">{r.symbol}</span>
+                      {market === 'ALL' && <span className="text-[10px] font-medium text-muted-foreground border border-border/70 rounded px-1 shrink-0">{rowMarket(r)}</span>}
                       <span className="text-[12px] text-muted-foreground truncate">{r.companyName}</span>
                     </div>
                     <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground/70">
@@ -1050,7 +1072,10 @@ export function ScreenerPage() {
               >
                 <div className="w-full text-left grid grid-cols-12 items-center gap-2 px-3 py-4 active:bg-muted/60 transition-colors">
                   <div className="col-span-5 min-w-0">
-                    <div className="text-[12.5px] font-semibold text-foreground tabular-nums truncate">{r.symbol}</div>
+                    <div className="text-[12.5px] font-semibold text-foreground tabular-nums truncate">
+                      {r.symbol}
+                      {market === 'ALL' && <span className="ml-1.5 text-[10px] font-medium text-muted-foreground border border-border/70 rounded px-1">{rowMarket(r)}</span>}
+                    </div>
                     <div className="text-xs text-muted-foreground truncate">{r.companyName}</div>
                     <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground/70">
                       <span className="truncate">{r.sector ? t(r.sector) : '—'}</span>
@@ -1117,7 +1142,10 @@ export function ScreenerPage() {
           title="Score = 0.30·V + 0.25·G + 0.25·P + 0.20·M, sector-neutralised"
         >
           {t('{n} stocks', { n: data?.total ?? 0 })}
-          {market !== 'US' && (
+          {market === 'ALL' && (
+            <> · {t('Prices and market caps in each listing\'s currency; market-cap bands are USD at live FX; scores rank each stock within its own market')}</>
+          )}
+          {market !== 'US' && market !== 'ALL' && (
             <> · {t('Market caps shown in {ccy}; market-cap bands are USD at live FX', { ccy: MARKET_CCY[market] })}</>
           )}
           {data?.stale && <> · {t("refreshing in background")}</>}
