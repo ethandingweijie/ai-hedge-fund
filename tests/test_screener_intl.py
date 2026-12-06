@@ -72,6 +72,9 @@ def stubbed(monkeypatch, tmp_path):
     monkeypatch.setattr(ss, "_set_fast_vgpm_cached", lambda *a, **k: None)
     import app.backend.services.knowledge_graph as kg
     monkeypatch.setattr(kg, "set_ttm_metrics", lambda *a, **k: None)
+    # The builds reuse the KG metric cache; reading the real store made "was the fetcher called" depend on what
+    # earlier tests left there (tests that need cached metrics patch this again).
+    monkeypatch.setattr(kg, "get_ttm_metrics_cached", lambda *a, **k: {})
     yield
 
 

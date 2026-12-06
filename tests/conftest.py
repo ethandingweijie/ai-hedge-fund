@@ -160,3 +160,19 @@ def _clear_process_caches():
         if cache is not None:
             cache.clear()
     yield
+
+
+@pytest.fixture(autouse=True)
+def _join_screener_refresh_threads(monkeypatch):
+    """A stale-serving screener read rebuilds on a daemon thread. Left running, it outlives the test and calls the
+    NEXT test's monkeypatched fetchers, or holds that market's build lock (which made different screener tests fail
+    on each full run). Requesting monkeypatch makes this teardown run before the patches are undone, so the thread
+    finishes against the stubs it was started with."""
+    import sys
+    yield
+    ss = sys.modules.get("app.backend.services.screener_service")
+    threads = getattr(ss, "_REFRESH_THREADS", None) if ss is not None else None
+    if threads:
+        for th in list(threads):
+            th.join(timeout=10)
+        threads.clear()

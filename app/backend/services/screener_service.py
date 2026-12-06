@@ -699,6 +699,11 @@ def _get_cached_stale(cache_key: str) -> Optional[list]:
     return None
 
 
+#: Background rebuilds started by _serve_stale_and_refresh. Only the test suite reads it (tests/conftest.py joins
+#: them before a test's patches are undone, so one test's rebuild cannot run inside the next test).
+_REFRESH_THREADS: list[threading.Thread] = []
+
+
 def _serve_stale_and_refresh(cache_key: str, build: "Callable[[], dict]",
                              label: str) -> Optional[dict]:
     """Return stale rows now and rebuild in the background, or None.
@@ -747,7 +752,9 @@ def _serve_stale_and_refresh(cache_key: str, build: "Callable[[], dict]",
         finally:
             lock.release()
 
-    threading.Thread(target=_refresh, name=f"{label}-refresh", daemon=True).start()
+    th = threading.Thread(target=_refresh, name=f"{label}-refresh", daemon=True)
+    _REFRESH_THREADS.append(th)
+    th.start()
     _sqlog.info("%s: cache cold — serving stale rows, refreshing in background", label)
     return {"items": stale, "total": len(stale), "cached": True, "stale": True}
 
