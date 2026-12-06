@@ -4724,7 +4724,8 @@ def _windfall_periods(series: list[dict], field: str, window: int = 5) -> list[s
 
 
 def _normalized_ex_ramp(series: list[dict], field: str, window: int = 5,
-                        outlier_series: Optional[list[dict]] = None) -> Optional[float]:
+                        outlier_series: Optional[list[dict]] = None,
+                        exclude_windfalls: bool = False) -> Optional[float]:
     """The 5y normalisation without the window's leading pre-profit years (owner, 2026-11-25): a non-cyclical
     company's scale-up losses are not a mid-cycle year. Later loss years (a price war) stay. None when nothing was
     dropped or fewer than three years remain -- the caller then keeps the plain normalisation."""
@@ -4735,7 +4736,7 @@ def _normalized_ex_ramp(series: list[dict], field: str, window: int = 5,
         k += 1
     if k == 0 or len(tail) - k < 3:
         return None
-    return _normalized_earnings(tail[k:], field, window=len(tail) - k,
+    return _normalized_earnings(tail[k:], field, window=len(tail) - k, exclude_windfalls=exclude_windfalls,
                                 outlier_series=ref[k:] if ref is not tail else None)
 
 
@@ -15908,6 +15909,11 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                            outlier_series=_norm_series_reported),
             "ebit": _normalized_earnings(_norm_series, "ebit", window=5, exclude_windfalls=True,
                                          outlier_series=_norm_series_reported),
+            # Owner, 2026-12-06: the ex-ramp figures the P/E (norm) and EV/EBITDA (norm) legs prefer drop windfall years
+            # too. They did not: H15.SI's leg dropped the 2021 COVID loss and kept the 2023 disposal year (87% margin).
+            "net_income_ex_ramp": _normalized_ex_ramp(_norm_series, "net_income", exclude_windfalls=True),
+            "ebitda_ex_ramp": _normalized_ex_ramp(_norm_series, "ebitda", outlier_series=_norm_series_reported,
+                                                  exclude_windfalls=True),
             "fcf_owner_earnings": (_normalized_earnings(_nf_series, "fcf_owner_earnings", window=5, exclude_windfalls=True)
                                    or _normalized_earnings(_nf_series, "free_cash_flow", window=5, exclude_windfalls=True)),
         }
@@ -17643,6 +17649,9 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 for _k_src in ("net_income", "ebitda", "ebit", "fcf_owner_earnings"):
                     if _wfx.get(_k_src) is not None:
                         most_recent["normalized_" + _k_src] = _wfx[_k_src]     # an overwrite, not a new reader
+                for _k_src in ("net_income", "ebitda"):
+                    if most_recent.get(f"_normalized_{_k_src}_ex_ramp") is not None and _wfx.get(f"{_k_src}_ex_ramp") is not None:
+                        most_recent[f"_normalized_{_k_src}_ex_ramp"] = _wfx[f"{_k_src}_ex_ramp"]
                 most_recent["_normalized_net_income_basis"] = (
                     str(most_recent.get("_normalized_net_income_basis") or "") + f"; windfall year(s) {', '.join(_wfx['periods'])} excluded")
                 ticker_forward_flags.append(
