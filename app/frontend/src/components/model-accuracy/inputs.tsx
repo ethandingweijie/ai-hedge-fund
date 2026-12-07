@@ -3,11 +3,11 @@
  * figures, checks, overlay and review actions open in a drawer.
  */
 import { useMemo, useState } from 'react';
-import { ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { reviewIndustryInput, type CitedFigure, type IndustryInputRow } from '@/lib/api';
 import { useI18n } from '@/i18n';
 import { INPUT_LABEL, INPUT_SHORT, REVIEW_LABEL, SOURCE_LABEL } from './labels';
@@ -278,7 +278,15 @@ export function IndustryInputsList({ rows, onChanged }: { rows: IndustryInputRow
       </Card>
 
       <Sheet open={open != null} onOpenChange={(o) => { if (!o) setOpenKey(null); }}>
-        <SheetContent side="right" className="w-full sm:max-w-xl overflow-y-auto">
+        {/* Owner, 2026-12-07: a Back bar that stays on screen while the detail scrolls (and after Accept). The sheet sits
+            above the floating bell/avatar, which used to cover the corner X on a phone. */}
+        <SheetContent side="right" hideClose className="w-full sm:max-w-xl overflow-y-auto pt-0">
+          <div className="sticky top-0 z-10 -mx-6 mb-3 px-3 pb-2 bg-background/95 backdrop-blur border-b border-border/60"
+               style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
+            <SheetClose className="inline-flex items-center gap-1 h-11 pl-1 pr-4 rounded-full text-[17px] font-medium text-foreground hover:bg-muted transition-colors">
+              <ChevronLeft size={22} /> {t('Back')}
+            </SheetClose>
+          </div>
           {open && (
             <>
               <SheetHeader className="text-left mb-4 pr-6">
