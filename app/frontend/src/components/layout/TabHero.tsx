@@ -35,9 +35,11 @@ interface TabHeroProps {
   /** Right-aligned slot (refresh buttons etc.). */
   actions?: ReactNode;
   className?: string;
+  /** Owner, 2026-12-07: the menu's header type -- a 30px title that stays that size on scroll (History). */
+  menuStyle?: boolean;
 }
 
-export function TabHero({ title, actions, className }: TabHeroProps) {
+export function TabHero({ title, actions, className, menuStyle = false }: TabHeroProps) {
   const { t } = useI18n();
   const { mode } = useLayoutMode();
   const isMobile = mode === 'mobile';
@@ -81,16 +83,18 @@ export function TabHero({ title, actions, className }: TabHeroProps) {
           className={cn(
             'px-4 md:px-6 flex items-center justify-between gap-3 transition-all duration-200',
             isMobile && 'pr-14', // clear the floating avatar button (top-right)
-            scrolled ? 'pb-3' : 'pb-5',
+            menuStyle ? 'pb-3' : (scrolled ? 'pb-3' : 'pb-5'),
             !isMobile && (scrolled ? 'pt-3' : 'pt-8'),
           )}
         >
           <h1
             className={cn(
-              'min-w-0 truncate font-bold tracking-tight leading-none transition-all duration-200',
-              scrolled ? 'text-[22px] md:text-[24px]' : 'text-[32px] md:text-[36px]',
+              'min-w-0 truncate font-bold tracking-tight transition-all duration-200',
+              menuStyle
+                ? 'text-[30px] leading-9 md:text-[36px] md:leading-none'
+                : cn('leading-none', scrolled ? 'text-[22px] md:text-[24px]' : 'text-[32px] md:text-[36px]'),
             )}
-            style={{ letterSpacing: '-0.02em' }}
+            style={menuStyle ? undefined : { letterSpacing: '-0.02em' }}
           >
             {t(title)}
           </h1>

@@ -3,7 +3,7 @@
  *
  * Built on the History page's design (owner instruction: Equitable's own report/history look and wording): the
  * TabHero title, the same row geometry (ticker + company, Buy / Hold / Sell pill + age badge on the left, the
- * 12-month target with its upside under a shared "Target" column header on the right), a single bordered list on
+ * 12-month target with its upside under a shared "Target" column header on the right), a flat list (menu type, owner 2026-12-07) on
  * mobile and a two-column card grid on desktop. Monochrome apart from the upside, which is a price change
  * (lib/semanticColors.ts).
  *
@@ -38,7 +38,7 @@ function target(v: number | null, ccy: string): string | null {
 }
 
 /** History's report-age badge: days since the report, amber once it is a week old. */
-function AgeBadge({ runAt }: { runAt: string }) {
+function AgeBadge({ runAt, large = false }: { runAt: string; large?: boolean }) {
   const { t } = useI18n();
   const d = parseBackendIso(runAt);
   const age = Math.floor((Date.now() - d.getTime()) / 86400000);
@@ -47,7 +47,7 @@ function AgeBadge({ runAt }: { runAt: string }) {
   return (
     <span
       title={`${t('Updated')} ${d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`}
-      className={`text-xs font-semibold tabular-nums px-1.5 py-0.5 rounded-full border whitespace-nowrap ${
+      className={`${large ? 'text-sm px-2 py-1 leading-none' : 'text-xs px-1.5 py-0.5'} font-semibold tabular-nums rounded-full border whitespace-nowrap ${
         fresh ? 'bg-surface-2 text-content-high border-[var(--hairline)]' : 'bg-amber-500/10 text-warning border-amber-500/20'}`}
     >
       {age <= 0 ? t('today') : `${age}d`}
@@ -55,12 +55,12 @@ function AgeBadge({ runAt }: { runAt: string }) {
   );
 }
 
-function RatingPill({ row }: { row: CoveredName }) {
+function RatingPill({ row, large = false }: { row: CoveredName; large?: boolean }) {
   const { t } = useI18n();
   const w = ratingWords({ research_rating: row.rating_code, rating_label: row.rating, under_review: row.under_review });
   if (!w) return null;
   return (
-    <span className={`inline-flex items-center rounded-md font-semibold tracking-wide text-xs px-1.5 py-0.5 ${actionTone(w.toneKey)}`}
+    <span className={`inline-flex items-center rounded-md ${large ? 'text-sm px-2 py-1 font-bold leading-none' : 'font-semibold tracking-wide text-xs px-1.5 py-0.5'} ${actionTone(w.toneKey)}`}
           title={w.secondary ? t(w.secondary) : undefined}>
       {t(w.primary)}
     </span>
@@ -75,37 +75,37 @@ function CoverageRow({ row, isDesktop, className, onOpen }: {
   const tgt = target(row.target, row.currency);
   return (
     <button type="button" disabled={!clickable} onClick={onOpen}
-            className={`w-full text-left flex items-center transition-colors ${isDesktop ? 'px-4 py-3 gap-5' : 'px-3 py-4 gap-2'}
+            className={`w-full text-left flex items-center transition-colors ${isDesktop ? 'px-4 py-3 gap-5' : 'px-1 py-4 gap-2 min-h-[88px] bg-background'}
               ${clickable ? 'active:bg-muted/60 hover:bg-muted/40' : 'cursor-default'} ${className}`}>
       <div className="min-w-0 flex-1">
-        <span className={`font-semibold text-foreground tabular-nums tracking-tight ${isDesktop ? 'text-[15px]' : 'text-[13px]'}`}>
+        <span className={isDesktop ? 'font-semibold text-foreground tabular-nums tracking-tight text-[15px]' : 'font-mono text-[17px] font-bold text-foreground'}>
           {row.ticker}
         </span>
-        <div className={`text-muted-foreground truncate ${isDesktop ? 'text-[12.5px]' : 'text-xs'}`}>{row.name}</div>
-        <div className="mt-1 flex items-center gap-1.5">
+        <div className={`text-muted-foreground truncate ${isDesktop ? 'text-[12.5px]' : 'text-[15px] leading-5 mt-0.5'}`}>{row.name}</div>
+        <div className={`flex items-center gap-1.5 ${isDesktop ? 'mt-1' : 'mt-2'}`}>
           {row.status === 'ready' ? (
             <>
-              <RatingPill row={row} />
-              {row.run_at && <AgeBadge runAt={row.run_at} />}
+              <RatingPill row={row} large={!isDesktop} />
+              {row.run_at && <AgeBadge runAt={row.run_at} large={!isDesktop} />}
             </>
           ) : (
-            <span className="text-xs text-muted-foreground">
+            <span className={isDesktop ? 'text-xs text-muted-foreground' : 'text-[15px] text-muted-foreground'}>
               {row.status === 'queued' ? t('Report in preparation') : t('Report not yet published')}
             </span>
           )}
         </div>
       </div>
-      <div className={isDesktop ? 'shrink-0 w-24 text-center' : 'w-[72px] shrink-0 text-center'}>
+      <div className={isDesktop ? 'shrink-0 w-24 text-center' : 'w-[88px] shrink-0 text-center'}>
         {tgt ? (
           <>
-            <div className={`font-semibold text-foreground tabular-nums ${isDesktop ? 'text-[17px]' : 'text-[13px]'}`}>{tgt}</div>
-            <div className={isDesktop ? 'text-[12px]' : 'text-xs'}><Delta v={row.upside_pct} /></div>
+            <div className={`font-semibold text-foreground tabular-nums ${isDesktop ? 'text-[17px]' : 'text-[17px] leading-6'}`}>{tgt}</div>
+            <div className={isDesktop ? 'text-[12px]' : 'text-[13px]'}><Delta v={row.upside_pct} /></div>
           </>
         ) : (
-          <div className="text-xs text-muted-foreground/70">—</div>
+          <div className={isDesktop ? 'text-xs text-muted-foreground/70' : 'text-[15px] text-muted-foreground/70'}>—</div>
         )}
       </div>
-      <ChevronRight width={14} height={14} className={clickable ? 'text-muted-foreground/60 shrink-0' : 'invisible shrink-0'} />
+      <ChevronRight width={isDesktop ? 14 : 18} height={isDesktop ? 14 : 18} className={clickable ? 'text-muted-foreground/60 shrink-0' : 'invisible shrink-0'} />
     </button>
   );
 }
@@ -132,26 +132,39 @@ export function CoveragePage() {
   };
 
   const header = (
-    <div className={`items-center px-3 mx-px pb-1 ${isDesktop ? 'gap-5 px-4' : 'gap-2'} flex`}>
+    <div className={`items-center pb-1 flex ${isDesktop ? 'gap-5 px-4 mx-px' : 'gap-2 px-1'}`}>
       <div className="flex-1" />
-      <div className={`${isDesktop ? 'w-24' : 'w-[72px]'} shrink-0 text-center text-xs font-medium text-muted-foreground`}>{t('Target')}</div>
-      <div className="w-[14px] shrink-0" />
+      <div className={`${isDesktop ? 'w-24 text-xs font-medium' : 'w-[88px] text-[13px] font-semibold'} shrink-0 text-center text-muted-foreground`}>{t('Target')}</div>
+      <div className={`${isDesktop ? 'w-[14px]' : 'w-[18px]'} shrink-0`} />
     </div>
   );
 
   return (
     <div className="min-h-full flex flex-col bg-background ui-flat">
-      <TabHero title={t('Coverage')} />
-      <div className={`w-full mx-auto flex flex-1 flex-col px-3 pt-3 pb-10 gap-6 ${isDesktop ? 'max-w-7xl' : 'max-w-5xl'}`}>
-        <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-semibold text-muted-foreground">{t('Companies we cover')}</span>
-          <span className="flex items-center gap-3">
-            <span className="text-xs text-muted-foreground/70">
-              {loaded ? t('{n} of {total} published', { n: published, total: rows.length }) : t('Loading…')}
-            </span>
+      <TabHero title={t('Coverage')} menuStyle={!isDesktop} />
+      <div className={`w-full mx-auto flex flex-1 flex-col pb-10 ${isDesktop ? 'max-w-7xl px-3 pt-3 gap-6' : 'max-w-5xl px-4 pt-1 gap-9'}`}>
+        <div className="flex items-center justify-between gap-3 px-1">
+          {isDesktop ? (
+            <span className="text-xs font-semibold text-muted-foreground">{t('Companies we cover')}</span>
+          ) : (
+            <div className="min-w-0">
+              <p className="text-[15px] font-semibold text-muted-foreground">{t('Companies we cover')}</p>
+              <p className="text-[15px] text-muted-foreground/80 mt-0.5">
+                {loaded ? t('{n} of {total} published', { n: published, total: rows.length }) : t('Loading…')}
+              </p>
+            </div>
+          )}
+          <span className="flex items-center gap-3 shrink-0">
+            {isDesktop && (
+              <span className="text-xs text-muted-foreground/70">
+                {loaded ? t('{n} of {total} published', { n: published, total: rows.length }) : t('Loading…')}
+              </span>
+            )}
             {published >= 2 && (
               <button type="button" onClick={() => navigate('/compare')}
-                      className="h-7 px-2.5 rounded-full border border-border text-xs font-medium text-foreground hover:bg-muted">
+                      className={isDesktop
+                        ? 'h-7 px-2.5 rounded-full border border-border text-xs font-medium text-foreground hover:bg-muted'
+                        : 'h-10 px-4 rounded-full border border-border text-[15px] font-medium text-foreground hover:bg-muted'}>
                 {t('Compare reports')}
               </button>
             )}
@@ -160,7 +173,7 @@ export function CoveragePage() {
 
         {groups.map(g => (
           <section key={g.market}>
-            <div className="px-1 mb-1.5 text-xs font-semibold text-muted-foreground">{t(g.label)}</div>
+            <div className={`px-1 font-semibold text-muted-foreground ${isDesktop ? 'mb-1.5 text-xs' : 'mb-1 text-[15px]'}`}>{t(g.label)}</div>
             {isDesktop ? (
               <>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pb-1">
@@ -175,9 +188,9 @@ export function CoveragePage() {
             ) : (
               <>
                 {header}
-                <div className="rounded-lg border border-border bg-card overflow-hidden shadow-sm">
+                <div className="flex flex-col">
                   {g.rows.map((r, i) => <CoverageRow key={r.ticker} row={r} isDesktop={false}
-                    className={i > 0 ? 'border-t border-border/60' : ''} onOpen={() => open(r)} />)}
+                    className={i > 0 ? 'border-t border-border/50' : ''} onOpen={() => open(r)} />)}
                 </div>
               </>
             )}
@@ -185,7 +198,7 @@ export function CoveragePage() {
         ))}
 
         {loaded && (
-          <p className="px-1 text-xs text-muted-foreground/80">
+          <p className={`px-1 text-muted-foreground/80 ${isDesktop ? 'text-xs' : 'text-[13px] leading-5'}`}>
             {t('Each report is kept current by Equitable: a material filing triggers a new analysis. Upside is the 12-month target against the price on the report date. Opening a report is free; running your own analysis uses credits.')}
           </p>
         )}

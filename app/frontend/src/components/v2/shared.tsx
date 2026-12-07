@@ -87,14 +87,17 @@ export const Divider = ({ className = '' }: { className?: string }) =>
   <div className={`h-px bg-border/60 ${className}`} />;
 
 
-export function ActionPill({ action, size = 'sm' }: { action?: string | null; size?: 'sm' | 'lg' }) {
+export function ActionPill({ action, size = 'sm' }: { action?: string | null; size?: 'sm' | 'md' | 'lg' }) {
   const { t } = useI18n();
   // Owner, 2026-11-27: one vocabulary, Buy / Hold / Sell (a SHORT reads Sell, its detail on hover).
   const w = wordsFromAction(action);
   const base = actionTone(w?.toneKey ?? action);
-  const sz = size === 'lg' ? 'text-xs px-2.5 py-1' : 'text-xs px-1.5 py-0.5';
+  // 'md' is the menu's Recent-list pill (owner, 2026-12-07): History rows use the same.
+  const sz = size === 'lg' ? 'text-xs px-2.5 py-1 font-semibold tracking-wide'
+    : size === 'md' ? 'text-sm px-2 py-1 font-bold leading-none'
+    : 'text-xs px-1.5 py-0.5 font-semibold tracking-wide';
   return (
-    <span className={`inline-flex items-center rounded-md font-semibold tracking-wide ${sz} ${base}`} title={w?.secondary ? t(w.secondary) : undefined}>
+    <span className={`inline-flex items-center rounded-md ${sz} ${base}`} title={w?.secondary ? t(w.secondary) : undefined}>
       {w ? t(w.primary) : action ? t(action.toUpperCase()) : '—'}
     </span>
   );
@@ -210,7 +213,10 @@ export function SwipeRow({
 
   return (
     <div className={`relative overflow-hidden select-none ${className}`}>
-      <div className="absolute right-0 top-0 bottom-0 flex">
+      {/* Hidden at rest (owner, 2026-12-07): on a flat dark page the red action bled a sub-pixel strip at the
+          row's right edge. The hide waits for the 0.24s slide-back so the action never vanishes mid-swipe. */}
+      <div className="absolute right-0 top-0 bottom-0 flex"
+           style={{ visibility: dx === 0 ? 'hidden' : 'visible', transition: dx === 0 ? 'visibility 0s linear 0.24s' : 'none' }}>
         {actions.map((a, i) => (
           <button
             key={i}
