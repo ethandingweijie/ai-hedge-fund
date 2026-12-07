@@ -15473,6 +15473,13 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         try:
             _ff = ((state["data"].get("filing_facts") or {}).get(ticker))
             if _ff:
+                # Owner, 2026-12-07 (second pass): the filed depreciation / amortisation split onto the annual
+                # series, for the forecast's D&A schedule (guidance_forecast.da_split_history). Reported currency.
+                try:
+                    from src.agents.analysis import guidance_forecast as _gf_split
+                    _gf_split.attach_filed_da_split(series, _ff)
+                except Exception:                          # noqa: BLE001
+                    pass
                 from src.filings.reconcile import reconcile as _filing_reconcile
                 _filing_recon = _filing_reconcile(
                     most_recent, _ff, ticker=ticker, reported_currency=reported_currency,

@@ -212,6 +212,13 @@ def _non_operating_ratio(rows: list[dict]) -> float:
     return max(-0.5, min(0.5, median(vals))) if vals else 0.0
 
 
+def da_ppe_rollforward_enabled() -> bool:
+    """DA_PPE_ROLLFORWARD=off restores D&A rolled from last year's absolute D&A over the default life, and guided EBITDA
+    margins converted to EBIT at last year's D&A share of revenue (owner, 2026-12-07)."""
+    import os
+    return os.environ.get("DA_PPE_ROLLFORWARD", "on").strip().lower() not in ("0", "off", "false", "no")
+
+
 def bridge_consolidated_basis_enabled() -> bool:
     """Owner, 2026-12-02 (Singtel): BRIDGE_CONSOLIDATED_BASIS=off restores reading EPS net of only the CARRIED
     non-operating income (the pre-fix double count when the stakes are in the equity bridge)."""
@@ -246,6 +253,106 @@ def with_non_operating_decision(hist: dict, holdings_netted: bool) -> dict:
     nor = float(out.get("non_operating_ratio") or 0.0)
     out["non_operating_ratio_used"] = nor if (nor > 0 and not holdings_netted) else 0.0
     return out
+
+
+#: the series keys the filed D&A split is attached under (attach_filed_da_split)
+_DEP_KEY, _AMORT_KEY, _INTANG_KEY = "depreciation", "amortization_of_intangibles", "intangibles_ex_goodwill_filed"
+
+
+def da_split_history(rows: list[dict]) -> dict:
+    """The filed split of D&A into depreciation of PP&E and amortisation of intangibles, and the two rates the
+    forecast rolls them on (owner, 2026-12-07, second pass; CRWV, MU, 00700.HK).
+
+    The first pass rolled TOTAL D&A on net PP&E. Where D&A carries intangible amortisation that is not PP&E
+    depreciation (Tencent: 66bn of D&A on 177bn of PP&E), the rate read the amortisation as depreciation, and a
+    (0, 1] cut-off decided which names it applied to. The cause is the missing split, so the split is read from the
+    filings, and nothing is excluded by a threshold:
+
+        r_dep   = filed depreciation / average net PP&E (FY-1, FY0)
+        r_amort = filed amortisation of intangibles / average intangibles ex-goodwill (FY-1, FY0)
+
+    Each rate is on the average balance because the charge accrues through the year. When the filing gives
+    one of the two lines and the D&A total, the other is the total less it (the same filing's identity). When the
+    filing gives no split -- FMP's statements carry D&A only, and only the SEC companyfacts of US filers tag
+    Depreciation / AmortizationOfIntangibleAssets -- `split` is None with the reason, and the forecast keeps the
+    earlier roll (last year's D&A over the default life)."""
+    last = rows[-1] if rows else {}
+    prev = rows[-2] if len(rows) >= 2 else {}
+    out = {"ppe": None, "dep": None, "amort": None, "dep_rate_avg_ppe": None, "amort_rate_avg_intangibles": None,
+           "intangibles_ex_goodwill": None, "da_split_source": None, "da_split_reason": None}
+    _p0, _pm1 = _f(last.get("property_plant_equipment")), _f(prev.get("property_plant_equipment"))
+    out["ppe"] = _p0 if (_p0 and _p0 > 0) else None
+    da0 = _f(last.get("depreciation_and_amortization"))
+    dep, am = _f(last.get(_DEP_KEY)), _f(last.get(_AMORT_KEY))
+    if dep is None and am is None:
+        out["da_split_reason"] = ("the filings do not split D&A into depreciation and amortisation (the vendor "
+                                  "statements carry D&A only; no filed split for this listing)")
+        return out
+    if dep is None and da0 is not None and am is not None:
+        dep = abs(da0) - abs(am)                           # the same filing's identity: D&A = depreciation + amortisation
+    if am is None and da0 is not None and dep is not None:
+        am = abs(da0) - abs(dep)
+    if dep is None or am is None or dep <= 0 or am < 0:
+        out["da_split_reason"] = "the filed depreciation / amortisation lines do not add up to the filed D&A"
+        return out
+    if not (_p0 and _p0 > 0 and _pm1 and _pm1 > 0):
+        out["da_split_reason"] = "no net PP&E for the latest two filed years to roll depreciation on"
+        return out
+    dep, am = abs(dep), abs(am)
+    i0 = _f(last.get(_INTANG_KEY)) if _f(last.get(_INTANG_KEY)) is not None else _f(last.get("intangible_assets"))
+    im1 = _f(prev.get(_INTANG_KEY)) if _f(prev.get(_INTANG_KEY)) is not None else _f(prev.get("intangible_assets"))
+    if am > 0:
+        _ib = [x for x in (i0, im1) if x is not None and x > 0]
+        if not _ib:
+            out["da_split_reason"] = "amortisation is filed but no intangibles balance (ex-goodwill) to run it off"
+            return out
+        out["amort_rate_avg_intangibles"] = am / (sum(_ib) / len(_ib))
+    else:
+        out["amort_rate_avg_intangibles"] = 0.0
+    out.update(dep=dep, amort=am, dep_rate_avg_ppe=dep / ((_p0 + _pm1) / 2.0),
+               intangibles_ex_goodwill=max(float(i0 or 0.0), 0.0),
+               da_split_source=str(last.get("da_split_source") or "filed depreciation and amortisation"))
+    return out
+
+
+def attach_filed_da_split(series: list[dict], filed: Optional[dict]) -> int:
+    """Put the filed depreciation / amortisation of intangibles / intangibles ex-goodwill (SEC companyfacts,
+    src/filings/sec_facts.py) on the annual series rows whose fiscal period they belong to. A row and a fact belong
+    together when the fact's period end is the row's period end or within the same 52/53-week fiscal year end
+    (a week either side). Returns the number of rows that received a split. Never raises."""
+    try:
+        facts = (filed or {}).get("facts") or {}
+        src = (filed or {}).get("source") or "filed facts"
+        pick = {"depreciation": _DEP_KEY, "amortization_of_intangibles": _AMORT_KEY,
+                "intangibles_ex_goodwill": _INTANG_KEY, "depreciation_and_amortization": "_filed_da"}
+        from datetime import date as _date
+        def _dt(s):
+            try:
+                return _date.fromisoformat(str(s)[:10])
+            except (TypeError, ValueError):
+                return None
+        n = 0
+        for row in series or []:
+            pe = _dt(row.get("period"))
+            if pe is None:
+                continue
+            got = False
+            for fk, rk in pick.items():
+                for fct in facts.get(fk) or []:
+                    fe = _dt(fct.get("period_end"))
+                    if fe is not None and abs((fe - pe).days) <= 7 and isinstance(fct.get("value"), (int, float)):
+                        row[rk] = float(fct["value"])
+                        got = got or rk in (_DEP_KEY, _AMORT_KEY)
+                        break
+            if got:
+                # the vendor's D&A total is the identity's other side; a filed total is used when the vendor has none
+                if row.get("depreciation_and_amortization") is None and row.get("_filed_da") is not None:
+                    row["depreciation_and_amortization"] = row["_filed_da"]
+                row["da_split_source"] = f"filed depreciation and amortisation ({src})"
+                n += 1
+        return n
+    except Exception:                                      # noqa: BLE001 -- a filed read never sinks a valuation
+        return 0
 
 
 def history_ratios(series: list[dict], cfg: dict) -> dict:
@@ -294,6 +401,7 @@ def history_ratios(series: list[dict], cfg: dict) -> dict:
                     nwcs.append(-cwc / drev)             # cash-flow sign: a negative change absorbs cash
     tb = cfg["tax_rate_bounds"]
     return {
+        **da_split_history(rows),
         "revenue": rev0, "ebit": ebit0, "ebit_margin": (ebit0 / rev0) if (ebit0 is not None and rev0) else None,
         "da": da0, "da_pct_revenue": (da0 / rev0) if rev0 else 0.0, "capex": capex0, "net_income": ni0,
         "capex_intensity": _median(cx_int, 0.0, 1.0, (capex0 / rev0) if rev0 else 0.0) if cx_int else ((capex0 / rev0) if rev0 else 0.0),
@@ -937,6 +1045,31 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
     amort_n = float(capex_rule.get("runoff_years") or cfg.get("amortisation_runoff_years", 10))
     shares_path = [float(shares)]
     epsT = dec.get("eps_T_guided")
+    # Owner, 2026-12-07 (CRWV): ONE D&A schedule. Street / research EBITDA margins were turned into EBIT at the last
+    # year's D&A share of revenue (CRWV 47.8%) while the D&A line rolled from last year's absolute D&A (18.8% of year-1
+    # revenue): model EBITDA -3.3% against the street's +25.7%, ~3.8bn short in year 1, and D2 put it into the DCF.
+    # Second pass (owner, same day): D&A is split as filed (`da_split_history`), and each part rolls on its own base --
+    #   depreciation_t = r_dep x (PP&E_t-1 + G_t / 2)          G_t = growth capex = capex_alpha x new revenue
+    #   PP&E_t = PP&E_t-1 + capex_t - depreciation_t,   capex_t = depreciation_t + G_t  => PP&E_t = PP&E_t-1 + G_t
+    #   amortisation_t = min(r_amort x intangibles_t-1, intangibles_t-1),  intangibles_t = intangibles_t-1 - amortisation_t
+    #   (no acquisitions or other additions are assumed: none is filed or guided)
+    #   D&A_t = depreciation_t + amortisation_t; a guided EBITDA year's EBIT = guided EBITDA - D&A_t.
+    # alpha = median (capex - D&A) / new revenue in the filed growth years (the company's own marginal capex). After
+    # the guided years the EBIT margin the model reached is held (or reverts to mid-cycle from it). A name whose
+    # filings give no split keeps the earlier roll, with the reason on da_schedule. DA_PPE_ROLLFORWARD=off restores
+    # the earlier roll for every name.
+    _ppe0, _rdep = _num(hist.get("ppe")), _num(hist.get("dep_rate_avg_ppe"))
+    _ramort, _int0 = _num(hist.get("amort_rate_avg_intangibles")), _num(hist.get("intangibles_ex_goodwill"))
+    _roll = (da_ppe_rollforward_enabled() and not amort_mode and _ppe0 is not None and _ppe0 > 0
+             and _rdep is not None and _ramort is not None)
+    _ebitda_path = bool(_roll and margin_source == "guided" and "margin_T_ebitda" in dec
+                        and dec.get("margin_T_conflicting") is None
+                        and all(y.get("basis") == "EBITDA margin" for y in (margin_carry.get("years") or [])))
+    _da_pct_h = float(hist.get("da_pct_revenue") or 0.0)
+    _ppe = _ppe0 or 0.0
+    _intg = max(float(_int0 or 0.0), 0.0)
+    _dep_path, _am_path = [], []
+    _mT_model = None
     rows: list[dict] = []
     for t in range(1, PROJECTION_YEARS + 1):
         rev, rev_prev = rev_all[t], rev_all[t - 1]
@@ -951,6 +1084,26 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
             amort = amort0 * max(0.0, 1.0 - t / amort_n)
             da = dep + amort
             ebit = rev * _ebitda_m - da
+        elif _roll:
+            _g = alpha * max(rev - rev_prev, 0.0)
+            _dep = _rdep * (_ppe + 0.5 * _g)
+            amort = min(_ramort * _intg, _intg)            # cannot amortise more than the balance
+            _intg -= amort
+            da = _dep + amort
+            capex = _dep + _g                              # capex replaces depreciated PP&E; amortisation is not capex
+            _ppe += _g
+            _dep_path.append(_dep)
+            _am_path.append(amort)
+            if _ebitda_path:
+                if t <= T:
+                    ebit = rev * (margins[t - 1] + _da_pct_h) - da
+                    if t == T:
+                        _mT_model = ebit / rev if rev else 0.0
+                elif _mT_model is not None:
+                    _m = _mT_model
+                    if _mid is not None:
+                        _m = _mT_model + (float(_mid) - _mT_model) * min(1.0, (t - T) / float(_R))
+                    ebit = rev * _m
         else:
             da = da_prev
             capex = da + alpha * max(rev - rev_prev, 0.0)
@@ -963,10 +1116,10 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
         ni = (ebit - interest) * (1.0 - tax) + noi
         sh = shares_path[-1]
         rows.append({"year": t, "revenue": rev, "growth": growth_sched[t - 1],
-                     "ebit_margin": (ebit / rev if (amort_mode and rev) else margins[t - 1]), "ebit": ebit,
+                     "ebit_margin": (ebit / rev if ((amort_mode or _ebitda_path) and rev) else margins[t - 1]), "ebit": ebit,
                      "tax": (ebit - interest) * tax if ebit > interest else 0.0, "nopat": nopat, "da": da, "capex": capex,
-                     "capex_maintenance": (min(capex, da - amort) if amort_mode else da),
-                     "capex_growth": (capex - min(capex, da - amort)) if amort_mode else capex - da,
+                     "capex_maintenance": (min(capex, da - amort) if (amort_mode or _roll) else da),
+                     "capex_growth": (capex - min(capex, da - amort)) if (amort_mode or _roll) else capex - da,
                      "amortisation": amort, "delta_nwc": dnwc, "ufcf": ufcf, "non_operating_income": noi,
                      "net_income": ni, "shares": sh, "eps": (ni / sh) if sh else None, "fcf_margin": (ufcf / rev) if rev else 0.0,
                      "phase": (("street consensus" if _lead_src[t - 1] == "street" else "engine path") if t <= len(lead) else "guided") if t <= T else ("fade" if t <= T + F else "steady")})
@@ -975,6 +1128,16 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
         else:
             da_prev = da + (capex - da) / life
         shares_path.append(sh)
+    da_schedule = ({"mode": "filed split", "dep_rate_on_average_net_ppe": _rdep,
+                    "amort_rate_on_average_intangibles": _ramort, "ppe0": _ppe0, "ppe_end": _ppe,
+                    "intangibles0": _int0, "intangibles_end": _intg, "depreciation": _dep_path, "amortisation": _am_path,
+                    "source": hist.get("da_split_source"), "ebitda_basis": _ebitda_path, "ebit_margin_T_model": _mT_model,
+                    "basis": ("depreciation = r_dep x average net PP&E; amortisation = r_amort x opening intangibles ex-goodwill "
+                              f"(no additions); capex = depreciation + {alpha:.2f} x new revenue"
+                              + ("; guided EBITDA years: EBIT = EBITDA - (depreciation + amortisation)" if _ebitda_path else ""))}
+                   if _roll else {"mode": "amortisation split" if amort_mode else "rolled from last year's D&A over a default life",
+                                  "reason": (None if amort_mode else "switched off (DA_PPE_ROLLFORWARD=off)" if not da_ppe_rollforward_enabled()
+                                             else (hist.get("da_split_reason") or "no filed depreciation / amortisation split"))})
     # share-count integrity: the EPS endpoint implies a share count; the buyback that gets there
     inv: list[dict] = []
     if epsT is not None and rows[T - 1]["net_income"] and epsT > 0:
@@ -1103,8 +1266,8 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
     inv.append({"id": 5, "name": "No engine residue", "ok": None, "detail": "held by the PM rationale prompt's voice and rounding rules"})
     fcf_sched = [r["fcf_margin"] for r in rows]
     steps = _trace_steps(scenario=scenario, block=block, tg=tg, code=code, arche=arche, arche_reason=arche_reason, dec=dec, T=T, F=F,
-                         tax=tax, rows=rows, rev0=rev0, rev_all=rev_all, growth_sched=growth_sched, m0=m0, mT=mT, margin_source=margin_source,
-                         curve=curve, hist=hist, interest=interest, alpha=alpha, nwc_i=nwc_i, life=life, gT=gT, tgr=tgr, wacc=wacc,
+                         tax=tax, rows=rows, rev0=rev0, rev_all=rev_all, growth_sched=growth_sched, m0=m0, mT=(_mT_model if _mT_model is not None else mT), margin_source=margin_source,
+                         curve=curve, hist=hist, interest=interest, alpha=alpha, nwc_i=nwc_i, life=life, gT=gT, tgr=tgr, wacc=wacc, da_schedule=da_schedule,
                          roic_terminal=roic_terminal, reinvest=reinvest, exit_mult=exit_mult, peer_ev_ebitda=peer_ev_ebitda, inv=inv,
                          fcf_sched=fcf_sched, fcf_margin_base=fcf_margin_base, cfg=cfg, applied=applied,
                          margin_carry=margin_carry)
@@ -1137,7 +1300,10 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
         "history": {k: hist.get(k) for k in ("non_operating_ratio", "non_operating_ratio_used",
                                               "revenue", "ebit", "ebit_margin", "da", "da_pct_revenue", "capex", "net_income", "interest", "shares",
                                               "tax_rate", "tax_rate_source", "capex_alpha", "capex_alpha_n", "nwc_intensity", "nwc_n",
-                                              "buyback_median", "roic_median", "years", "fy0")},
+                                              "buyback_median", "roic_median", "years", "fy0", "ppe", "dep", "amort", "dep_rate_avg_ppe",
+                                              "amort_rate_avg_intangibles", "intangibles_ex_goodwill", "da_split_source",
+                                              "da_split_reason")},
+        "da_schedule": da_schedule,
         "inputs": {"wacc": float(wacc), "tgr": float(tgr), "shares": float(shares), "net_debt": float(net_debt or 0.0), "spot": spot,
                    "peer_ev_ebitda": peer_ev_ebitda, "market_growth": market_growth, "profile_name": profile_name, "sector": sector,
                    "fcf_margin_base": fcf_margin_base, "engine_growth_path": engine_growth_path},
@@ -1199,16 +1365,25 @@ def _trace_steps(**k) -> list[dict]:
     if dec.get("guided_cagr") is not None and dec.get("market_cagr") is not None:
         back += f"; guided CAGR {_pc(dec.get('guided_cagr'))} vs market {_pc(dec.get('market_cagr'))}"
     back += (". " + " ".join(dec["flags"])) if dec.get("flags") else ". Endpoints are compatible."
-    three = (f"Tax {_pc(k['tax'])} ({k['hist'].get('tax_rate_source')}), interest {_bn(k['interest'])} a year, capex = D&A + {k['alpha']:.2f} x new revenue, "
-             f"working capital absorbs {k['nwc_i']:.2f} of new revenue, D&A rolls forward over {k['life']:.0f} years. Year {T}: net income {_bn(rT['net_income'])}"
+    _ds = k.get("da_schedule") or {}
+    _split = _ds.get("mode") == "filed split"
+    three = (f"Tax {_pc(k['tax'])} ({k['hist'].get('tax_rate_source')}), interest {_bn(k['interest'])} a year, "
+             + (f"capex = depreciation + {k['alpha']:.2f} x new revenue, " if _split else f"capex = D&A + {k['alpha']:.2f} x new revenue, ")
+             + f"working capital absorbs {k['nwc_i']:.2f} of new revenue, "
+             + ((f"D&A split as filed: depreciation = {_ds.get('dep_rate_on_average_net_ppe'):.1%} of average net PP&E, PP&E rolled "
+                 f"forward by capex less depreciation; amortisation = {_ds.get('amort_rate_on_average_intangibles'):.1%} of the "
+                 "opening intangibles (ex-goodwill), no additions assumed"
+                 + ("; each guided EBITDA year's EBIT is that EBITDA less depreciation and amortisation" if _ds.get("ebitda_basis") else ""))
+                if _split else f"D&A rolls forward over {k['life']:.0f} years"
+                + (f" ({_ds.get('reason')})" if _ds.get("reason") else ""))
+             + f". Year {T}: net income {_bn(rT['net_income'])}"
              + (f", EPS {rT['eps']:,.2f}" if _num(rT.get("eps")) is not None else "") + f", UFCF {_bn(rT['ufcf'])} ({_pc(rT['fcf_margin'])} of revenue).")
     term = (f"After year {T} growth fades linearly from {_pc(k['gT'])} to the terminal {_pc(k['tgr'])} over {F} years, margin held at {_pc(k['mT'])}. "
             f"Terminal ROIC {_pc(k['roic_terminal'])} (at least WACC {_pc(k['wacc'])} + {_pc(k['cfg']['terminal_roic_floor_over_wacc'])}), reinvestment g/ROIC {_pc(k['reinvest'])}")
     if k["exit_mult"] is not None and k["peer_ev_ebitda"]:
         term += f"; implied exit EV/EBITDA {k['exit_mult']:.1f}x vs peer median {k['peer_ev_ebitda']:.1f}x"
     term += "."
-    hand = "Growth " + ", ".join(_pc(g) for g in gs) + "; FCF margin " + ", ".join(_pc(m) for m in fs)
-    hand += f". The engine's own year-1 FCF margin was {_pc(k['fcf_margin_base'])}." if k["fcf_margin_base"] is not None else "."
+    hand = hand_to_dcf_detail(gs, fs, k["fcf_margin_base"])
     steps = [
         {"n": 1, "title": "Read the guidance", "detail": read},
         {"n": 2, "title": "Route the archetype", "detail": f"{k['arche']} (archetype {k['code']}): {k['arche_reason']}. The margin path takes this archetype's curve shape."},

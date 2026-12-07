@@ -42,6 +42,16 @@ _CONCEPTS: dict[str, tuple[str, ...]] = {
                "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "Equity"),
     "operating_income": ("OperatingIncomeLoss", "ProfitLossFromOperatingActivities"),
 }
+#: Owner, 2026-12-07 (second pass, D&A split): depreciation of PP&E and amortisation of intangibles as filed, the
+#: D&A total they add to, and the intangibles balance (ex-goodwill) the amortisation runs off. FMP's statements carry
+#: D&A only; the forecast's D&A schedule rolls each part on its own base (guidance_forecast.da_split_history).
+_DA_SPLIT_CONCEPTS: dict[str, tuple[tuple[str, ...], bool]] = {
+    "depreciation": (("Depreciation",), True),
+    "amortization_of_intangibles": (("AmortizationOfIntangibleAssets",), True),
+    "depreciation_and_amortization": (("DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet",
+                                       "DepreciationAndAmortization"), True),
+    "intangibles_ex_goodwill": (("IntangibleAssetsNetExcludingGoodwill", "FiniteLivedIntangibleAssetsNet"), False),
+}
 #: total debt "where cheap": the single concept when filed, else noncurrent + current (+ commercial paper)
 _DEBT_SINGLE = ("LongTermDebt", "DebtLongtermAndShorttermCombinedAmount")
 _DEBT_PARTS = ("LongTermDebtNoncurrent", "LongTermDebtCurrent", "CommercialPaper", "ShortTermBorrowings")
@@ -147,6 +157,12 @@ def parse_companyfacts(doc: dict, today: Optional[date] = None) -> Optional[dict
         basis = basis or p["basis"]
         picks[field] = p
         facts[field] = [_fact(r, p["concept"], 12 if field in _FLOW_FIELDS else None) for r in p["rows"][:3]]
+    # the D&A split (2026-12-07): only alongside a record that already has its flows; never the record's lead
+    if facts:
+        for field, (names, flow) in _DA_SPLIT_CONCEPTS.items():
+            p = _pick_concept(tax, names, unit, flow=flow)
+            if p:
+                facts[field] = [_fact(r, p["concept"], 12 if flow else None) for r in p["rows"][:3]]
     # total debt
     debt_rows: list[dict] = []
     single = _pick_concept(tax, _DEBT_SINGLE, unit, flow=False)
