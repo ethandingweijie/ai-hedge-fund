@@ -3260,6 +3260,25 @@ def _financial_statements_page(fs: dict, styles, page_w: float, dcf_t: "dict | N
                     for lab, x in zip(fc_labels, series):
                         if x is not None:
                             vals[lab] = x
+        # Owner, 2026-12-07: the forecast's cost lines are defined by the model, not by the filing's layout -- operating
+        # expense is gross profit - EBIT, SG&A is what is left after R&D, D&A a memo line (the filings do not split it
+        # between cost of goods and operating expense). The labels say so, and the memo line prints beneath EBIT.
+        if "opex" in (th.get("income") or {}):
+            _relabel = {"operating_expense": "Operating expenses (gross profit − EBIT)",
+                        "research_and_development": "Research & development", "selling_general_admin": "SG&A and other"}
+            _inc_rows = (stmts.get("income") or {}).get("rows") or []
+            for r in _inc_rows:
+                if r.get("key") in _relabel:
+                    r["label"] = _relabel[r["key"]]
+            if _inc_rows and not any(r.get("key") == "da_memo" for r in _inc_rows):
+                _da_hist = next((dict(r.get("values") or {}) for r in ((stmts.get("cashflow") or {}).get("rows") or [])
+                                 if r.get("key") == "depreciation_and_amortization"), {})
+                _da_vals = {k: v for k, v in _da_hist.items() if k not in fc_labels}
+                for lab, x in zip(fc_labels, (fv.get("cashflow") or {}).get("depreciation_and_amortization") or []):
+                    if x is not None:
+                        _da_vals[lab] = x
+                _at = next((j + 1 for j, r in enumerate(_inc_rows) if r.get("key") == "operating_income"), len(_inc_rows))
+                _inc_rows.insert(_at, {"key": "da_memo", "label": "D&A (memo)", "values": _da_vals})
         periods = periods + fc_labels
     ccy = _strip(str(fs.get("currency") or "")).upper()
     unit = f"{ccy} mn" if ccy else "mn"
