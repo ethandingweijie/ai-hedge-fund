@@ -681,7 +681,7 @@ class _Book:
 
         def status(ref: str) -> str:
             return (f'=IFERROR(IF(ISNUMBER({ref}),IF(ROUND(ABS({ref}),{A["dp_check"]})<={A["tol"]},"OK","FAIL"),'
-                    f'IF(OR({ref}="OK",{ref}="ALL OK",{ref}="n/a",{ref}="",{ref}="ABOVE FILED"),"OK","FAIL")),"FAIL")')   # ABOVE FILED: information (owner, 2026-12-07)
+                    f'IF(OR({ref}="OK",{ref}="ALL OK",{ref}="n/a",{ref}="",{ref}="ABOVE FILED",{ref}="BELOW FILED"),"OK","FAIL")),"FAIL")')   # ABOVE/BELOW FILED: information (owner, 2026-12-07)
 
         def row(kind: str, tab: str, sec: str, desc: str, ref: Any) -> None:
             nonlocal r
@@ -4513,7 +4513,7 @@ class _Book:
             sh.put(A["gm"], C0, 1.0 - abs(_cogs0) / _rev0, PCT).font = Font(color=BLUE)          # as filed
         _gmr = a.get("gross_margin") if isinstance(a.get("gross_margin"), dict) else {}
         if isinstance(_gmr.get("min"), (int, float)) and isinstance(_gmr.get("max"), (int, float)):
-            arow("gm_lo", "Lowest filed gross margin (the floor the model holds gross profit to)", float(_gmr["min"]), PCT)
+            arow("gm_lo", "Lowest filed gross margin (reference: a forecast below it is shown, not floored)", float(_gmr["min"]), PCT)
             arow("gm_hi", "Highest filed gross margin (reference: a forecast above it is shown, not capped)", float(_gmr["max"]), PCT)
         arow("em", "EBIT margin", IS["ebit_margin"], PCT)
         # Owner, 2026-12-07 (model review): R&D as a share of revenue, the latest year fading to the five-year share;
@@ -4702,10 +4702,12 @@ class _Book:
             # the engine holds) to the highest filed plus the band -- not the last filed year: a cyclical's gross margin
             # leaves its peak year by design (MU 80.7% at the peak, -9.1% in FY2023), and that is not a defect.
             # Owner, 2026-12-07: a gross margin above the highest filed is not a defect (a margin still rising exceeds
-            # its history: 00700.HK, CHA, LLY) -- it reads "ABOVE FILED", information, never FAIL and never capped;
-            # below the lowest filed (the floor the engine holds) is a FAIL
-            frow("inv2", "Invariant: gross margin at or above the lowest filed (above the highest filed is shown, not failed)", lambda L, P:
-                 f'=IF(OR({L}{A["gm"]}="",{L}{A["gm_lo"]}=""),"n/a",IF(ROUND({L}{A["gm"]}-{L}{A["gm_lo"]},{self.A["dp_check"]})<0,"FAIL",'
+            # its history: 00700.HK, CHA, LLY) -- it reads "ABOVE FILED", information, never FAIL and never capped.
+            # Owner, 2026-12-07 (no filed-extreme caps): the floor is gone too -- below the lowest filed reads
+            # "BELOW FILED", information; the engine already declines an opex fit whose margin leaves the filed range
+            # by more than its own prediction interval, so what remains is the modelled margin as built
+            frow("inv2", "Gross margin against the filed range (above or below is shown, not failed)", lambda L, P:
+                 f'=IF(OR({L}{A["gm"]}="",{L}{A["gm_lo"]}=""),"n/a",IF(ROUND({L}{A["gm"]}-{L}{A["gm_lo"]},{self.A["dp_check"]})<0,"BELOW FILED",'
                  f'IF(ROUND({L}{A["gm"]}-{L}{A["gm_hi"]},{self.A["dp_check"]})>0,"ABOVE FILED","OK")))',
                  fmt=None, typ="Invariant")
         else:
@@ -4716,7 +4718,7 @@ class _Book:
             for key, lab, _f in suite:
                 self.integrity.append(("Model", f"{labels[i]}: {lab} (|diff| ≤ 0.01 m)", _ref("Model", R[key], C0 + 1 + i)))
             self.integrity.append(("Model", f"{labels[i]}: gross margin ≥ EBIT margin", _ref("Model", R["inv1"], C0 + 1 + i)))
-            self.integrity.append(("Model", f"{labels[i]}: gross margin " + ("at or above the lowest filed (above the highest is shown, not failed)" if "gm_lo" in A else "within its band (the last filed year)"),
+            self.integrity.append(("Model", f"{labels[i]}: gross margin " + ("against the filed range (above or below is shown, not failed)" if "gm_lo" in A else "within its band (the last filed year)"),
                                    _ref("Model", R["inv2"], C0 + 1 + i)))
         _rc = th.get("reconciliation") or {}
         sh.label(r, 1, "Engine suite (Python build): " + ("no assertion fails on any forecast column" if _rc.get("ok") else "FAILED — " + "; ".join(f"{f['year']} #{f['id']}" for f in _rc.get("failures") or [])), bold=True)

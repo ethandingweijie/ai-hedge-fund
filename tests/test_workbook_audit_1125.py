@@ -214,8 +214,8 @@ def test_model_invariants_and_the_fcf_reconciliation_feed_the_checks_tab_and_a_f
     m = wb["Model"]
     labels = _col_a(m)
     assert "Invariant: gross margin ≥ EBIT margin" in labels
-    # 2026-12-07: with a filed range the invariant checks the lowest filed only (above the highest is shown, not failed)
-    assert any(x.startswith(("Invariant: gross margin within the", "Invariant: gross margin at or above the lowest filed"))
+    # 2026-12-07: with a filed range, above or below it is shown, not failed (no cap or floor at a filed extreme)
+    assert any(x.startswith(("Invariant: gross margin within the", "Gross margin against the filed range"))
                for x in labels)
     ck = wb["Checks"]
     descs = [str(ck.cell(row=r, column=4).value) for r in range(9, ck.max_row + 1)]

@@ -150,27 +150,41 @@ def _build(raw, ebit_margins, rev_path):
     return a, ts.build({"rows": rows, "history": {"tax_rate": 0.2}}, op, a, years=len(rows))
 
 
-def test_gross_profit_is_ebit_plus_fixed_and_variable_opex_and_never_below_the_lowest_filed_margin(monkeypatch):
+def test_gross_profit_is_ebit_plus_fixed_and_variable_opex_and_is_never_floored_at_the_lowest_filed_margin(monkeypatch):
+    # owner, 2026-12-07: no cap or floor at a filed extreme. The fit is used while the margin it implies stays inside
+    # its own 95% prediction interval of the filed range; outside, the filed opex ratio is used and a margin below the
+    # lowest filed is shown as modelled and disclosed.
     revs = [100.0, 120.0, 140.0, 160.0, 180.0]
     gms = [0.40, 0.45, 0.50, 0.55, 0.60]
     opex = [30.0 + 0.1 * r for r in revs]
     raw = _raw(revs, [g * r for g, r in zip(gms, revs)], [g * r - o for g, r, o in zip(gms, revs, opex)])
+    # inside the evidence: GP = EBIT + F + v x revenue
+    a, ok = _build(raw, [0.20, 0.25], [200.0, 210.0])
+    assert ok["income"]["gross_profit"][0] == pytest.approx(0.20 * 200.0 + 30.0 + 0.1 * 200.0)
+    assert ok["income"]["gross_profit"][1] == pytest.approx(0.25 * 210.0 + 30.0 + 0.1 * 210.0)
+    assert not any("not used" in n for n in ok["notes"])
+    # year 2 at -50% EBIT: the fit implies -10% gross margin, far outside its interval -> filed ratio, not a floor
     a, out = _build(raw, [0.20, -0.50], [200.0, 100.0])
-    IS = out["income"]
-    # year 1: GP = EBIT + F + v x revenue
-    assert IS["gross_profit"][0] == pytest.approx(0.20 * 200.0 + 30.0 + 0.1 * 200.0)
-    # year 2: EBIT + opex = -50 + 40 = -10 is below the lowest gross margin of the four filed years the assumptions
-    # read (45%) -> held at 45%, operating expense carries the rest of the loss
-    assert IS["gross_profit"][1] == pytest.approx(0.45 * 100.0) and a["gross_margin"]["min"] == pytest.approx(0.45)
-    assert -IS["opex"][1] == pytest.approx(IS["gross_profit"][1] - IS["ebit"][1])
+    IS, r0 = out["income"], a["opex_ratio"]["value"]
+    assert IS["gross_profit"][0] == pytest.approx(0.20 * 200.0 + r0 * 200.0)
+    assert IS["gross_profit"][1] == pytest.approx(-50.0 + r0 * 100.0)                 # below 45%: shown, not held
+    assert IS["gross_profit"][1] / 100.0 < a["gross_margin"]["min"]
+    assert all(g + o == pytest.approx(e) for g, o, e in zip(IS["gross_profit"], IS["opex"], IS["ebit"]))
     assert [b["year"] for b in out["gross_margin_floor_breaches"]] == [out["fy_labels"][1]]
-    assert any("lowest" in n for n in out["notes"]) or any("floor" in n for n in out["notes"])
+    assert any("not used" in n for n in out["notes"]) and any("not floored" in n for n in out["notes"])
     # the kill switch restores the latest ratio of revenue
     monkeypatch.setenv("OPEX_FIXED_VARIABLE", "off")
     _, off = _build(raw, [0.20, -0.50], [200.0, 100.0])
-    r0 = a["opex_ratio"]["value"]
     assert off["income"]["gross_profit"][0] == pytest.approx(min(200.0, 0.20 * 200.0 + r0 * 200.0))
 
+
+def test_opex_fit_outside_evidence_uses_the_fits_own_prediction_interval():
+    oc = {"fixed": 30.0, "variable": 0.1, "fit": {"n": 5, "mean_revenue": 140.0, "sxx": 4000.0, "resid_se": 2.0, "t95": 3.182}}
+    near = [{"revenue": 200.0, "ebit": 0.20 * 200.0 - 0.5}]          # GP 89.5 = 44.75%: inside the filed range
+    assert ts.opex_fit_outside_evidence(oc, 0.40, 0.45, near) is None
+    far = [{"revenue": 200.0, "ebit": 0.40 * 200.0}]                  # GP 130 vs max 90: gap 40 >> half-width
+    assert ts.opex_fit_outside_evidence(oc, 0.40, 0.45, far)
+    assert ts.opex_fit_outside_evidence({"fixed": 30.0, "variable": 0.1}, 0.40, 0.45, far) is None   # no fit stats
 
 
 # ── item 4 / 8b: D&A split as filed -- depreciation on net PP&E, amortisation on intangibles ex-goodwill; a guided
