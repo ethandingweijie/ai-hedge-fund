@@ -502,6 +502,28 @@ def targets_for(block: dict, scenario: str, hist: dict) -> dict:
 
 _MARGIN_TARGETS = ("ebitda_margin", "operating_margin", "ebit_margin")
 
+#: A level target's stated magnitude (owner, 2026-12-07, MRVL: "revenue 80 USD bn" was used as $80 -- the forecast
+#: back-solved a -97.5% CAGR and the DCF projected margins in the millions of percent behind the 60% cap).
+_UNIT_SCALE = (("trillion", 1e12), ("tn", 1e12), ("billion", 1e9), ("bn", 1e9), ("bln", 1e9), ("million", 1e6),
+               ("mn", 1e6), ("mln", 1e6), ("m", 1e6), ("thousand", 1e3), ("k", 1e3), ("crore", 1e7), ("lakh", 1e5),
+               ("亿", 1e8), ("万", 1e4), ("兆", 1e12), ("億", 1e8))
+_CCY_RE = __import__("re").compile(r"(?<![A-Za-z])(USD|HKD|CNY|RMB|SGD|JPY|KRW|EUR|GBP|TWD|INR|AUD|CAD|CHF)(?![A-Za-z])", __import__("re").I)
+
+
+def target_unit_scale(unit: Optional[str]) -> tuple[Optional[float], Optional[str]]:
+    """(magnitude, currency) stated in a level target's unit, e.g. "USD bn" -> (1e9, "USD"); (None, ccy) when the
+    unit names no magnitude (the value is then taken as stated)."""
+    import re
+    u = re.sub(r"(?i)^(USD|HKD|CNY|RMB|SGD|JPY|KRW|EUR|GBP|TWD|INR|AUD|CAD|CHF)(?=[a-z])", lambda g: g.group(1) + " ",
+               str(unit or "").strip())                                                        # "USDbn" -> "USD bn"
+    m = _CCY_RE.search(u)
+    ccy = ("CNY" if m.group(1).upper() == "RMB" else m.group(1).upper()) if m else None
+    rest = _CCY_RE.sub(" ", u).lower()
+    for word, mult in _UNIT_SCALE:
+        if (re.search(r"(?<![a-z])" + re.escape(word) + r"(?![a-z])", rest) if word.isascii() else word in rest):
+            return mult, ccy
+    return None, ccy
+
 
 def _segment_scoped_target(mt: dict, val: float, hist: dict) -> Optional[str]:
     """Why a medium-term target is not the company's own, or None. 2026-11-12 (09988.HK): the extractor took a
@@ -855,6 +877,15 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
                 tg[_k] = tg[_k] * _fxe
         if tg.get("target") and tg["target"].get("metric") == "eps":
             tg["target"]["value"] = float(tg["target"]["value"]) * _fxe
+    # Owner, 2026-12-07 (MRVL): a revenue target is a level -- its stated magnitude applies ("80 USD bn" is 80e9), and
+    # a figure in the filing's currency is converted to the valuation currency the history is in (as EPS is above).
+    if tg.get("target") and tg["target"].get("metric") == "revenue":
+        _mult, _tccy = target_unit_scale(tg["target"].get("unit"))
+        _fxr = float(fx_to_valuation) if isinstance(fx_to_valuation, (int, float)) and fx_to_valuation > 0 else 1.0
+        if _tccy and valuation_currency and _tccy == str(valuation_currency).upper():
+            _fxr = 1.0
+        tg["target"]["value_as_stated"] = float(tg["target"]["value"])
+        tg["target"]["value"] = float(tg["target"]["value"]) * (_mult or 1.0) * _fxr
     # Owner, 2026-10-07 (share-count intervention): a block rebuilt on STREET EPS carries the street's adjusted
     # figures for the forward legs (the peers' P/E basis) and the company's adjusted / reported ratio; the margin
     # and the share-count check run on the REPORTED equivalent, the basis of the model's net income.
