@@ -124,7 +124,13 @@ def cjk_markup(text):
         f = font_for_script(script_of(run) or "")
         return f'<font name="{f}">{run}</font>' if f else run
 
-    return _RUN.sub(_wrap, text)
+    # 2026-12-07 (600276.SS PDF 500): only the visible text is wrapped. A CJK run inside a tag's attribute (a source
+    # URL in <link href="...">) put a <font> tag inside the attribute and ReportLab's parser failed the whole report
+    # ("invalid attribute name cjk-han-ttf"). Tags pass through untouched.
+    return "".join(part if part.startswith("<") else _RUN.sub(_wrap, part) for part in _TAG.split(text))
+
+
+_TAG = re.compile(r"(<[^<>]*>)")
 
 
 # ── China-branch names (merge 2026-11-28): thin aliases over the shared per-script helper ──────────────────────

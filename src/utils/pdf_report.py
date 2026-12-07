@@ -18,6 +18,7 @@ import sqlite3
 import subprocess
 import sys
 from datetime import datetime
+from urllib.parse import quote as _urlquote
 
 from src.utils.company_name import fetch_company_name as _fetch_company_name_shared
 
@@ -3346,8 +3347,12 @@ def _sources_section(regs: dict, styles, page_w: float) -> list:
             if it.get("snippet"):
                 body += f"<br/><i>“{_strip(str(it['snippet'])[:220])}”</i>"
             if it.get("url"):
-                u = _strip(str(it["url"]).replace('"', "%22"))
-                body += f'<br/><link href="{u}" color="#1a4f8b">{u[:150]}</link>'
+                # 2026-12-07 (600276.SS): the href is percent-encoded (a CJK path is not a valid attribute value for
+                # ReportLab's parser, and not a valid URL); the visible text keeps the characters as the source wrote them.
+                _raw = str(it["url"])
+                _href = _strip(_urlquote(_raw, safe=":/?#[]@!$&'()*+,;=%~"))
+                u = _strip(_raw.replace('"', "%22"))
+                body += f'<br/><link href="{_href}" color="#1a4f8b">{u[:150]}</link>'
             rows.append([Paragraph(f"[{it.get('n')}]", st_n), Paragraph(body, st_t)])
         _flush()
     return out
