@@ -762,11 +762,29 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
     # skipped years run on the engine's own path; research whose FY+1 is already reported drops it.
     _fy0, _y1 = hist.get("fy0"), _year(str(block.get("fiscal_year_1") or ""))
     lead: list[float] = []
+    _lead_src: list[str] = []
     if _fy0 and _y1:
         _off = _y1 - (_fy0 + 1)
         if _off > 0:
             _eng = list(engine_growth_path or [])
-            lead = [(_eng[i] if i < len(_eng) and _eng[i] is not None else tg["g1"]) for i in range(min(_off, 3))]
+            # Owner, 2026-12-07 (model review, NVDA): a skipped year the street covers (3+ analysts) runs on
+            # consensus growth, not the engine's own path. NVDA's FY2027 was 86% elapsed with consensus at +96%;
+            # the engine's +15% put DCF revenue 41% under consensus in FY2027 and 22% under by FY2031.
+            _sl = (block or {}).get("_street_lead_growth") or {}
+            # The street path chains from the last actual: its first year must be FY0+1. AVGO (2026-12): FY2026 had
+            # ended unreported, so the street's first year was FY2027 and its growth ran over two years.
+            try:
+                if not isinstance(_sl, dict) or min(int(k) for k in _sl) != _fy0 + 1:
+                    _sl = {}
+            except (TypeError, ValueError):
+                _sl = {}
+            lead, _lead_src = [], []
+            for i in range(min(_off, 3)):
+                _sg = _sl.get(str(_fy0 + 1 + i)) if isinstance(_sl, dict) else None
+                if isinstance(_sg, (int, float)):
+                    lead.append(float(_sg)); _lead_src.append("street")
+                else:
+                    lead.append(_eng[i] if i < len(_eng) and _eng[i] is not None else tg["g1"]); _lead_src.append("engine")
         elif _off < 0:
             if tg["g2"] is None:
                 return None
@@ -792,8 +810,11 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
         dec["flags"].append(tg["target_dropped"])
     if lead:
         dec["lead_years"] = [round(x, 6) for x in lead]
+        _src = "street consensus" if all(x == "street" for x in _lead_src) else (
+            "the engine path" if all(x == "engine" for x in _lead_src) else "street consensus, then the engine path")
+        dec["lead_years_source"] = list(_lead_src)
         dec["flags"].append(f"Research FY+1 is {block.get('fiscal_year_1')} against a last actual of FY{_fy0}: "
-                            f"{len(lead)} year(s) before it run on the engine path ({', '.join(f'{x:+.1%}' for x in lead)})")
+                            f"{len(lead)} year(s) before it run on {_src} ({', '.join(f'{x:+.1%}' for x in lead)})")
     T = min(int(dec["horizon_years"]) + len(lead), PROJECTION_YEARS)
     rev0, m0 = hist["revenue"], hist["ebit_margin"] if hist["ebit_margin"] is not None else 0.0
     tax, interest = hist["tax_rate"], hist["interest"]
@@ -948,7 +969,7 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
                      "capex_growth": (capex - min(capex, da - amort)) if amort_mode else capex - da,
                      "amortisation": amort, "delta_nwc": dnwc, "ufcf": ufcf, "non_operating_income": noi,
                      "net_income": ni, "shares": sh, "eps": (ni / sh) if sh else None, "fcf_margin": (ufcf / rev) if rev else 0.0,
-                     "phase": ("engine path" if t <= len(lead) else "guided") if t <= T else ("fade" if t <= T + F else "steady")})
+                     "phase": (("street consensus" if _lead_src[t - 1] == "street" else "engine path") if t <= len(lead) else "guided") if t <= T else ("fade" if t <= T + F else "steady")})
         if amort_mode:
             dep_prev = dep + (capex - dep) / life
         else:
@@ -1004,7 +1025,7 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
                                  "the archetype's catch-up (rate resets / fixed-cost absorption)" if code in ("I", "II") else "NONE NAMED"))})
     # cash conversion in the steady state
     lo, hi = cfg["cash_conversion_bounds"]
-    steady = [r for r in rows if r["phase"] not in ("guided", "engine path") and r["net_income"] > 0]
+    steady = [r for r in rows if r["phase"] not in ("guided", "engine path", "street consensus") and r["net_income"] > 0]
     conv = [r["ufcf"] / r["net_income"] for r in steady] if steady else []
     conv_med = median(conv) if conv else None
     inv.insert(1, {"id": 2, "name": "Cash-conversion bounds", "ok": (lo <= conv_med <= hi) if conv_med is not None else None,
@@ -1026,7 +1047,7 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
     # Owner, 2026-10-10 (cross-sector audit E20, selective gate): conversion BELOW the lower bound fades onto it -- the
     # steady-state years move linearly from the forecast's own conversion to the bound, reaching it in the last year.
     elif conv_med is not None and conv_med < lo:
-        _st = [r for r in rows if r["phase"] not in ("guided", "engine path") and r["net_income"] > 0]
+        _st = [r for r in rows if r["phase"] not in ("guided", "engine path", "street consensus") and r["net_income"] > 0]
         _n = len(_st)
         for i, r in enumerate(_st, start=1):
             _own = r["ufcf"] / r["net_income"]

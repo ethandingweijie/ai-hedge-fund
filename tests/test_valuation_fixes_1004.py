@@ -225,6 +225,32 @@ def test_research_fy1_a_year_late_runs_the_engine_path_first():
     assert fc["rows"][0]["phase"] == "engine path"
 
 
+def test_research_fy1_a_year_late_takes_street_growth_for_the_gap_year():
+    # NVDA (model review 2026-12-07): research guides FY2028; FY2027 is nearly over and the street has it at +96%.
+    blk = {"fiscal_year_1": "FY2027", "_street_lead_growth": {"2026": 0.96, "2027": 0.70},
+           "estimates": {"base": {"revenue_growth_fy1": 0.70, "revenue_growth_fy2": 0.35}}}
+    fc = _fc(blk, engine_growth_path=[0.15] * 10)
+    assert fc["growth_schedule"][:3] == pytest.approx([0.96, 0.70, 0.35])
+    assert fc["rows"][0]["phase"] == "street consensus"
+    assert fc["deconstruction"]["lead_years_source"] == ["street"]
+    assert any("street consensus (+96.0%)" in f for f in fc["flags"])
+
+
+def test_gap_year_without_street_cover_keeps_the_engine_path():
+    blk = {"fiscal_year_1": "FY2027", "_street_lead_growth": {"2027": 0.70},
+           "estimates": {"base": {"revenue_growth_fy1": 0.03, "revenue_growth_fy2": 0.04}}}
+    fc = _fc(blk, engine_growth_path=[-0.02] * 10)
+    assert fc["growth_schedule"][0] == pytest.approx(-0.02) and fc["rows"][0]["phase"] == "engine path"
+
+
+def test_street_lead_growth_must_chain_from_the_last_actual():
+    # AVGO-shaped: the street's first year is FY+2 (FY+1 ended unreported), so its growth spans two years.
+    blk = {"fiscal_year_1": "FY2027", "_street_lead_growth": {"2027": 0.60},
+           "estimates": {"base": {"revenue_growth_fy1": 0.30, "revenue_growth_fy2": 0.20}}}
+    fc = _fc(blk, engine_growth_path=[0.15] * 10)
+    assert fc["growth_schedule"][0] == pytest.approx(0.15) and fc["rows"][0]["phase"] == "engine path"
+
+
 def test_guided_eps_is_converted_into_the_valuation_currency():
     blk = {"fiscal_year_1": "FY2026", "guidance": {"eps": {"currency": "EUR"}},
            "estimates": {"base": {"revenue_growth_fy1": 0.10, "eps_fy1": 1.0}}}

@@ -20071,6 +20071,27 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         _guid_est = {**_guid_est, "_street_ebitda_margin_fy1": float(_f12e[0]) / float(_f12r[0])}
                 except Exception:                          # noqa: BLE001
                     pass
+            # Owner, 2026-12-07 (model review, NVDA): consensus revenue growth for each street year, keyed by the
+            # fiscal year it ends in, for the years between the last actual and a research FY+1 that labels a later
+            # year. Same currency as revenue_base (both carry fx_rate); 3+ analysts; a growth outside -80%..+300% is
+            # a basis mismatch, not a forecast, and is left out.
+            if isinstance(_guid_est, dict) and _guid_est and "_street_lead_growth" not in _guid_est:
+                try:
+                    _sl, _prev = {}, float(revenue_base) if revenue_base else None
+                    for _e in ((forward_consensus or {}).get("_fy_path") or [])[:3]:
+                        _r, _yr = _e.get("revenue"), _year_of("FY" + str(_e.get("period_end") or "")[:4])
+                        if not (_prev and _prev > 0 and _yr and isinstance(_r, (int, float)) and _r > 0
+                                and (_e.get("analysts") or 0) >= 3):
+                            break
+                        _g = float(_r) / _prev - 1.0
+                        if not -0.8 < _g < 3.0:
+                            break
+                        _sl[str(_yr)] = round(_g, 6)
+                        _prev = float(_r)
+                    if _sl:
+                        _guid_est = {**_guid_est, "_street_lead_growth": _sl}
+                except Exception:                          # noqa: BLE001
+                    pass
             # Fix 1 (owner, 2026-10-08; GILD / AMGN): on a name with an accepted LOE input, the forecast follows the
             # street's revenue growth for FY+3.. while 3+ analysts cover the year; the LOE curves start after them.
             if (scenario == "base" and _guid_est and isinstance(_guid_est, dict) and "_street_growth_path" not in _guid_est
@@ -20652,7 +20673,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 # The research block's engine fields (street growth path, street FY+1 EBITDA margin, EPS basis),
                 # so an override rebuilds the forecast on the same reconciliation rules.
                 _fc_ctx["block_extras"] = {k: v for k, v in _guid_est.items()
-                                           if k.startswith("_") and isinstance(v, (int, float, str, bool, list))}
+                                           if k.startswith("_") and (isinstance(v, (int, float, str, bool, list))
+                                                                     or k == "_street_lead_growth")}
             if scenario == "base" and _growth_schedule:
                 try:
                     # Like for like with the peers' growth: the forecast's own five-year CAGR, not the ten-year

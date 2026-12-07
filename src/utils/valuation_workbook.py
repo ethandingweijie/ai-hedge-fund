@@ -4348,12 +4348,15 @@ class _Book:
             sh.header(r, ["Year", "Growth used", "Source"])
             E, F = int(ch.get("explicit_years") or 0), int(ch.get("fade_years") or 0)
             # Owner, 2026-10-04 (plan 1B.4): years before the research's FY+1 run on the engine path.
-            _lead = len((((self.dr or {}).get("guidance_forecast") or {}).get("deconstruction") or {}).get("lead_years") or [])
+            _dec = (((self.dr or {}).get("guidance_forecast") or {}).get("deconstruction") or {})
+            _lead = len(_dec.get("lead_years") or [])
+            _lsrc = list(_dec.get("lead_years_source") or [])
             for i, v in enumerate(sched, start=1):
                 r += 1
                 sh.put(r, 1, i, "0")
                 sh.put(r, 2, _num(v), PCT)
-                sh.put(r, 3, ("engine path (before the research's FY+1)" if i <= _lead else
+                sh.put(r, 3, (("street consensus (before the research's FY+1)" if i <= len(_lsrc) and _lsrc[i - 1] == "street"
+                               else "engine path (before the research's FY+1)") if i <= _lead else
                               "guidance-derived estimate" if i <= E else "fade onto the engine path" if i <= E + F
                               else "engine path")).font = Font(color=BLACK)
             r += 1
