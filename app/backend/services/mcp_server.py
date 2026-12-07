@@ -15,11 +15,14 @@ Tools (read-only, v1 starts no runs):
                      bull/base/bear, risks, thesis, data limitations, filings since, sources, deep link
   get_valuation      valuation detail: legs with multiples and their derivation, DCF assumptions, SOTP rows
   get_filing_alerts  material filings (filing_events) for one ticker or everything the caller follows
+  get_model          the three-statement model: history + FY+1E..FY+5E lines, scenarios, tie-out, assumptions with
+                     source and vintage, the forecast's per-year path and why (owner, 2026-12-07)
 
 Access: the same rule as analysis_service.get_run_result -- a user reads their own rows and system rows
 (web_runs.user_id IS NULL), never another user's. An owner review hold withholds rating, target and value here too.
 
-Outputs are compact on purpose (an assistant pays for every token): rounded numbers, truncated prose, capped lists.
+Outputs are compact on purpose (an assistant pays for every token): rounded numbers and capped lists. Prose is never
+cut mid-word; the thesis and scenario text are returned whole (owner, 2026-12-07).
 Every tool result is returned twice, as `structuredContent` and as its JSON text, per the spec's compatibility note.
 """
 from __future__ import annotations
@@ -59,7 +62,7 @@ INSTRUCTIONS = (
     "Equity research from Equitable Research: for companies we cover, the latest report's rating (Overweight / Neutral / "
     "Underweight vs the market benchmark), 12-month target, intrinsic value, valuation methods, scenarios, risks, "
     "filing alerts and sources. Start with search_coverage to see what is covered, then get_report for a company's "
-    "summary and get_valuation for the model detail. Quote the report date and link the report when you cite a "
+    "summary and get_valuation for the valuation detail, get_model for the financial statements. Quote the report date and link the report when you cite a "
     "figure; figures are as of the report date, not live. " + DISCLAIMER
 )
 
@@ -131,6 +134,19 @@ TOOLS: list[dict] = [
             "additionalProperties": False,
         },
         "annotations": {"title": "Get material filing alerts", **_READ_ONLY},
+    },
+    {
+        "name": "get_model",
+        "title": "Get the financial model",
+        "description": ("The three-statement model behind the latest report on a company: income statement, cash flow "
+                        "and balance sheet lines (revenue to FCFF, cash, debt, equity, shares) for the filed history "
+                        "years and FY+1E..FY+5E, bull/bear statements when stored, the tie-out assertion results, each "
+                        "statement assumption with its source and vintage, and the forecast's per-year path with "
+                        "whether each year comes from guidance, the street or the archetype fade, and why. Fiscal "
+                        "years and the statement and price currencies are labelled."),
+        "inputSchema": {"type": "object", "properties": {"ticker": _TICKER_SCHEMA}, "required": ["ticker"],
+                        "additionalProperties": False},
+        "annotations": {"title": "Get the financial model", **_READ_ONLY},
     },
 ]
 TOOL_NAMES = {t["name"] for t in TOOLS}
@@ -1741,6 +1757,310 @@ def get_valuation(user, ticker) -> dict:
     return {k: v for k, v in out.items() if v not in (None, [], {})}
 
 
+# ── get_model (owner, 2026-12-07, item B) ──────────────────────────────────
+#
+# The run's three-statement model as the web report and the workbook show it: read through get_run_result, so the
+# on-read statement refresh (three_statement.refresh_payload_on_read) and any saved estimate override have already
+# been applied; the stored run is never rewritten. Amounts are in MILLIONS of the STATEMENT currency (an HK name
+# reports in RMB while it is priced in HKD: both are labelled). Expense and outflow lines are positive amounts.
+
+#: (line, forecast getter, history field(s) in raw_financials, history sign)
+def _fc(sec, key, sign=1.0):
+    return lambda th, i: (sign * float(_l(_d(th.get(sec)).get(key))[i])
+                          if i < len(_l(_d(th.get(sec)).get(key)))
+                          and isinstance(_l(_d(th.get(sec)).get(key))[i], (int, float)) else None)
+
+
+def _fc_sum(*getters):
+    def g(th, i):
+        vals = [f(th, i) for f in getters]
+        return None if all(v is None for v in vals) else sum(v or 0.0 for v in vals)
+    return g
+
+
+_MODEL_LINES = (
+    ("revenue", _fc("income", "revenue"), ("revenue",), 1.0),
+    ("gross_profit", _fc("income", "gross_profit"), ("gross_profit",), 1.0),
+    ("rnd", _fc("income", "rnd", -1.0), ("research_and_development",), 1.0),
+    ("sga", _fc("income", "sga_other", -1.0), ("selling_general_admin",), 1.0),
+    ("opex", _fc("income", "opex", -1.0), ("operating_expense",), 1.0),
+    ("ebitda", _fc("income", "ebitda"), ("ebitda",), 1.0),
+    ("da", _fc("income", "da", -1.0), ("depreciation_and_amortization",), 1.0),
+    ("ebit", _fc("income", "ebit"), ("operating_income",), 1.0),
+    ("interest_expense", _fc("income", "interest_expense", -1.0), ("interest_expense",), 1.0),
+    ("interest_income", _fc("income", "interest_income"), ("interest_income",), 1.0),
+    ("tax", _fc("income", "tax", -1.0), ("income_tax_expense",), 1.0),
+    ("net_income", _fc("income", "net_income"), ("net_income",), 1.0),
+    ("capex", _fc("cashflow", "capex", -1.0), ("capital_expenditure",), -1.0),
+    ("delta_nwc", _fc("cashflow", "change_nwc", -1.0), ("change_in_working_capital",), -1.0),
+    ("fcf_cfo_less_capex", _fc("cashflow", "fcf"), ("free_cash_flow",), 1.0),
+    ("cash", _fc("balance", "cash"), ("cash_and_equivalents",), 1.0),
+    ("debt", _fc_sum(_fc("balance", "short_term_debt"), _fc("balance", "long_term_debt")),
+     ("short_term_debt", "long_term_debt"), 1.0),
+    ("equity", _fc("balance", "equity"), ("shareholders_equity",), 1.0),
+)
+_LINE_NOTES = {
+    "rnd": "research & development", "sga": "SG&A and other operating expense (operating expense less R&D)",
+    "opex": "operating expense as reported (gross profit less EBIT)",
+    "delta_nwc": "increase in net working capital (a cash outflow when positive)",
+    "fcf_cfo_less_capex": "operating cash flow less capex (levered); FCFF is the separate fcff line",
+    "fcff": "free cash flow to the firm the DCF discounts (EBIT x (1 - tax) + D&A - capex - change in NWC), "
+            "forecast years only; no filed equivalent",
+    "debt": "short-term + long-term debt", "shares": "shares outstanding, millions",
+}
+#: guidance_forecast row phase -> (source label, the steps that say why)
+_PHASES = {"guided": ("guidance", (1, 4, 5)), "street consensus": ("street consensus", (4, 5)),
+           "engine path": ("engine path (no guided or street figure for the year)", (4, 5)),
+           "fade": ("archetype fade", (2, 7)), "steady": ("steady state (terminal)", (7,))}
+_MILLION = 1e6
+
+
+def _m(v, nd: int = 2) -> Optional[float]:
+    f = _num(v, 9) if not isinstance(v, (int, float)) or abs(v) < 1e6 else float(v)
+    return None if f is None else round(f / _MILLION, nd)
+
+
+def _raw_years(data: dict, key: str) -> dict:
+    raw = _d(data.get("raw_financials"))
+    if isinstance(raw.get(key), dict) and not str(key).startswith("FY"):
+        raw = raw[key]
+    return {k: v for k, v in raw.items() if re.fullmatch(r"FY\d{4}", str(k)) and isinstance(v, dict)}
+
+
+def _hist_value(row: dict, fields: tuple, sign: float):
+    vals = [row.get(f) for f in fields]
+    if all(not isinstance(v, (int, float)) or isinstance(v, bool) for v in vals):
+        return None
+    total = sum(float(v) for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool))
+    if fields == ("capital_expenditure",):
+        return abs(total)                                   # an outflow, whichever sign the provider files it with
+    return sign * total
+
+
+def _vintage(src: str, *, fy0: Optional[str], guidance_as_of, price_as_of, report_date) -> Optional[str]:
+    s = str(src or "").lower()
+    if "guid" in s:
+        return f"guidance as of {guidance_as_of}" if guidance_as_of else "guidance (date not recorded)"
+    if "consensus" in s or "street" in s:
+        return "street consensus at the report date"
+    if any(w in s for w in ("history", "filing", "filed", "line items", "bank metrics", "regression", "latest year")):
+        return f"filed years to {fy0}" if fy0 else "filed history"
+    if "spot" in s:
+        return f"price as of {price_as_of or report_date}"
+    if "user override" in s:
+        return "your saved estimate override"
+    return f"report date {report_date}"
+
+
+def _industrial_statements(th: dict, gf_rows: list, fx: float, hist: dict, with_history: bool) -> dict:
+    labels = [str(x) for x in _l(th.get("fy_labels"))]
+    n = len(labels)
+    hist_cols = sorted(hist) if with_history else []
+    lines: dict[str, list] = {}
+    for name, getter, fields, sign in _MODEL_LINES:
+        h = [_m(_hist_value(hist[y], fields, sign)) for y in hist_cols]
+        f = [_m(getter(th, i)) for i in range(n)]
+        if any(v is not None for v in h + f):
+            lines[name] = h + f
+    # FCFF: the forecast rows' unlevered FCF, which are in the valuation currency, back in the statement currency
+    fcff = [(_m(float(r["ufcf"]) / fx) if isinstance(_d(r).get("ufcf"), (int, float)) else None) for r in gf_rows[:n]]
+    if any(v is not None for v in fcff):
+        lines["fcff"] = [None] * len(hist_cols) + fcff + [None] * (n - len(fcff))
+    sh_h = [_m(hist[y].get("shares_outstanding"), 3) for y in hist_cols]
+    sh_f = [_m(x, 3) if isinstance(x, (int, float)) else None for x in _l(_d(th.get("income")).get("shares"))[:n]]
+    lines["shares"] = sh_h + sh_f + [None] * (n - len(sh_f))
+    eps = [_num(x, 4) for x in _l(_d(th.get("income")).get("eps"))[:n]]
+    if eps:
+        lines["eps"] = [_num(hist[y].get("earnings_per_share"), 4) for y in hist_cols] + eps
+    return {"columns": hist_cols + labels, "history_columns": len(hist_cols), "lines": lines}
+
+
+def _bank_statements(th: dict) -> dict:
+    labels = [str(x) for x in _l(th.get("fy_labels"))]
+    lines = {}
+    for k, vals in _d(th.get("rows")).items():
+        if not isinstance(vals, list):
+            continue
+        big = any(isinstance(v, (int, float)) and abs(v) >= 1e6 for v in vals)
+        lines[k] = [(_m(v) if big else _num(v, 4)) if isinstance(v, (int, float)) else None for v in vals]
+    return {"columns": labels, "history_columns": 0, "lines": lines,
+            "units_note": "lines with amounts of a million or more are in millions; rates and per-share figures as is"}
+
+
+def _tie_out(th: dict) -> Optional[dict]:
+    rec = _d(th.get("reconciliation"))
+    if not rec:
+        return None
+    by_id: dict = {}
+    for a in _l(rec.get("assertions")):
+        if not isinstance(a, dict):
+            continue
+        g = by_id.setdefault(a.get("id"), {"id": a.get("id"), "name": a.get("name"), "years": [], "passed": 0,
+                                           "max_abs_diff": 0.0})
+        g["years"].append(a.get("year"))
+        g["passed"] += 1 if a.get("ok") else 0
+        d = _num(a.get("diff"), 6)
+        if d is not None:
+            g["max_abs_diff"] = max(g["max_abs_diff"], round(abs(d), 4))
+    return {"ok": rec.get("ok"), "suite": rec.get("suite"),
+            "failures": [{k: f.get(k) for k in ("id", "name", "year", "diff")} for f in _l(rec.get("failures"))],
+            "assertions": [{**{k: v for k, v in g.items() if k != "years"}, "checked": len(g["years"])}
+                           for g in by_id.values()],
+            "diff_unit": "statement currency (not millions)"}
+
+
+def _forecast_steps(gf: dict, fy0, cite: _Cite) -> Optional[dict]:
+    if not gf:
+        return None
+    steps = [{"n": s.get("n"), "title": s.get("title"), "detail": _prose(s.get("detail"))}
+             for s in _l(gf.get("steps")) if isinstance(s, dict)]
+    years = []
+    for r in _l(gf.get("rows")):
+        if not isinstance(r, dict):
+            continue
+        phase = str(r.get("phase") or "")
+        label, why = _PHASES.get(phase, (phase or None, ()))
+        src = (cite.sourced("guidance", "guidance.citations", fallback="guidance (no numbered source)")
+               if phase == "guided" else
+               cite.sourced("street_consensus", fallback="street consensus (no numbered source)")
+               if phase == "street consensus" else {"source": _Cite.MODEL})
+        yr = r.get("year")
+        years.append({k: v for k, v in {
+            "fiscal_year": (f"FY{int(fy0) + int(yr)}E" if isinstance(fy0, int) and isinstance(yr, int) else f"FY+{yr}E"),
+            "revenue_growth_pct": _pct(r.get("growth"), 2), "ebit_margin_pct": _pct(r.get("ebit_margin"), 2),
+            "fcf_margin_pct": _pct(r.get("fcf_margin"), 2), "phase": phase or None, "basis": label,
+            "why_steps": list(why) or None, **src}.items() if v is not None})
+    term = _d(gf.get("terminal"))
+    return {k: v for k, v in {
+        "archetype": gf.get("archetype"), "archetype_name": gf.get("archetype_name"),
+        "archetype_reason": _prose(gf.get("archetype_reason")),
+        "horizon_years": gf.get("horizon_years"), "fade_years": gf.get("fade_years"),
+        "street_years": gf.get("street_years"), "margin_source": gf.get("margin_source"),
+        "years": years or None, "steps": steps or None,
+        "invariants": [{k: i.get(k) for k in ("id", "name", "ok", "detail") if i.get(k) is not None}
+                       for i in _l(gf.get("invariants")) if isinstance(i, dict)] or None,
+        "flags": [_prose(f) for f in _l(gf.get("flags"))] or None,
+        "terminal": {k: (_pct(v, 2) if k in ("tgr", "wacc", "roic_terminal", "reinvestment_rate") else _num(v))
+                     for k, v in term.items() if v is not None} or None,
+    }.items() if v is not None}
+
+
+def get_model(user, ticker) -> dict:
+    t = _validate_ticker(ticker)
+    meta, payload = _load_report(t, user.id, user)
+    key, dec, entry, data = _pick(payload, meta.get("ticker") or t)
+    rv = _d(dec.get("research_view"))
+    head = {"ticker": key, "report_date": _date(meta["run_at"]), "report_url": report_url(meta["run_id"])}
+    if meta.get("resolved_note"):
+        head["resolved_from"] = meta["resolved_note"]
+    if rv.get("under_review") or _d(entry.get("rating_state")).get("code") == "owner_review_hold":
+        return {**head, "under_review": True,
+                "note": "The model is withheld while the report is under review.", "disclaimer": DISCLAIMER}
+    if _is_unrated(entry, rv):
+        return {**head, "rating": "Unrated",
+                "note": ("This report is unrated: no valuation is published, and the forecast model that feeds it is "
+                         "withheld with it. get_report gives the thesis and the intended methods."),
+                "disclaimer": DISCLAIMER}
+    th = _d(entry.get("three_statements"))
+    if th.get("skipped") and _d(th.get("reconciliation")).get("failures"):
+        # The engine's mandate: a failed tie-out withholds the statements; the trace is what is published.
+        return {**head, "model_withheld": (_prose(th.get("skipped")) or "").rstrip("."),
+                "tie_out": _tie_out(th),
+                "note": "The statements failed their tie-out assertions, so they are withheld; the failures are listed.",
+                "disclaimer": DISCLAIMER}
+    if not th or th.get("skipped") or not (th.get("income") or th.get("rows")):
+        why = (_prose(th.get("skipped")) or "").rstrip(".") if th.get("skipped") else \
+            "this run carries no three-statement model"
+        raise ToolError(f"The latest report on {key} has no financial model to show: {why}.")
+    ctx = _d(entry.get("forecast_context"))
+    gf = _d(entry.get("guidance_forecast"))
+    cite = _Cite(_registry(data, key))
+    fx = _num(th.get("fx_to_valuation") or ctx.get("fx_to_valuation"), 8) or 1.0
+    stmt_ccy = entry.get("statement_currency") or entry.get("reported_currency")
+    price_ccy = entry.get("trading_currency")
+    val_ccy = _d(ctx.get("inputs")).get("valuation_currency") or price_ccy
+    fy0 = _d(ctx.get("history")).get("fy0") or _d(th.get("opening")).get("fiscal_year")
+    fy0 = int(fy0) if isinstance(fy0, (int, float)) else None
+    bank = th.get("kind") in ("bank", "insurer")
+    hist = {} if bank else _raw_years(data, key)
+    statements = (_bank_statements(th) if bank else
+                  _industrial_statements(th, _l(gf.get("rows")), fx, hist, with_history=True))
+    if bank and fy0 is None and str(ctx.get("fiscal_year_1") or "").startswith("FY"):
+        try:
+            fy0 = int(str(ctx["fiscal_year_1"])[2:6]) - 1
+        except ValueError:
+            pass
+    if bank and fy0 is not None:
+        statements["columns"] = [f"FY{fy0 + i + 1}E" for i in range(len(statements["columns"]))]
+    scen = {}
+    for sc, sth in _d(entry.get("three_statements_scenarios")).items():
+        sth = _d(sth)
+        if not (sth.get("income") or sth.get("rows")) or sth.get("skipped"):
+            continue
+        s = (_bank_statements(sth) if bank else
+             _industrial_statements(sth, _l(_d(_d(entry.get("guidance_forecast_scenarios")).get(sc)).get("rows")),
+                                    fx, {}, with_history=False))
+        if bank and fy0 is not None:
+            s["columns"] = [f"FY{fy0 + i + 1}E" for i in range(len(s["columns"]))]
+        scen[sc] = {**s, "tie_out": _tie_out(sth)}
+    ge = _d(entry.get("guidance_estimates"))
+    sa = _d(ctx.get("statement_assumptions")) or _d(th.get("assumptions"))
+    opening_label = _d(th.get("opening")).get("fy_label") or (f"FY{fy0}" if fy0 else None)
+    assumptions = []
+    for k, a in sa.items():
+        if str(k).startswith("_") or not isinstance(a, dict):
+            continue
+        v = a.get("value")
+        item = {"line": k, "value": (_num(v, 4) if not isinstance(v, (int, float)) or abs(v) < 1e6 else _m(v)),
+                "unit": "millions" if isinstance(v, (int, float)) and abs(v) >= 1e6 else None,
+                "source": a.get("source"), "vintage": _vintage(a.get("source"), fy0=opening_label,
+                                                               guidance_as_of=ge.get("as_of"),
+                                                               price_as_of=rv.get("price_as_of"),
+                                                               report_date=head["report_date"]),
+                "needed_for": a.get("needed_for")}
+        if isinstance(v, (str, bool)):
+            item["value"] = v
+        extra = {ek: (_m(ev) if isinstance(ev, (int, float)) and abs(ev) >= 1e6 else
+                      _num(ev, 4) if isinstance(ev, (int, float)) else ev)
+                 for ek, ev in a.items() if ek not in ("value", "source", "needed_for")
+                 and isinstance(ev, (int, float, str, list)) and not isinstance(ev, bool)}
+        if extra:
+            item["detail"] = extra
+        assumptions.append({kk: vv for kk, vv in item.items() if vv is not None})
+    hist_src = cite.sourced("filed.*", "financials", "filed_facts", fallback="filed financial data (no numbered source)")
+    out = {
+        **head,
+        "currency": {
+            "statement_currency": stmt_ccy, "price_currency": price_ccy, "valuation_currency": val_ccy,
+            "statement_to_valuation_fx": fx,
+            "note": (f"Statements are in {stmt_ccy}; the share price and per-share values are in {price_ccy}."
+                     if stmt_ccy and price_ccy and stmt_ccy != price_ccy else
+                     f"Statements and price are both in {stmt_ccy or price_ccy}."),
+        },
+        "units": "millions of the statement currency (shares in millions; EPS per share in the statement currency); "
+                 "expense and outflow lines are positive amounts",
+        "kind": th.get("kind") or "industrial",
+        "fiscal_years": {"last_filed": opening_label,
+                         "history": statements["columns"][:statements["history_columns"]] or None,
+                         "forecast": statements["columns"][statements["history_columns"]:]},
+        "base": statements,
+        "line_notes": None if bank else {k: v for k, v in _LINE_NOTES.items() if k in statements["lines"]},
+        "history_sources": hist_src if statements["history_columns"] else None,
+        "forecast_source": cite.model("guidance", "street_consensus", "financials", "filed.*"),
+        "scenarios": scen or None,
+        "scenarios_note": None if scen else "No bull / bear statements are stored on this run.",
+        "tie_out": _tie_out(th),
+        "statement_assumptions": assumptions or None,
+        "guidance_forecast": _forecast_steps(gf, fy0, cite),
+        "model_notes": [_prose(x) for x in _l(th.get("notes"))] or None,
+        "refreshed_basis": th.get("refreshed_basis"),
+        "note": ("As the web report shows it: rebuilt on read on the current statement basis, with any estimate "
+                 "override you saved applied. Figures are as of the report date."),
+        "disclaimer": DISCLAIMER,
+    }
+    return {k: v for k, v in out.items() if v not in (None, [], {})}
+
+
 # ── get_filing_alerts ──────────────────────────────────────────────────────
 
 def followed_tickers(user_id: int) -> list[str]:
@@ -1834,6 +2154,7 @@ _TOOL_FUNCS: dict[str, Callable[..., dict]] = {
     "get_report": lambda user, a: get_report(user, a.get("ticker")),
     "get_valuation": lambda user, a: get_valuation(user, a.get("ticker")),
     "get_filing_alerts": lambda user, a: get_filing_alerts(user, a.get("ticker"), a.get("days", 30)),
+    "get_model": lambda user, a: get_model(user, a.get("ticker")),
 }
 
 

@@ -154,7 +154,8 @@ def test_initialize_negotiates_version_and_lists_tools(client):
     assert r.status_code == 202 and r.content == b""
     assert _rpc(client, tok, "ping", id_="p").json() == {"jsonrpc": "2.0", "id": "p", "result": {}}
     tools = _rpc(client, tok, "tools/list").json()["result"]["tools"]
-    assert [t["name"] for t in tools] == ["search_coverage", "get_report", "get_valuation", "get_filing_alerts"]
+    assert [t["name"] for t in tools] == ["search_coverage", "get_report", "get_valuation", "get_filing_alerts",
+                                              "get_model"]
     for t in tools:
         s = t["inputSchema"]
         assert s["type"] == "object" and isinstance(s["properties"], dict) and t["description"]

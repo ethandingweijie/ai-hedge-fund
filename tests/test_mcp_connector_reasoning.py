@@ -254,6 +254,139 @@ def test_owner_multiple_band_is_used_and_cited(client):
     assert pe["multiple_band_flag"]["side"] == "above" and "valuation_constants.json" in pe["multiple_band_flag"]["bound"]
 
 
+# ── B. get_model ───────────────────────────────────────────────────────────
+
+def _statements(scale=1.0):
+    s = scale
+    return {
+        "fy_labels": ["FY2026E", "FY2027E"],
+        "opening": {"fy_label": "FY2025", "fiscal_year": 2025},
+        "assumptions": {"opex_cost": {"value": 0.1, "fixed": 2.0e9, "source": "regression of operating expense on "
+                                      "revenue over 5 filed years", "needed_for": "operating expense"}},
+        "income": {"revenue": [1.0e10 * s, 1.1e10 * s], "gross_profit": [5.0e9 * s, 5.5e9 * s],
+                   "rnd": [-1.0e9 * s, -1.1e9 * s], "sga_other": [-1.0e9 * s, -1.1e9 * s],
+                   "opex": [-2.0e9 * s, -2.2e9 * s], "ebitda": [3.5e9 * s, 3.8e9 * s], "da": [-5.0e8 * s, -5.0e8 * s],
+                   "ebit": [3.0e9 * s, 3.3e9 * s], "interest_expense": [-1.0e8, -1.0e8], "tax": [-6.0e8, -6.6e8],
+                   "net_income": [2.3e9 * s, 2.54e9 * s], "shares": [1.0e9, 1.0e9], "eps": [2.3 * s, 2.54 * s]},
+        "cashflow": {"capex": [-6.0e8, -6.5e8], "change_nwc": [-1.0e8, -1.0e8], "fcf": [2.0e9, 2.2e9]},
+        "balance": {"cash": [3.0e9, 4.0e9], "short_term_debt": [1.0e8, 1.0e8], "long_term_debt": [9.0e8, 9.0e8],
+                    "equity": [2.0e10, 2.2e10]},
+        "reconciliation": {"ok": True, "failures": [], "suite": ["ABS(Total_Assets - Total_Liabilities_And_Equity) < 0.01"],
+                           "assertions": [{"id": 1, "name": "Total assets = total liabilities + equity", "year": y,
+                                           "lhs": 1.0, "rhs": 1.0, "diff": 0.0, "ok": True}
+                                          for y in ("FY2026E", "FY2027E")]},
+        "notes": ["Operating expenses are gross profit less EBIT, as reported."],
+        "currency": "statement", "fx_to_valuation": 1.1,
+    }
+
+
+def _model_payload(ticker="00700.HK"):
+    p = _payload(ticker)
+    e = p["data"]["dcf_range"][ticker]
+    e.update({"trading_currency": "HKD", "statement_currency": "CNY", "three_statements": _statements(),
+              "three_statements_scenarios": {"bull": _statements(1.2)}})
+    e["guidance_forecast"] = {
+        "archetype": "B", "archetype_name": "Platform", "archetype_reason": "China internet platforms route to B",
+        "horizon_years": 1, "fade_years": 4, "street_years": 0,
+        "rows": [{"year": 1, "growth": 0.1, "ebit_margin": 0.3, "fcf_margin": 0.22, "ufcf": 2.42e9, "phase": "guided"},
+                 {"year": 2, "growth": 0.08, "ebit_margin": 0.3, "fcf_margin": 0.22, "ufcf": 2.64e9, "phase": "fade"}],
+        "steps": [{"n": 4, "title": "Lay the revenue path", "detail": "Guided years: Y1 10.0%."},
+                  {"n": 7, "title": "Fade and terminal", "detail": "After year 1 growth fades to 2.5% over 4 years."}],
+        "invariants": [{"id": 1, "name": "Operating jaws", "ok": True, "detail": "no year expands margin"}],
+        "terminal": {"tgr": 0.025, "wacc": 0.1, "roic_terminal": 0.1, "reinvestment_rate": 0.25}}
+    e["forecast_context"] = {"history": {"fy0": 2025}, "inputs": {"valuation_currency": "HKD"},
+                             "fx_to_valuation": 1.1,
+                             "statement_assumptions": {
+                                 "gross_margin": {"value": 0.5, "source": "history", "needed_for": "gross profit"},
+                                 "buyback_price": {"value": 400.0, "source": "spot price (held)",
+                                                   "needed_for": "shares retired"},
+                                 "opex_cost": {"value": 0.1, "fixed": 2.0e9, "source": "regression of operating "
+                                               "expense on revenue over 5 filed years", "needed_for": "opex"}}}
+    e["guidance_estimates"] = {"as_of": "2026-11-12"}
+    p["data"]["raw_financials"] = {
+        "FY2024": {"revenue": 9.0e9, "research_and_development": 9.0e8, "capital_expenditure": -5.0e8,
+                   "change_in_working_capital": 2.0e8, "short_term_debt": 1.0e8, "long_term_debt": 8.0e8,
+                   "shares_outstanding": 1.0e9, "operating_income": 2.7e9},
+        "FY2025": {"revenue": 9.5e9, "research_and_development": 9.5e8, "capital_expenditure": -5.5e8,
+                   "change_in_working_capital": -1.0e8, "short_term_debt": 1.0e8, "long_term_debt": 9.0e8,
+                   "shares_outstanding": 1.0e9, "operating_income": 2.85e9}}
+    return p
+
+
+def test_get_model_returns_labelled_statements_history_and_forecast(client):
+    _insert_payload("00700.HK", _model_payload())
+    m = _call(client, _token(), "get_model", {"ticker": "00700.HK"})["structuredContent"]
+    c = m["currency"]
+    assert c["statement_currency"] == "CNY" and c["price_currency"] == "HKD" and c["statement_to_valuation_fx"] == 1.1
+    assert "CNY" in c["note"] and "HKD" in c["note"]
+    assert m["fiscal_years"] == {"last_filed": "FY2025", "history": ["FY2024", "FY2025"],
+                                 "forecast": ["FY2026E", "FY2027E"]}
+    b = m["base"]
+    assert b["columns"] == ["FY2024", "FY2025", "FY2026E", "FY2027E"] and b["history_columns"] == 2
+    L = b["lines"]
+    assert L["revenue"] == [9000.0, 9500.0, 10000.0, 11000.0]
+    assert L["rnd"] == [900.0, 950.0, 1000.0, 1100.0]                        # expenses positive, history and forecast
+    assert L["capex"] == [500.0, 550.0, 600.0, 650.0]
+    assert L["delta_nwc"] == [-200.0, 100.0, 100.0, 100.0]                  # an increase in NWC is positive
+    assert L["debt"] == [900.0, 1000.0, 1000.0, 1000.0]
+    assert L["ebit"][:2] == [2700.0, 2850.0]
+    # FCFF: the forecast rows' UFCF (valuation currency HKD) divided back into CNY at the stored rate
+    assert L["fcff"] == [None, None, 2200.0, 2400.0]
+    for line in ("gross_profit", "sga", "opex", "ebitda", "da", "interest_expense", "tax", "net_income", "cash",
+                 "equity", "shares", "eps", "fcf_cfo_less_capex"):
+        assert line in L, line
+    assert m["scenarios"]["bull"]["lines"]["revenue"] == [12000.0, 13200.0]
+    assert m["tie_out"]["ok"] is True and m["tie_out"]["assertions"][0]["checked"] == 2
+    assert m["scenarios"]["bull"]["tie_out"]["ok"] is True
+
+
+def test_get_model_assumptions_carry_source_and_vintage_and_steps_say_why(client):
+    _insert_payload("00700.HK", _model_payload())
+    m = _call(client, _token(), "get_model", {"ticker": "00700.HK"})["structuredContent"]
+    a = {x["line"]: x for x in m["statement_assumptions"]}
+    assert a["gross_margin"]["vintage"] == "filed years to FY2025"
+    assert a["buyback_price"]["vintage"].startswith("price as of")
+    assert a["opex_cost"]["detail"]["fixed"] == 2000.0
+    gf = m["guidance_forecast"]
+    y1, y2 = gf["years"]
+    assert y1["fiscal_year"] == "FY2026E" and y1["basis"] == "guidance" and y1["why_steps"] == [1, 4, 5]
+    assert y2["fiscal_year"] == "FY2027E" and y2["basis"] == "archetype fade" and y2["source"] == "model estimate"
+    assert {s["n"] for s in gf["steps"]} == {4, 7} and gf["archetype"] == "B"
+    assert gf["terminal"]["reinvestment_rate"] == 25.0
+
+
+def test_get_model_reads_the_refreshed_payload(client, monkeypatch):
+    """The model is the one get_run_result returns after the on-read statement refresh."""
+    from src.agents.analysis import three_statement
+
+    def _refresh(payload):
+        for dr in payload["data"]["dcf_range"].values():
+            dr["three_statements"]["refreshed_basis"] = "test basis"
+            dr["three_statements"]["income"]["rnd"] = [-1.5e9, -1.6e9]
+        return 1
+    monkeypatch.setattr(three_statement, "refresh_payload_on_read", _refresh)
+    _insert_payload("00700.HK", _model_payload())
+    m = _call(client, _token(), "get_model", {"ticker": "00700.HK"})["structuredContent"]
+    assert m["refreshed_basis"] == "test basis" and m["base"]["lines"]["rnd"][2:] == [1500.0, 1600.0]
+
+
+def test_get_model_failed_tie_out_and_withheld_names(client):
+    p = _model_payload("NVDA")
+    p["data"]["dcf_range"]["NVDA"]["three_statements"] = {
+        "skipped": "RECONCILIATION FAILED: FY2027E #1 Total assets = total liabilities + equity (diff 1.00).",
+        "reconciliation": {"ok": False, "failures": [{"id": 1, "name": "Total assets = total liabilities + equity",
+                                                      "year": "FY2027E", "diff": 1.0}], "assertions": []}}
+    _insert_payload("NVDA", p)
+    tok = _token()
+    m = _call(client, tok, "get_model", {"ticker": "NVDA"})["structuredContent"]
+    assert m["model_withheld"].startswith("RECONCILIATION FAILED") and m["tie_out"]["failures"][0]["year"] == "FY2027E"
+    _insert_payload("JKS", _unrated_payload("JKS"))
+    u = _call(client, tok, "get_model", {"ticker": "JKS"})["structuredContent"]
+    assert u["rating"] == "Unrated" and "base" not in u
+    res = _call(client, tok, "get_model", {"ticker": "ZZZZ"})
+    assert res["isError"] is True
+
+
 def test_recap_catalysts_read_from_the_runs_recap_row(env):
     import json as _json
     from src.data import db

@@ -56,13 +56,14 @@ connector inside Claude or ChatGPT stops the assistant using it but does not rev
 
 ## 2. What the assistant can call
 
-There are four tools. You do not call them yourself: ask in plain language and the assistant picks the tool.
+There are five tools. You do not call them yourself: ask in plain language and the assistant picks the tool.
 
 | Tool | What it returns | Inputs |
 |---|---|---|
 | `search_coverage` | Companies you can read a report on: ticker, name, report date, rating, 12-month target, price at report and currency. | `query` (optional): ticker, company name or sector, e.g. `Semiconductor`, `tencent`, `0700.HK`. `limit` 1-50 (default 20). With no query it lists the most recent reports. |
-| `get_report` | The latest report on one company: rating and the reason for it, 12-month target, intrinsic value, upside and total return, the valuation methods and their weights, bull / base / bear scenarios, key risks, thesis, data limitations, material filings since the report, sources, and a link to the full report. | `ticker` (required) |
-| `get_valuation` | The model behind that report: each method with its weight, value and inputs; how each multiple was derived (peer basket and adjustments); DCF assumptions (growth path, margins, cost of capital, terminal growth) and year-by-year projection; scenario values; sum-of-the-parts segments; consensus target range. | `ticker` (required) |
+| `get_report` | The latest report on one company: rating and the reason for it (including whether a cap moved it off the total-return rating, and the target band that keeps it Neutral), 12-month target, intrinsic value, upside and total return, the valuation methods and their weights, bull / base / bear scenarios, key risks, what would change the view, catalysts, the full thesis with each figure checked against the published numbers, data limitations, material filings since the report, numbered sources (the same numbers as the web report) with the sources behind each figure, and a link to the full report. | `ticker` (required) |
+| `get_valuation` | The model behind that report: each method with its weight, value and inputs; how each multiple was derived (peer basket and adjustments); DCF assumptions (growth path, margins, cost of capital, terminal growth) and year-by-year projection; scenario values; sum-of-the-parts segments; consensus target range. A method worth more than five times, or less than a fifth of, the share price is flagged. | `ticker` (required) |
+| `get_model` | The financial model behind the report: income statement, cash flow and balance sheet lines for the filed years and the five forecast years (bull and bear too when stored), whether the statements tie out, each assumption with its source and date, and for each forecast year whether it comes from company guidance, the street or the model's fade, and why. Fiscal years and currencies are labelled (a Hong Kong company may report in RMB while its shares trade in HKD). | `ticker` (required) |
 | `get_filing_alerts` | Material regulatory filings since each report (SEC EDGAR, HKEXnews, TDnet, DART, cninfo), each judged against what the report assumed: date, form, title, severity, direction, why it matters and a link to the filing. | `ticker` (optional; omit for every company you follow: watchlist, holdings and reports you can read). `days` 1-180 (default 30). |
 
 **Tickers** are written as listed: `AAPL`, `BRK.B`, `0700.HK` (or `700`), `D05.SI`, `7203.T`. If you are unsure, ask the assistant to search first.
@@ -105,8 +106,8 @@ Ask the way you would ask an analyst. Naming Equitable helps the assistant choos
 - **Figures are as of the report date.** Each answer carries the report date and price at report; markets have moved
   since. For a fresh view, run a new analysis in the app.
 - **Unrated and withheld reports.** Some reports publish no rating or target, for example when too little of the
-  valuation could be computed or a figure failed a check. The assistant will say so; treat any numbers it finds in
-  those reports as unverified.
+  valuation could be computed or a figure failed a check. The assistant will say so; values are removed from their text
+  and the financial model is not shown.
 - **No report, no answer.** If we have not covered a company, the tools say so. The connector cannot start an
   analysis; run one in the app.
 - **Read-only.** It cannot place trades, change your watchlist or holdings, or spend credits.

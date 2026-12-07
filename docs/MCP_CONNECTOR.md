@@ -60,7 +60,8 @@ Signed-in users create tokens in the app (Menu > Connections > Connect to Claude
 ## Tools
 
 All tools are read-only (`annotations.readOnlyHint: true`). Results come back as `structuredContent` and as the same
-JSON in a `text` content block. Numbers are rounded, prose truncated, lists capped. Every result carries the
+JSON in a `text` content block. Numbers are rounded and lists capped; prose is never cut mid-word (the thesis and
+scenario text are returned whole; other prose that needs a limit ends at a sentence or word boundary with an ellipsis). Every result carries the
 "Not investment advice" disclaimer; the server `instructions` say so too.
 
 Access rule (same as `analysis_service.get_run_result`): a user reads their own reports and system reports
@@ -70,12 +71,75 @@ hold (`review_holds`) withholds rating, target, intrinsic value and the valuatio
 | Tool | Input | Returns |
 |---|---|---|
 | `search_coverage` | `query?` (ticker, name or sector), `limit?` 1-50 | latest readable report per ticker: ticker, name, report date, rating, 12-month target, price at report, currency, sector, report URL, `published` / `own` |
-| `get_report` | `ticker` | rating, under-review flag, target, intrinsic value, price at report, upside, 12-month TSR, rating basis, headline, thesis, profile, anchor method, valuation methods with weights, bull/base/bear (IV, target, probability, assumptions), consensus target, key risks, data limitations, coverage note, material filings since the report (`filings_since_report`) and material news events since it (`news_events_since_report`), sources (URL list), report URL |
-| `get_valuation` | `ticker` | legs (method, weight, value, metric, multiple and its derivation: peer multiple, source, premiums), cross-check methods, scenarios, DCF (growth path, start margin, WACC, terminal growth and formula, TV share, PV split, net debt, shares, projection), WACC build, SOTP rows, target method and capture, consensus |
+| `get_report` | `ticker` | rating, under-review flag, target, intrinsic value, price at report, upside, 12-month TSR, rating basis, `rating_logic` (below), headline, full thesis, `thesis_claims` and `consistency_notes` (below), `catalysts` (this run's recap), `what_would_change_the_view`, profile, anchor method, valuation methods with weights (and `plausibility_flag`), bull/base/bear (IV, target, probability, full assumptions), consensus target, key risks, data limitations, coverage note, material filings since the report (`filings_since_report`) and material news events since it (`news_events_since_report`), numbered `sources` with `figure_sources`, report URL |
+| `get_valuation` | `ticker` | legs (method, weight, value, metric, multiple and its derivation: peer multiple, source, premiums; `plausibility_flag`, `multiple_band_flag`, sources), cross-check methods (same flags), scenarios, DCF (growth path, start margin, WACC, terminal growth and formula, TV share, PV split, net debt, shares, projection), WACC build, SOTP rows, target method and capture, consensus |
 | `get_filing_alerts` | `ticker?`, `days?` 1-180 (default 30) | material filings from `filing_events`: date, source, form, title, severity, direction, why, URL — for one ticker, or the caller's watchlist + holdings + readable-report tickers; plus `news_events` / `news_count` (2026-12-05): material press-reported events from `news_events`, each `kind: "news"`, `label: "Material event (news)"`, with date, headline, severity, direction, why and source links (`alerts` keeps its filings-only shape) |
 
-Sources: the payload's sources registry when present (`data.sources_registry` / `source_registry` / `sources`),
-else `data.citation_registry`; URL-bearing entries only, de-duplicated, at most 12.
+| `get_model` | `ticker` | the three-statement model (below) |
+
+Sources (owner, 2026-12-07): the P0-2 per-ticker registry `data.sources[ticker]` that `get_run_result` attaches on read
+(`src/utils/source_registry.py`): every item with `n` (the same numbering as the web report and PDF), title,
+publisher, type, date, URL, verified and tier; `source_types` maps type codes to labels. Runs without a registry fall
+back to `data.citation_registry` (URL-bearing entries, de-duplicated). Per figure: a value read from a sourced input
+carries `sources: [n]` from the registry `fields` map (`consensus_pt`, `guidance`, `street_consensus`, `financials`,
+`filed.*`, `sotp`, `filing_watch`); a value our model produced carries `source: "model estimate"` with
+`input_sources: [n]` for what it was built from. Nothing is ever left blank or invented. `figure_sources` covers the
+headline figures; legs, cross-checks, scenarios and filings carry theirs inline.
+
+### rating_logic (get_report, owner 2026-12-07)
+
+Read from the stored research view (`src/decisions/ratings.build_research_view`), never re-derived:
+`published_rating`, `tsr_rating` (= the engine's tactical rating: 12-month TSR against the benchmark),
+`structural_rating`, `cap_applied` (published differs from the TSR rating), `cap_reason` (the compliance note that
+capped it: valuation unreconciled, value-trap gate, stale research), `neutral_band` {low, high, basis, target,
+target_position} at the report price (`price x (1 + expected return +/- 5pp - dividend yield)`), benchmark expected
+return, excess return in bps, compliance status and notes. A stored `key_risks` band sentence that contradicts the
+published rating or target (prod B58.SI / MSFT / MRVL: capped Neutral, "stays Neutral while the target sits between
+X and Y" with the target outside it) is replaced once by a sentence naming the cap and the band (`key_risks_note`).
+Unrated, withheld and under-review reports show the label and a note only.
+
+### Thesis checks (get_report, owner 2026-12-07)
+
+- `thesis` and scenario `assumptions` are returned whole.
+- Unrated, withheld and under-review reports: currency amounts (currency symbol or ISO code next to a number) and
+  multiples (a number followed by `x`, `×` or `times`) are redacted by formula from the thesis, headline, scenario text,
+  risks and catalysts; `values_redacted_note` says how many.
+- `thesis_claims`: every per-share currency figure and every valuation percentage in the thesis, matched within its
+  written rounding to the published value it quotes (`matched_field`, with that value's sources) or marked
+  `unsupported`. Aggregates (`$8bn`) and business statistics are not checked.
+- `consistency_notes`: figures that match no published value, leg, leg input or scenario; figures labelled as one
+  thing that match another ("DCF" that is a scenario value, WACC called growth, DDM called DCF); a benchmark direction
+  ("trails") the rating view contradicts. Deterministic, no LLM; the text is not rewritten.
+
+### Plausibility flags (get_report, get_valuation; owner 2026-12-07)
+
+A leg or cross-check worth more than 5x, or less than 1/5, of the report price carries
+`plausibility_flag {ratio_to_price, reason, bound}` (`LEG_PLAUSIBILITY_SPOT_RATIO` in `mcp_server.py`; the owner
+constants file has no per-share-vs-price bound). Where `valuation_constants.json` `multiple_bands` covers the
+market, profile and field (P/E, EV/EBITDA), a multiple outside the owner band carries `multiple_band_flag` citing it.
+Flags only: values are as published. Unrated names list one method set in both tools: the profile's intended methods
+with weights, `computed: false` where no value was produced.
+
+### get_model (owner 2026-12-07)
+
+Read through `get_run_result`, so the shapes are those after the on-read statement refresh
+(`three_statement.refresh_payload_on_read`) with any saved estimate override applied. Returns:
+
+- `currency`: `statement_currency` (an HK name reports in CNY), `price_currency`, `valuation_currency`,
+  `statement_to_valuation_fx`. Amounts in millions of the statement currency; expense and outflow lines positive.
+- `base`: `columns` (filed history years from `raw_financials`, then FY+1E..FY+5E), `lines`: revenue, gross_profit,
+  rnd, sga, opex, ebitda, da, ebit, interest_expense, interest_income, tax, net_income, capex, delta_nwc,
+  fcf_cfo_less_capex, fcff (forecast UFCF from the guidance forecast rows, converted back at the stored rate), cash,
+  debt, equity, shares, eps. Banks and insurers return their own rows (NII, fees, provisions, CET1, BVPS ...).
+- `scenarios`: bull / bear statements when `three_statements_scenarios` is stored, each with its tie-out.
+- `tie_out`: the assertion suite, results grouped per assertion (checked, passed, max |diff|), failures. A model that
+  failed its tie-out is withheld by the engine; the tool then returns `model_withheld` and the failures.
+- `statement_assumptions`: each line's value, source, `vintage` (filed years to FY0, guidance as-of date, price date,
+  report date) and what it feeds.
+- `guidance_forecast`: archetype and reason, horizon and fade years, per-year path (`fiscal_year`, growth, EBIT and FCF
+  margin, `basis`: guidance / street consensus / engine path / archetype fade / steady state, `why_steps`, sources),
+  the steps text, invariants, flags and terminal inputs.
+- Unrated, withheld and under-review reports: withheld with a note.
 
 Deep links: `{APP_BASE_URL}/#/report/<run_id>` (relative `#/report/<run_id>` when `APP_BASE_URL` is unset).
 
