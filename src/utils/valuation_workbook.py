@@ -197,7 +197,7 @@ _METHOD_NOTES = {
     "BS": "Reported balance sheet in millions; 'Other' lines are the reported total less the named lines. Forecast columns link to the Model tab.",
     "CFS": "Reported cash flow in millions; net income and D&A link to the IS. Free cash flow and owner earnings (FCF − SBC) are the DCF basis.",
     "Model": "Three-statement forecast on the agent's estimates: assumptions (blue) drive IS → schedules → CF → BS. The reconciliation "
-             "suite and the invariants must read OK; the Model-vs-DCF FCF line shows the basis gap, not forced to zero.",
+             "suite and the invariants must read OK; check 7 ties the Model's FCFF (with the DCF's gate, floor and cap) to the DCF's FCF.",
     "WACC": "Discount-rate build: table rate by sector/profile + premia/overlays, then the adjustments the engine applied. "
             "The CAPM line is a cross-check, not the rate used.",
     "DCF": "Revenue × FCF margin per year, discounted at the WACC with mid-window timing; terminal value by Gordon growth. "
@@ -1502,6 +1502,8 @@ class _Book:
         add("bp_unit", "Units of 0.0001 per 1.0 (checks on rates are stated in basis points)", 10000, "0", "Workbook standard")
         add("half4", "Half a unit at 4 d.p. (engine records betas and weights to 4 d.p.)", 0.00005, "0.000000", "Workbook standard")
         add("half5", "Half a unit at 5 d.p. (engine records rates to 5 d.p.)", 0.000005, "0.0000000", "Workbook standard")
+        add("half6", "Half a unit at 6 d.p. (engine records FCF margins to 6 d.p.; the DCF tie's tolerance per unit of revenue)",
+            0.0000005, "0.00000000", "Workbook standard")
         _cal = self.dr.get("calibration") or {}
         add("calibration", "Calibration multiplier (market bias correction)",
             _num(_cal.get("iv_multiplier")) or 1.0, "0.0000",
@@ -4707,6 +4709,7 @@ class _Book:
                 if isinstance(cell.value, str) and "{" in cell.value and cell.value.startswith("="):
                     cell.value = cell.value.format(**R)
         self.model_rows, self.model_cols, self.model_kind = {**R, "da_assump": A["da"]}, list(cols), "operating"
+        self._model_assump_rows = dict(A)                  # check 7 (2026-12-07) builds FCFF on these rows
         r += 1
         sh.section(r, "Where each assumption comes from", C0 + n); r += 1
         for row in th.get("coverage") or []:
@@ -5047,28 +5050,69 @@ class _Book:
             return
         sh, r, C0, cols, labels, R = end
         n = min(len(cols), d["n"])
-        sh.section(r, "6. Reconciliation: Model FCF vs DCF FCF (check 7, the DCF tie)", C0 + len(cols)); r += 1
-        sh.label(r, 1, "Model free cash flow after SBC (CFO − capex − SBC; full-SBC basis)"); sh.label(r, 2, "Link")
+        A = self._model_assump_rows or {}
+        _gf = (self.dr or {}).get("guidance_forecast") or {}
+        _dfm = _gf.get("dcf_from_model") or {}
+        _gate = list(_dfm.get("gate_adjustments") or [])
+        sh.section(r, "6. Reconciliation: Model FCFF vs DCF FCF (check 7, the DCF tie)", C0 + len(cols)); r += 1
+        # Owner, 2026-12-07: check 7 compared the Model's LEVERED FCF after SBC (CFO − capex − SBC, after interest) with
+        # the DCF's UNLEVERED FCFF, so it failed on every run after D2 and the Model-integrity flag always read FAIL.
+        # Like for like: the Model's FCFF by the DCF's own formula (CFA round 2, D2), the DCF's adjustments bridged
+        # explicitly (the forecast's cash-conversion gate; the sector floor and the cap), then the DCF's FCF.
+        sh.label(r, 1, "Model FCFF = EBIT × (1 − tax rate) + D&A − capex − working capital absorbed + associates' income "
+                       "(SBC expensed in EBIT, not added back)")
+        sh.label(r, 2, "Formula")
         for i in range(n):
-            sh.put(r, C0 + 1 + i, f"={cols[i]}{R.get('fcf_sbc', R['fcf'])}", MIL)
-        _m = r; r += 1
-        sh.label(r, 1, "DCF free cash flow, full year (revenue × FCF margin ÷ FX to the statement currency)"
+            L = cols[i]
+            sh.put(r, C0 + 1 + i, f"={L}{R['ebit']}*(1-{L}{A['tax']})+{L}{A['da']}-{L}{A['capex']}-{L}{A['nwc']}"
+                                  f"+{L}{A['noi']}", MIL)
+        _fcff = r; r += 1
+        sh.label(r, 1, "Memo: levered FCF after SBC (CFO − capex − SBC) − Model FCFF = −after-tax interest net of "
+                       "interest income, minority interest and SBC (bridge, information)")
+        sh.label(r, 2, "Memo")
+        for i in range(n):
+            L = cols[i]
+            sh.put(r, C0 + 1 + i, f"={L}{R.get('fcf_sbc', R['fcf'])}-{L}{_fcff}", MIL)
+        r += 1
+        sh.label(r, 1, "+ Cash-conversion gate the forecast applied to the year (engine; 0 = none)"); sh.label(r, 2, "Input")
+        for i in range(n):
+            x = _gate[i] if i < len(_gate) and isinstance(_gate[i], (int, float)) else 0.0
+            sh.put(r, C0 + 1 + i, float(x) * 1e-6, MIL).font = Font(color=BLUE)
+        _g = r; r += 1
+        _fl, _cap = self.A.get("fcf_floor:base"), self.A.get("margin_cap")
+        sh.label(r, 1, "FCF the DCF projects from the Model = revenue × MIN(cap, MAX(margin, floor when the floor ≤ 0)); "
+                       "a positive floor binds the terminal year only")
+        sh.label(r, 2, "Formula")
+        for i in range(n):
+            L = cols[i]
+            m = f"IFERROR(({L}{_fcff}+{L}{_g})/{L}{R['rev']},0)"
+            f = m if not _fl else f"IF({_fl}<=0,MAX({m},{_fl}),{m})"
+            f = f"MIN({_cap},{f})" if _cap else f
+            sh.put(r, C0 + 1 + i, f"={L}{R['rev']}*{f}", MIL)
+        _p = r; r += 1
+        sh.label(r, 1, "  of which the sector FCF-margin floor / cap (DCF projection − Model FCFF − gate)"); sh.label(r, 2, "Memo")
+        for i in range(n):
+            L = cols[i]
+            sh.put(r, C0 + 1 + i, f"={L}{_p}-{L}{_fcff}-{L}{_g}", MIL)
+        r += 1
+        _bind = (_dfm.get("dcf_projection") or {}).get("floor_binding_years") or []
+        sh.label(r, 1, "DCF free cash flow, full year (revenue × FCF margin as projected ÷ FX to the statement currency)"
+                       + (f"; the sector floor binds in year(s) {', '.join(str(x) for x in _bind)}" if _bind else "")
                        + (" -- SHADOW DCF" if getattr(self, "dcf_shadow", False) else ""))
         sh.label(r, 2, "Link")
         for i in range(n):
             L = get_column_letter(d["c0"] + i)
             sh.put(r, C0 + 1 + i, f"=IFERROR('DCF'!{L}{d['rev_row']}*'DCF'!{L}{d['margin_row']}/{self.A['fx']},0)", MIL)
         _d = r; r += 1
-        # Owner, 2026-12-05 (three-statement check 7, DCF tie): a live difference with its tolerance, in the Model-integrity
-        # group. It cannot pass until the DCF reads the Model (owner decision D2, engine work): the DCF projects its own
-        # margin path, unlevered, so the gap is the two forecasts disagreeing -- shown, never hidden.
-        sh.label(r, 1, "7. DCF tie: Model FCF after SBC − DCF FCF (|diff| ≤ 0.01 m; holds once the DCF reads the Model, D2)",
-                 bold=True)
+        sh.label(r, 1, "7. DCF tie: Model FCFF + gate, floored and capped − DCF FCF (|diff| ≤ 0.01 m)", bold=True)
         sh.label(r, 2, "Check")
         for i in range(n):
             L = cols[i]
-            sh.put(r, C0 + 1 + i, f"=ROUND({L}{_m}-{L}{_d},{self.A['dp_check']})", MIL, bold=True)
-            self.integrity.append(("Model", f"{labels[i]}: 7. DCF tie -- Model FCF after SBC − DCF FCF ({self.ccy} m; "
+            # the engine carries FCF margins to 6 decimals: half a unit of that rounding on the year's revenue is the
+            # tie's own precision (MU: 0.08m on 277bn of revenue), inside it the difference reads 0
+            sh.put(r, C0 + 1 + i, f"=IF(ABS({L}{_p}-{L}{_d})<=ABS({L}{R['rev']})*{self.A['half6']},0,"
+                                  f"ROUND({L}{_p}-{L}{_d},{self.A['dp_check']}))", MIL, bold=True)
+            self.integrity.append(("Model", f"{labels[i]}: 7. DCF tie -- Model FCFF (gate, floor, cap) − DCF FCF ({self.ccy} m; "
                                             "|diff| ≤ 0.01 m)", _ref("Model", r, C0 + 1 + i)))
         r += 1
         sh.label(r, 1, "Difference as % of DCF FCF"); sh.label(r, 2, "Memo")
@@ -5076,9 +5120,12 @@ class _Book:
             L = cols[i]
             sh.put(r, C0 + 1 + i, f"=IFERROR({L}{r - 1}/ABS({L}{_d}),0)", PCT)
         r += 1
-        sh.note(r, 1, "Both lines are after SBC, but the DCF values unlevered owner earnings on its own margin path while "
-                      "the Model's FCF is levered (after interest). Until the DCF reads the Model (owner decision D2, "
-                      "engine work) the check above fails by the gap between the two forecasts.")
+        _proj = _dfm.get("dcf_projection") or {}
+        sh.note(r, 1, ("The DCF reads the Model's FCFF (owner decision D2): the check holds to rounding. "
+                       if _dfm.get("used") else
+                       "The DCF did NOT read the Model on this run (" + str(_dfm.get("reason") or "no D2 record") + "): "
+                       "the check fails by the gap between the Model and the forecast's own path. ")
+                + (str(_proj.get("note")) if _proj.get("note") else ""))
 
     def _model_link(self, sh: _Sheet, r: int, key: str, first_fc_col: int, fmt: str = MIL) -> bool:
         """FY+1E..FY+5E cells of row `r` linked to the Model tab's `key` row. False when the model has no such row."""

@@ -5572,7 +5572,7 @@ def _dcf_margins_from_model(fc: Optional[dict], ctx: Optional[dict]) -> Optional
     if fails:
         return {"used": False, "reason": "model invariants failed: " + "; ".join(fails[:6])}
     n = min(len(rows), len(IS.get("revenue") or []))
-    sched, diffs = [], []
+    sched, diffs, gates = [], [], []
     for i in range(n):
         rev = float(IS["revenue"][i])
         if not rev:
@@ -5586,9 +5586,12 @@ def _dcf_margins_from_model(fc: Optional[dict], ctx: Optional[dict]) -> Optional
         gate_adj = (float(r.get("ufcf") or 0.0) - _pre_gate) / fx          # forecast rows are in the valuation currency
         mg = (fcff + gate_adj) / rev
         sched.append(round(mg, 6))
+        gates.append(round(gate_adj, 2))
         diffs.append(mg - float((fc.get("fcf_margin_schedule") or [mg] * n)[i]))
     tail = list(fc.get("fcf_margin_schedule") or [])[n:]
-    return {"used": True, "margin_schedule": sched + [float(x) for x in tail], "model_years": n,
+    # gate_adjustments (statement currency, per year): the workbook's check 7 bridges the Model's FCFF to the DCF with
+    # them (owner, 2026-12-07).
+    return {"used": True, "margin_schedule": sched + [float(x) for x in tail], "model_years": n, "gate_adjustments": gates,
             "formula": "FCFF = EBIT x (1 - tax) + D&A - capex - change in NWC; SBC expensed in EBIT, not added back",
             "max_abs_diff_vs_forecast_path": round(max((abs(x) for x in diffs), default=0.0), 6),
             "invariants": "5 reconciliation assertions + EBIT <= gross profit: all pass"}
