@@ -446,7 +446,7 @@ def test_a_stored_ex_d_and_a_ratio_still_builds():
     from src.agents.analysis import three_statement as ts
     raw = _rd_raw([0.1] * 5)
     op = ts.opening_from_raw(raw)
-    a = {k: v for k, v in ts.assumptions_from_history(raw, {}).items() if k not in ("opex_ratio", "rnd_pct")}
+    a = {k: v for k, v in ts.assumptions_from_history(raw, {}).items() if k not in ("opex_ratio", "rnd_pct", "opex_cost")}
     a["opex_ex_da_ratio"] = {"value": 0.27, "source": "history"}
     rows = [{"year": 1, "revenue": 200.0, "ebit": 50.0, "da": 8.0, "capex": 8.0, "delta_nwc": 0.0, "growth": 0.05}]
     out = ts.build({"rows": rows, "history": {"tax_rate": 0.2}}, op, a, years=1)
@@ -487,7 +487,7 @@ def _legacy_run():
     from src.agents.analysis import three_statement as ts
     raw = _rd_raw([0.10, 0.10, 0.11, 0.12, 0.12])
     op = ts.opening_from_raw(raw)
-    a = {k: v for k, v in ts.assumptions_from_history(raw, {}).items() if k not in ("opex_ratio", "rnd_pct")}
+    a = {k: v for k, v in ts.assumptions_from_history(raw, {}).items() if k not in ("opex_ratio", "rnd_pct", "opex_cost")}
     a["opex_ex_da_ratio"] = {"value": 0.27, "source": "history"}
     rev0 = 100.0 * 1.1 ** 4
     rows = [{"year": t + 1, "revenue": rev0 * 1.05 ** (t + 1), "ebit": 0.25 * rev0 * 1.05 ** (t + 1), "da": 8.0 + t,

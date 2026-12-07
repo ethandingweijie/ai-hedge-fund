@@ -214,13 +214,13 @@ def test_model_invariants_and_the_fcf_reconciliation_feed_the_checks_tab_and_a_f
     m = wb["Model"]
     labels = _col_a(m)
     assert "Invariant: gross margin ≥ EBIT margin" in labels
-    assert any(x.startswith("Invariant: gross margin within the Assumptions band") for x in labels)
+    assert any(x.startswith("Invariant: gross margin within the") for x in labels)
     ck = wb["Checks"]
     descs = [str(ck.cell(row=r, column=4).value) for r in range(9, ck.max_row + 1)]
     assert any("gross margin ≥ EBIT margin" in x for x in descs) and any("1. Balance: total assets" in x for x in descs)
     assert any("7. DCF tie" in x for x in descs) or "DCF" not in wb.sheetnames
     if "DCF" in wb.sheetnames:
-        assert any(x.startswith("6. Reconciliation: Model FCF vs DCF FCF") for x in labels)
+        assert any(x.startswith("6. Reconciliation: Model FCFF vs DCF FCF") for x in labels)
     gaps = [str(c.value) for c in wb["Data Gaps"]["B"] if c.value]
     assert not any("No balance-sheet or cash-flow forecast" in x for x in gaps)
     assert any(x.startswith("Three-statement forecast built") for x in gaps)

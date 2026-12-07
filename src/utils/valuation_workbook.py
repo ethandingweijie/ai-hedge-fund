@@ -4506,6 +4506,10 @@ class _Book:
         _rev0, _cogs0 = _num(op.get("revenue")), _num(op.get("cost_of_revenue"))
         if _rev0 and _cogs0:
             sh.put(A["gm"], C0, 1.0 - abs(_cogs0) / _rev0, PCT).font = Font(color=BLUE)          # as filed
+        _gmr = a.get("gross_margin") if isinstance(a.get("gross_margin"), dict) else {}
+        if isinstance(_gmr.get("min"), (int, float)) and isinstance(_gmr.get("max"), (int, float)):
+            arow("gm_lo", "Lowest filed gross margin (the floor the model holds gross profit to)", float(_gmr["min"]), PCT)
+            arow("gm_hi", "Highest filed gross margin", float(_gmr["max"]), PCT)
         arow("em", "EBIT margin", IS["ebit_margin"], PCT)
         # Owner, 2026-12-07 (model review): R&D as a share of revenue, the latest year fading to the five-year share;
         # SG&A and other is the residual of the EBIT path (blank = no R&D line filed, or a run stored before then).
@@ -4688,14 +4692,23 @@ class _Book:
         # far from the last filed year, is a defect in the inputs, not a forecast.
         frow("inv1", "Invariant: gross margin ≥ EBIT margin", lambda L, P:
              f'=IF({L}{A["gm"]}="","n/a",IF({L}{A["gm"]}>={L}{A["em"]},"OK","FAIL"))', fmt=None, typ="Invariant")
-        frow("inv2", f"Invariant: gross margin within the Assumptions band of {op.get('fy_label')}A", lambda L, P:
-             f'=IF(OR({L}{A["gm"]}="",${OC}${A["gm"]}=""),"n/a",IF(ROUND(ABS({L}{A["gm"]}-${OC}${A["gm"]}),{self.A["dp_check"]})<={self.A["gm_band"]},"OK","FAIL"))',
-             fmt=None, typ="Invariant")
+        if "gm_lo" in A:
+            # Owner, 2026-12-07: the band is the company's own filed range -- the lowest filed gross margin (the floor
+            # the engine holds) to the highest filed plus the band -- not the last filed year: a cyclical's gross margin
+            # leaves its peak year by design (MU 80.7% at the peak, -9.1% in FY2023), and that is not a defect.
+            frow("inv2", "Invariant: gross margin within the filed range (lowest filed to highest filed + band)", lambda L, P:
+                 f'=IF(OR({L}{A["gm"]}="",{L}{A["gm_lo"]}=""),"n/a",IF(AND(ROUND({L}{A["gm"]}-{L}{A["gm_lo"]},{self.A["dp_check"]})>=0,'
+                 f'ROUND({L}{A["gm"]}-({L}{A["gm_hi"]}+{self.A["gm_band"]}),{self.A["dp_check"]})<=0),"OK","FAIL"))',
+                 fmt=None, typ="Invariant")
+        else:
+            frow("inv2", f"Invariant: gross margin within the Assumptions band of {op.get('fy_label')}A", lambda L, P:
+                 f'=IF(OR({L}{A["gm"]}="",${OC}${A["gm"]}=""),"n/a",IF(ROUND(ABS({L}{A["gm"]}-${OC}${A["gm"]}),{self.A["dp_check"]})<={self.A["gm_band"]},"OK","FAIL"))',
+                 fmt=None, typ="Invariant")
         for i, L in enumerate(cols):
             for key, lab, _f in suite:
                 self.integrity.append(("Model", f"{labels[i]}: {lab} (|diff| ≤ 0.01 m)", _ref("Model", R[key], C0 + 1 + i)))
             self.integrity.append(("Model", f"{labels[i]}: gross margin ≥ EBIT margin", _ref("Model", R["inv1"], C0 + 1 + i)))
-            self.integrity.append(("Model", f"{labels[i]}: gross margin within the band of the last filed year",
+            self.integrity.append(("Model", f"{labels[i]}: gross margin within its band (" + ("the filed range" if "gm_lo" in A else "the last filed year") + ")",
                                    _ref("Model", R["inv2"], C0 + 1 + i)))
         _rc = th.get("reconciliation") or {}
         sh.label(r, 1, "Engine suite (Python build): " + ("no assertion fails on any forecast column" if _rc.get("ok") else "FAILED — " + "; ".join(f"{f['year']} #{f['id']}" for f in _rc.get("failures") or [])), bold=True)

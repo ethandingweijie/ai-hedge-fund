@@ -76,6 +76,54 @@ def _bounded_median(vals, lo, hi, default):
     return max(lo, min(hi, median(vals))), "history"
 
 
+def opex_fixed_variable_enabled() -> bool:
+    """OPEX_FIXED_VARIABLE=off restores operating expense at the latest year's share of revenue (clipped at 90%)."""
+    import os
+    return os.environ.get("OPEX_FIXED_VARIABLE", "on").strip().lower() not in ("0", "off", "false", "no")
+
+
+def opex_cost_model(raw_financials: Optional[dict]) -> Optional[dict]:
+    """Operating expense as a fixed cost plus a variable share of revenue, from the company's own filed years
+    (owner, 2026-12-07; MU, MRNA).
+
+    Operating expense as reported (gross profit - EBIT) is regressed on revenue across the filed years (up to five):
+    the slope is the variable cost per revenue dollar. The line is anchored on the latest filed year, so the first
+    forecast year starts from the filed cost base:
+
+        opex_t = opex_0 + v x (revenue_t - revenue_0),   fixed F = opex_0 - v x revenue_0
+
+    v is bounded by the identity it must respect, nothing else: 0 <= v (a cost that FALLS as revenue rises is not a
+    variable cost -- MRNA spent more on R&D as revenue fell; the cost base is then fixed) and v <= opex_0 / revenue_0
+    (F >= 0: the fixed cost cannot be negative; at the bound every cost is variable, the latest ratio as before).
+    A latest share of revenue held flat put MU's peak-year 6.1% on the forecast: R&D doubled with the price cycle and
+    then fell below FY2025's level; MRNA's 213% was clipped at 90% and cost of revenue exceeded revenue."""
+    pts = []
+    for _, r in raw_rows(raw_financials)[-5:]:
+        gp_, e_, rv_ = _f(r.get("gross_profit")), _f(r.get("operating_income")), _f(r.get("revenue"))
+        if gp_ is not None and e_ is not None and rv_ and rv_ > 0:
+            pts.append((rv_, gp_ - e_))
+    if not pts:
+        return None
+    rev0, opex0 = pts[-1]
+    if opex0 <= 0 or rev0 <= 0:
+        return None
+    v_raw = None
+    if len(pts) >= 3:
+        mx = sum(x for x, _ in pts) / len(pts)
+        my = sum(y for _, y in pts) / len(pts)
+        sxx = sum((x - mx) ** 2 for x, _ in pts)
+        if sxx > 0:
+            v_raw = sum((x - mx) * (y - my) for x, y in pts) / sxx
+    v = opex0 / rev0 if v_raw is None else min(max(v_raw, 0.0), opex0 / rev0)
+    basis = ("latest year's share of revenue (fewer than three filed years: all variable)" if v_raw is None else
+             f"regression of operating expense on revenue over {len(pts)} filed years (slope {v_raw:.3f}"
+             + ("; bounded at 0: no variable relation in the history, the cost base is fixed" if v_raw < 0 else
+                "; bounded at the latest ratio: no negative fixed cost" if v_raw > opex0 / rev0 else "") + ")")
+    return {"value": v, "fixed": opex0 - v * rev0, "variable": v, "opex0": opex0, "revenue0": rev0, "years": len(pts),
+            "slope_raw": v_raw, "source": basis,
+            "needed_for": "operating expense = fixed + variable x revenue, anchored on the latest filed year"}
+
+
 def raw_rows(raw_financials: Optional[dict]) -> list[tuple[str, dict]]:
     """[(FY label, row)] oldest first, from the run's raw_financials (keyed FY2021, FY2022, ...)."""
     if not isinstance(raw_financials, dict):
@@ -156,6 +204,11 @@ def assumptions_from_history(raw_financials: Optional[dict], hist: Optional[dict
     put("opex_ratio", oxr if (oxr is not None and oxr > 0) else None,
         src if (oxr is not None and oxr > 0) else "missing (gross profit or operating income not in the filings)",
         "operating expenses as reported (gross profit - EBIT); gross profit = EBIT + opex")
+    if _gms:
+        a["gross_margin"]["min"] = min(_gms)          # the floor the cost structure is held to (2026-12-07)
+    _oc = opex_cost_model(raw_financials)
+    if _oc:
+        a["opex_cost"] = _oc
     # R&D (owner, 2026-12-07): its share of operating expense, the latest year's fading over the forecast to the
     # five-year share (R&D / opex summed over the years). A share of REVENUE faded to history squeezed SG&A to nil on a
     # fast grower whose R&D share of revenue falls as it scales (NVDA 8.6% now, 11.4% over five years); a trailing
@@ -275,7 +328,14 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
     rd_capped: list[str] = []
     sga_out: list[tuple] = []
     gm_ceiling: list[tuple] = []
+    gm_floor: list[tuple] = []
     _gm_max = (a.get("gross_margin") or {}).get("max") if isinstance(a.get("gross_margin"), dict) else None
+    _gm_min = (a.get("gross_margin") or {}).get("min") if isinstance(a.get("gross_margin"), dict) else None
+    _oc = a.get("opex_cost") if isinstance(a.get("opex_cost"), dict) else None
+    if (_oc is None or not opex_fixed_variable_enabled() or (a.get("gross_margin") or {}).get("source") == "user override"
+            or not all(isinstance(_oc.get(k), (int, float)) for k in ("fixed", "variable"))
+            or (a.get("opex_ex_da_ratio") is not None and a.get("opex_ratio") is None)):   # a stored ex-D&A run builds as it was
+        _oc = None
     for i in range(min(years, len(rows))):
         r = rows[i]
         rev, ebit, da, capex, dnwc = float(r["revenue"]), float(r["ebit"]), float(r.get("da") or 0.0), float(r.get("capex") or 0.0), float(r.get("delta_nwc") or 0.0)
@@ -288,7 +348,20 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
         _user_gm = (a.get("gross_margin") or {}).get("source") == "user override"
         _oxr = v("opex_ratio") if not _user_gm else None
         _oxr_legacy = v("opex_ex_da_ratio") if (not _user_gm and _oxr is None) else None   # a run stored before 2026-12-07
-        if _oxr is not None:
+        if _oc is not None:
+            # Owner, 2026-12-07 (MU, MRNA): operating expense is a fixed cost plus a variable share of revenue, from the
+            # company's own filed years (`opex_cost_model`); gross profit = EBIT + opex, the identity. When the EBIT path
+            # then implies a gross margin below the lowest the company has filed, gross profit is held at that floor and
+            # operating expense = gross profit - EBIT carries the rest of the loss -- cost of goods never runs past
+            # anything the filings show (MRNA: -52% against a filed 31-71%), and the note names the years.
+            opex = float(_oc["fixed"]) + float(_oc["variable"]) * rev
+            gp = min(rev, ebit + opex)
+            if isinstance(_gm_min, (int, float)) and rev > 0 and gp < float(_gm_min) * rev - 1e-9:
+                gm_floor.append((labels[i], gp / rev))
+                gp = float(_gm_min) * rev
+            opex = gp - ebit
+            cogs = rev - gp
+        elif _oxr is not None:
             # gross profit follows the forecast's EBIT (owner, 2026-11-25); opex as reported (2026-12-07); capped at revenue
             gp = min(rev, ebit + rev * float(_oxr))
             opex = gp - ebit
@@ -303,7 +376,7 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
             opex = (gp - ebit) if gp is not None else None
         # Owner, 2026-12-07: with gross profit = EBIT + opex, "EBIT <= gross profit" holds by construction; the test
         # with teeth is the gross margin the EBIT path implies against the highest the company has filed (+10pt).
-        if (_oxr is not None and isinstance(_gm_max, (int, float)) and gp is not None and rev
+        if ((_oxr is not None or _oc is not None) and isinstance(_gm_max, (int, float)) and gp is not None and rev
                 and gp / rev > float(_gm_max) + GROSS_MARGIN_HEADROOM):
             gm_ceiling.append((labels[i], gp / rev))
         # R&D: latest share fading linearly to the five-year share by the last forecast year; SG&A is the residual
@@ -420,13 +493,22 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
         notes.append("No gross profit in the filings: the income statement runs from revenue to EBIT without a COGS line.")
     notes.append("Operating expenses are gross profit less EBIT, as reported; D&A is a memo line, since the filings do not "
                  "say how much of it sits in cost of goods and how much in operating expenses.")
+    if _oc is not None:
+        notes.append(f"Operating expense is a fixed cost of {float(_oc['fixed']) / 1e6:,.0f}m plus {float(_oc['variable']):.1%} "
+                     f"of revenue ({_oc.get('source')}), anchored on the latest filed year's "
+                     f"{float(_oc['opex0']) / 1e6:,.0f}m; gross profit = EBIT + operating expense.")
+    if gm_floor:
+        notes.append(f"The EBIT path implies a gross margin below the lowest filed ({float(_gm_min):.1%}) in "
+                     + ", ".join(f"{y} ({x:.1%})" for y, x in gm_floor)
+                     + ": gross profit is held at that floor and operating expense (gross profit - EBIT) carries the "
+                       "rest of the loss, so cost of goods never runs past anything the company has filed.")
     _rd = a.get("rnd_pct") if isinstance(a.get("rnd_pct"), dict) else {}
     if isinstance(_rd.get("value"), (int, float)):
         if isinstance(_rd.get("share_of_opex"), (int, float)):
             notes.append(f"R&D is {float(_rd['share_of_opex']):.0%} of operating expense in the latest year, moving to the "
                          f"five-year {float(_rd['share_of_opex_target']):.0%} by the last forecast year "
                          f"({_rd['value']:.1%} of revenue in the latest year); SG&A and other is the rest. Operating "
-                         "expense follows the EBIT path, so the split does not change EBIT.")
+                         "expense is split, not moved: the split does not change EBIT.")
         else:
             notes.append(f"R&D holds the latest year's {_rd['value']:.1%} of revenue; the filings carry no gross profit "
                          "to split operating expense from cost of goods.")
@@ -467,7 +549,8 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
                            + ". Trace the discrepancy to sign conventions, unlinked cash balances or missing equity deductions.",
                 "reconciliation": reconciliation, "fy_labels": None, "opening": opening, "assumptions": a}
     return {"fy_labels": labels[:len(IS.get("revenue", []))], "opening": opening, "assumptions": a, "income": IS,
-            "gross_margin_ceiling_breaches": [{"year": y, "gross_margin": x, "max_filed": _gm_max} for y, x in gm_ceiling], "schedules": SCH, "cashflow": CF, "balance": BS,
+            "gross_margin_ceiling_breaches": [{"year": y, "gross_margin": x, "max_filed": _gm_max} for y, x in gm_ceiling],
+            "gross_margin_floor_breaches": [{"year": y, "implied_gross_margin": x, "min_filed": _gm_min} for y, x in gm_floor], "schedules": SCH, "cashflow": CF, "balance": BS,
             "checks": checks, "notes": notes, "currency": "statement", "fx_to_valuation": fx, "reconciliation": reconciliation,
             "flow": ["Income statement (revenue & EBIT)", "Supporting schedules (working capital, capex & D&A, debt)",
                      "Cash flow statement (net change in cash & free cash flow)", "Balance sheet (cash, PP&E, debt, retained earnings: A = L + E)"]}
@@ -476,7 +559,7 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
 # ── Past runs, on read (owner, 2026-12-07: "rework all past financial modelling with the fixes") ──────────────────
 
 #: Stamp on a run whose statements were rebuilt on read on the reported-opex / R&D basis.
-REFRESH_BASIS = "2026-12-07 opex as reported, R&D and SG&A split"
+REFRESH_BASIS = "2026-12-07 opex fixed + variable from the filings, gross margin held in the filed range, R&D and SG&A split"
 
 
 def _rows_from_statements(th: dict, fx: float) -> list[dict]:
@@ -506,15 +589,19 @@ def refresh_on_read(dr: dict, raw_financials: Optional[dict]) -> bool:
         if not (isinstance(th, dict) and th.get("income") and not th.get("skipped") and th.get("kind") not in ("bank", "insurer")):
             return False
         a_old = th.get("assumptions") or ctx.get("statement_assumptions") or {}
-        if "opex_ratio" in a_old or th.get("refreshed_basis") or "opex" in (th.get("income") or {}):
+        # Owner, 2026-12-07 (second pass): a run on the reported-opex basis but before the fixed + variable cost model
+        # (no opex_cost) is rebuilt too; with OPEX_FIXED_VARIABLE=off the earlier basis is the current one.
+        _cur = ("opex_cost" in a_old) if opex_fixed_variable_enabled() else ("opex_ratio" in a_old or "opex" in (th.get("income") or {}))
+        if _cur or th.get("refreshed_basis") == REFRESH_BASIS:
             return False                                   # already on the current basis
         if not raw_rows(raw_financials):
             return False
         hist = ctx.get("history") or {}
         a_new = assumptions_from_history(raw_financials, hist, spot=(ctx.get("inputs") or {}).get("spot"))
         a = {k: v for k, v in a_old.items() if k != "opex_ex_da_ratio"}
-        for k in ("opex_ratio", "rnd_pct"):
-            a[k] = a_new.get(k)
+        for k in ("opex_ratio", "rnd_pct", "opex_cost"):
+            if a_new.get(k) is not None or k != "opex_cost":
+                a[k] = a_new.get(k)
         if (a.get("gross_margin") or {}).get("source") != "user override" and isinstance(a_new.get("gross_margin"), dict):
             a["gross_margin"] = a_new["gross_margin"]
         fx = float(th.get("fx_to_valuation") or ctx.get("fx_to_valuation") or 1.0) or 1.0
