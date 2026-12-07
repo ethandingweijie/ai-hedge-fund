@@ -947,7 +947,88 @@ def _recap_catalysts(run_id: str) -> list[str]:
     return []
 
 
+#: Owner, 2026-12-07 (item G): a leg or cross-check worth more than this multiple of the report price, or less than
+#: its reciprocal, carries a plausibility_flag. The owner-set constants file (src/data/valuation_constants.json) has
+#: no bound on a per-share value against the price -- its multiple_bands bound multiple LEVELS and are applied as
+#: well (_band_flag) -- and src/decisions/ratings.LEG_DISPERSION_CAP (2.5) bounds legs against each other, not the
+#: price. The flag reports; nothing is clamped or dropped. Note: at 5x the prod MU cross-check (3,468 vs 753 spot,
+#: 4.6x) is NOT flagged; tighten the constant if the owner wants it caught.
+LEG_PLAUSIBILITY_SPOT_RATIO = 5.0
+
+
+def _plausibility(value, spot) -> Optional[dict]:
+    v, s = _num(value, 6), _num(spot, 6)
+    if v is None or not s or s <= 0:
+        return None
+    r = v / s
+    lim = LEG_PLAUSIBILITY_SPOT_RATIO
+    if v <= 0:
+        why = "a zero or negative value per share"
+    elif r > lim:
+        why = f"more than {lim:g}x the report price"
+    elif r < 1 / lim:
+        why = f"less than 1/{lim:g} of the report price"
+    else:
+        return None
+    return {"ratio_to_price": round(r, 3), "reason": why,
+            "bound": f"LEG_PLAUSIBILITY_SPOT_RATIO = {lim:g} (connector constant; flag only, nothing is clamped)"}
+
+
+_BAND_FIELD = (("ev_multiple", "ebitda", "ev_ebitda"), ("equity_multiple", "eps", "pe"),
+               ("equity_multiple", "net income", "pe"))
+
+
+def _band_flag(li: dict, entry: dict) -> Optional[dict]:
+    """The owner's plausibility band on the multiple LEVEL (valuation_constants.multiple_bands, flag-only by design),
+    when one is authored for this market, profile and field."""
+    mult = _num(li.get("multiple"), 6)
+    if mult is None:
+        return None
+    kind, metric = str(li.get("kind") or ""), str(li.get("metric") or "").lower()
+    field = next((f for k, w, f in _BAND_FIELD if kind == k and w in metric), None)
+    if not field:
+        return None
+    market = _d(entry.get("multiples_used")).get("comp_market")
+    try:
+        from src.data import valuation_constants as vc
+        recs = vc.check_multiples(market, entry.get("profile"), {field: mult})
+        reviewed = vc.bands_reviewed()
+    except Exception:                                       # noqa: BLE001
+        return None
+    if not recs:
+        return None
+    r = recs[0]
+    return {"field": field, "multiple": _num(mult), "band": r["band"], "side": r["side"],
+            "band_key": r["source_key"],
+            "bound": (f"owner multiple band, src/data/valuation_constants.json multiple_bands"
+                      + (f" (reviewed {reviewed.get('last_reviewed')})" if reviewed.get("last_reviewed") else ""))}
+
+
+def _intended_methods(entry: dict) -> list[dict]:
+    """One method list for an unrated name, in both tools (owner, 2026-12-07, item G): the profile's INTENDED set
+    with its weights, each marked computed or not. get_report listed effective_weights and get_valuation
+    profile_weights, so the two disagreed."""
+    base = _d(entry.get("base"))
+    table = _d(base.get("method_iv_table"))
+    eff = {w.get("method") for w in _l(base.get("effective_weights")) if isinstance(w, dict) and _num(w.get("weight"), 3)}
+    rows = [(p.get("name"), p.get("weight")) for p in _l(base.get("profile_weights")) if isinstance(p, dict)]
+    if not any(_num(w, 3) for _, w in rows):
+        rows = [(w.get("method"), w.get("weight")) for w in _l(base.get("effective_weights")) if isinstance(w, dict)]
+    out = []
+    for m, w in rows:
+        wt = _num(w, 3)
+        if not wt:
+            continue
+        item = {"method": m, "weight": wt}
+        if m not in eff and table.get(m) is None:
+            item["computed"] = False
+        out.append(item)
+    return out
+
+
 def _methods(entry: dict, values: bool = True, cite: Optional[_Cite] = None) -> list[dict]:
+    if not values:
+        return _intended_methods(entry)
     base = _d(entry.get("base"))
     table = _d(base.get("method_iv_table"))
     li = _d(base.get("leg_inputs"))
@@ -962,10 +1043,23 @@ def _methods(entry: dict, values: bool = True, cite: Optional[_Cite] = None) -> 
             continue
         val = table.get(w.get("value_key") or m) if values else None
         item = {k: v for k, v in {"method": m, "weight": wt, "value": _num(val)}.items() if v is not None}
+        leg_in = _d(li.get(w.get("value_key") or m) or li.get(m))
         if cite is not None and "value" in item:
-            item.update(cite.model(*_metric_fields(_d(li.get(w.get("value_key") or m) or li.get(m)).get("metric"))))
+            item.update(cite.model(*_metric_fields(leg_in.get("metric"))))
+        if "value" in item:
+            flag = _plausibility(item["value"], _spot(entry))
+            if flag:
+                item["plausibility_flag"] = flag
+            band = _band_flag(leg_in, entry)
+            if band:
+                item["multiple_band_flag"] = band
         out.append(item)
     return out
+
+
+def _spot(entry: dict, rv: Optional[dict] = None):
+    rv = rv or {}
+    return rv.get("price") if rv.get("price") is not None else _d(entry.get("pt_bridge")).get("spot")
 
 
 # ── rating logic (owner, 2026-12-07, item A) ───────────────────────────────
@@ -1551,11 +1645,8 @@ def get_valuation(user, ticker) -> dict:
         rating, reason = _split_rating(rv.get("rating_label") or dec.get("rating_label"))
         base = _d(entry.get("base"))
         # The profile's INTENDED method set (connector sweep 2026-12-05: XPeng listed "P/BV 100%" -- the one leg that
-        # survived -- under a rationale that says EV/Revenue anchors the cohort).
-        methods = [{"method": p.get("name"), "weight": _num(p.get("weight"), 3)}
-                   for p in _l(base.get("profile_weights")) if isinstance(p, dict) and _num(p.get("weight"), 3)] or [
-                   {"method": w.get("method"), "weight": _num(w.get("weight"), 3)}
-                   for w in _l(base.get("effective_weights")) if isinstance(w, dict) and _num(w.get("weight"), 3)]
+        # survived -- under a rationale that says EV/Revenue anchors the cohort); the same list get_report gives.
+        methods = _intended_methods(entry)
         out = {**head, "rating": rating if rating in ("Unrated", "Withheld") else "Unrated",
                "rating_reason": _text(reason or _d(entry.get("rating_state")).get("reason"), 300),
                "profile": entry.get("profile"), "anchor_method": entry.get("anchor_method"),
@@ -1588,6 +1679,12 @@ def get_valuation(user, ticker) -> dict:
             if leg_in.get("per_share_metric") is not None or leg_in.get("metric_value") is not None:
                 leg["metric_sources"] = cite.sourced(*_metric_fields(leg_in.get("metric")),
                                                      fallback="financial data (no numbered source)")
+            flag = _plausibility(leg.get("value"), _spot(entry, rv))
+            if flag:
+                leg["plausibility_flag"] = flag
+            band = _band_flag(leg_in, entry)
+            if band:
+                leg["multiple_band_flag"] = band
             weighted.append(leg)
     used = {x.get("method") for x in weighted}
     # A method that does not apply to a loss-maker carries no value anywhere (no display-only figure).
@@ -1595,6 +1692,14 @@ def get_valuation(user, ticker) -> dict:
     cross = [{"method": m, "value": _num(v), **cite.model(*_metric_fields(_d(li.get(m)).get("metric")))}
              for m, v in table.items()
              if m not in used and m not in _na and v is not None and not (m == "DCF" and "DCF (2-stage)" in used)]
+    for c in cross:
+        flag = _plausibility(c.get("value"), _spot(entry, rv))
+        if flag:
+            c["plausibility_flag"] = flag
+        band = _band_flag(_d(li.get(c["method"])), entry)
+        if band:
+            c["multiple_band_flag"] = band
+    flagged = [x["method"] for x in weighted + cross if x.get("plausibility_flag") or x.get("multiple_band_flag")]
     pt = _d(entry.get("pt_bridge"))
     cons = _d(entry.get("consensus_pt"))
     sotp = _sotp(entry)
@@ -1621,6 +1726,9 @@ def get_valuation(user, ticker) -> dict:
         "capture": _num(pt.get("capture"), 3),
         "legs": weighted,
         "cross_checks": cross or None,
+        "plausibility_note": (f"Flagged as implausible against the report price or the owner's multiple band: "
+                              f"{', '.join(map(str, flagged))}. Flags report; the values are as published.")
+        if flagged else None,
         "scenarios": _scenarios(entry, data, key, cite=cite),
         "dcf": dcf,
         "dcf_note": (None if (_dcf_weighted(entry) or (_dcf(entry) or {}).get("value_per_share") is None) else

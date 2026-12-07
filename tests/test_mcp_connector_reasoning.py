@@ -206,6 +206,54 @@ def test_what_would_change_the_view_and_catalysts(client, monkeypatch):
     assert not any(s.startswith("Dividend") for s in w)
 
 
+# ── G. one method list for unrated names; plausibility flags ───────────────
+
+def test_unrated_method_list_is_the_same_in_both_tools(client):
+    p = _unrated_payload("XPEV", "Unrated — too little of the method set could be computed")
+    base = p["data"]["dcf_range"]["XPEV"]["base"]
+    base["profile_weights"] = [{"name": "EV/Revenue", "weight": 0.6}, {"name": "P/BV", "weight": 0.4},
+                               {"name": "DCF", "weight": 0.0}]
+    base["effective_weights"] = [{"method": "P/BV", "value_key": "P/BV", "weight": 1.0}]
+    base["method_iv_table"] = {"P/BV": 9.0}
+    _insert_payload("XPEV", p)
+    tok = _token()
+    r = _call(client, tok, "get_report", {"ticker": "XPEV"})["structuredContent"]
+    v = _call(client, tok, "get_valuation", {"ticker": "XPEV"})["structuredContent"]
+    want = [{"method": "EV/Revenue", "weight": 0.6, "computed": False}, {"method": "P/BV", "weight": 0.4}]
+    assert r["valuation_methods"] == want and v["intended_methods"] == want
+
+
+def test_plausibility_flag_on_legs_and_cross_checks(client):
+    p = _payload("MRVL", price=100.0)
+    base = p["data"]["dcf_range"]["MRVL"]["base"]
+    base["method_iv_table"].update({"DCF (2-stage)": 9.18, "EPV": 600.0})
+    _insert_payload("MRVL", p)
+    tok = _token()
+    v = _call(client, tok, "get_valuation", {"ticker": "MRVL"})["structuredContent"]
+    dcf = v["legs"][0]
+    assert dcf["method"] == "DCF (2-stage)" and dcf["plausibility_flag"]["ratio_to_price"] == 0.092
+    assert "LEG_PLAUSIBILITY_SPOT_RATIO = 5" in dcf["plausibility_flag"]["bound"]
+    assert "plausibility_flag" not in v["legs"][1]                         # P/E 125 on 100: fine
+    epv = v["cross_checks"][0]
+    assert epv["method"] == "EPV" and epv["plausibility_flag"]["ratio_to_price"] == 6.0
+    assert "DCF (2-stage)" in v["plausibility_note"] and "EPV" in v["plausibility_note"]
+    r = _call(client, tok, "get_report", {"ticker": "MRVL"})["structuredContent"]
+    assert r["valuation_methods"][0]["plausibility_flag"]["ratio_to_price"] == 0.092
+
+
+def test_owner_multiple_band_is_used_and_cited(client):
+    p = _payload("KO", price=100.0)
+    e = p["data"]["dcf_range"]["KO"]
+    e["profile"] = "Food & Beverage"
+    e["multiples_used"] = {"comp_market": "US"}
+    e["base"]["leg_inputs"]["Forward P/E"]["metric"] = "EPS (NTM)"     # owner band for US F&B pe: 21-23x
+    _insert_payload("KO", p)
+    v = _call(client, _token(), "get_valuation", {"ticker": "KO"})["structuredContent"]
+    pe = v["legs"][1]
+    assert pe["multiple_band_flag"]["field"] == "pe" and pe["multiple_band_flag"]["band"] == [21.0, 23.0]
+    assert pe["multiple_band_flag"]["side"] == "above" and "valuation_constants.json" in pe["multiple_band_flag"]["bound"]
+
+
 def test_recap_catalysts_read_from_the_runs_recap_row(env):
     import json as _json
     from src.data import db
