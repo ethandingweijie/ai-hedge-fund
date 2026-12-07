@@ -153,7 +153,6 @@ export function MenuPage() {
             )}
             <div className="min-w-0">
               <p className="text-[30px] leading-9 font-bold tracking-tight text-foreground truncate">{user?.name ?? 'Guest'}</p>
-              <p className="text-[15px] text-muted-foreground truncate mt-0.5">{user?.email}</p>
             </div>
           </div>
 
