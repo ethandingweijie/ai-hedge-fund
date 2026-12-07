@@ -161,13 +161,37 @@ def _pct(v, nd: int = 1) -> Optional[float]:
     return None if f is None else round(f * 100, nd)
 
 
+_SENTENCE_END = re.compile(r"[.!?;](?=\s)")
+
+
 def _text(v, n: int = 400) -> Optional[str]:
+    """Whitespace-normalised text, at most `n` characters. Never cut mid-word (owner, 2026-12-07: an outside test
+    read "mix shift to high-m"): past `n` it ends at the last sentence end in the second half of the window, else at
+    the last word boundary, and says so with a trailing ellipsis."""
     if v is None:
         return None
     s = re.sub(r"\s+", " ", str(v)).strip()
     if not s:
         return None
-    return s if len(s) <= n else s[:n - 1].rstrip() + "…"
+    if len(s) <= n:
+        return s
+    window = s[:n - 1]
+    ends = [m.end() for m in _SENTENCE_END.finditer(s[:n])]
+    if ends and ends[-1] >= n // 2:
+        return s[:ends[-1]].rstrip() + " …"
+    sp = window.rfind(" ")
+    if sp >= n // 2:
+        return window[:sp].rstrip(" ,;:-") + "…"
+    return window.rstrip() + "…"                            # one unbroken token (a URL): nothing better to do
+
+
+def _prose(v) -> Optional[str]:
+    """Full prose: whitespace normalised within paragraphs, paragraph breaks kept, nothing cut."""
+    if v is None:
+        return None
+    paras = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*", str(v))]
+    s = "\n".join(p for p in paras if p)
+    return s or None
 
 
 def _d(v) -> dict:
@@ -562,6 +586,155 @@ def _methods(entry: dict, values: bool = True) -> list[dict]:
     return out
 
 
+# ── rating logic (owner, 2026-12-07, item A) ───────────────────────────────
+#
+# Read from the stored research view (src/decisions/ratings.build_research_view), never re-derived: the tactical
+# rating IS the 12-month TSR test against the benchmark; the published rating is that, unless a cap (valuation
+# unreconciled, value-trap gate, stale research) or a review hold moved it. The Neutral band is stated from the
+# view's own price, benchmark expected return and dividend yield with the rating rule's threshold -- the same band
+# the computed key_risks sentence quotes (src/agents/pm/reader_text.build_risks_to_rating).
+
+_RATING_WORDS = {"OVERWEIGHT": "Overweight", "NEUTRAL": "Neutral", "UNDERWEIGHT": "Underweight", "UNRATED": "Unrated"}
+
+
+def _rating_word(v) -> Optional[str]:
+    return _RATING_WORDS.get(str(v or "").upper()) or (str(v) if v else None)
+
+
+def _rating_threshold() -> float:
+    try:
+        from src.decisions.ratings import RATING_THRESHOLD
+        return float(RATING_THRESHOLD)
+    except Exception:                                       # noqa: BLE001
+        return 0.05
+
+
+def _neutral_band(rv: dict, target) -> Optional[dict]:
+    price = _num(rv.get("price"), 6)
+    exp = _num(_d(rv.get("benchmark")).get("expected_return"), 6)
+    if not price or exp is None:
+        return None
+    yld = _num(rv.get("dividend_yield"), 6) or 0.0
+    thr = _rating_threshold()
+    lo, hi = price * (1 + exp - thr - yld), price * (1 + exp + thr - yld)
+    out = {"low": _num(lo), "high": _num(hi),
+           "basis": (f"the 12-month targets at which total return (capital gain + dividend yield {yld:.1%}) sits "
+                     f"within {thr * 100:.0f} percentage points of the benchmark's expected {exp:.1%}, at the report "
+                     f"price {price:,.2f}")}
+    t = _num(target, 6)
+    if t is not None:
+        out["target"] = _num(t)
+        out["target_position"] = "inside" if lo <= t <= hi else ("above" if t > hi else "below")
+    return out
+
+
+def _cap_reason(rv: dict) -> Optional[str]:
+    notes = [str(n) for n in _l(_d(rv.get("compliance")).get("notes")) if n]
+    hit = next((n for n in notes if re.search(r"\bcapped\b|\bblocked\b", n, re.I)), None)
+    if hit:
+        return _prose(hit)
+    vu = _d(rv.get("valuation_unreconciled"))
+    if vu:
+        return _prose(f"valuation unreconciled: {vu.get('hi_leg')} is {vu.get('ratio')}x {vu.get('lo_leg')}")
+    return None
+
+
+def _rating_logic(rv: dict, target, *, under_review: bool, unrated: bool, rating) -> Optional[dict]:
+    if under_review:
+        return {"published_rating": "Under Review",
+                "note": "The rating, its basis and the bands are withheld while the report is under review."}
+    if unrated:
+        return {"published_rating": rating or "Unrated",
+                "note": "No rating applies: no intrinsic value or 12-month target is published, so there is no total "
+                        "return to rate."}
+    tact = rv.get("tactical_rating")
+    if not rv or not tact:
+        return None                                         # a run from before the rating layer
+    pub = str(rv.get("research_rating") or "").upper() or None
+    cap = bool(pub and pub != str(tact).upper())
+    band = _neutral_band(rv, target)
+    bench = _d(rv.get("benchmark"))
+    out = {
+        "published_rating": rv.get("rating_label") or _rating_word(pub),
+        "tsr_rating": _rating_word(tact),
+        "tsr_rating_basis": _prose(rv.get("callout")),
+        "tactical_rating": _rating_word(tact),
+        "structural_rating": _rating_word(rv.get("structural_rating")),
+        "cap_applied": cap,
+        "cap_reason": (_cap_reason(rv) or "the published rating differs from the TSR rating; no reason is recorded")
+        if cap else None,
+        "tsr_12m_pct": _pct(rv.get("tsr_12m")),
+        "benchmark": bench.get("name"),
+        "benchmark_expected_return_pct": _pct(bench.get("expected_return"), 2),
+        "excess_return_bps": rv.get("excess_return_bps"),
+        "neutral_band": band,
+        "compliance_status": _d(rv.get("compliance")).get("status"),
+        "compliance_notes": [_prose(n) for n in _l(_d(rv.get("compliance")).get("notes")) if n] or None,
+        "note": ("tsr_rating is the 12-month total return against the benchmark (the engine's tactical rating); the "
+                 "published rating differs from it only when cap_applied is true."),
+    }
+    return {k: v for k, v in out.items() if v is not None}
+
+
+_BAND_SENTENCE = re.compile(r"^\s*The rating (stays Neutral while|falls to Neutral if|rises to Neutral if)", re.I)
+
+
+def _band_sentence_holds(kind: str, logic: dict) -> bool:
+    """Whether a computed band sentence agrees with the published rating and target."""
+    pub = str(logic.get("published_rating") or "").lower()
+    pos = _d(logic.get("neutral_band")).get("target_position")
+    if logic.get("cap_applied"):
+        return False
+    if kind.startswith("stays"):
+        return pub == "neutral" and pos in (None, "inside")
+    if kind.startswith("falls"):
+        return pub == "overweight" and pos in (None, "above")
+    return pub == "underweight" and pos in (None, "below")
+
+
+def _band_replacement(logic: dict, ccy: Optional[str]) -> Optional[str]:
+    band = _d(logic.get("neutral_band"))
+    c = f"{ccy} " if ccy else ""
+    rng = (f"about {c}{band['low']:,.2f} to {c}{band['high']:,.2f}"
+           if isinstance(band.get("low"), (int, float)) and isinstance(band.get("high"), (int, float)) else None)
+    tgt = band.get("target")
+    if logic.get("cap_applied"):
+        s = (f"The published rating is {logic.get('published_rating')} because a cap applies "
+             f"(see rating_logic.cap_reason); on 12-month total return alone the rating would be "
+             f"{logic.get('tsr_rating')}.")
+        if rng and tgt is not None:
+            s += f" The Neutral band at the report price is {rng}; the 12-month target {c}{tgt:,.2f} sits " \
+                 f"{band.get('target_position')} it."
+        return s
+    if rng and tgt is not None:
+        return (f"At the report price the Neutral band for the 12-month target is {rng}; the published target "
+                f"{c}{tgt:,.2f} sits {band.get('target_position')} it, so the rating is {logic.get('published_rating')}.")
+    return None
+
+
+def _key_risks(dec: dict, logic: Optional[dict], ccy: Optional[str]) -> tuple[list[str], Optional[str]]:
+    """The computed risks to the rating, full sentences. A band sentence that contradicts the published rating or
+    target (a capped name told "stays Neutral while the target sits between X and Y" with the target outside it) is
+    replaced once by one that states the cap and the band."""
+    out, replaced = [], False
+    for x in _l(dec.get("risks_to_rating"))[:6]:
+        s = _prose(x)
+        if not s:
+            continue
+        m = _BAND_SENTENCE.match(s)
+        if m and logic and logic.get("tsr_rating") and not _band_sentence_holds(m.group(1).lower(), logic):
+            if not replaced:
+                rep = _band_replacement(logic, ccy)
+                if rep:
+                    out.append(rep)
+                replaced = True
+            continue
+        out.append(s)
+    note = ("A stored band sentence contradicted the published rating or target and was replaced from rating_logic."
+            if replaced else None)
+    return out, note
+
+
 def get_report(user, ticker) -> dict:
     t = _validate_ticker(ticker)
     meta, payload = _load_report(t, user.id, user)
@@ -591,6 +764,8 @@ def get_report(user, ticker) -> dict:
                for e in _fw_events if e.get("kind") != "news"]
     news_events = [_news_alert(e) for e in _fw_events if e.get("kind") == "news"]
     cons = _d(entry.get("consensus_pt"))
+    logic = _rating_logic(rv, target, under_review=under_review, unrated=unrated, rating=rating)
+    risks, risks_note = _key_risks(dec, logic, entry.get("trading_currency"))
     out = {
         "ticker": key,
         "name": _company_name(data, key) or _cached_names([key]).get(key),
@@ -610,7 +785,8 @@ def get_report(user, ticker) -> dict:
         "intrinsic_value": None if hide else _num(iv),
         "upside_to_target_pct": _pct(upside),
         "total_return_12m_pct": None if hide else _pct(rv.get("tsr_12m")),
-        "rating_basis": None if (under_review or unrated) else _text(rv.get("callout"), 300),
+        "rating_basis": None if (under_review or unrated) else _prose(rv.get("callout")),
+        "rating_logic": logic,
         "headline": _text(dec.get("headline"), 200),
         "thesis": _text(dec.get("rationale") or dec.get("reasoning"), 900),
         "profile": entry.get("profile") or data.get("profile_name"),
@@ -621,7 +797,8 @@ def get_report(user, ticker) -> dict:
         "unpublished_note": ("No intrinsic value, target or method values are published for this report; the methods "
                              "and scenario assumptions are listed for context only.") if unrated else None,
         "consensus_target": _num(cons.get("consensus") or cons.get("median")),
-        "key_risks": [_text(x, 300) for x in _l(dec.get("risks_to_rating"))[:6]],
+        "key_risks": risks,
+        "key_risks_note": risks_note,
         "data_limitations": [x for x in limitations if x][:6],
         "coverage_note": _text(_d(rv.get("coverage")).get("note"), 240),
         "filings_since_report": filings or None,
