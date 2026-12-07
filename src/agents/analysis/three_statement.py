@@ -577,11 +577,56 @@ def _rows_from_statements(th: dict, fx: float) -> list[dict]:
     return rows
 
 
+def _associates_fx_corrected(dr: dict, th: dict, fc: dict, opening: dict, a: dict, fx: float, out: dict) -> Optional[dict]:
+    """Statements stored before 0d0ca6e2 (2026-12-05) carried associates' income in the VALUATION currency on a
+    statement-currency sheet: x1.1756 on a CNY reporter listed in HKD (00700.HK 7b9dde02: 7.89% of revenue against
+    the forecast's 6.71%; the Model's FCFF ran 118bp above the DCF and Excel check 7 failed on it), /6.65 on PDD.
+    The DCF priced the forecast's own non-operating income, so the error was the statements' alone. Detected only
+    when every year's stored associates' income is exactly the forecast's recorded ratio x revenue x fx; rebuilt in
+    the statement currency, every other line held. Kept when revenue, EBIT, capex and D&A are unchanged, year 1's
+    net income moves by exactly the correction after minorities, and the five assertions pass; else None."""
+    try:
+        if abs(fx - 1.0) < 1e-9:
+            return None
+        IS0 = th.get("income") or {}
+        nu = _f(((dr.get("guidance_forecast") or {}).get("history") or {}).get("non_operating_ratio_used"))
+        assoc, rev = IS0.get("associates_income") or [], IS0.get("revenue") or []
+        if not nu or not assoc or len(assoc) != len(rev) or not any(assoc):
+            return None
+        if not all(isinstance(x, (int, float)) and r and abs(x / r - nu * fx) <= 1e-6 * abs(nu * fx) for x, r in zip(assoc, rev)):
+            return None
+        rows = [{**r, "non_operating_income": float(r.get("non_operating_income") or 0.0) / fx} for r in fc["rows"]]
+        out2 = build({**fc, "rows": rows}, opening, a, years=len(rows), fx=fx)
+        if not out2 or out2.get("skipped") or not (out2.get("reconciliation") or {}).get("ok"):
+            return None
+        same = lambda x, y: all(abs(float(p) - float(q)) <= max(1.0, 1e-9 * abs(float(q))) for p, q in zip(x or [], y or []))  # noqa: E731
+        for d, k in (("income", "revenue"), ("income", "ebit"), ("cashflow", "capex"), ("cashflow", "da")):
+            if not same(out2[d].get(k), out[d].get(k)):
+                return None
+        mi = _f((a.get("minority_share_of_ni") or {}).get("value") if isinstance(a.get("minority_share_of_ni"), dict)
+                else a.get("minority_share_of_ni")) or 0.0
+        d_assoc = float(out2["income"]["associates_income"][0]) - float(out["income"]["associates_income"][0])
+        d_ni = float(out2["income"]["net_income"][0]) - float(out["income"]["net_income"][0])
+        if abs(d_ni - d_assoc * (1.0 - mi)) > max(1.0, 1e-6 * abs(d_assoc)):
+            return None
+        out2.setdefault("notes", [])
+        out2["associates_fx_corrected"] = (f"associates' income restated to the statement currency on read (stored x{fx:.4f}, "
+                                           "the valuation-currency figure; fixed for new runs 2026-12-05); the valuation "
+                                           "priced the forecast's own non-operating income and does not move")
+        if isinstance(out2["notes"], list):
+            out2["notes"].append(out2["associates_fx_corrected"])
+        return out2
+    except Exception:                                      # noqa: BLE001
+        return None
+
+
 def refresh_on_read(dr: dict, raw_financials: Optional[dict]) -> bool:
     """Rebuild a stored run's statements on the current opex / R&D basis without moving a figure the valuation
     reads. The run's own EBIT, D&A, capex, working capital, tax rate and other assumptions are held; only operating
     expense (gross profit - EBIT), R&D and SG&A and the cost-of-goods split are rebuilt. Kept only when net income
-    and closing cash tie to the stored statements; otherwise the stored statements stand. Never raises; returns
+    and closing cash tie to the stored statements; otherwise the stored statements stand. A run whose stored
+    associates' income was in the valuation currency (before 2026-12-05) is then restated to the statement currency
+    (_associates_fx_corrected; statements only, the valuation never read them). Never raises; returns
     whether the run was refreshed. The stored run is never rewritten."""
     try:
         th = dr.get("three_statements") if isinstance(dr, dict) else None
@@ -617,6 +662,7 @@ def refresh_on_read(dr: dict, raw_financials: Optional[dict]) -> bool:
         for k, d_new, d_old in (("net_income", out["income"], IS0), ("closing_cash", out["cashflow"], th.get("cashflow") or {})):
             if not all(tie(x, y) for x, y in zip(d_new.get(k) or [], d_old.get(k) or [])) or not d_old.get(k):
                 return False
+        out = _associates_fx_corrected(dr, th, fc, opening, a, fx, out) or out
         for k in ("coverage", "flag"):
             if k in th:
                 out[k] = th[k]

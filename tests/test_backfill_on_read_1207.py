@@ -126,6 +126,56 @@ def test_a_recorded_gate_and_a_recorded_d2_not_used_keep_the_check():
     assert all(k == "Integrity" for k, _ in c7) and flag == '=IF(C6+C7=0,"ALL OK","FAIL")'
 
 
+# ── associates' income stored in the valuation currency (before 2026-12-05) ─────
+
+def _fx_legacy_run(fx=1.1756, nu=0.0671, bug=True):
+    """00700.HK 7b9dde02's shape: CNY statements, HKD valuation; the stored associates' line is nu x revenue x fx."""
+    from src.agents.analysis import three_statement as ts
+    raw = _ts._rd_raw([0.10, 0.10, 0.11, 0.12, 0.12])
+    op = ts.opening_from_raw(raw)
+    a = {k: v for k, v in ts.assumptions_from_history(raw, {}).items() if k not in ("opex_ratio", "rnd_pct", "opex_cost")}
+    a["opex_ex_da_ratio"] = {"value": 0.27, "source": "history"}
+    rev0 = 100.0 * 1.1 ** 4 * fx                                          # valuation currency
+    rows = []
+    for t in range(5):
+        rv = rev0 * 1.05 ** (t + 1)
+        rows.append({"year": t + 1, "revenue": rv, "ebit": 0.25 * rv, "da": (8.0 + t) * fx, "capex": (9.0 + t) * fx,
+                     "delta_nwc": 1.0 * fx, "growth": 0.05, "non_operating_income": nu * rv * (fx if bug else 1.0)})
+    th = ts.build({"rows": rows, "history": {"tax_rate": 0.2}}, op, a, fx=fx)
+    th["income"].pop("opex", None); th["income"].pop("rnd", None); th["income"].pop("sga_other", None)
+    th["income"]["opex_ex_da"] = [0.0] * 5
+    return raw, {"three_statements": th, "forecast_context": {"statement_assumptions": a, "history": {"tax_rate": 0.2}},
+                 "guidance_forecast": {"history": {"non_operating_ratio_used": nu}}}
+
+
+def test_associates_stored_in_the_valuation_currency_are_restated_to_the_statement_currency_on_read():
+    import pytest
+    from src.agents.analysis import three_statement as ts
+    raw, dr = _fx_legacy_run()
+    old = copy.deepcopy(dr["three_statements"])
+    r_old = [x / r for x, r in zip(old["income"]["associates_income"], old["income"]["revenue"])]
+    assert r_old[0] == pytest.approx(0.0671 * 1.1756)                     # the defect as stored
+    assert ts.refresh_on_read(dr, raw) is True
+    new = dr["three_statements"]
+    assert [x / r for x, r in zip(new["income"]["associates_income"], new["income"]["revenue"])] == pytest.approx([0.0671] * 5)
+    assert "associates_fx_corrected" in new and new["reconciliation"]["ok"]
+    for d, k in (("income", "revenue"), ("income", "ebit"), ("cashflow", "capex"), ("cashflow", "da")):
+        assert new[d][k] == pytest.approx(old[d][k])                       # every line the DCF read is held
+    assert new["income"]["net_income"][0] < old["income"]["net_income"][0]
+
+
+def test_a_run_whose_associates_are_already_in_the_statement_currency_is_not_restated():
+    from src.agents.analysis import three_statement as ts
+    raw, dr = _fx_legacy_run(bug=False)
+    old_ni = list(dr["three_statements"]["income"]["net_income"])
+    assert ts.refresh_on_read(dr, raw) is True
+    assert "associates_fx_corrected" not in dr["three_statements"]
+    assert dr["three_statements"]["income"]["net_income"] == old_ni or all(
+        abs(x - y) <= 1.0 for x, y in zip(dr["three_statements"]["income"]["net_income"], old_ni))
+    raw, dr = _fx_legacy_run(fx=1.0)                                       # no FX: nothing to restate
+    assert ts.refresh_on_read(dr, raw) is True and "associates_fx_corrected" not in dr["three_statements"]
+
+
 # ── bank / insurer year labels ─────────────────────────────────────────────────
 
 def _bank_dr(labels=None, opening_scale=1.0):
