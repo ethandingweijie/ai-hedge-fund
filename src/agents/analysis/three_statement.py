@@ -26,6 +26,9 @@ YEARS = 5
 # An as-filed A = L + E gap at or below this share of total assets is the filing's rounding, absorbed at the opening.
 OPENING_ROUNDING_TOLERANCE = 1e-6
 
+#: How far above its highest filed gross margin the EBIT path may imply one before the model is off-basis (2026-12-07).
+GROSS_MARGIN_HEADROOM = 0.10
+
 DEFAULTS = {
     "interest_rate_bounds": (0.005, 0.15),
     "interest_income_rate_bounds": (0.0, 0.06),
@@ -124,6 +127,9 @@ def assumptions_from_history(raw_financials: Optional[dict], hist: Optional[dict
 
     gm, src = _bounded_median([(_f(r.get("gross_profit")) or 0.0) / _f(r["revenue"]) for r in rows if _f(r.get("gross_profit")) is not None], *cfg["gross_margin_bounds"], None)
     put("gross_margin", gm, src if gm is not None else "missing (no gross profit in the filings)", "gross profit and the COGS line")
+    _gms = [(_f(r.get("gross_profit")) or 0.0) / _f(r["revenue"]) for r in rows if _f(r.get("gross_profit")) is not None]
+    if _gms:
+        a["gross_margin"]["max"] = max(_gms)          # the ceiling the EBIT path is checked against (2026-12-07)
     # Owner, 2026-11-25 (CFA audit, workbook invariant): the forecast's EBIT is the driver, so gross profit follows it --
     # operating expense ex-D&A holds its historical share of revenue and gross profit = EBIT + D&A + opex. A fixed
     # historical gross margin under a cyclical EBIT path put MU's forecast EBIT (78%) above its gross profit (31%).
@@ -132,10 +138,47 @@ def assumptions_from_history(raw_financials: Optional[dict], hist: Optional[dict
         if gp_ is None or e_ is None or not rv_:
             return None
         return (gp_ - e_ - abs(da_ or 0.0)) / rv_
-    oxr, src = _bounded_median([_opex_ratio(r) for r in rows], 0.0, 0.90, None)
-    put("opex_ex_da_ratio", oxr if (oxr is not None and oxr > 0) else None,
-        src if (oxr is not None and oxr > 0) else "missing (gross profit, operating income or D&A not in the filings)",
-        "operating expense ex-D&A; gross profit = EBIT + D&A + opex")
+    # Owner, 2026-12-07 (model review): operating expense is gross profit - EBIT, as reported. Most D&A sits inside
+    # cost of goods, so taking ALL of it out of opex as well understated the line (MSFT 13.6% of revenue against 21.1%
+    # reported) or drove it negative (MU: the ratio failed, the fixed gross margin put forecast EBIT at 72.9% on a
+    # 31.1% gross margin). D&A is a memo line: the filings do not say how much of it sits in each cost line.
+    def _opex_rep(r):
+        gp_, e_, rv_ = _f(r.get("gross_profit")), _f(r.get("operating_income")), _f(r.get("revenue"))
+        if gp_ is None or e_ is None or not rv_:
+            return None
+        return (gp_ - e_) / rv_
+    oxr, src = _bounded_median([_opex_rep(r) for r in rows], 0.0, 0.90, None)
+    # The latest year, like R&D (owner, 2026-12-07): a four-year median started NVDA's SG&A at 3.5x its last filed level.
+    _ox_last = _opex_rep(rows[-1]) if rows else None
+    if _ox_last is not None and 0.0 < _ox_last <= 0.90:
+        src = f"latest year ({len(rows)}-year median {oxr:.1%})" if oxr is not None else "latest year"
+        oxr = _ox_last
+    put("opex_ratio", oxr if (oxr is not None and oxr > 0) else None,
+        src if (oxr is not None and oxr > 0) else "missing (gross profit or operating income not in the filings)",
+        "operating expenses as reported (gross profit - EBIT); gross profit = EBIT + opex")
+    # R&D (owner, 2026-12-07): its share of operating expense, the latest year's fading over the forecast to the
+    # five-year share (R&D / opex summed over the years). A share of REVENUE faded to history squeezed SG&A to nil on a
+    # fast grower whose R&D share of revenue falls as it scales (NVDA 8.6% now, 11.4% over five years); a trailing
+    # median lags the same way. R&D sits inside opex, so the EBIT path is unchanged: SG&A and other is the rest.
+    rows5 = [r for _, r in raw_rows(raw_financials)][-5:]
+    rd5 = [(abs(_f(r.get("research_and_development"))), _f(r["revenue"]), _opex_rep(r)) for r in rows5
+           if _f(r.get("research_and_development")) is not None and _f(r.get("revenue"))]
+    if rd5 and sum(x for x, _, _ in rd5) > 0:
+        last = rd5[-1][0] / rd5[-1][1]
+        _sh = [(x, o * y) for x, y, o in rd5 if o is not None and o * y >= x > 0]      # years opex holds its R&D
+        put("rnd_pct", last, "latest year's share of revenue (the forecast runs on R&D's share of operating expense)",
+            "research & development; SG&A and other = opex - R&D")
+        if _sh:
+            s0 = (_sh[-1][0] / _sh[-1][1]) if rd5[-1][2] and rd5[-1][2] * rd5[-1][1] >= rd5[-1][0] > 0 else None
+            sT = sum(x for x, _ in _sh) / sum(o for _, o in _sh)
+            a["rnd_pct"]["share_of_opex"] = s0 if s0 is not None else sT
+            a["rnd_pct"]["share_of_opex_target"] = sT
+        sga_h = [x for x in ((_opex_rep(r) - abs(_f(r.get("research_and_development")) or 0.0) / _f(r["revenue"]))
+                             for r in rows5 if _opex_rep(r) is not None) if x >= 0.0]   # gains inside EBIT: not a band year
+        if sga_h:
+            a["rnd_pct"]["sga_band"] = [min(sga_h), max(sga_h)]
+    else:
+        put("rnd_pct", None, "none filed (no R&D line): operating expense is one line", "research & development")
     sbc, src = _bounded_median([abs(_f(r.get("stock_based_compensation")) or 0.0) / _f(r["revenue"]) for r in rows if _f(r.get("stock_based_compensation")) is not None], *cfg["sbc_pct_bounds"], 0.0)
     put("sbc_pct", sbc, src, "SBC add-back in operating cash flow and the equity roll")
     def _debt(r):
@@ -229,6 +272,10 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
     L = lambda d, k, x: d.setdefault(k, []).append(x)                                                   # noqa: E731
     revolver = 0.0
     issued_total = 0.0
+    rd_capped: list[str] = []
+    sga_out: list[tuple] = []
+    gm_ceiling: list[tuple] = []
+    _gm_max = (a.get("gross_margin") or {}).get("max") if isinstance(a.get("gross_margin"), dict) else None
     for i in range(min(years, len(rows))):
         r = rows[i]
         rev, ebit, da, capex, dnwc = float(r["revenue"]), float(r["ebit"]), float(r.get("da") or 0.0), float(r.get("capex") or 0.0), float(r.get("delta_nwc") or 0.0)
@@ -238,17 +285,46 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
         amort = max(0.0, min(float(r.get("amortisation") or 0.0), da, max(float(o["goodwill_intangibles"]), 0.0)))
         dep = da - amort
         # a user's gross-margin override wins; otherwise gross profit follows the forecast's EBIT
-        _oxr = v("opex_ex_da_ratio") if ((a.get("gross_margin") or {}).get("source") != "user override") else None
+        _user_gm = (a.get("gross_margin") or {}).get("source") == "user override"
+        _oxr = v("opex_ratio") if not _user_gm else None
+        _oxr_legacy = v("opex_ex_da_ratio") if (not _user_gm and _oxr is None) else None   # a run stored before 2026-12-07
         if _oxr is not None:
-            # gross profit follows the forecast's EBIT (owner, 2026-11-25); capped at revenue
-            opex = rev * float(_oxr)
-            gp = min(rev, ebit + da + opex)
-            opex = gp - ebit - da
+            # gross profit follows the forecast's EBIT (owner, 2026-11-25); opex as reported (2026-12-07); capped at revenue
+            gp = min(rev, ebit + rev * float(_oxr))
+            opex = gp - ebit
+            cogs = rev - gp
+        elif _oxr_legacy is not None:
+            gp = min(rev, ebit + da + rev * float(_oxr_legacy))
+            opex = gp - ebit
             cogs = rev - gp
         else:
             cogs = rev * (1.0 - gm) if gm is not None else None
             gp = rev - cogs if cogs is not None else None
-            opex = (gp - ebit - da) if gp is not None else (rev - ebit - da)
+            opex = (gp - ebit) if gp is not None else None
+        # Owner, 2026-12-07: with gross profit = EBIT + opex, "EBIT <= gross profit" holds by construction; the test
+        # with teeth is the gross margin the EBIT path implies against the highest the company has filed (+10pt).
+        if (_oxr is not None and isinstance(_gm_max, (int, float)) and gp is not None and rev
+                and gp / rev > float(_gm_max) + GROSS_MARGIN_HEADROOM):
+            gm_ceiling.append((labels[i], gp / rev))
+        # R&D: latest share fading linearly to the five-year share by the last forecast year; SG&A is the residual
+        rnd = sga = None
+        _rd = a.get("rnd_pct") if isinstance(a.get("rnd_pct"), dict) else {}
+        if isinstance(_rd.get("value"), (int, float)):
+            _s0, _sT = _rd.get("share_of_opex"), _rd.get("share_of_opex_target")
+            if opex is not None and isinstance(_s0, (int, float)) and isinstance(_sT, (int, float)):
+                _s = float(_s0) + (float(_sT) - float(_s0)) * (i + 1) / float(years)
+                rnd = max(opex, 0.0) * min(max(_s, 0.0), 1.0)
+            else:                                           # no opex share (no COGS line): the latest share of revenue
+                _cap = max(opex if opex is not None else rev - ebit, 0.0)
+                rnd = min(rev * float(_rd["value"]), _cap)
+                if rev * float(_rd["value"]) > _cap + 0.5:
+                    rd_capped.append(labels[i])
+            sga = (opex - rnd) if opex is not None else None
+            _band = _rd.get("sga_band")
+            if sga is not None and isinstance(_band, list) and len(_band) == 2 and rev:
+                _sr = sga / rev
+                if _sr < float(_band[0]) - 0.05 or _sr > float(_band[1]) + 0.05:
+                    sga_out.append((labels[i], _sr))
         sbc = rev * sbc_pct
         debt_open = o["short_term_debt"] + o["long_term_debt"]
         int_exp = debt_open * ir + revolver * (ir + DEFAULTS["revolver_rate_spread"])
@@ -300,7 +376,9 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
         if issue and price:
             shares = shares + issue / price
         for k, x in (("revenue", rev), ("growth", rev / rev_prev - 1.0 if rev_prev else None), ("cogs", -cogs if cogs is not None else None), ("gross_profit", gp),
-                     ("gross_margin", (gp / rev) if gp is not None and rev else None), ("opex_ex_da", -opex), ("ebitda", ebit + da), ("da", -da), ("ebit", ebit),
+                     ("gross_margin", (gp / rev) if gp is not None and rev else None),
+                     ("opex", -opex if opex is not None else None), ("rnd", -rnd if rnd is not None else None),
+                     ("sga_other", -sga if sga is not None else None), ("ebitda", ebit + da), ("da", -da), ("ebit", ebit),
                      ("ebit_margin", ebit / rev if rev else None), ("interest_expense", -int_exp), ("interest_income", int_inc), ("pretax", pretax), ("tax", -tax), ("associates_income", noi),
                      ("tax_rate", tax_rate), ("minority", -mi_share), ("net_income", ni), ("net_margin", ni / rev if rev else None), ("shares", shares), ("eps", ni / shares if shares else None),
                      ("dividends_per_share", div / shares if shares else None), ("sbc_memo", sbc)):
@@ -338,8 +416,33 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
                   "payables": ap, "short_term_debt": std,
                   "equity": eq, "retained_earnings": re_, "other_equity": oeq, "minority_interest": mi})
         rev_prev = rev
-    if gm is None:
+    if gm is None and v("opex_ratio") is None:
         notes.append("No gross profit in the filings: the income statement runs from revenue to EBIT without a COGS line.")
+    notes.append("Operating expenses are gross profit less EBIT, as reported; D&A is a memo line, since the filings do not "
+                 "say how much of it sits in cost of goods and how much in operating expenses.")
+    _rd = a.get("rnd_pct") if isinstance(a.get("rnd_pct"), dict) else {}
+    if isinstance(_rd.get("value"), (int, float)):
+        if isinstance(_rd.get("share_of_opex"), (int, float)):
+            notes.append(f"R&D is {float(_rd['share_of_opex']):.0%} of operating expense in the latest year, moving to the "
+                         f"five-year {float(_rd['share_of_opex_target']):.0%} by the last forecast year "
+                         f"({_rd['value']:.1%} of revenue in the latest year); SG&A and other is the rest. Operating "
+                         "expense follows the EBIT path, so the split does not change EBIT.")
+        else:
+            notes.append(f"R&D holds the latest year's {_rd['value']:.1%} of revenue; the filings carry no gross profit "
+                         "to split operating expense from cost of goods.")
+    if gm_ceiling:
+        notes.append(f"The EBIT path implies a gross margin above the highest filed ({float(_gm_max):.1%}) by more than "
+                     f"{GROSS_MARGIN_HEADROOM:.0%} in " + ", ".join(f"{y} ({x:.1%})" for y, x in gm_ceiling)
+                     + ": operating expense cannot shrink enough to deliver that EBIT on the company's own cost of goods.")
+    if rd_capped:
+        notes.append("R&D at its share of revenue would exceed all operating expense in " + ", ".join(rd_capped)
+                     + "; it is held at operating expense there and SG&A and other is nil.")
+    if sga_out:
+        _b = _rd.get("sga_band") or [0.0, 0.0]
+        notes.append("SG&A and other, the residual of the EBIT path, falls outside its own history ("
+                     f"{float(_b[0]):.1%}-{float(_b[1]):.1%} of revenue) in "
+                     + ", ".join(f"{y} ({x:.1%})" for y, x in sga_out)
+                     + ": the EBIT margin path asks more of overheads than the company has shown.")
     if issued_total > 0:
         notes.append(f"Loss-making years are funded by new equity at the spot price ({issued_total / 1e6:,.0f}m in all"
                      + ("; the share count rises with it" if price else "; no spot price, so the share count is held") + ").")
@@ -350,7 +453,8 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
     if opening.get("balance_gap_absorbed"):
         notes.append(f"The filing's own balance sheet misses A = L + E by {opening['balance_gap_absorbed']:,.0f} (rounding); "
                      "the gap is carried in other non-current liabilities so the opening year ties.")
-    notes.append("Minority interest and 'other' balance-sheet lines are held at the opening year; goodwill and intangibles are not amortised separately (all D&A rolls PP&E).")
+    notes.append("Minority interest and 'other' balance-sheet lines are held at the opening year; acquired-intangible "
+                 "amortisation runs off goodwill and intangibles, the rest of D&A off PP&E.")
     failures = [r for r in recon if not r["ok"]]
     reconciliation = {"ok": not failures, "assertions": recon, "failures": failures,
                       "suite": ["ABS(Total_Assets - Total_Liabilities_And_Equity) < 0.01", "Cash_Ending_BS == Cash_Beginning_BS + Net_Change_In_Cash_CFS",
@@ -362,7 +466,8 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
         return {"skipped": "RECONCILIATION FAILED: " + "; ".join(f"{f['year']} #{f['id']} {f['name']} (diff {f['diff']:,.2f})" for f in failures[:6])
                            + ". Trace the discrepancy to sign conventions, unlinked cash balances or missing equity deductions.",
                 "reconciliation": reconciliation, "fy_labels": None, "opening": opening, "assumptions": a}
-    return {"fy_labels": labels[:len(IS.get("revenue", []))], "opening": opening, "assumptions": a, "income": IS, "schedules": SCH, "cashflow": CF, "balance": BS,
+    return {"fy_labels": labels[:len(IS.get("revenue", []))], "opening": opening, "assumptions": a, "income": IS,
+            "gross_margin_ceiling_breaches": [{"year": y, "gross_margin": x, "max_filed": _gm_max} for y, x in gm_ceiling], "schedules": SCH, "cashflow": CF, "balance": BS,
             "checks": checks, "notes": notes, "currency": "statement", "fx_to_valuation": fx, "reconciliation": reconciliation,
             "flow": ["Income statement (revenue & EBIT)", "Supporting schedules (working capital, capex & D&A, debt)",
                      "Cash flow statement (net change in cash & free cash flow)", "Balance sheet (cash, PP&E, debt, retained earnings: A = L + E)"]}

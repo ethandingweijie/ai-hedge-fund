@@ -2020,6 +2020,7 @@ class _Book:
         _fc_cols = list(range(last + 1, last + 1 + n_fc)) if self.model_rows else []
         _op = self.model_kind == "operating"
         _is_map = ({"revenue": "rev", "cost_of_revenue": "cogs", "depreciation_and_amortization": "da_assump", "interest_expense": "intexp",
+                    "operating_expense": "opex", "research_and_development": "rnd", "selling_general_admin": "sga",
                     "other_income_expense": "intinc", "pretax_income": "pretax", "income_tax_expense": "tax", "net_income": "ni", "shares_outstanding": "shares"}
                    if _op else {"revenue": "total_income", "operating_expense": "operating_expenses", "pretax_income": "pretax", "income_tax_expense": "tax",
                                 "net_income": "net_income", "shares_outstanding": "shares"})
@@ -4504,6 +4505,12 @@ class _Book:
         if _rev0 and _cogs0:
             sh.put(A["gm"], C0, 1.0 - abs(_cogs0) / _rev0, PCT).font = Font(color=BLUE)          # as filed
         arow("em", "EBIT margin", IS["ebit_margin"], PCT)
+        # Owner, 2026-12-07 (model review): R&D as a share of revenue, the latest year fading to the five-year share;
+        # SG&A and other is the residual of the EBIT path (blank = no R&D line filed, or a run stored before then).
+        _rnd_is = IS.get("rnd") or []
+        arow("rnd", "R&D, % of revenue (latest year fading to the five-year share)",
+             [((-float(_rnd_is[i]) / float(IS["revenue"][i])) if i < len(_rnd_is) and isinstance(_rnd_is[i], (int, float))
+               and IS["revenue"][i] else None) for i in range(n)], PCT)
         arow("da", "Depreciation & amortisation", [-x for x in IS["da"]], MIL, 1e-6)
         # Plan E1 (owner, 2026-10-07): of which amortisation of acquired intangibles -- it runs off goodwill &
         # intangibles, not PP&E (0 when the forecast is not amortisation-heavy).
@@ -4552,7 +4559,12 @@ class _Book:
         frow("cogs", "Cost of goods sold", lambda L, P: f'=IF({L}{A["gm"]}="","",-{L}{R["rev"]}*(1-{L}{A["gm"]}))', opening=(-(abs(op.get("cost_of_revenue") or 0)) * M) if op.get("cost_of_revenue") else None)
         frow("gp", "Gross profit", lambda L, P: f'=IF({L}{R["cogs"]}="","",{L}{R["rev"]}+{L}{R["cogs"]})', bold=True)
         frow("ebit", "EBIT", lambda L, P: f"={L}{R['rev']}*{L}{A['em']}", bold=True, opening=(op.get("ebit") or 0) * M)
-        frow("opex", "Operating expenses excl. D&A (derived)", lambda L, P: f'=IF({L}{R["gp"]}="",-({L}{R["rev"]}-{L}{R["ebit"]}-{L}{A["da"]}),-({L}{R["gp"]}-{L}{R["ebit"]}-{L}{A["da"]}))')
+        frow("opex", "Operating expenses (gross profit − EBIT, as reported)", lambda L, P: f'=IF({L}{R["gp"]}="","",-({L}{R["gp"]}-{L}{R["ebit"]}))')
+        frow("rnd", "  Research & development (revenue × R&D %)",
+             lambda L, P: f'=IF({L}{A["rnd"]}="","",-MIN({L}{R["rev"]}*{L}{A["rnd"]},MAX(IF({L}{R["gp"]}="",{L}{R["rev"]}-{L}{R["ebit"]},{L}{R["gp"]}-{L}{R["ebit"]}),0)))')
+        frow("sga", "  SG&A and other (residual of the EBIT path)",
+             lambda L, P: f'=IF(OR({L}{R["opex"]}="",{L}{R["rnd"]}=""),{L}{R["opex"]},{L}{R["opex"]}-{L}{R["rnd"]})')
+        frow("da_memo", "D&A (memo: inside cost of goods and operating expenses)", lambda L, P: f"=-{L}{A['da']}", typ="Memo")
         frow("ebitda", "EBITDA", lambda L, P: f"={L}{R['ebit']}+{L}{A['da']}", bold=True)
         frow("intexp", "Interest expense (debt schedule)", lambda L, P: f"=-{L}{{d_int}}", typ="Link")
         frow("intinc", "Interest income (opening cash × rate)", lambda L, P: f"=({P}{{cash}}+{P}{{sti}})*{L}{A['iir']}")

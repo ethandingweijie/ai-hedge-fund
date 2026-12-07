@@ -383,7 +383,74 @@ def test_gross_profit_follows_the_forecast_ebit_so_ebit_never_exceeds_it():
     raw = {f"FY{2021 + i}": {"revenue": 100.0, "gross_profit": gp, "operating_income": e, "depreciation_and_amortization": 5.0}
            for i, (gp, e) in enumerate([(40.0, 10.0), (20.0, -10.0), (35.0, 5.0), (60.0, 30.0)])}
     a = ts.assumptions_from_history(raw, {})
-    assert a["opex_ex_da_ratio"]["value"] == pytest.approx(25.0 / 100.0)          # median of 25, 25, 25, 25
+    # 2026-12-07: opex as reported (gross profit - EBIT), D&A not taken out again; the latest year's share
+    assert a["opex_ratio"]["value"] == pytest.approx(30.0 / 100.0)                 # 60 - 30 in FY2024
+    assert a["opex_ratio"]["source"].startswith("latest year")
+
+
+def _rd_raw(rd_pcts, gm=0.6, em=0.25):
+    return {f"FY{2021 + i}": {"revenue": 100.0 * (1.1 ** i), "gross_profit": gm * 100.0 * (1.1 ** i),
+                              "operating_income": em * 100.0 * (1.1 ** i), "depreciation_and_amortization": 8.0,
+                              "research_and_development": p * 100.0 * (1.1 ** i)} for i, p in enumerate(rd_pcts)}
+
+
+def test_opex_is_gross_profit_less_ebit_and_d_and_a_is_a_memo():
+    """Model review 2026-12-07 (MSFT 13.6% vs 21.1% reported; MU negative): D&A sits mostly in COGS."""
+    from src.agents.analysis import three_statement as ts
+    a = ts.assumptions_from_history(_rd_raw([0.10] * 5), {})
+    assert a["opex_ratio"]["value"] == pytest.approx(0.35)
+
+
+def test_rnd_share_of_opex_starts_at_the_latest_year_and_fades_to_five_years():
+    """Model review 2026-12-07: R&D runs on its share of operating expense (a share of revenue faded to history
+    squeezed a fast grower's SG&A to nil)."""
+    from src.agents.analysis import three_statement as ts
+    pcts = [0.14, 0.13, 0.12, 0.10, 0.08]
+    a = ts.assumptions_from_history(_rd_raw(pcts), {})
+    rd = a["rnd_pct"]
+    assert rd["value"] == pytest.approx(0.08)
+    assert rd["share_of_opex"] == pytest.approx(0.08 / 0.35)
+    assert rd["share_of_opex_target"] == pytest.approx(sum(pcts[i] * 1.1 ** i for i in range(5)) / (0.35 * sum(1.1 ** i for i in range(5))))
+    assert rd["sga_band"] == pytest.approx([0.35 - 0.14, 0.35 - 0.08])
+
+
+def test_rnd_and_sga_split_opex_without_moving_ebit():
+    from src.agents.analysis import three_statement as ts
+    raw = _rd_raw([0.10, 0.10, 0.10, 0.10, 0.14])
+    a = ts.assumptions_from_history(raw, {})
+    op = ts.opening_from_raw(raw)
+    rev0 = 100.0 * 1.1 ** 4
+    rows = [{"year": t + 1, "revenue": rev0 * 1.05 ** (t + 1), "ebit": 0.25 * rev0 * 1.05 ** (t + 1), "da": 8.0,
+             "capex": 8.0, "delta_nwc": 0.0, "growth": 0.05} for t in range(5)]
+    out = ts.build({"rows": rows, "history": {"tax_rate": 0.2}}, op, a)
+    IS = out["income"]
+    for t in range(5):
+        assert IS["opex"][t] == pytest.approx(-(IS["gross_profit"][t] - IS["ebit"][t]))
+        assert IS["rnd"][t] + IS["sga_other"][t] == pytest.approx(IS["opex"][t])
+        assert IS["ebit"][t] == pytest.approx(rows[t]["ebit"])
+        assert IS["sga_other"][t] < 0                                   # never squeezed to nil
+    assert IS["rnd"][-1] / IS["opex"][-1] == pytest.approx(a["rnd_pct"]["share_of_opex_target"])
+    assert IS["rnd"][0] / IS["opex"][0] > a["rnd_pct"]["share_of_opex_target"]
+    assert any("of operating expense in the latest year" in n for n in out["notes"])
+
+
+def test_no_rnd_line_leaves_opex_whole():
+    from src.agents.analysis import three_statement as ts
+    raw = {k: {kk: vv for kk, vv in v.items() if kk != "research_and_development"} for k, v in _rd_raw([0.1] * 5).items()}
+    a = ts.assumptions_from_history(raw, {})
+    assert a["rnd_pct"]["value"] is None
+
+
+def test_a_stored_ex_d_and_a_ratio_still_builds():
+    """A run stored before 2026-12-07 carries opex_ex_da_ratio: gross profit = EBIT + D&A + opex, as it was."""
+    from src.agents.analysis import three_statement as ts
+    raw = _rd_raw([0.1] * 5)
+    op = ts.opening_from_raw(raw)
+    a = {k: v for k, v in ts.assumptions_from_history(raw, {}).items() if k not in ("opex_ratio", "rnd_pct")}
+    a["opex_ex_da_ratio"] = {"value": 0.27, "source": "history"}
+    rows = [{"year": 1, "revenue": 200.0, "ebit": 50.0, "da": 8.0, "capex": 8.0, "delta_nwc": 0.0, "growth": 0.05}]
+    out = ts.build({"rows": rows, "history": {"tax_rate": 0.2}}, op, a, years=1)
+    assert out["income"]["gross_profit"][0] == pytest.approx(50.0 + 8.0 + 54.0)
 
 
 def test_an_eps_implied_margin_collapse_is_off_basis_too():

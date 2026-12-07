@@ -760,7 +760,11 @@ def forecast_values(th: dict) -> dict:
     return {
         "income": {
             "revenue": ser(IS, "revenue"), "cost_of_revenue": ser(IS, "cogs", -1.0), "gross_profit": ser(IS, "gross_profit"),
-            "operating_expense": sub([0.0] * n, add(ser(IS, "opex_ex_da"), ser(IS, "da"))), "operating_income": ser(IS, "ebit"),
+            # Owner, 2026-12-07: opex as reported (gross profit - EBIT), R&D and SG&A beneath it; a run stored before
+            # then carries only the ex-D&A line.
+            "operating_expense": (ser(IS, "opex", -1.0) if IS.get("opex") else sub([0.0] * n, add(ser(IS, "opex_ex_da"), ser(IS, "da")))),
+            "research_and_development": ser(IS, "rnd", -1.0), "selling_general_admin": ser(IS, "sga_other", -1.0),
+            "operating_income": ser(IS, "ebit"),
             "interest_expense": ser(IS, "interest_expense", -1.0), "other_income_expense": ser(IS, "interest_income"),
             "pretax_income": ser(IS, "pretax"), "income_tax_expense": ser(IS, "tax", -1.0), "net_income": ser(IS, "net_income"),
             "earnings_per_share": ser(IS, "eps"), "ebitda": ser(IS, "ebitda"),

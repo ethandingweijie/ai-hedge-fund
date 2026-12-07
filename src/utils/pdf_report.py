@@ -2576,7 +2576,10 @@ def _three_statement_block_pdf(dcf_t: dict, styles, width: float) -> list:
     o_cf = {"da": op.get("da"), "capex": (-abs(op["capex"]) if op.get("capex") else None), "dividends": (-abs(op["dividends"]) if op.get("dividends") else None),
             "buybacks": (-abs(op["buybacks"]) if op.get("buybacks") else None), "sbc": op.get("sbc"), "net_income": op.get("net_income")}
     out.append(table("Income statement", [("Revenue", "revenue", "m"), ("  growth", "growth", "p"), ("Cost of goods sold", "cogs", "m"), ("Gross profit", "gross_profit", "m"),
-                                          ("Operating expenses excl. D&A", "opex_ex_da", "m"), ("EBITDA", "ebitda", "m"), ("D&A", "da", "m"), ("EBIT", "ebit", "m"), ("  EBIT margin", "ebit_margin", "p"),
+                                          *([("Operating expenses (gross profit − EBIT)", "opex", "m"), ("  Research & development", "rnd", "m"),
+                                             ("  SG&A and other", "sga_other", "m")] if "opex" in (th.get("income") or {})    # owner, 2026-12-07
+                                            else [("Operating expenses excl. D&A", "opex_ex_da", "m")]),
+                                          ("EBIT", "ebit", "m"), ("  EBIT margin", "ebit_margin", "p"), ("D&A (memo; inside the cost lines)", "da", "m"), ("EBITDA", "ebitda", "m"),
                                           ("Interest expense", "interest_expense", "m"), ("Interest income", "interest_income", "m"), ("Pre-tax income", "pretax", "m"), ("Tax", "tax", "m"),
                                           ("Net income to common", "net_income", "m"), ("Diluted shares (m)", "shares", "m"), ("Diluted EPS", "eps", "n"), ("Dividend per share", "dividends_per_share", "n")],
                      ("income", o_is)))
