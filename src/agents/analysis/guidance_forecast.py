@@ -1160,6 +1160,14 @@ def _bn(v) -> str:
     return f"{float(v) / 1e9:,.2f}bn" if _num(v) is not None else "n/a"
 
 
+def hand_to_dcf_detail(growth: list, fcf_margins: list, fcf_margin_base=None) -> str:
+    """Step 9's text: the growth and FCF-margin schedules handed to the DCF. Owner, 2026-12-07 (600276.SS): re-rendered
+    whenever a later overlay replaces a schedule (the LOE erosion), so the trace prints the path the DCF runs."""
+    hand = "Growth " + ", ".join(_pc(g) for g in growth) + "; FCF margin " + ", ".join(_pc(m) for m in fcf_margins)
+    hand += f". The engine's own year-1 FCF margin was {_pc(fcf_margin_base)}." if fcf_margin_base is not None else "."
+    return hand
+
+
 def _trace_steps(**k) -> list[dict]:
     """The thinking shown on the page and in the exports: one step per principle, with the numbers
     the build actually used (owner, 2026-10-03: the user sees the agent work the valuation out)."""
