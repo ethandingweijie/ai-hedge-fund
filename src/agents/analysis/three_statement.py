@@ -471,3 +471,86 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
             "checks": checks, "notes": notes, "currency": "statement", "fx_to_valuation": fx, "reconciliation": reconciliation,
             "flow": ["Income statement (revenue & EBIT)", "Supporting schedules (working capital, capex & D&A, debt)",
                      "Cash flow statement (net change in cash & free cash flow)", "Balance sheet (cash, PP&E, debt, retained earnings: A = L + E)"]}
+
+
+# ── Past runs, on read (owner, 2026-12-07: "rework all past financial modelling with the fixes") ──────────────────
+
+#: Stamp on a run whose statements were rebuilt on read on the reported-opex / R&D basis.
+REFRESH_BASIS = "2026-12-07 opex as reported, R&D and SG&A split"
+
+
+def _rows_from_statements(th: dict, fx: float) -> list[dict]:
+    """The forecast rows the stored statements were built on (EBIT, D&A, capex, working capital, amortisation,
+    associates' income), back in the valuation currency `build` divides by `fx`."""
+    IS, CF, SCH = th.get("income") or {}, th.get("cashflow") or {}, th.get("schedules") or {}
+    n = len(IS.get("revenue") or [])
+    g = lambda d, k, i, s=1.0: (s * float(d[k][i])) if (d.get(k) and i < len(d[k]) and isinstance(d[k][i], (int, float))) else 0.0  # noqa: E731
+    rows = []
+    for i in range(n):
+        rows.append({"year": i + 1, "revenue": g(IS, "revenue", i) * fx, "ebit": g(IS, "ebit", i) * fx,
+                     "da": g(IS, "da", i, -1.0) * fx, "capex": g(CF, "capex", i, -1.0) * fx,
+                     "delta_nwc": g(CF, "change_nwc", i, -1.0) * fx, "amortisation": g(SCH, "gi_amort", i, -1.0) * fx,
+                     "non_operating_income": g(IS, "associates_income", i) * fx, "growth": (IS.get("growth") or [None] * n)[i]})
+    return rows
+
+
+def refresh_on_read(dr: dict, raw_financials: Optional[dict]) -> bool:
+    """Rebuild a stored run's statements on the current opex / R&D basis without moving a figure the valuation
+    reads. The run's own EBIT, D&A, capex, working capital, tax rate and other assumptions are held; only operating
+    expense (gross profit - EBIT), R&D and SG&A and the cost-of-goods split are rebuilt. Kept only when net income
+    and closing cash tie to the stored statements; otherwise the stored statements stand. Never raises; returns
+    whether the run was refreshed. The stored run is never rewritten."""
+    try:
+        th = dr.get("three_statements") if isinstance(dr, dict) else None
+        ctx = dr.get("forecast_context") or {}
+        if not (isinstance(th, dict) and th.get("income") and not th.get("skipped") and th.get("kind") not in ("bank", "insurer")):
+            return False
+        a_old = th.get("assumptions") or ctx.get("statement_assumptions") or {}
+        if "opex_ratio" in a_old or th.get("refreshed_basis") or "opex" in (th.get("income") or {}):
+            return False                                   # already on the current basis
+        if not raw_rows(raw_financials):
+            return False
+        hist = ctx.get("history") or {}
+        a_new = assumptions_from_history(raw_financials, hist, spot=(ctx.get("inputs") or {}).get("spot"))
+        a = {k: v for k, v in a_old.items() if k != "opex_ex_da_ratio"}
+        for k in ("opex_ratio", "rnd_pct"):
+            a[k] = a_new.get(k)
+        if (a.get("gross_margin") or {}).get("source") != "user override" and isinstance(a_new.get("gross_margin"), dict):
+            a["gross_margin"] = a_new["gross_margin"]
+        fx = float(th.get("fx_to_valuation") or ctx.get("fx_to_valuation") or 1.0) or 1.0
+        rows = _rows_from_statements(th, fx)
+        IS0 = th["income"]
+        tr = next((float(x) for x in (IS0.get("tax_rate") or []) if isinstance(x, (int, float))), None)
+        fc = {"rows": rows, "history": {**hist, **({"tax_rate": tr} if tr is not None else {})}}
+        opening = th.get("opening") or ctx.get("opening_balance_sheet")
+        out = build(fc, opening, a, years=len(rows), fx=fx)
+        if not out or out.get("skipped"):
+            return False
+        tie = lambda x, y: abs(float(x) - float(y)) <= max(1.0, 1e-6 * abs(float(y)))   # noqa: E731
+        for k, d_new, d_old in (("net_income", out["income"], IS0), ("closing_cash", out["cashflow"], th.get("cashflow") or {})):
+            if not all(tie(x, y) for x, y in zip(d_new.get(k) or [], d_old.get(k) or [])) or not d_old.get(k):
+                return False
+        for k in ("coverage", "flag"):
+            if k in th:
+                out[k] = th[k]
+        out["refreshed_basis"] = REFRESH_BASIS
+        dr["three_statements"] = out
+        if isinstance(dr.get("forecast_context"), dict):
+            dr["forecast_context"]["statement_assumptions"] = a
+        return True
+    except Exception:                                      # noqa: BLE001 -- a refresh never sinks a read
+        return False
+
+
+def refresh_payload_on_read(payload: dict) -> int:
+    """Every ticker of a stored run (see refresh_on_read); raw financials are flat (one ticker) or keyed by ticker."""
+    try:
+        data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+        raw = data.get("raw_financials") or {}
+        n = 0
+        for t, dr in (data.get("dcf_range") or {}).items():
+            rt = raw.get(t) if isinstance(raw.get(t), dict) and not _fy(t) else raw
+            n += bool(refresh_on_read(dr, rt))
+        return n
+    except Exception:                                      # noqa: BLE001
+        return 0

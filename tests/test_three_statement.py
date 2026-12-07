@@ -479,3 +479,50 @@ def test_an_eps_growth_rate_read_as_a_level_does_not_set_the_margin():
     fc = gf.build_forecast(blk, scenario="base", series=gft._SERIES, profile_name="Payment Networks", sector="Financials", wacc=0.08,
                            tgr=0.025, shares=52e6, net_debt=1e9, spot=190.0, peer_ev_ebitda=9.0, market_growth=0.04, hist=hist)
     assert fc["margin_target"] == pytest.approx(0.63) and any("not on the model's basis" in f for f in fc["flags"])
+
+
+# ── past runs rebuilt on read (owner, 2026-12-07) ──────────────────────────────
+
+def _legacy_run():
+    from src.agents.analysis import three_statement as ts
+    raw = _rd_raw([0.10, 0.10, 0.11, 0.12, 0.12])
+    op = ts.opening_from_raw(raw)
+    a = {k: v for k, v in ts.assumptions_from_history(raw, {}).items() if k not in ("opex_ratio", "rnd_pct")}
+    a["opex_ex_da_ratio"] = {"value": 0.27, "source": "history"}
+    rev0 = 100.0 * 1.1 ** 4
+    rows = [{"year": t + 1, "revenue": rev0 * 1.05 ** (t + 1), "ebit": 0.25 * rev0 * 1.05 ** (t + 1), "da": 8.0 + t,
+             "capex": 9.0 + t, "delta_nwc": 1.0, "growth": 0.05} for t in range(5)]
+    th = ts.build({"rows": rows, "history": {"tax_rate": 0.2}}, op, a)
+    th["income"].pop("opex", None); th["income"].pop("rnd", None); th["income"].pop("sga_other", None)
+    th["income"]["opex_ex_da"] = [0.0] * 5                         # the stored shape before 2026-12-07
+    return raw, {"three_statements": th, "forecast_context": {"statement_assumptions": a, "history": {"tax_rate": 0.2}}}
+
+
+def test_a_past_run_is_rebuilt_on_read_holding_every_valuation_figure():
+    from src.agents.analysis import three_statement as ts
+    raw, dr = _legacy_run()
+    old = dr["three_statements"]
+    old_ni, old_cash = list(old["income"]["net_income"]), list(old["cashflow"]["closing_cash"])
+    assert ts.refresh_payload_on_read({"data": {"raw_financials": raw, "dcf_range": {"X": dr}}}) == 1
+    new = dr["three_statements"]
+    assert new["refreshed_basis"] == ts.REFRESH_BASIS and "opex_ratio" in dr["forecast_context"]["statement_assumptions"]
+    assert new["income"]["net_income"] == pytest.approx(old_ni) and new["cashflow"]["closing_cash"] == pytest.approx(old_cash)
+    assert new["income"]["ebit"] == pytest.approx(old["income"]["ebit"])
+    for t in range(5):
+        assert new["income"]["rnd"][t] + new["income"]["sga_other"][t] == pytest.approx(new["income"]["opex"][t])
+    assert ts.refresh_payload_on_read({"data": {"raw_financials": raw, "dcf_range": {"X": dr}}}) == 0   # idempotent
+
+
+def test_a_refresh_that_does_not_tie_keeps_the_stored_statements():
+    from src.agents.analysis import three_statement as ts
+    raw, dr = _legacy_run()
+    dr["three_statements"]["income"]["net_income"] = [x + 50.0 for x in dr["three_statements"]["income"]["net_income"]]
+    before = dr["three_statements"]
+    assert ts.refresh_on_read(dr, raw) is False and dr["three_statements"] is before
+
+
+def test_the_read_path_refreshes_before_the_overrides():
+    import inspect
+    from app.backend.services import analysis_service as svc
+    src = inspect.getsource(svc.get_run_result)
+    assert src.index("_refresh_statements(_payload)") < src.index("_eo.apply_saved(run_id, _payload)")

@@ -1194,6 +1194,14 @@ def get_run_result(run_id: str, user_id: int = None, apply_overrides: bool = Tru
             return None  # Not the owner — deny access
         _payload = json.loads(row["full_result_json"])
         _hydrate_financial_statements(run_id, _payload)
+        # Owner, 2026-12-07: past runs' three-statement models are rebuilt on read on the current basis (opex as
+        # reported, R&D and SG&A split), holding every figure the valuation reads; before the overrides, so a
+        # saved override rebuilds on the same basis. The stored run is never rewritten.
+        try:
+            from src.agents.analysis.three_statement import refresh_payload_on_read as _refresh_statements
+            _refresh_statements(_payload)
+        except Exception as _ts_exc:  # noqa: BLE001
+            logger.info("statement refresh on read failed for %s: %s", run_id, _ts_exc)
         # Owner, 2026-10-03 (interactive agent): a user's accepted estimate override is applied on
         # read, never written into the stored run, so web, PDF and Excel agree and a revert is a delete.
         if apply_overrides:
