@@ -3452,6 +3452,8 @@ export interface HundredQWatchlistRow {
   run_id: string | null;
   /** Per-pillar rollups from stored answers, same confidence gate as the ticker view (P2-8). */
   pillars?: Partial<Record<string, HundredQPillarRollup>>;
+  /** US, CN (mainland, Hong Kong or A-share listing), SG, JP or KR (owner, 2026-12-07). */
+  market?: string;
 }
 
 export interface HundredQCohortSummary {

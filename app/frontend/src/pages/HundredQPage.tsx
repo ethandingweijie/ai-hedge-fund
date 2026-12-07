@@ -48,6 +48,18 @@ const TIER_TAB_CLS: Record<HundredQTier, string> = {
   not_evaluated: 'bg-muted border-border text-muted-foreground',
 };
 
+/** Markets in the screen (owner, 2026-12-07); 'ALL' shows every market ranked together. */
+const MARKET_FILTERS: { value: string; label: string }[] = [
+  { value: 'ALL', label: 'All' },
+  { value: 'US', label: 'US' },
+  { value: 'CN', label: 'China' },
+  { value: 'SG', label: 'Singapore' },
+  { value: 'JP', label: 'Japan' },
+  { value: 'KR', label: 'Korea' },
+];
+
+const MARKET_SHORT: Record<string, string> = { US: 'US', CN: 'CN', SG: 'SG', JP: 'JP', KR: 'KR', HK: 'HK' };
+
 function fmtPct(v: number | null | undefined): string {
   return v == null || Number.isNaN(v) ? '—' : `${(v * 100).toFixed(0)}%`;
 }
@@ -116,6 +128,7 @@ export function HundredQPage() {
   const [sortKey, setSortKey] = useState<SortKey>('composite');
   const [minMoat, setMinMoat] = useState<number | null>(null);
   const [minMgmt, setMinMgmt] = useState<number | null>(null);
+  const [market, setMarket] = useState<string>('ALL');
   const [scaleOpen, setScaleOpen] = useState(false);
 
   const load = () => {
@@ -167,11 +180,12 @@ export function HundredQPage() {
       return pct != null && pct >= min - 1e-9;
     };
     return tierRows
+      .filter((r) => market === 'ALL' || (r.market ?? 'US') === market)
       .filter((r) => passes(r, 'P3', minMoat) && passes(r, 'P4', minMgmt))
       .sort((a, b) => (sortValue(b, sortKey) ?? -1) - (sortValue(a, sortKey) ?? -1)
         || (b.composite_pct ?? -1) - (a.composite_pct ?? -1));
-  }, [tierRows, sortKey, minMoat, minMgmt]);
-  const filtering = minMoat != null || minMgmt != null;
+  }, [tierRows, sortKey, minMoat, minMgmt, market]);
+  const filtering = minMoat != null || minMgmt != null || market !== 'ALL';
 
   const tierCount = (t: HundredQTier) => cohort?.tier_counts?.[t] ?? 0;
 
@@ -236,13 +250,30 @@ export function HundredQPage() {
             ))}
           </div>
 
+          {/* Market filter: scrolls sideways on a phone */}
+          <div className="flex items-center gap-1.5 mb-3 text-[13px] min-w-0">
+            <span className="font-semibold text-foreground shrink-0">Market</span>
+            <div className="flex items-center rounded-full border border-border overflow-x-auto scrollbar-hide" role="group" aria-label="Market">
+              {MARKET_FILTERS.map((o) => (
+                <button
+                  key={o.value}
+                  onClick={() => setMarket(o.value)}
+                  aria-pressed={market === o.value}
+                  className={`shrink-0 px-3 py-1 text-xs font-semibold whitespace-nowrap ${market === o.value ? 'bg-foreground text-background' : 'text-foreground/80 hover:bg-muted'}`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Pillar filters */}
           <div className="flex items-center gap-x-5 gap-y-2 mb-3 flex-wrap text-[13px]">
             <MinFilter label="Moat" value={minMoat} onChange={setMinMoat} />
             <MinFilter label="Management" value={minMgmt} onChange={setMinMgmt} />
             {filtering && (
               <span className="text-muted-foreground">
-                {rows.length} of {tierRows.length} shown · names with no answered questions in a filtered pillar are hidden
+                {rows.length} of {tierRows.length} shown{(minMoat != null || minMgmt != null) && ' · names with no answered questions in a filtered pillar are hidden'}
               </span>
             )}
           </div>
@@ -253,6 +284,7 @@ export function HundredQPage() {
               <thead>
                 <tr className="border-b border-border bg-muted/50 text-xs uppercase tracking-wider text-foreground/70">
                   <th className="text-left px-4 py-3 font-bold">Ticker</th>
+                  <th className="text-left px-4 py-3 font-bold">Market</th>
                   <SortTh k="composite" sortKey={sortKey} onSort={setSortKey} title="Flat composite: yes ÷ answered, quant and qualitative together" />
                   <SortTh k="quant" sortKey={sortKey} onSort={setSortKey} title="Quant-only composite" />
                   <SortTh k="qual" sortKey={sortKey} onSort={setSortKey} title="Qualitative-only composite; answers with not enough evidence are left out" />
@@ -274,6 +306,11 @@ export function HundredQPage() {
                       <span className="font-mono font-bold text-foreground">{r.ticker}</span>
                       <span className="ml-2.5 text-[13px] font-semibold text-foreground hidden md:inline">{r.company_name}</span>
                     </td>
+                    <td className="px-4 py-3.5">
+                      <span className="text-[11px] font-semibold text-muted-foreground border border-border/70 rounded px-1.5 py-0.5">
+                        {MARKET_SHORT[r.market ?? 'US'] ?? r.market}
+                      </span>
+                    </td>
                     <td className="px-4 py-3.5 text-right">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-bold font-mono ${compositeColor(r.composite_pct)}`}>
                         {fmtPct(r.composite_pct)}
@@ -287,7 +324,7 @@ export function HundredQPage() {
                   </tr>
                 ))}
                 {rows.length === 0 && (
-                  <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
+                  <tr><td colSpan={9} className="px-4 py-8 text-center text-muted-foreground">
                     {filtering ? 'No names in this tier pass the filters.' : `No names in ${TIER_LABEL[activeTier]} this run.`}
                   </td></tr>
                 )}
@@ -298,6 +335,9 @@ export function HundredQPage() {
           <p className="text-[12px] text-muted-foreground mt-3 leading-relaxed">
             Composite = yes answers ÷ answered questions, quant (FMP/EDGAR checks) and qualitative (model-judged from
             filings and news) together, no pillar weighting. Qualitative answers with not enough evidence are left out.
+            Outside the US, insider-filing and short-interest checks have no source and stay unanswered; peer checks
+            use the stock's own market when it has three names in the sector, else the sector across all markets;
+            the FCF-yield bar uses the local 10-year rate; liquidity is in USD.
           </p>
 
           <ScalePanel open={scaleOpen} onToggle={() => setScaleOpen((v) => !v)} />

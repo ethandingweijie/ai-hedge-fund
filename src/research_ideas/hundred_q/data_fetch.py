@@ -25,10 +25,18 @@ from src.tools.api import (
     get_earnings_surprises,
     get_financial_metrics,
     get_financial_scores,
+    get_fx_rate,
     get_insider_trades_edgar,
+    get_listing_currency,
     get_short_interest,
     search_line_items,
 )
+
+#: The market screener writes the same Knowledge Graph table in its own short keys (roe, pe, pb, ev_ebitda, ...), so
+#: a cached row with none of these long FinancialMetrics names left every ratio question unanswered except gross and
+#: net margin and asset turnover -- AAPL's and Toyota's cached rows both read ROE and P/E as None (found 2026-12-07).
+#: Such a row is not this screen's; fetch live, and leave the screener's row in place.
+_TTM_CORE = ("return_on_equity", "operating_margin", "price_to_earnings_ratio")
 
 # Broader than knowledge_graph.py's own _ANNUAL_LINE_ITEM_FIELDS (that list is
 # scoped to the live pipeline's narrower VGPM needs) — Pillar 1/2 questions
@@ -55,7 +63,9 @@ class HundredQBundle:
     sector: Optional[str] = None
     industry: Optional[str] = None
     price: Optional[float] = None
-    market_cap: Optional[float] = None
+    market_cap: Optional[float] = None            # USD (converted at live FX outside the US)
+    market: str = "US"
+    listing_currency: str = "USD"
 
     # ── TTM ratios (FinancialMetrics) ───────────────────────────────────────
     return_on_equity: Optional[float] = None
@@ -178,11 +188,23 @@ def fetch_ticker_bundle(ticker: str, meta: dict) -> Optional[HundredQBundle]:
         name=meta.get("name", ticker),
         sector=meta.get("sector"),
         industry=meta.get("industry"),
+        market=meta.get("market") or "US",
     )
     today = date.today().isoformat()
+    # Outside the US (owner, 2026-12-07): EDGAR insider filings and short interest do not exist for the listing, so
+    # those questions stay unanswered rather than read off a US-only source; amounts are converted to USD.
+    us_listed = ticker.rsplit(".", 1)[-1] not in ("HK", "SI", "T", "KS", "KQ", "SS", "SZ")
+    fx = 1.0
+    if not us_listed:
+        try:
+            bundle.listing_currency = get_listing_currency(ticker) or "USD"
+            fx = get_fx_rate(bundle.listing_currency, "USD") if bundle.listing_currency != "USD" else 1.0
+        except Exception:
+            fx = None
 
     # ── TTM ratios — read through the Knowledge Graph first ────────────────
-    kg_cached = get_ttm_metrics_cached([ticker]).get(ticker)
+    kg_raw = get_ttm_metrics_cached([ticker]).get(ticker)
+    kg_cached = kg_raw if (kg_raw and any(kg_raw.get(k) is not None for k in _TTM_CORE)) else None
     if kg_cached:
         ttm = kg_cached
     else:
@@ -196,11 +218,14 @@ def fetch_ticker_bundle(ticker: str, meta: dict) -> Optional[HundredQBundle]:
             return bundle
         ttm = fm_list[0].model_dump()
         try:
-            set_ttm_metrics({ticker: ttm}, source="hundred_q")
+            if not kg_raw:            # never overwrite another writer's row (the screener reads its own keys)
+                set_ttm_metrics({ticker: ttm}, source="hundred_q")
         except Exception:
             pass
 
     bundle.market_cap = ttm.get("market_cap")
+    if not us_listed and bundle.market_cap is not None:
+        bundle.market_cap = bundle.market_cap * fx if fx else None
     bundle.enterprise_value = ttm.get("enterprise_value")
     bundle.return_on_equity = ttm.get("return_on_equity")
     bundle.return_on_assets = ttm.get("return_on_assets")
@@ -285,7 +310,7 @@ def fetch_ticker_bundle(ticker: str, meta: dict) -> Optional[HundredQBundle]:
 
     # ── Insider A/D ratio (free EDGAR) ──────────────────────────────────────
     try:
-        bundle.insider_ad_ratio_12mo = _fetch_insider_ad_ratio_12mo(ticker)
+        bundle.insider_ad_ratio_12mo = _fetch_insider_ad_ratio_12mo(ticker) if us_listed else None
     except Exception:
         bundle.insider_ad_ratio_12mo = None
 
@@ -299,7 +324,7 @@ def fetch_ticker_bundle(ticker: str, meta: dict) -> Optional[HundredQBundle]:
 
     # ── Short interest ───────────────────────────────────────────────────────
     try:
-        si = get_short_interest(ticker)
+        si = get_short_interest(ticker) if us_listed else None
         if si:
             bundle.short_percent_float = si[0].get("short_percent")
     except Exception:
@@ -309,6 +334,9 @@ def fetch_ticker_bundle(ticker: str, meta: dict) -> Optional[HundredQBundle]:
     try:
         adv = get_adv(ticker, days=30)
         bundle.avg_dollar_volume = adv.get("adv_dollars")
+        if not us_listed and bundle.avg_dollar_volume is not None:
+            # listing currency -> USD, so the $5M/day liquidity test means the same thing in every market
+            bundle.avg_dollar_volume = bundle.avg_dollar_volume * fx if fx else None
         if not bundle.price:
             bundle.price = adv.get("last_price")
     except Exception:

@@ -2869,8 +2869,10 @@ async def get_hundred_q_tier(tier: str):
         except Exception as exc:
             logger.warning("hundred_q pillar rollups failed: %s", exc)
             rollups = {}
+        from src.research_ideas.hundred_q.universe import market_of
         for r in rows:
             r["pillars"] = rollups.get(str(r["ticker"]).upper(), {})
+            r["market"] = market_of(str(r["ticker"]))   # US, CN, SG, JP, KR (owner, 2026-12-07)
         return {"tier": tier, "tickers": rows}
     except Exception as exc:
         tb = traceback.format_exc()

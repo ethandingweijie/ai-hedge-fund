@@ -34,7 +34,7 @@ from src.research_ideas.hundred_q.data_fetch import HundredQBundle, fetch_ticker
 from src.research_ideas.hundred_q.questions_registry import REGISTRY, TRIGGER_TO_QUESTIONS
 from src.research_ideas.hundred_q.schemas import HundredQCohortResult, HundredQTickerResult, QuestionAnswer
 from src.research_ideas.hundred_q.scoring import aggregate_answers, quant_state, score_bundle, tier_for
-from src.research_ideas.hundred_q.universe import get_ticker_metadata, list_tickers
+from src.research_ideas.hundred_q.universe import get_ticker_metadata, is_us, list_tickers
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +48,26 @@ _HQ_TRIGGER_STATE_PATH = os.path.join(
 # 10-year UST proxy — refresh manually/periodically; not wired to a live
 # macro feed in Phase 0 (see approved plan §1, P5.4).
 RISK_FREE_RATE = 0.04
+
+#: Fewest names a market needs in a sector before its own median is the peer bar; below this the stock is compared
+#: with the sector across every market in the screen (ratios and margins, so currency does not enter).
+MIN_MARKET_PEERS = 3
+
+
+def risk_free_for(market: str) -> float:
+    """The risk-free rate for P5.4's FCF-yield bar in the listing's own market (owner, 2026-12-07): the owner-set
+    local 10-year (SG, CN, JP, KR) from src/data/capm.risk_free, live DGS10 for Hong Kong (pegged to the dollar).
+    The US keeps the screen's fixed RISK_FREE_RATE, so US answers do not move."""
+    if not market or market == "US":
+        return RISK_FREE_RATE
+    try:
+        from src.data.capm import risk_free
+        v, _ = risk_free(market)
+        if isinstance(v, (int, float)) and 0.0 < v < 0.15:
+            return float(v)
+    except Exception as exc:                                     # noqa: BLE001
+        logger.info("hundred_q: risk-free for %s unavailable (%s); using %.2f%%", market, exc, RISK_FREE_RATE * 100)
+    return RISK_FREE_RATE
 
 _SECTOR_MEDIAN_FIELDS = [
     "operating_margin", "asset_turnover", "gross_margin",
@@ -74,6 +94,17 @@ def _compute_sector_medians(bundles: list[HundredQBundle]) -> dict[str, dict[str
             if vals:
                 result[sector][f] = statistics.median(vals)
     return result
+
+
+def _ctx_for(bundle: HundredQBundle, bundles: list[HundredQBundle], all_medians: dict | None = None) -> dict:
+    """Scoring context for one stock: its own market's sector medians when that market has MIN_MARKET_PEERS names
+    in the sector, else the sector across every market; its own market's risk-free rate."""
+    sector_medians = all_medians if all_medians is not None else _compute_sector_medians(bundles)
+    if bundle.sector:
+        peers = [b for b in bundles if b.sector == bundle.sector and b.market == bundle.market]
+        if len(peers) >= MIN_MARKET_PEERS:
+            sector_medians = {**sector_medians, **_compute_sector_medians(peers)}
+    return {"sector_medians": sector_medians, "risk_free_rate": risk_free_for(bundle.market)}
 
 
 def _fetch_all(tickers: list[str], max_workers: int) -> dict[str, HundredQBundle]:
@@ -144,8 +175,8 @@ def run_full_quant_batch(
 ) -> HundredQCohortResult:
     tickers = list_tickers()
     bundles_by_ticker = _fetch_all(tickers, max_workers)
-    sector_medians = _compute_sector_medians(list(bundles_by_ticker.values()))
-    ctx = {"sector_medians": sector_medians, "risk_free_rate": RISK_FREE_RATE}
+    all_bundles = list(bundles_by_ticker.values())
+    all_medians = _compute_sector_medians(all_bundles)
 
     results: list[HundredQTickerResult] = []
     failed: list[dict] = []
@@ -154,7 +185,7 @@ def run_full_quant_batch(
         if bundle is None:
             failed.append({"ticker": ticker, "reason": "fetch_failed"})
             continue
-        results.append(_with_cached_qual(score_ticker_quant_only(bundle, ctx)))
+        results.append(_with_cached_qual(score_ticker_quant_only(bundle, _ctx_for(bundle, all_bundles, all_medians))))
 
     results.sort(key=lambda r: (-(r.composite_pct or -1.0), r.ticker))
     for i, r in enumerate(results, 1):
@@ -258,7 +289,7 @@ def run_event_triggered_rescore(
     if quant_ids:
         bundle = fetch_ticker_bundle(ticker, meta)
         if bundle is not None:
-            ctx = {"sector_medians": {}, "risk_free_rate": RISK_FREE_RATE}
+            ctx = {"sector_medians": {}, "risk_free_rate": risk_free_for(bundle.market)}
             scored = score_bundle(bundle, ctx)
             by_id = {qa.question_id: qa for qa in scored["question_ledger"]}
             for qid in quant_ids:
@@ -332,6 +363,9 @@ def run_daily_trigger_sweep(tickers: list[str] | None = None) -> list[dict]:
             ("earnings_reported", lambda t=ticker: trigger_detectors.earnings_reported(t)),
             ("price_shock_8pct", lambda t=ticker: trigger_detectors.price_shock(t, threshold_pct=8.0)),
         ]
+        if not is_us(ticker):
+            # EDGAR filings and Form 4 exist only for US listings (owner, 2026-12-07)
+            checks = [c for c in checks if c[0] in ("earnings_reported", "price_shock_8pct")]
         for trigger_type, check_fn in checks:
             try:
                 fired, reason, key = check_fn()
@@ -402,7 +436,7 @@ def score_ticker_full(ticker: str, force_qual: bool = False) -> HundredQTickerRe
     if bundle is None:
         return None
 
-    ctx = {"sector_medians": {}, "risk_free_rate": RISK_FREE_RATE}
+    ctx = {"sector_medians": {}, "risk_free_rate": risk_free_for(bundle.market)}
     scored = score_bundle(bundle, ctx)
     run_id = uuid.uuid4().hex[:12]
     storage.record_event_triggered_run(run_id, ticker, "manual_full_rescore", scored["question_ledger"])

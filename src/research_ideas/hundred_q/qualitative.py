@@ -49,6 +49,7 @@ from src.research_ideas.complacency.evidence_sources import (
 from src.research_ideas.hundred_q import storage
 from src.research_ideas.hundred_q.schemas import QualEvidence, QuestionAnswer
 from src.research_ideas.hundred_q.scoring import gate_qual_answer
+from src.research_ideas.hundred_q.universe import MARKETS, is_us, market_of, search_name
 
 logger = logging.getLogger(__name__)
 
@@ -99,6 +100,16 @@ def _build_user_prompt(ticker: str, name: str, sector: Optional[str], question_l
         f"TICKER: {ticker} ({name})",
         f"SECTOR: {sector or 'unknown'}",
         "",
+    ]
+    if not is_us(ticker):
+        _m = MARKETS.get(market_of(ticker), market_of(ticker))
+        parts += [
+            f"LISTING: {_m}. This company files no 10-K, DEF 14A or 8-K; where the guidance names those filings, read it "
+            "as the company's annual report, corporate-governance report, remuneration disclosure or exchange "
+            "announcements. Judge only from the evidence below.",
+            "",
+        ]
+    parts += [
         f"QUESTION: {question_label}",
         "",
         "GUIDANCE:",
@@ -153,6 +164,24 @@ def _call_llm_indicator(system_prompt: str, user_prompt: str) -> tuple[Optional[
 
 # ─── Evidence gatherers ─────────────────────────────────────────────────
 
+def _term(ticker: str) -> str:
+    """What a web search looks for: the US ticker, else the company name ("00700.HK" finds nothing, "Tencent"
+    does). Owner, 2026-12-07: the screen now covers China, Singapore, Japan and Korea."""
+    return ticker if is_us(ticker) else search_name(ticker)
+
+
+def _sec_10k(ticker: str) -> dict:
+    return fetch_sec_10k_sections(ticker) if is_us(ticker) else {}
+
+
+def _sec_def14a(ticker: str):
+    return fetch_sec_def14a_excerpt(ticker) if is_us(ticker) else None
+
+
+def _sec_8k(ticker: str, days: int, limit: int) -> list:
+    return fetch_sec_recent_8k(ticker, days=days, limit=limit) if is_us(ticker) else []
+
+
 def _tavily_packs(query: str, days: int, max_results: int = 4) -> list[dict]:
     out = []
     for r in tavily_search(query, days=days, max_results=max_results):
@@ -165,6 +194,9 @@ def _tavily_packs(query: str, days: int, max_results: int = 4) -> list[dict]:
 
 
 def _news_packs(ticker: str, days: int = 90, limit: int = 4) -> list[dict]:
+    if not is_us(ticker):
+        # FMP's stock-news feed covers US symbols only (it returns nothing for HK/SG codes)
+        return _tavily_packs(f'"{_term(ticker)}" company news', days=days, max_results=limit)
     out = []
     for r in fetch_stock_news(ticker, days=days, limit=limit):
         out.append({"source": r["source"], "date": r["date"], "text": f"{r['title']}\n\n{r['text']}"})
@@ -172,7 +204,10 @@ def _news_packs(ticker: str, days: int = 90, limit: int = 4) -> list[dict]:
 
 
 def _gather_10k_moat(ticker: str) -> list[dict]:
-    """Generic 10-K narrative evidence for moat-style questions."""
+    """Generic 10-K narrative evidence for moat-style questions; outside the US, the annual report as searched."""
+    if not is_us(ticker):
+        return _tavily_packs(f'"{_term(ticker)}" annual report business review competitive position risks',
+                             days=450, max_results=3)
     packs = []
     sec = fetch_sec_10k_sections(ticker)
     if sec.get("mda"):
@@ -184,26 +219,26 @@ def _gather_10k_moat(ticker: str) -> list[dict]:
 
 def _gather_evidence_market_share(ticker: str) -> list[dict]:
     packs = _gather_10k_moat(ticker)
-    packs.extend(_tavily_packs(f'"{ticker}" market share leader OR "number one" OR "market leader"', days=365, max_results=3))
+    packs.extend(_tavily_packs(f'"{_term(ticker)}" market share leader OR "number one" OR "market leader"', days=365, max_results=3))
     return packs
 
 
 def _gather_evidence_network_effects(ticker: str) -> list[dict]:
     packs = _gather_10k_moat(ticker)
-    packs.extend(_tavily_packs(f'"{ticker}" network effects OR platform OR ecosystem lock-in', days=365, max_results=3))
+    packs.extend(_tavily_packs(f'"{_term(ticker)}" network effects OR platform OR ecosystem lock-in', days=365, max_results=3))
     return packs
 
 
 def _gather_evidence_switching_costs(ticker: str) -> list[dict]:
     packs = _gather_10k_moat(ticker)
-    packs.extend(_tavily_packs(f'"{ticker}" switching costs OR customer lock-in OR integration cost', days=365, max_results=3))
+    packs.extend(_tavily_packs(f'"{_term(ticker)}" switching costs OR customer lock-in OR integration cost', days=365, max_results=3))
     return packs
 
 
 def _gather_evidence_pricing_power(ticker: str) -> list[dict]:
     packs = _gather_10k_moat(ticker)
     packs.extend(_news_packs(ticker, days=180, limit=4))
-    packs.extend(_tavily_packs(f'"{ticker}" price increase OR raised prices OR pricing power', days=365, max_results=3))
+    packs.extend(_tavily_packs(f'"{_term(ticker)}" price increase OR raised prices OR pricing power', days=365, max_results=3))
     return packs
 
 
@@ -219,7 +254,7 @@ def _make_10k_and_tavily_gatherer(
         packs = _gather_10k_moat(ticker)
         if include_news:
             packs.extend(_news_packs(ticker, days=180, limit=4))
-        packs.extend(_tavily_packs(tavily_query.format(ticker=ticker), days=days, max_results=max_results))
+        packs.extend(_tavily_packs(tavily_query.format(ticker=_term(ticker)), days=days, max_results=max_results))
         return packs
     return _gather
 
@@ -229,7 +264,7 @@ def _make_def14a_gatherer(
 ) -> Callable[[str], list[dict]]:
     def _gather(ticker: str) -> list[dict]:
         packs: list[dict] = []
-        proxy = fetch_sec_def14a_excerpt(ticker)
+        proxy = _sec_def14a(ticker)
         if proxy:
             sections = proxy.get("sections") or {}
             for key in section_keys:
@@ -239,7 +274,7 @@ def _make_def14a_gatherer(
                         "source": f"DEF 14A {key.replace('_', ' ')} (filed {proxy.get('_filed_date', '?')})",
                         "date": proxy.get("_filed_date", ""), "text": snip[:4000],
                     })
-        packs.extend(_tavily_packs(tavily_query.format(ticker=ticker), days=days, max_results=max_results))
+        packs.extend(_tavily_packs(tavily_query.format(ticker=_term(ticker)), days=days, max_results=max_results))
         return packs
     return _gather
 
@@ -249,7 +284,7 @@ def _make_8k_and_tavily_gatherer(
 ) -> Callable[[str], list[dict]]:
     def _gather(ticker: str) -> list[dict]:
         packs: list[dict] = []
-        filings_8k = fetch_sec_recent_8k(ticker, days=news_days, limit=12)
+        filings_8k = _sec_8k(ticker, news_days, 12)
         relevant = [f for f in filings_8k if any(
             (it.get("code", "") if isinstance(it, dict) else str(it)).startswith(item_prefixes)
             for it in (f.get("items") or [])
@@ -260,7 +295,7 @@ def _make_8k_and_tavily_gatherer(
                 "date": relevant[0].get("filed_date", ""),
                 "text": format_8k_filings_for_prompt(relevant),
             })
-        packs.extend(_tavily_packs(tavily_query.format(ticker=ticker), days=tavily_days, max_results=4))
+        packs.extend(_tavily_packs(tavily_query.format(ticker=_term(ticker)), days=tavily_days, max_results=4))
         return packs
     return _gather
 
@@ -270,7 +305,7 @@ def _make_news_and_tavily_gatherer(
 ) -> Callable[[str], list[dict]]:
     def _gather(ticker: str) -> list[dict]:
         packs = _news_packs(ticker, days=news_days, limit=news_limit)
-        packs.extend(_tavily_packs(tavily_query.format(ticker=ticker), days=tavily_days, max_results=4))
+        packs.extend(_tavily_packs(tavily_query.format(ticker=_term(ticker)), days=tavily_days, max_results=4))
         return packs
     return _gather
 
@@ -280,13 +315,13 @@ def _make_10k_risk_only_and_tavily_gatherer(
 ) -> Callable[[str], list[dict]]:
     def _gather(ticker: str) -> list[dict]:
         packs: list[dict] = []
-        sec = fetch_sec_10k_sections(ticker)
+        sec = _sec_10k(ticker)
         if sec.get("risk_factors"):
             packs.append({
                 "source": f"10-K Risk Factors (filed {sec.get('_filed_date', '?')})",
                 "date": sec.get("_filed_date", ""), "text": sec["risk_factors"][:4000],
             })
-        packs.extend(_tavily_packs(tavily_query.format(ticker=ticker), days=days, max_results=max_results))
+        packs.extend(_tavily_packs(tavily_query.format(ticker=_term(ticker)), days=days, max_results=max_results))
         return packs
     return _gather
 
