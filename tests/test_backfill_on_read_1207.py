@@ -211,7 +211,11 @@ def test_bank_labels_stay_relative_without_a_unique_match_and_concrete_labels_ar
     dup = {**_BANK_RAW, "FY2023": dict(_BANK_RAW["FY2025 (Latest)"])}           # two years match: no guess
     assert ts.label_bank_years_on_read(_bank_dr(), dup) is False
     dr = _bank_dr(labels=["FY2026E", "FY2027E"])
-    assert ts.label_bank_years_on_read(dr, _BANK_RAW) is False
+    # concrete labels are never touched; an opening stored without its year takes the one before FY+1 (sanity 2026-12-07)
+    assert ts.label_bank_years_on_read(dr, _BANK_RAW) is True
+    assert dr["three_statements"]["fy_labels"] == ["FY2026E", "FY2027E"]
+    assert dr["three_statements"]["opening"]["fy_label"] == "FY2025" and dr["three_statements"]["opening"]["fiscal_year"] == 2025
+    assert ts.label_bank_years_on_read(dr, _BANK_RAW) is False                    # idempotent
     wc = {"three_statements": {"fy_labels": ["FY+1E"], "income": {}}}
     assert ts.label_bank_years_on_read(wc, _BANK_RAW) is False and wc["three_statements"]["fy_labels"] == ["FY+1E"]
     assert ts.label_bank_years_on_read(None, _BANK_RAW) is False

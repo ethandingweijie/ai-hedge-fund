@@ -2466,8 +2466,15 @@ def _bank_model_block_pdf(th: dict, dcf_t: dict, st_l, st_lb, st_v, width: float
     labels, rows, op = th["fy_labels"], th.get("rows") or {}, th.get("opening") or {}
     kind = th.get("kind")
     ovr = th.get("override") or dcf_t.get("estimate_override") or {}
-    ccy = dcf_t.get("reported_currency") or ""
-    out = [Spacer(1, 4), Paragraph(f"{'Bank' if kind == 'bank' else 'Insurer'} earnings-and-capital model ({ccy or 'statement currency'} millions) — {op.get('fy_label')}A as filed, "
+    # the model's own currency (sanity 2026-12-07: 00005.HK's model is in HKD, the valuation currency, while its
+    # statements are filed in USD); an opening stored without its year is the year before FY+1
+    if th.get("currency") == "valuation":
+        ccy = (((dcf_t.get("forecast_context") or {}).get("inputs") or {}).get("valuation_currency")
+               or dcf_t.get("trading_currency") or "")
+    else:
+        ccy = dcf_t.get("statement_currency") or dcf_t.get("reported_currency") or ""
+    op_label = op.get("fy_label") or (f"FY{int(str(labels[0])[2:6]) - 1}" if re.fullmatch(r"FY\d{4}E", str(labels[0] if labels else "")) else "Opening")
+    out = [Spacer(1, 4), Paragraph(f"{'Bank' if kind == 'bank' else 'Insurer'} earnings-and-capital model ({ccy or 'statement currency'} millions) — {op_label}{'A' if op_label != 'Opening' else ''} as filed, "
                                    f"{labels[0]}–{labels[-1]} on the valuation agent's drivers"
                                    + ("; guided: " + _strip(", ".join(th.get("guided_fields") or [])) if th.get("guided_fields") else "; drivers from the bank-metrics extraction and the filings")
                                    + (f"; USER OVERRIDE ({str(ovr.get('created_at') or '')[:10]}): {_strip(', '.join(ovr.get('fields') or []))}" if ovr else ""), st_lb),
@@ -2491,7 +2498,7 @@ def _bank_model_block_pdf(th: dict, dcf_t: dict, st_l, st_lb, st_v, width: float
                  ("Book value per share", "bvps", "n"), ("ROE", "roe", "p")]
     opening_map = {"total_assets": op.get("total_assets"), "equity": op.get("equity"), "net_income": op.get("net_income"), "total_income": op.get("total_income"), "bvps": op.get("bvps"),
                    "tbvps": op.get("tbvps"), "roe": op.get("roe"), "net_earned_premiums": None}
-    body = [[Paragraph(_wh("Line"), st_lb), Paragraph(_wh(f"{op.get('fy_label')}A"), st_lb)] + [Paragraph(_wh(l), st_lb) for l in labels]]
+    body = [[Paragraph(_wh("Line"), st_lb), Paragraph(_wh(f"{op_label}{'A' if op_label != 'Opening' else ''}"), st_lb)] + [Paragraph(_wh(l), st_lb) for l in labels]]
     for label, key, f in (bank_lines if kind == "bank" else ins_lines):
         series = rows.get(key)
         if not series:

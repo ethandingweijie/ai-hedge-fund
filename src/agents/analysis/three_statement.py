@@ -26,8 +26,6 @@ YEARS = 5
 # An as-filed A = L + E gap at or below this share of total assets is the filing's rounding, absorbed at the opening.
 OPENING_ROUNDING_TOLERANCE = 1e-6
 
-#: How far above its highest filed gross margin the EBIT path may imply one before the model is off-basis (2026-12-07).
-GROSS_MARGIN_HEADROOM = 0.10
 
 DEFAULTS = {
     "interest_rate_bounds": (0.005, 0.15),
@@ -327,7 +325,7 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
     issued_total = 0.0
     rd_capped: list[str] = []
     sga_out: list[tuple] = []
-    gm_ceiling: list[tuple] = []
+    gm_ceiling: list[tuple] = []          # implied gross margin above the highest filed: disclosed, never capped
     gm_floor: list[tuple] = []
     _gm_max = (a.get("gross_margin") or {}).get("max") if isinstance(a.get("gross_margin"), dict) else None
     _gm_min = (a.get("gross_margin") or {}).get("min") if isinstance(a.get("gross_margin"), dict) else None
@@ -374,10 +372,11 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
             cogs = rev * (1.0 - gm) if gm is not None else None
             gp = rev - cogs if cogs is not None else None
             opex = (gp - ebit) if gp is not None else None
-        # Owner, 2026-12-07: with gross profit = EBIT + opex, "EBIT <= gross profit" holds by construction; the test
-        # with teeth is the gross margin the EBIT path implies against the highest the company has filed (+10pt).
+        # Owner, 2026-12-07: with gross profit = EBIT + opex, "EBIT <= gross profit" holds by construction. A gross
+        # margin above the highest filed is disclosed, never capped (owner, 2026-12-07: a company whose margin is still
+        # rising exceeds its history -- 00700.HK, CHA, LLY; no cut-off at a filed extreme).
         if ((_oxr is not None or _oc is not None) and isinstance(_gm_max, (int, float)) and gp is not None and rev
-                and gp / rev > float(_gm_max) + GROSS_MARGIN_HEADROOM):
+                and gp / rev > float(_gm_max) + 1e-9):
             gm_ceiling.append((labels[i], gp / rev))
         # R&D: latest share fading linearly to the five-year share by the last forecast year; SG&A is the residual
         rnd = sga = None
@@ -513,9 +512,9 @@ def build(fc: dict, opening: dict, a: dict, *, years: int = YEARS, fy1: Optional
             notes.append(f"R&D holds the latest year's {_rd['value']:.1%} of revenue; the filings carry no gross profit "
                          "to split operating expense from cost of goods.")
     if gm_ceiling:
-        notes.append(f"The EBIT path implies a gross margin above the highest filed ({float(_gm_max):.1%}) by more than "
-                     f"{GROSS_MARGIN_HEADROOM:.0%} in " + ", ".join(f"{y} ({x:.1%})" for y, x in gm_ceiling)
-                     + ": operating expense cannot shrink enough to deliver that EBIT on the company's own cost of goods.")
+        notes.append(f"The modelled gross margin is above the highest the company has filed ({float(_gm_max):.1%}) in "
+                     + ", ".join(f"{y} ({x:.1%})" for y, x in gm_ceiling)
+                     + ": shown as modelled (EBIT plus operating expense), not capped.")
     if rd_capped:
         notes.append("R&D at its share of revenue would exceed all operating expense in " + ", ".join(rd_capped)
                      + "; it is held at operating expense there and SG&A and other is nil.")
@@ -663,9 +662,15 @@ def refresh_on_read(dr: dict, raw_financials: Optional[dict]) -> bool:
             if not all(tie(x, y) for x, y in zip(d_new.get(k) or [], d_old.get(k) or [])) or not d_old.get(k):
                 return False
         out = _associates_fx_corrected(dr, th, fc, opening, a, fx, out) or out
-        for k in ("coverage", "flag"):
-            if k in th:
-                out[k] = th[k]
+        if "flag" in th:
+            out["flag"] = th["flag"]
+        if "coverage" in th:
+            # rebuilt on the refreshed assumptions (sanity 2026-12-07): the stored list still named the retired
+            # opex_ex_da_ratio row ("missing ... gross profit not in the filings" on MU, whose filings carry it)
+            try:
+                out["coverage"] = coverage(fc, opening, {k: r for k, r in a.items() if isinstance(r, dict)})
+            except Exception:                              # noqa: BLE001
+                out["coverage"] = [c for c in th["coverage"] if not (isinstance(c, dict) and c.get("assumption") == "opex_ex_da_ratio")]
         out["refreshed_basis"] = REFRESH_BASIS
         dr["three_statements"] = out
         if isinstance(dr.get("forecast_context"), dict):
@@ -686,9 +691,18 @@ def label_bank_years_on_read(dr: dict, raw_financials: Optional[dict]) -> bool:
         if not (isinstance(th, dict) and th.get("kind") in ("bank", "insurer")):
             return False
         labels = th.get("fy_labels") or []
+        op = th.get("opening") if isinstance(th.get("opening"), dict) else {}
+        if labels and all(re.fullmatch(r"FY\d{4}E", str(x)) for x in labels):
+            # absolute labels already; an opening stored without its year takes the one before FY+1 (sanity 2026-12-07:
+            # the Excel / PDF opening column printed a bare "A")
+            if not op.get("fy_label"):
+                fy0 = int(str(labels[0])[2:6]) - 1
+                op["fy_label"], op["fiscal_year"] = f"FY{fy0}", op.get("fiscal_year") or fy0
+                th["opening"] = op
+                return True
+            return False
         if not labels or not all(re.fullmatch(r"FY\+\d+E", str(x)) for x in labels):
             return False
-        op = th.get("opening") or {}
         ta, eq, ni = _f(op.get("total_assets")), _f(op.get("equity")), _f(op.get("net_income"))
         if not (ta and eq and ni is not None) or not isinstance(raw_financials, dict):
             return False
@@ -707,6 +721,9 @@ def label_bank_years_on_read(dr: dict, raw_financials: Optional[dict]) -> bool:
         ks = [int(str(x)[3:-1]) for x in labels]                    # "FY+3E" -> 3
         th["fy_labels"] = [f"FY{fy0 + k}E" for k in ks]
         th["fy_labels_basis"] = f"opening year FY{fy0} matched in the run's raw financials (labelled on read)"
+        if not op.get("fy_label"):
+            op["fy_label"], op["fiscal_year"] = f"FY{fy0}", op.get("fiscal_year") or fy0
+            th["opening"] = op
         return True
     except Exception:                                      # noqa: BLE001 -- a label never sinks a read
         return False

@@ -603,6 +603,20 @@ def _metric_fields(metric) -> tuple[str, ...]:
     return tuple(keys)
 
 
+_CUT_URL = re.compile(r"(\.\.\.|…)/?$")
+
+
+def _url_fields(url) -> dict:
+    """A source address as the PDF prints it (sanity 2026-12-07): one the research notes stored cut short
+    ("/press-release/2026/...") opens nothing, so it is returned as text under url_cut_short, never as url."""
+    if not url:
+        return {}
+    u = str(url)
+    if _CUT_URL.search(u):
+        return {"url_cut_short": u[:150], "url_note": "address cut short in the research notes; not a working link"}
+    return {"url": u}
+
+
 def _registry_items(reg: dict) -> list[dict]:
     """Every registry item in [n] order (compact: a long title ends at a word boundary, empty fields dropped)."""
     out = []
@@ -611,7 +625,7 @@ def _registry_items(reg: dict) -> list[dict]:
             continue
         item = {"n": it.get("n"), "title": _text(it.get("title"), 120), "publisher": it.get("publisher") or None,
                 "type": it.get("type"), "date": it.get("date"),
-                "url": it.get("url") or it.get("alt_url"), "verified": it.get("verified"), "tier": it.get("tier")}
+                **_url_fields(it.get("url") or it.get("alt_url")), "verified": it.get("verified"), "tier": it.get("tier")}
         out.append({k: v for k, v in item.items() if v not in (None, "")})
     return sorted(out, key=lambda x: x.get("n") if isinstance(x.get("n"), int) else 10 ** 6)
 
@@ -640,7 +654,7 @@ def _sources(data: dict, key: Optional[str] = None, cap: int = 30) -> list[dict]
             continue
         seen.add(url)
         item = {"id": e.get("ref_id") or e.get("id"), "title": _text(e.get("title") or e.get("source_name") or e.get("claim"), 120),
-                "url": url, "date": _date(e.get("date") or e.get("published_at")) or None,
+                **_url_fields(url), "date": _date(e.get("date") or e.get("published_at")) or None,
                 "type": e.get("source_type") or e.get("type") or e.get("kind")}
         out.append({k: v for k, v in item.items() if v})
         if len(out) >= cap:
@@ -2094,17 +2108,25 @@ def get_model(user, ticker) -> dict:
             item["detail"] = extra
         assumptions.append({kk: vv for kk, vv in item.items() if vv is not None})
     hist_src = cite.sourced("filed.*", "financials", "filed_facts", fallback="filed financial data (no numbered source)")
+    # the model's own currency (sanity 2026-12-07): a bank / insurer model stored in the valuation currency is not in
+    # the statement currency (00005.HK: HKD model, statements filed in USD)
+    if th.get("currency") == "valuation":
+        model_ccy, model_basis = (val_ccy or "the valuation currency"), "the valuation currency"
+    else:
+        model_ccy, model_basis = (stmt_ccy or "the statement currency"), "the statement currency"
     out = {
         **head,
         "currency": {
             "statement_currency": stmt_ccy, "price_currency": price_ccy, "valuation_currency": val_ccy,
-            "statement_to_valuation_fx": fx,
-            "note": (f"Statements are in {stmt_ccy}; the share price and per-share values are in {price_ccy}."
+            "statement_to_valuation_fx": fx, "model_currency": model_ccy if model_ccy[:4] != "the " else None,
+            "note": (f"The model is in {model_ccy}, converted from the {stmt_ccy} filings; the share price and per-share values are in {price_ccy}."
+                     if th.get("currency") == "valuation" and stmt_ccy and model_ccy != stmt_ccy else
+                     f"Statements are in {stmt_ccy}; the share price and per-share values are in {price_ccy}."
                      if stmt_ccy and price_ccy and stmt_ccy != price_ccy else
                      f"Statements and price are both in {stmt_ccy or price_ccy}."),
         },
-        "units": "millions of the statement currency (shares in millions; EPS per share in the statement currency); "
-                 "expense and outflow lines are positive amounts",
+        "units": (f"millions of {model_ccy} ({model_basis}; shares in millions; EPS per share in {model_ccy}); "
+                  "expense and outflow lines are positive amounts"),
         "kind": th.get("kind") or "industrial",
         "fiscal_years": {"last_filed": opening_label,
                          "history": statements["columns"][:statements["history_columns"]] or None,

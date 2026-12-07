@@ -34,6 +34,7 @@ sensitivities. The DCF terminal value is the value-driver form (owner,
 from __future__ import annotations
 
 import io
+import re
 from datetime import date, datetime
 from typing import Any, Callable, Optional
 
@@ -680,7 +681,7 @@ class _Book:
 
         def status(ref: str) -> str:
             return (f'=IFERROR(IF(ISNUMBER({ref}),IF(ROUND(ABS({ref}),{A["dp_check"]})<={A["tol"]},"OK","FAIL"),'
-                    f'IF(OR({ref}="OK",{ref}="ALL OK",{ref}="n/a",{ref}=""),"OK","FAIL")),"FAIL")')
+                    f'IF(OR({ref}="OK",{ref}="ALL OK",{ref}="n/a",{ref}="",{ref}="ABOVE FILED"),"OK","FAIL")),"FAIL")')   # ABOVE FILED: information (owner, 2026-12-07)
 
         def row(kind: str, tab: str, sec: str, desc: str, ref: Any) -> None:
             nonlocal r
@@ -4513,7 +4514,7 @@ class _Book:
         _gmr = a.get("gross_margin") if isinstance(a.get("gross_margin"), dict) else {}
         if isinstance(_gmr.get("min"), (int, float)) and isinstance(_gmr.get("max"), (int, float)):
             arow("gm_lo", "Lowest filed gross margin (the floor the model holds gross profit to)", float(_gmr["min"]), PCT)
-            arow("gm_hi", "Highest filed gross margin", float(_gmr["max"]), PCT)
+            arow("gm_hi", "Highest filed gross margin (reference: a forecast above it is shown, not capped)", float(_gmr["max"]), PCT)
         arow("em", "EBIT margin", IS["ebit_margin"], PCT)
         # Owner, 2026-12-07 (model review): R&D as a share of revenue, the latest year fading to the five-year share;
         # SG&A and other is the residual of the EBIT path (blank = no R&D line filed, or a run stored before then).
@@ -4700,9 +4701,12 @@ class _Book:
             # Owner, 2026-12-07: the band is the company's own filed range -- the lowest filed gross margin (the floor
             # the engine holds) to the highest filed plus the band -- not the last filed year: a cyclical's gross margin
             # leaves its peak year by design (MU 80.7% at the peak, -9.1% in FY2023), and that is not a defect.
-            frow("inv2", "Invariant: gross margin within the filed range (lowest filed to highest filed + band)", lambda L, P:
-                 f'=IF(OR({L}{A["gm"]}="",{L}{A["gm_lo"]}=""),"n/a",IF(AND(ROUND({L}{A["gm"]}-{L}{A["gm_lo"]},{self.A["dp_check"]})>=0,'
-                 f'ROUND({L}{A["gm"]}-({L}{A["gm_hi"]}+{self.A["gm_band"]}),{self.A["dp_check"]})<=0),"OK","FAIL"))',
+            # Owner, 2026-12-07: a gross margin above the highest filed is not a defect (a margin still rising exceeds
+            # its history: 00700.HK, CHA, LLY) -- it reads "ABOVE FILED", information, never FAIL and never capped;
+            # below the lowest filed (the floor the engine holds) is a FAIL
+            frow("inv2", "Invariant: gross margin at or above the lowest filed (above the highest filed is shown, not failed)", lambda L, P:
+                 f'=IF(OR({L}{A["gm"]}="",{L}{A["gm_lo"]}=""),"n/a",IF(ROUND({L}{A["gm"]}-{L}{A["gm_lo"]},{self.A["dp_check"]})<0,"FAIL",'
+                 f'IF(ROUND({L}{A["gm"]}-{L}{A["gm_hi"]},{self.A["dp_check"]})>0,"ABOVE FILED","OK")))',
                  fmt=None, typ="Invariant")
         else:
             frow("inv2", f"Invariant: gross margin within the Assumptions band of {op.get('fy_label')}A", lambda L, P:
@@ -4712,7 +4716,7 @@ class _Book:
             for key, lab, _f in suite:
                 self.integrity.append(("Model", f"{labels[i]}: {lab} (|diff| ≤ 0.01 m)", _ref("Model", R[key], C0 + 1 + i)))
             self.integrity.append(("Model", f"{labels[i]}: gross margin ≥ EBIT margin", _ref("Model", R["inv1"], C0 + 1 + i)))
-            self.integrity.append(("Model", f"{labels[i]}: gross margin within its band (" + ("the filed range" if "gm_lo" in A else "the last filed year") + ")",
+            self.integrity.append(("Model", f"{labels[i]}: gross margin " + ("at or above the lowest filed (above the highest is shown, not failed)" if "gm_lo" in A else "within its band (the last filed year)"),
                                    _ref("Model", R["inv2"], C0 + 1 + i)))
         _rc = th.get("reconciliation") or {}
         sh.label(r, 1, "Engine suite (Python build): " + ("no assertion fails on any forecast column" if _rc.get("ok") else "FAILED — " + "; ".join(f"{f['year']} #{f['id']}" for f in _rc.get("failures") or [])), bold=True)
@@ -4747,19 +4751,29 @@ class _Book:
         sh = self.sheet("Model", f"{'Bank' if kind == 'bank' else 'Insurer'} earnings-and-capital model FY+1E..FY+5E on the valuation agent's drivers")
         op, a, rows, labels = th.get("opening") or {}, th.get("assumptions") or {}, th.get("rows") or {}, th.get("fy_labels") or []
         n = len(labels)
+        # an opening stored without its year is the year before FY+1 (sanity 2026-12-07: C4 printed a bare "A");
+        # the model's own currency: a bank model stored in the valuation currency says so (00005.HK: HKD, filed in USD)
+        op_label = op.get("fy_label") or (f"FY{int(str(labels[0])[2:6]) - 1}" if labels and re.fullmatch(r"FY\d{4}E", str(labels[0])) else "Opening")
+        if th.get("currency") == "valuation":
+            _ccy = ((((self.dr or {}).get("forecast_context") or {}).get("inputs") or {}).get("valuation_currency")
+                    or (self.dr or {}).get("trading_currency"))
+            _unit = f"In {_ccy}, millions (the valuation currency)" if _ccy else "In the valuation currency, millions"
+        else:
+            _ccy = (self.dr or {}).get("statement_currency") or (self.dr or {}).get("reported_currency")
+            _unit = f"In {_ccy}, millions (the statement currency)" if _ccy else "In statement currency, millions"
         ovr = th.get("override") or (self.dr or {}).get("estimate_override") or {}
         _how = ("Earnings come from the balance sheet (assets × margin, plus fees), costs and provisions are ratios, retained earnings build capital against the CET1 target; "
                 "the GGM (P/B) leg prices the steady-state RoTE and the FY+1 book value, the forward P/E the FY+1 EPS." if kind == "bank" else
                 "Earnings are the underwriting result (premiums × (1 − combined ratio)) plus investment income (float × yield); retained earnings build book value; "
                 "the GGM (P/B) leg prices the steady-state ROE and the FY+1 book value, the forward P/E the FY+1 EPS.")
         sh.title(f"{'Bank' if kind == 'bank' else 'Insurer'} earnings-and-capital model",
-                 f"In statement currency, millions. Opening column = {op.get('fy_label')} as filed. " + _how
+                 f"{_unit}. Opening column = {op_label} as filed. " + _how
                  + (f" USER OVERRIDE ({str(ovr.get('created_at') or '')[:10]}): {', '.join(ovr.get('fields') or [])}." if ovr else "")
                  + (" Guided by management: " + ", ".join(th.get("guided_fields") or []) + "." if th.get("guided_fields") else
                     f" No family guidance in the research: drivers from the {'bank' if kind == 'bank' else 'insurance'}-metrics extraction and the filings."))
         C0 = 3
         r = 4
-        sh.label(r, 1, "Fiscal year", bold=True); sh.put(r, C0, f"{op.get('fy_label')}A").font = Font(bold=True)
+        sh.label(r, 1, "Fiscal year", bold=True); sh.put(r, C0, f"{op_label}{'A' if op_label != 'Opening' else ''}").font = Font(bold=True)
         for i, lab in enumerate(labels):
             sh.put(r, C0 + 1 + i, lab).font = Font(bold=True)
         r += 2
@@ -5057,6 +5071,11 @@ class _Book:
               "net_earned_premiums": R.get("prem"), "underwriting_result": R.get("uw"), "investment_income": R.get("inv")}
         return r, {k_: v_ for k_, v_ in _R.items() if v_}
 
+    def _unrated(self) -> bool:
+        """An Unrated run (rating_state): no IV and no target are published; the workbook shows them as N/A on the
+        Summary and as INDICATIVE on the audit tabs (sanity 2026-12-07, SNDK)."""
+        return ((self.dr or {}).get("rating_state") or {}).get("state") == "unrated"
+
     def _model_fcf_reconciliation(self) -> None:
         """Audit 2026-11-25 (item 6): the Model's free cash flow beside the DCF's, year by year -- the difference shown,
         not forced. The DCF prices unlevered owner earnings (revenue × FCF margin, full year); the Model's FCF is
@@ -5138,15 +5157,21 @@ class _Book:
             L = get_column_letter(d["c0"] + i)
             sh.put(r, C0 + 1 + i, f"=IFERROR('DCF'!{L}{d['rev_row']}*'DCF'!{L}{d['margin_row']}/{self.A['fx']},0)", MIL)
         _d = r; r += 1
-        sh.label(r, 1, "7. DCF tie: Model FCFF + gate, floored and capped − DCF FCF (|diff| ≤ 0.01 m)"
+        sh.label(r, 1, "7. DCF tie: Model FCFF + gate, floored and capped − DCF FCF (|diff| within the recorded rounding: "
+                       "revenue × half a 6-d.p. unit × (1 + year × |FCF margin|))"
                  + (" -- not recorded for this run: the gate's size was not stored; shown, not checked"
                     if self.check7_not_recorded else ""), bold=True)
         sh.label(r, 2, "Memo" if self.check7_not_recorded else "Check")
         for i in range(n):
             L = cols[i]
-            # the engine carries FCF margins to 6 decimals: half a unit of that rounding on the year's revenue is the
-            # tie's own precision (MU: 0.08m on 277bn of revenue), inside it the difference reads 0
-            sh.put(r, C0 + 1 + i, f"=IF(ABS({L}{_p}-{L}{_d})<=ABS({L}{R['rev']})*{self.A['half6']},0,"
+            # the engine records FCF margins AND growth rates to 6 decimals: half a unit on the margin is revenue × half6;
+            # the DCF compounds revenue on the rounded growth rates, so by year t its revenue can drift t × half6 from
+            # the Model's, worth |margin| of FCF each (sanity 2026-12-07: 09988.HK year 4 −0.82m against 0.76m, SPCX
+            # year 1 −0.027m). Inside that the difference reads 0; currency conversion adds none (the FX is applied as
+            # recorded on both sides). The year count is COLUMNS from the first forecast column (no typed literal).
+            DL = get_column_letter(d["c0"] + i)
+            sh.put(r, C0 + 1 + i, f"=IF(ABS({L}{_p}-{L}{_d})<=ABS({L}{R['rev']})*{self.A['half6']}"
+                                  f"*(1+COLUMNS(${cols[0]}$1:{L}1)*ABS(IFERROR('DCF'!{DL}{d['margin_row']},0))),0,"
                                   f"ROUND({L}{_p}-{L}{_d},{self.A['dp_check']}))", MIL, bold=True)
             if self.check7_not_recorded:
                 self.info_checks.append(("Model", f"{labels[i]}: 7. DCF tie -- not recorded for this run (the cash-conversion "
@@ -5154,7 +5179,7 @@ class _Book:
                                                   "not checked", _ref("Model", r, C0 + 1 + i)))
                 continue
             self.integrity.append(("Model", f"{labels[i]}: 7. DCF tie -- Model FCFF (gate, floor, cap) − DCF FCF ({self.ccy} m; "
-                                            "|diff| ≤ 0.01 m)", _ref("Model", r, C0 + 1 + i)))
+                                            "|diff| within the recorded 6-d.p. rounding of margin and growth)", _ref("Model", r, C0 + 1 + i)))
         r += 1
         sh.label(r, 1, "Difference as % of DCF FCF"); sh.label(r, 2, "Memo")
         for i in range(n):
@@ -5351,7 +5376,8 @@ class _Book:
             sh.label(r, 5, "× Calibration")
             sh.put(r, 6, "=" + self.A["calibration"], "0.0000")
             r += 1
-            sh.label(r, 5, "Intrinsic value (published to 2 d.p.)", bold=True)
+            sh.label(r, 5, "INDICATIVE intrinsic value -- withheld (Unrated), not a valuation" if self._unrated()
+                     else "Intrinsic value (published to 2 d.p.)", bold=True)
             sh.put(r, 6, f"=ROUND(F{r - 2}*F{r - 1},{self.A['dp']})", NUM, bold=True)
             iv_row = r
             r += 1
@@ -5394,8 +5420,16 @@ class _Book:
                                           "yield), per scenario, probability-weighted.")
         pb = self.dr.get("pt_bridge") or {}
         A = self.A
-        sh.header(4, ["Scenario", "Intrinsic value", "Target", "Engine target", "Check", "Probability",
+        _ind = self._unrated()
+        sh.header(4, ["Scenario", "Intrinsic value (INDICATIVE)" if _ind else "Intrinsic value",
+                      "Target (INDICATIVE)" if _ind else "Target", "Engine target", "Check", "Probability",
                       "Status (within tolerance)"])
+        if _ind:
+            # sanity 2026-12-07 (SNDK): an Unrated run publishes no IV and no target; the rebuild is kept for audit,
+            # stated as indicative, as the PDF's method table does
+            sh.note(8, 1, "UNRATED -- " + str((self.dr.get("rating_state") or {}).get("reason") or "")[:200]
+                    + ". Figures on this tab are INDICATIVE (what the surviving legs produced), kept for audit: "
+                      "NOT a valuation, a target or a rating.")
         targets = self.dr.get("12m_targets") or {}
         for i, s in enumerate(SCENARIOS):               # IVs first: the capture rule reads them
             sh.put(5 + i, 2, ("=" + self.iv_cell[s]) if s in self.iv_cell else _num(self.scen(s).get("intrinsic_value")), NUM)
@@ -5411,7 +5445,7 @@ class _Book:
             sh.put(r, 6, "=" + A[f"prob:{s}"], PCT)
             if pb:
                 sh.put(r, 7, f'=IF(ROUND(ABS(E{r}),{A["dp_check"]})<={A["tol"]},"OK","REVIEW")')
-        sh.label(9, 1, "Probability-weighted target", bold=True)
+        sh.label(9, 1, "Probability-weighted target" + (" (INDICATIVE, withheld: Unrated)" if _ind else ""), bold=True)
         if pb:
             # CFA review 2026-12 (I15): no silent normalisation -- the probabilities must sum to 1 (row 11 checks it)
             sh.put(9, 3, f"=ROUND(SUMPRODUCT(C5:C7,F5:F7),{A['dp']})", NUM, bold=True)
@@ -5420,7 +5454,8 @@ class _Book:
         if pb:
             sh.put(9, 5, "=C9-D9", NUM)
             sh.put(9, 7, f'=IF(ROUND(ABS(E9),{A["dp_check"]})<={A["tol"]},"OK","REVIEW")')
-        sh.label(10, 1, "Fair value (IV), probability-weighted = SUMPRODUCT(IV, p)", bold=True)
+        sh.label(10, 1, "Fair value (IV), probability-weighted = SUMPRODUCT(IV, p)"
+                 + (" (INDICATIVE, withheld: Unrated)" if _ind else ""), bold=True)
         sh.put(10, 3, f"=ROUND(SUMPRODUCT(B5:B7,F5:F7),{A['dp']})", NUM, bold=True)
         sh.put(10, 4, _num(rec.get("blended_iv")), NUM)
         if _num(rec.get("blended_iv")) is not None:
@@ -5919,7 +5954,7 @@ class _Book:
         for leg, by in self.leg_range.items():
             if all(s in by for s in SCENARIOS):
                 entries.append((leg, by))
-        if "base" in self.iv_cell:
+        if "base" in self.iv_cell and not self._unrated():     # an Unrated run publishes no blended IV
             entries.append(("Blended intrinsic value", {s: self.iv_cell[s] for s in SCENARIOS if s in self.iv_cell}))
         for name, by in entries:
             r += 1
@@ -6092,6 +6127,10 @@ class _Book:
                                 ("Base target = [spot + capture × (IV − spot)] × carry", "='Target'!$C$6", NUM, _bt_v),
                                 ("Probability-weighted target", ("=" + self.target_cell) if self.target_cell else None, NUM, _tgt_v)):
             sh.label(r, 1, lab, indent=1)
+            if self._unrated() and lab.startswith(("Intrinsic value", "Base target", "Probability-weighted target")):
+                sh.put(r, 3, "N/A — Unrated")               # withheld, as the headline above (sanity 2026-12-07, SNDK)
+                r += 1
+                continue
             if isinstance(sv, (int, float)):
                 sh.put(r, 2, float(sv), fmt).font = Font(color=ENGINE)
             sh.put(r, 3, v, fmt)
