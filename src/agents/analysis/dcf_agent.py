@@ -6623,6 +6623,37 @@ def _floored_fcf_margin(margin: float, fcf_floor: Optional[float], *, terminal: 
     return max(margin, float(fcf_floor))
 
 
+def _dcf_projection_record(schedule: Optional[list], fcf_floor: Optional[float], years: int = _PROJECTION_YEARS) -> dict:
+    """What the DCF projects from an FCF-margin schedule after the sector floor and the cap (owner, 2026-12-07).
+
+    The D2 flag said the DCF used the model's FCFF with a 0bp gap while a loss-clamp floor (CRWV -5%, MRNA -20%)
+    lifted every projected year: the flag described a path the DCF did not run. Same rule as `_project_dcf`
+    (`_floored_fcf_margin`, then `_FCF_MARGIN_CAP`); the reinvestment deduction is inert in production."""
+    sched = [float(x) for x in (schedule or [])][:years]
+    proj, binding, capped = [], [], []
+    for t, m in enumerate(sched, 1):
+        p = _floored_fcf_margin(m, fcf_floor, terminal=(t == len(sched)))
+        if p > m + 1e-12:
+            binding.append(t)
+        p2 = min(p, _FCF_MARGIN_CAP)
+        if p2 < p - 1e-12:
+            capped.append(t)
+        proj.append(round(p2, 6))
+    note = None
+    if binding:
+        _yrs = (f"years {binding[0]}-{binding[-1]}" if len(binding) > 1 and binding == list(range(binding[0], binding[-1] + 1))
+                else "year(s) " + ", ".join(str(x) for x in binding))
+        note = (f"The sector FCF-margin floor ({float(fcf_floor):.0%}) binds in {_yrs}: the DCF projects "
+                f"{proj[binding[0] - 1]:.1%} of revenue in year {binding[0]} against the model's {sched[binding[0] - 1]:.1%}"
+                + (" (a loss clamp: a floor at or below zero binds every year)" if float(fcf_floor) <= 0 else
+                   " (a positive floor binds the terminal year only)")
+                + ", so the DCF values a smaller cash burn than the model forecasts.")
+    if capped:
+        note = ((note + " ") if note else "") + (f"The FCF-margin cap ({_FCF_MARGIN_CAP:.0%}) binds in year(s) "
+                                                 + ", ".join(str(x) for x in capped) + ".")
+    return {"margins": proj, "floor": fcf_floor, "floor_binding_years": binding, "cap_binding_years": capped, "note": note}
+
+
 def _fcf_floor_breached(margin: float, fcf_floor: Optional[float], t: int, years: int) -> bool:
     """True for a pre-terminal year whose margin sits below a positive floor (D3: flagged, not lifted)."""
     return bool(fcf_floor is not None and float(fcf_floor) > 0 and t < years and margin < float(fcf_floor))
@@ -20222,15 +20253,31 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     _gf["dcf_from_model"] = {k: v for k, v in _dfm.items() if k != "margin_schedule"}
                     if _dfm.get("used"):
                         _gf_margin_sched = _dfm["margin_schedule"]
+                    # Owner, 2026-12-07: the flag states what the DCF actually projects -- the schedule after the sector
+                    # floor and the cap, with the binding years named -- not only the schedule it was handed.
+                    _dproj = _dcf_projection_record(_gf_margin_sched, fcf_floor)
+                    _gf["dcf_from_model"]["dcf_projection"] = _dproj
+                    if _dfm.get("used"):
                         if scenario == "base":
                             ticker_forward_flags.append(
                                 f"DCF from the three-statement model: explicit-year FCFF = EBIT x (1 - tax) + D&A - capex "
                                 f"- change in NWC (SBC expensed, no add-back) for {_dfm['model_years']} years; invariants pass; "
-                                f"largest gap to the forecast's margin path {_dfm['max_abs_diff_vs_forecast_path'] * 1e4:,.0f}bp")
+                                f"largest gap to the forecast's margin path {_dfm['max_abs_diff_vs_forecast_path'] * 1e4:,.0f}bp"
+                                + (f". {_dproj['note']}" if _dproj.get("note") else
+                                   "; the DCF projects the model's FCFF unchanged (no floor or cap binds)"))
                     elif scenario == "base":
                         ticker_forward_flags.append(
                             "DEGRADED: the three-statement model did not pass its invariants ("
-                            + str(_dfm.get("reason"))[:200] + "); the DCF runs on the forecast's own FCF-margin path")
+                            + str(_dfm.get("reason"))[:200] + "); the DCF runs on the forecast's own FCF-margin path"
+                            + (f". {_dproj['note']}" if _dproj.get("note") else ""))
+                    if scenario == "base":
+                        for _st in _gf.get("steps") or []:
+                            if isinstance(_st, dict) and _st.get("n") == 9:
+                                _st["detail"] = (str(_st.get("detail") or "")
+                                                 + (" The DCF reads the three-statement model's FCFF (D2): "
+                                                    if _dfm.get("used") else " The DCF runs the forecast's own FCF margins: ")
+                                                 + ", ".join(f"{m:.1%}" for m in _dproj["margins"]) + " as projected"
+                                                 + (f". {_dproj['note']}" if _dproj.get("note") else "."))
                 # Owner, 2026-10-04 (plan 1F.4): a margin schedule used to override the scenario's
                 # margin move, so bear and bull differed only by the research's own estimates --
                 # identical margins when the block gives none per scenario. The scenario move rides
