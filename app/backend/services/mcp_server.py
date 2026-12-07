@@ -1417,9 +1417,24 @@ def _dcf(entry: dict) -> Optional[dict]:
     d = _d(li.get("DCF")) or next((v for v in li.values() if isinstance(v, dict) and v.get("kind") == "dcf"), {})
     if not d and not base:
         return None
-    rows = [{"year": r.get("year_label"), "revenue": _num(r.get("revenue")), "growth_pct": _pct(r.get("growth_pct")),
-             "fcf_margin_pct": _pct(r.get("fcf_margin")), "fcf": _num(r.get("fcf"))}
-            for r in _l(d.get("projection_rows") or entry.get("projection_rows"))[:10] if isinstance(r, dict)]
+    timing = _d(d.get("timing"))
+    fy0_year = None
+    if re.match(r"\d{4}-\d{2}-\d{2}", str(timing.get("fy0_end") or "")):
+        fy0_year = int(str(timing["fy0_end"])[:4])          # FY ending 2025-12-31 is FY2025; year t is FY2025+t
+    rows = []
+    for i, r in enumerate(_l(d.get("projection_rows") or entry.get("projection_rows"))[:10]):
+        if not isinstance(r, dict):
+            continue
+        # C (owner, 2026-12-07): the dated DCF's own row fields -- fiscal year, the share of the year still to count
+        # (stub), the year's WACC, its mid-year discount factor and the present value.
+        row = {"year": r.get("year_label"),
+               "fiscal_year": f"FY{fy0_year + i + 1}E" if fy0_year else None,
+               "revenue": _num(r.get("revenue")), "growth_pct": _pct(r.get("growth_pct")),
+               "fcf_margin_pct": _pct(r.get("fcf_margin")), "fcf": _num(r.get("fcf")),
+               "flow_fraction": _num(r.get("flow_fraction"), 4), "wacc_pct": _pct(r.get("wacc"), 2),
+               "discount_factor": _num(r.get("discount_factor"), 4), "pv_fcf": _num(r.get("pv_fcf")),
+               "below_fcf_floor": True if r.get("below_fcf_floor") else None}
+        rows.append({k: v for k, v in row.items() if v is not None})
     out = {
         "value_per_share": _num(d.get("value") or base.get("iv_dcf")),
         "revenue_base": _num(d.get("revenue_base") or entry.get("revenue_base")),
@@ -1434,6 +1449,13 @@ def _dcf(entry: dict) -> Optional[dict]:
         "net_debt": _num(d.get("net_debt") if d.get("net_debt") is not None else entry.get("net_debt")),
         "shares": _num(d.get("shares") or entry.get("shares_outstanding")),
         "projection": rows or None,
+        "timing": {k: v for k, v in {"convention": timing.get("convention"), "fy0_end": timing.get("fy0_end"),
+                                     "balance_sheet_date": timing.get("balance_sheet_date"),
+                                     "valuation_date": timing.get("valuation_date"),
+                                     "roll_forward_years": _num(timing.get("roll_forward_years"), 4),
+                                     "terminal_mid_year": timing.get("tv_mid_year")}.items() if v is not None} or None,
+        "terminal": _dcf_terminal(d, base, rows),
+        "equity_bridge": _dcf_bridge(d, entry),
     }
     wb = _d(entry.get("wacc_build"))
     bb = _d(wb.get("base_breakdown"))
@@ -1462,6 +1484,48 @@ def _dcf(entry: dict) -> Optional[dict]:
                                                 "credit_rating": wb.get("rating"),
                                                 "rating_source": wb.get("rating_source")}.items() if v is not None}
     return {k: v for k, v in out.items() if v not in (None, [], {})}
+
+
+def _dcf_terminal(d: dict, base: dict, rows: list) -> Optional[dict]:
+    """The terminal value's inputs as the engine used them (dcf_agent._project_dcf): the final year's WACC; under the
+    value-driver formula RONIC = that WACC + the owner's moat spread, and reinvestment = g / RONIC."""
+    tgr = _num(d.get("tgr") if d.get("tgr") is not None else base.get("tgr"), 6)
+    wacc_t = next((r.get("wacc_pct") for r in reversed(rows) if r.get("wacc_pct") is not None), None)
+    wacc_t = (wacc_t / 100.0) if wacc_t is not None else _num(d.get("wacc"), 6)
+    if tgr is None and wacc_t is None:
+        return None
+    out = {"formula": d.get("terminal_formula"), "terminal_growth_pct": _pct(tgr, 2),
+           "terminal_wacc_pct": _pct(wacc_t, 2), "pv_terminal_per_share": _num(d.get("pv_tv_per_share")),
+           "terminal_value_share_pct": _share_pct(base.get("tv_pct")),
+           "terminal_nopat_ratio": _num(d.get("terminal_nopat_ratio"), 4),
+           "loss_of_exclusivity_multiplier": _num(d.get("terminal_loe_multiplier"), 4)
+           if d.get("terminal_loe_multiplier") not in (None, 1, 1.0) else None}
+    if d.get("terminal_formula") == "value_driver" and wacc_t is not None:
+        ronic = wacc_t + float(d.get("terminal_ronic_spread") or 0.0)
+        out.update({"ronic_pct": _pct(ronic, 2), "ronic_spread_pct": _pct(d.get("terminal_ronic_spread") or 0.0, 2),
+                    "reinvestment_rate_pct": _pct((tgr / ronic) if (tgr is not None and ronic > 0) else None, 2),
+                    "basis": "TV = NOPAT(T+1) x (1 - g / RONIC) / (WACC - g); RONIC = terminal WACC + moat spread"})
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def _dcf_bridge(d: dict, entry: dict) -> Optional[dict]:
+    """EV to equity as dcf_agent.build_equity_bridge applies it: equity = EV - net debt - minority interest -
+    preferred + equity-accounted stakes; EV is the PV of the projected FCF plus the PV of the terminal value."""
+    shares = _num(d.get("shares") or entry.get("shares_outstanding"), 6)
+    pvf, pvt = _num(d.get("pv_fcf_per_share"), 6), _num(d.get("pv_tv_per_share"), 6)
+    if not shares or pvf is None or pvt is None:
+        return None
+    nd = _num(d.get("net_debt") if d.get("net_debt") is not None else entry.get("net_debt"), 6) or 0.0
+    mi = max(_num(d.get("minority_interest"), 6) or 0.0, 0.0)
+    pf = max(_num(d.get("preferred_equity"), 6) or 0.0, 0.0)
+    noa = max(_num(d.get("non_operating_assets"), 6) or 0.0, 0.0)
+    ev = (pvf + pvt) * shares
+    eq = ev - nd - mi - pf + noa
+    return {"enterprise_value": _num(ev), "net_debt": _num(nd), "minority_interest": _num(mi),
+            "preferred_equity": _num(pf), "equity_accounted_stakes": _num(noa), "equity_value": _num(eq),
+            "shares": _num(shares), "value_per_share": _num(eq / shares),
+            "basis": "equity = EV - net debt - minority interest - preferred + equity-accounted stakes; amounts in "
+                     "the valuation currency, EV = (PV of FCF + PV of TV) per share x shares"}
 
 
 def _dcf_weighted(entry: dict) -> bool:

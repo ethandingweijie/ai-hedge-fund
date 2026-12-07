@@ -387,6 +387,38 @@ def test_get_model_failed_tie_out_and_withheld_names(client):
     assert res["isError"] is True
 
 
+# ── C. DCF rows, terminal inputs and the equity bridge ─────────────────────
+
+def test_dcf_rows_carry_fiscal_year_timing_discounting_terminal_and_bridge(client):
+    p = _payload("APP")
+    d = p["data"]["dcf_range"]["APP"]["base"]["leg_inputs"]["DCF (2-stage)"]
+    d.update({"timing": {"fy0_end": "2025-12-31", "balance_sheet_date": "2026-09-30", "valuation_date": "2026-11-28",
+                         "flow_fractions": [0.252, 1.0], "roll_forward_years": 0.1615, "tv_mid_year": True,
+                         "convention": "mid-year; flows after the balance-sheet date"},
+              "terminal_ronic_spread": 0.02, "minority_interest": 5.0e8, "preferred_equity": 0.0,
+              "non_operating_assets": 0.0})
+    d["projection_rows"] = [{"year_label": "Yr 1", "revenue": 6.0e9, "growth_pct": 0.2, "fcf_margin": 0.21,
+                             "fcf": 1.26e9, "flow_fraction": 0.252, "wacc": 0.09, "discount_factor": 0.989,
+                             "pv_fcf": 3.14e8},
+                            {"year_label": "Yr 2", "revenue": 6.9e9, "growth_pct": 0.15, "fcf_margin": 0.21,
+                             "fcf": 1.45e9, "flow_fraction": 1.0, "wacc": 0.095, "discount_factor": 0.92,
+                             "pv_fcf": 1.33e9}]
+    _insert_payload("APP", p)
+    dcf = _call(client, _token(), "get_valuation", {"ticker": "APP"})["structuredContent"]["dcf"]
+    r1, r2 = dcf["projection"]
+    assert r1["fiscal_year"] == "FY2026E" and r2["fiscal_year"] == "FY2027E"
+    assert r1["flow_fraction"] == 0.252 and r1["wacc_pct"] == 9.0 and r1["discount_factor"] == 0.989
+    assert r1["pv_fcf"] == 3.14e8 and r2["wacc_pct"] == 9.5
+    assert dcf["timing"]["fy0_end"] == "2025-12-31" and dcf["timing"]["roll_forward_years"] == 0.1615
+    term = dcf["terminal"]
+    assert term["terminal_wacc_pct"] == 9.5 and term["terminal_growth_pct"] == 3.0
+    assert term["ronic_pct"] == 11.5 and term["reinvestment_rate_pct"] == round(0.03 / 0.115 * 100, 2)
+    br = dcf["equity_bridge"]
+    # (60 + 90) x 1e8 = 15bn EV; net debt -1bn adds, minority 0.5bn deducts
+    assert br["enterprise_value"] == 1.5e10 and br["equity_value"] == 1.55e10 and br["value_per_share"] == 155.0
+    assert br["minority_interest"] == 5.0e8
+
+
 def test_recap_catalysts_read_from_the_runs_recap_row(env):
     import json as _json
     from src.data import db
