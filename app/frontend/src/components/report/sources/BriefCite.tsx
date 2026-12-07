@@ -37,6 +37,7 @@ export function BriefCite({ ns }: { ns: string[] }) {
   for (const n of ns) {
     const it = briefItem(n);
     if (it === undefined) return <>[{ns.join(', ')}]</>;
+    if (it === false) continue;                      // another company's source: excluded, no marker
     if (it === null) unresolved = true;
     else if (!items.some(x => x.id === it.id)) items.push(it);
   }

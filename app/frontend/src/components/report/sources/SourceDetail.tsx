@@ -14,7 +14,7 @@ export function SourceDetail({ item }: { item: SourceItem }) {
         <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-foreground/80">{item.n}</span>
         <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
           {item.type_label ?? item.type}
-          {item.tier ? ` · ${item.tier}` : ''}
+          {item.tier === 'low' ? ' · low-tier' : ''}
         </span>
       </div>
       <div className="text-[13.5px] font-medium leading-snug text-foreground break-words">{item.title}</div>

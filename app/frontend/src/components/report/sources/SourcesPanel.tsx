@@ -28,6 +28,7 @@ function SourceRow({ it }: { it: SourceItem }) {
             </a>
           ) : <span className="font-medium">{it.title}</span>}
           {it.verified === false ? <span className="ml-1.5 text-xs text-muted-foreground">· not verified</span> : null}
+          {it.tier === 'low' ? <span className="ml-1.5 text-xs text-muted-foreground">· low-tier</span> : null}
         </div>
         {meta ? <div className="mt-0.5 text-xs text-muted-foreground">{meta}</div> : null}
         {hasMore ? (
@@ -93,6 +94,9 @@ export function SourcesPanel({ bare = false }: { bare?: boolean }) {
           {registry.items.length} source{registry.items.length === 1 ? '' : 's'} · {linked} with a link.
           Numbers match the markers beside figures and in the research. A figure without a marker is a model
           estimate or has no recorded source.
+          {registry.excluded?.length
+            ? ` ${registry.excluded.length} source${registry.excluded.length === 1 ? '' : 's'} about a different company ${registry.excluded.length === 1 ? 'was' : 'were'} excluded.`
+            : ''}
         </p>
       </div>
       {groups.map(g => <Group key={g.label} label={g.label} items={g.items} />)}

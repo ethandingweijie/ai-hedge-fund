@@ -3363,6 +3363,8 @@ def _sources_section(regs: dict, styles, page_w: float) -> list:
             body = f"<b>{_strip(it.get('title'))}</b>" + (f" — {meta}" if meta else "")
             if it.get("verified") is False:
                 body += " · <i>not verified</i>"
+            if it.get("tier") == "low":
+                body += " · <i>low-tier</i>"               # social / video / user-generated / unrecognised host
             if it.get("snippet"):
                 body += f"<br/><i>“{_strip(str(it['snippet'])[:220])}”</i>"
             if it.get("url"):
@@ -3374,6 +3376,10 @@ def _sources_section(regs: dict, styles, page_w: float) -> list:
                 body += f'<br/><link href="{_href}" color="#1a4f8b">{u[:150]}</link>'
             rows.append([Paragraph(f"[{it.get('n')}]", st_n), Paragraph(body, st_t)])
         _flush()
+        n_x = len((reg or {}).get("excluded") or [])
+        if n_x:
+            out.append(Paragraph(f"{n_x} source{'s' if n_x != 1 else ''} about a different company "
+                                 f"{'were' if n_x != 1 else 'was'} excluded from this list.", styles["RptSource"]))
     return out
 
 

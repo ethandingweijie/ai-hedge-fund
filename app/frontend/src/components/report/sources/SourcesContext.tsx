@@ -19,8 +19,9 @@ export interface SourcesContextValue {
   registry: SourceRegistry | null;
   /** The sources behind the given field keys, deduplicated, in display order. */
   itemsFor: (fields: string | string[], opts?: { prefix?: boolean }) => SourceItem[];
-  /** The source a brief [n] marker resolves to: an item, null (cited but unresolved), or undefined (unknown n). */
-  briefItem: (n: string | number) => SourceItem | null | undefined;
+  /** The source a brief [n] marker resolves to: an item, null (cited but unresolved), false (excluded as another
+   *  company's source: no marker), or undefined (unknown n). */
+  briefItem: (n: string | number) => SourceItem | null | false | undefined;
   /** Opens the shared bottom sheet (mobile). */
   openSheet: (items: SourceItem[], heading?: string) => void;
   mobile: boolean;
@@ -84,6 +85,7 @@ export function SourcesProvider({ registry, children }: { registry: SourceRegist
     const key = String(n);
     if (!(key in refs)) return undefined;
     const id = refs[key];
+    if (id && !byId.has(id) && registry?.excluded?.some(x => x.id === id)) return false;
     return id ? (byId.get(id) ?? null) : null;
   }, [registry, byId]);
 

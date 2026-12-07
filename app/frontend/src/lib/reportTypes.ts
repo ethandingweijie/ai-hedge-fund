@@ -1268,8 +1268,20 @@ export interface SourceItem {
   /** What the report cites it for (research claims), up to five. */
   cited_for?: string[];
   verified?: boolean | null;
+  /** Source quality from host and type (registry v2): "primary" | "established" | "low". */
   tier?: string | null;
+  /** A grade the run itself recorded, verbatim (e.g. "secondary (aggregator / market research)"). */
+  tier_note?: string | null;
   origin?: string | null;
+}
+
+/** A source dropped because it names a different company (registry v2); never numbered. */
+export interface ExcludedSource {
+  id: string;
+  title: string;
+  url?: string | null;
+  type?: string;
+  reason: string;
 }
 
 export interface SourceRegistry {
@@ -1282,6 +1294,8 @@ export interface SourceRegistry {
   /** industry brief [n] -> source id (null = the brief cited it but it was never resolved) */
   brief_refs?: Record<string, string | null>;
   counts?: Record<string, number>;
+  /** Wrong-company sources: a brief_refs id listed here renders no marker. */
+  excluded?: ExcludedSource[];
 }
 
 // ── SSE progress event ──────────────────────────────────────────────────────
