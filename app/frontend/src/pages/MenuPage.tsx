@@ -138,11 +138,13 @@ export function MenuPage() {
   return (
     <div className="min-h-full bg-background ui-flat">
       {/* Owner, 2026-12-07: like the Uber account menu, the name sits at the very top beside the floating bell/avatar
-          (pr-28 keeps it clear of them on a phone), with the Back button below it. */}
-      <div className="mx-auto w-full max-w-3xl px-4 md:px-8 pb-32 md:pb-10 md:pt-8 space-y-9"
-           style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}>
-        <div className="space-y-5">
-          {/* Identity header */}
+          (pr-28 keeps it clear of them on a phone), with the Back button below it. On a phone the name stays pinned
+          at the top while the menu scrolls under it (owner, 2026-12-07); it is a direct child of the page column so
+          sticky holds for the whole scroll, with an opaque background and the safe-area inset inside it. */}
+      <div className="mx-auto w-full max-w-3xl px-4 md:px-8 pb-32 md:pb-10 space-y-9">
+        {/* Identity header */}
+        <div className="sticky top-0 z-40 -mx-4 px-4 pb-3 bg-background md:static md:mx-0 md:px-0 md:pb-0"
+             style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}>
           <div className="flex items-center gap-4 pr-28 md:pr-0 min-h-[44px]">
             {user?.avatar_url ? (
               <img src={user.avatar_url} alt="" className="hidden md:block w-16 h-16 rounded-full object-cover" />
@@ -155,7 +157,9 @@ export function MenuPage() {
               <p className="text-[30px] leading-9 font-bold tracking-tight text-foreground truncate">{user?.name ?? 'Guest'}</p>
             </div>
           </div>
+        </div>
 
+        <div className="-mt-7 md:-mt-4">
           <button
             onClick={() => navigate(-1)}
             aria-label={t('Back')}
