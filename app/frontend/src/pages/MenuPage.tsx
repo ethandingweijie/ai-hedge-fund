@@ -43,16 +43,16 @@ const THEMES: { value: Theme; icon: typeof Sun; label: string }[] = [
 function SectionLabel({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   return (
-    <p className="text-xs font-semibold text-muted-foreground/60 px-1 mb-2">
+    <p className="text-[15px] font-semibold text-muted-foreground px-1 mb-1">
       {typeof children === 'string' ? t(children) : children}
     </p>
   );
 }
 
-/** One card = one section; rows separated by hairlines. */
+/** One section = a flat list (owner, 2026-12-07: like the Uber account menu — large type, generous rows, no card chrome). */
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04),0_2px_10px_rgb(0_0_0/0.04)] overflow-hidden divide-y divide-border/60">
+    <div className="flex flex-col">
       {children}
     </div>
   );
@@ -72,7 +72,7 @@ function DeleteAccountRow({ onDeleted }: { onDeleted: () => void }) {
     catch (e) { setErr(e instanceof Error ? e.message : String(e)); setBusy(false); }
   };
   return (
-    <div className="px-4 py-3 space-y-2">
+    <div className="px-1 py-4 space-y-2">
       <p className="text-sm font-semibold text-foreground">{t('Delete your account?')}</p>
       <p className="text-xs text-muted-foreground leading-relaxed">
         {t('This permanently erases your profile, holdings, watchlist, chat posts, saved scenarios and your reports. Billing records are kept for five years as the law requires. This cannot be undone.')}
@@ -102,10 +102,10 @@ function Row({ icon: Icon, label, onClick, muted = false }: {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/60 transition-colors"
+      className="w-full flex items-center gap-5 px-1 py-4 min-h-[60px] text-left rounded-lg hover:bg-muted/60 transition-colors"
     >
-      <Icon size={18} strokeWidth={1.8} className={muted ? 'text-muted-foreground' : 'text-muted-foreground'} />
-      <span className={`text-sm font-medium ${muted ? 'text-muted-foreground' : 'text-foreground'}`}>{t(label)}</span>
+      <Icon size={24} strokeWidth={1.7} className={muted ? 'text-muted-foreground' : 'text-foreground'} />
+      <span className={`text-[19px] leading-6 font-medium ${muted ? 'text-muted-foreground' : 'text-foreground'}`}>{t(label)}</span>
     </button>
   );
 }
@@ -137,29 +137,33 @@ export function MenuPage() {
 
   return (
     <div className="min-h-full bg-background ui-flat">
-      {/* pt-16 clears the floating avatar (mobile); desktop gets normal py. */}
-      <div className="mx-auto w-full max-w-3xl px-4 md:px-8 pt-16 pb-10 md:pt-8 space-y-6">
-        <button
-          onClick={() => navigate(-1)}
-          aria-label={t('Back')}
-          className="w-11 h-11 rounded-full flex items-center justify-center border border-border/70 bg-card shadow-sm hover:bg-muted transition-colors"
-        >
-          <ChevronLeft size={18} className="text-foreground" />
-        </button>
-
-        {/* Identity header */}
-        <div className="flex items-center gap-4">
-          {user?.avatar_url ? (
-            <img src={user.avatar_url} alt="" className="w-12 h-12 rounded-full object-cover" />
-          ) : (
-            <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-lg font-bold text-foreground">
-              {initial}
+      {/* Owner, 2026-12-07: like the Uber account menu, the name sits at the very top beside the floating bell/avatar
+          (pr-28 keeps it clear of them on a phone), with the Back button below it. */}
+      <div className="mx-auto w-full max-w-3xl px-4 md:px-8 pb-32 md:pb-10 md:pt-8 space-y-9"
+           style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}>
+        <div className="space-y-5">
+          {/* Identity header */}
+          <div className="flex items-center gap-4 pr-28 md:pr-0 min-h-[44px]">
+            {user?.avatar_url ? (
+              <img src={user.avatar_url} alt="" className="hidden md:block w-16 h-16 rounded-full object-cover" />
+            ) : (
+              <div className="hidden md:flex w-16 h-16 rounded-full bg-muted items-center justify-center text-2xl font-bold text-foreground">
+                {initial}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-[30px] leading-9 font-bold tracking-tight text-foreground truncate">{user?.name ?? 'Guest'}</p>
+              <p className="text-[15px] text-muted-foreground truncate mt-0.5">{user?.email}</p>
             </div>
-          )}
-          <div className="min-w-0">
-            <p className="text-lg font-semibold text-foreground truncate">{user?.name ?? 'Guest'}</p>
-            <p className="text-sm text-muted-foreground truncate">{user?.email}</p>
           </div>
+
+          <button
+            onClick={() => navigate(-1)}
+            aria-label={t('Back')}
+            className="w-11 h-11 rounded-full flex items-center justify-center border border-border/70 bg-card shadow-sm hover:bg-muted transition-colors"
+          >
+            <ChevronLeft size={20} className="text-foreground" />
+          </button>
         </div>
 
         <section>
@@ -168,22 +172,22 @@ export function MenuPage() {
             <Row icon={Plus} label="New Analysis" onClick={() => handleNav(byAction('new'))} />
             <Row icon={BarChart2} label="Current Analysis" onClick={() => handleNav(byAction('resume'))} />
             {recentRuns.length > 0 && (
-              <div className="px-4 py-2">
-                <p className="text-xs font-semibold text-muted-foreground/60 mb-1">{t('Recent')}</p>
-                <div className="space-y-0.5">
+              <div className="pt-2 pb-1">
+                <p className="text-[15px] font-semibold text-muted-foreground px-1 mb-1">{t('Recent')}</p>
+                <div className="flex flex-col">
                   {recentRuns.map((run) => (
                     <button
                       key={run.run_id}
                       onClick={() => navigate(`/report/${run.run_id}`)}
-                      className="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-muted/60 transition-colors text-left"
+                      className="w-full flex items-center gap-3 px-1 py-3.5 min-h-[56px] rounded-lg hover:bg-muted/60 transition-colors text-left"
                     >
-                      <span className="font-mono text-xs font-bold text-foreground min-w-[48px]">{run.ticker}</span>
+                      <span className="font-mono text-[17px] font-bold text-foreground min-w-[80px]">{run.ticker}</span>
                       {run.final_action && (
-                        <span className={`text-xs px-1.5 py-0.5 rounded font-bold leading-none ${actionTone(run.final_action)}`}>
+                        <span className={`text-sm px-2 py-1 rounded-md font-bold leading-none ${actionTone(run.final_action)}`}>
                           {t(run.final_action.charAt(0) + run.final_action.slice(1).toLowerCase())}
                         </span>
                       )}
-                      <span className="ml-auto text-xs text-muted-foreground/50 font-mono">
+                      <span className="ml-auto text-[15px] text-muted-foreground">
                         {parseBackendIso(run.run_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                       </span>
                     </button>
@@ -232,8 +236,8 @@ export function MenuPage() {
         <section>
           <SectionLabel>Preferences</SectionLabel>
           <Card>
-            <div className="px-4 py-3">
-              <p className="text-xs font-semibold text-muted-foreground/60 mb-2">{t('Theme')}</p>
+            <div className="px-1 py-4">
+              <p className="text-[15px] font-semibold text-muted-foreground mb-2">{t('Theme')}</p>
               <div className="flex gap-2">
                 {THEMES.map(({ value, icon: Icon, label }) => (
                   <button
@@ -251,12 +255,12 @@ export function MenuPage() {
                 ))}
               </div>
             </div>
-            <div className="px-4 py-3">
-              <p className="text-xs font-semibold text-muted-foreground/60 mb-2">{t('Layout')}</p>
+            <div className="px-1 py-4">
+              <p className="text-[15px] font-semibold text-muted-foreground mb-2">{t('Layout')}</p>
               <LayoutModeToggle />
             </div>
-            <div className="px-4 py-3">
-              <p className="text-xs font-semibold text-muted-foreground/60 mb-2">{t('Language')}</p>
+            <div className="px-1 py-4">
+              <p className="text-[15px] font-semibold text-muted-foreground mb-2">{t('Language')}</p>
               <LanguageToggle />
             </div>
             <Row icon={LogOut} label="Sign out" muted onClick={() => logout()} />
