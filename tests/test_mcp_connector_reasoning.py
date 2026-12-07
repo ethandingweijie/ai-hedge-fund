@@ -97,3 +97,121 @@ def test_text_never_cuts_mid_word():
     assert len(out) <= 102 and out.endswith("…") and out[:-2].endswith("gamma.")
     out2 = mcp_server._text("word " * 100, 53)
     assert out2.endswith("word…") and "wor…" not in out2
+
+
+# ── F. thesis: full text, redaction, consistency notes, claims with sources ──
+
+_THESIS = ("We rate AAPL Overweight: a 12-month total shareholder return of +20% trails the S&P 500 by about 11 "
+           "percentage points. Our DCF of US$180 supports the view, with growth of 9.0% and a 12-month target of "
+           "US$120.\nIntrinsic value is about US$140 and the street consensus target sits at US$118. Our fair value "
+           "of US$333 is not explained. Revenue reached US$400bn and services grew 14% in the year. " + "Filler. " * 150)
+
+
+def _thesis_payload(ticker="AAPL", thesis=_THESIS):
+    p = _payload(ticker)
+    dec = p["decisions"][ticker]
+    dec["rationale"] = thesis
+    dec["research_view"].update({"research_rating": "OVERWEIGHT", "tactical_rating": "OVERWEIGHT",
+                                 "structural_rating": "OVERWEIGHT", "tsr_12m": 0.2, "excess_return_bps": 1060,
+                                 "benchmark": {"name": "S&P 500", "expected_return": 0.094}, "dividend_yield": 0.0})
+    return p
+
+
+def test_full_thesis_and_scenario_text_are_returned_uncut(client):
+    p = _thesis_payload()
+    long_case = "Growth beats on services. " * 30
+    p["data"]["scenario_analysis"]["AAPL"]["bull"]["assumptions"] = long_case
+    _insert_payload("AAPL", p)
+    r = _call(client, _token(), "get_report", {"ticker": "AAPL"})["structuredContent"]
+    assert r["thesis"].startswith("We rate AAPL") and r["thesis"].endswith("Filler.") and "\n" in r["thesis"]
+    assert len(r["thesis"]) > 1000 and "…" not in r["thesis"]
+    assert r["scenarios"]["bull"]["assumptions"] == long_case.strip()
+
+
+def test_consistency_notes_report_mislabels_unmatched_figures_and_benchmark_direction(client):
+    _insert_payload("AAPL", _thesis_payload())
+    r = _call(client, _token(), "get_report", {"ticker": "AAPL"})["structuredContent"]
+    notes = r["consistency_notes"]
+    # scenario value called DCF (prod MSFT) -- it matches the bull intrinsic value, the DCF leg is 150
+    assert any("'US$180' is called DCF" in n and "scenarios.bull.intrinsic_value" in n and "150.00" in n
+               for n in notes)
+    # WACC called growth (prod AAPL)
+    assert any("'9.0%' is called growth" in n and "dcf.wacc_pct" in n for n in notes)
+    # a figure that matches nothing
+    assert any("'US$333'" in n and "matches no published value" in n for n in notes)
+    # "trails" while the rating view is 1060 bps ahead (prod U11.SI)
+    assert any("behind the benchmark" in n and "1,060 bps ahead" in n for n in notes)
+    # aggregates and business statistics are not checked
+    assert not any("US$400bn" in n or "'14%'" in n for n in notes)
+    claims = {c["text"]: c for c in r["thesis_claims"]}
+    assert claims["US$120"]["matched_field"] == "target_12m" and claims["US$120"]["source"] == "model estimate"
+    assert claims["US$140"]["matched_field"] == "intrinsic_value"
+    assert claims["US$333"]["unsupported"] is True and claims["US$333"]["matched_field"] is None
+    # the thesis text itself is not rewritten
+    assert "Our DCF of US$180" in r["thesis"]
+
+
+def test_numbered_sources_and_per_figure_sources(client):
+    _insert_payload("AAPL", _thesis_payload())
+    r = _call(client, _token(), "get_report", {"ticker": "AAPL"})["structuredContent"]
+    src = r["sources"]
+    assert [s["n"] for s in src] == list(range(1, len(src) + 1)) and len(src) >= 2
+    assert all("title" in s and "type" in s for s in src) and r["source_types"]
+    by_title = {s["title"]: s["n"] for s in src}
+    cons_n = r["figure_sources"]["consensus_target"]["sources"]
+    assert cons_n and all(isinstance(n, int) and 1 <= n <= len(src) for n in cons_n)
+    assert any("consensus" in t.lower() and n in cons_n for t, n in by_title.items())
+    assert r["figure_sources"]["target_12m"]["source"] == "model estimate"
+    assert r["figure_sources"]["price_at_report"]["source"].startswith("market price")
+    # a thesis figure that quotes the consensus target inherits its [n]
+    assert {c["text"]: c for c in r["thesis_claims"]}["US$118"]["sources"] == cons_n
+    assert all("source" in m or "sources" in m for m in r["valuation_methods"])
+    v = _call(client, _token(), "get_valuation", {"ticker": "AAPL"})["structuredContent"]
+    assert all(l["source"] == "model estimate" for l in v["legs"])
+    assert v["figure_sources"]["consensus_target"]["sources"] == cons_n
+
+
+def test_sources_fall_back_to_citation_registry_without_a_registry():
+    data = {"citation_registry": [{"ref_id": 1, "source_name": "Q3 release", "url": "https://ir.example.test/q3",
+                                   "source_type": "web_search"}]}
+    assert mcp_server._sources(data, "AAPL") == [{"id": 1, "title": "Q3 release", "url": "https://ir.example.test/q3",
+                                                   "type": "web_search"}]
+
+
+def test_unrated_thesis_has_currency_values_and_multiples_redacted(client):
+    p = _unrated_payload("09626.HK", "Unrated — too little of the method set could be computed")
+    dec = p["decisions"]["09626.HK"]
+    dec["rationale"] = ("Bilibili is unrated. The market prices it at HK$92.73 on 9.87x EV/Revenue, against "
+                        "RMB 1,234.5 of book and 12 times sales. Users grew 8%.")
+    dec["headline"] = "Unrated at HK$92.73"
+    p["data"]["scenario_analysis"]["09626.HK"]["bull"]["assumptions"] = "Bull: value HK$140 on 12x EBITDA."
+    _insert_payload("09626.HK", p)
+    r = _call(client, _token(), "get_report", {"ticker": "09626.HK"})["structuredContent"]
+    for text in (r["thesis"], r["headline"], r["scenarios"]["bull"]["assumptions"]):
+        assert "92.73" not in text and "9.87x" not in text and "HK$140" not in text and "12x" not in text
+    assert r["thesis"].count(mcp_server.REDACTED) == 4 and "Users grew 8%" in r["thesis"]
+    assert r["values_redacted_note"].startswith("5 currency value")
+    assert "thesis_claims" not in r and "consistency_notes" not in r
+    v = _call(client, _token(), "get_valuation", {"ticker": "09626.HK"})["structuredContent"]
+    assert "HK$140" not in v["scenarios"]["bull"]["assumptions"]
+
+
+def test_what_would_change_the_view_and_catalysts(client, monkeypatch):
+    _insert_payload("B58.SI", _capped_payload("B58.SI"))
+    monkeypatch.setattr(mcp_server, "_recap_catalysts", lambda run_id: ["Q4 results on 2027-02-20."])
+    r = _call(client, _token(), "get_report", {"ticker": "B58.SI"})["structuredContent"]
+    assert r["catalysts"] == ["Q4 results on 2027-02-20."]
+    w = r["what_would_change_the_view"]
+    assert w[0].startswith("Downside risk") and any("cap applies" in s for s in w)
+    assert not any(s.startswith("Dividend") for s in w)
+
+
+def test_recap_catalysts_read_from_the_runs_recap_row(env):
+    import json as _json
+    from src.data import db
+    db.execute("CREATE TABLE IF NOT EXISTS report_recaps (ticker TEXT, run_id TEXT, run_at TEXT, recap_json TEXT, "
+               "created_at TEXT)")
+    db.execute("INSERT INTO report_recaps (ticker, run_id, run_at, recap_json, created_at) VALUES (?, ?, ?, ?, ?)",
+               ["AAPL", "r-1", "2026-12-01", _json.dumps({"catalysts": ["WWDC  in June.", ""]}), "2026-12-01"])
+    assert mcp_server._recap_catalysts("r-1") == ["WWDC in June."]
+    assert mcp_server._recap_catalysts("r-2") == []

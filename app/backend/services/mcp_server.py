@@ -526,17 +526,93 @@ def search_coverage(user, query: Optional[str] = None, limit: int = 20) -> dict:
 
 # ── get_report ─────────────────────────────────────────────────────────────
 
-def _sources(data: dict, cap: int = 12) -> list[dict]:
-    """Report sources with URLs: the sources registry when the payload carries one, else citation_registry."""
-    reg = None
-    for k in ("sources_registry", "source_registry", "sources"):
-        v = data.get(k)
-        if isinstance(v, dict) and isinstance(v.get("sources") or v.get("items"), list):
-            v = v.get("sources") or v.get("items")
-        if isinstance(v, list) and v:
-            reg = v
-            break
-    reg = reg if reg is not None else _l(data.get("citation_registry"))
+def _registry(data: dict, key: str) -> Optional[dict]:
+    """The P0-2 source registry for the report's subject: data["sources"][ticker] = {version, items, fields, ...},
+    attached on read by get_run_result (src/utils/source_registry.attach_sources). None when the run has none."""
+    s = _d(data.get("sources"))
+    reg = s.get(key) if isinstance(s.get(key), dict) else None
+    if reg is None and isinstance(s.get("items"), list):     # a flat registry (one ticker)
+        reg = s
+    return reg if reg and isinstance(reg.get("items"), list) else None
+
+
+class _Cite:
+    """Registry numbering for figures (owner, 2026-12-07): the same [n] the web report and PDF print. A figure is
+    tagged with the [n] of the registry `fields` entries behind it; a figure the model produced from those inputs
+    says so ("model estimate", with its inputs' [n]); nothing is ever invented."""
+
+    MODEL = "model estimate"
+
+    def __init__(self, reg: Optional[dict]):
+        reg = reg or {}
+        self.n_by_id = {it.get("id"): it.get("n") for it in _l(reg.get("items"))
+                        if isinstance(it, dict) and isinstance(it.get("n"), int)}
+        self.fields = _d(reg.get("fields"))
+
+    def ns(self, *keys: str) -> list[int]:
+        out: set[int] = set()
+        for k in keys:
+            ids = self.fields.get(k)
+            if not ids and k.endswith(".*"):
+                ids = [i for f, v in self.fields.items() if f.startswith(k[:-1]) for i in _l(v)]
+            for i in _l(ids):
+                n = self.n_by_id.get(i)
+                if isinstance(n, int):
+                    out.add(n)
+        return sorted(out)
+
+    def sourced(self, *keys: str, fallback: str = MODEL) -> dict:
+        """{"sources": [n]} for a figure taken from a sourced input, else {"source": fallback}."""
+        n = self.ns(*keys)
+        return {"sources": n} if n else {"source": fallback}
+
+    def model(self, *input_keys: str) -> dict:
+        """A model output: {"source": "model estimate", "input_sources": [n of the inputs it was built from]}."""
+        n = self.ns(*input_keys)
+        return {"source": self.MODEL, **({"input_sources": n} if n else {})}
+
+
+#: registry fields a leg's metric is read from, by the words its metric label uses
+def _metric_fields(metric) -> tuple[str, ...]:
+    m = str(metric or "").lower()
+    keys: list[str] = []
+    if "consensus" in m or "street" in m:
+        keys += ["street_consensus", "guidance.consensus"]
+    if "guidance" in m or "forecast" in m:
+        keys += ["guidance", "filed_forecast"]
+    if not keys or any(w in m for w in ("ttm", "trailing", "normalis", "fy", "book", "net income", "nav")):
+        keys += ["financials", "filed_facts", "filed.*"]
+    return tuple(keys)
+
+
+def _registry_items(reg: dict) -> list[dict]:
+    """Every registry item in [n] order (compact: a long title ends at a word boundary, empty fields dropped)."""
+    out = []
+    for it in _l(reg.get("items")):
+        if not isinstance(it, dict):
+            continue
+        item = {"n": it.get("n"), "title": _text(it.get("title"), 120), "publisher": it.get("publisher") or None,
+                "type": it.get("type"), "date": it.get("date"),
+                "url": it.get("url") or it.get("alt_url"), "verified": it.get("verified"), "tier": it.get("tier")}
+        out.append({k: v for k, v in item.items() if v not in (None, "")})
+    return sorted(out, key=lambda x: x.get("n") if isinstance(x.get("n"), int) else 10 ** 6)
+
+
+def _source_types(reg: Optional[dict]) -> Optional[dict]:
+    """{type: label} for the types present, so items carry the short type code only."""
+    if not reg:
+        return None
+    seen = {it.get("type"): it.get("type_label") for it in _l(reg.get("items")) if isinstance(it, dict)}
+    return {k: v for k, v in seen.items() if k and v} or None
+
+
+def _sources(data: dict, key: Optional[str] = None, cap: int = 30) -> list[dict]:
+    """Report sources: the P0-2 per-ticker registry (every item, the web/PDF numbering), else -- for runs without
+    one -- the raw citation_registry entries with URLs."""
+    reg = _registry(data, key) if key else None
+    if reg is not None:
+        return _registry_items(reg)
+    reg = _l(data.get("citation_registry"))
     out, seen = [], set()
     for e in reg:
         if not isinstance(e, dict):
@@ -554,24 +630,327 @@ def _sources(data: dict, cap: int = 12) -> list[dict]:
     return out
 
 
-def _scenarios(entry: dict, data: dict, key: str, values: bool = True) -> dict:
+def _scenarios(entry: dict, data: dict, key: str, values: bool = True, cite: Optional[_Cite] = None,
+               redact: bool = False) -> dict:
+    """Bull/base/bear: values (when published) and the full assumption text (owner, 2026-12-07: no 300-character
+    cut). `redact` strips currency values and multiples from the text (unrated, withheld, under review)."""
     sa = _d(_d(data.get("scenario_analysis")).get(key))
     t12 = _d(entry.get("12m_targets"))
     out = {}
     for sc in ("bull", "base", "bear"):
         e, s = _d(entry.get(sc)), _d(sa.get(sc))
+        text = _prose(s.get("assumptions"))
+        if redact and text:
+            text = _redact(text)[0]
         item = {"intrinsic_value": _num(e.get("intrinsic_value")) if values else None,
                 "target_12m": _num(t12.get(sc)) if values else None,
-                "probability": _num(s.get("probability")), "assumptions": _text(s.get("assumptions"), 300)}
+                "probability": _num(s.get("probability")), "assumptions": text}
         item = {k: v for k, v in item.items() if v is not None}
+        if values and cite is not None and ("intrinsic_value" in item or "target_12m" in item):
+            item.update(cite.model("guidance", "financials", "street_consensus"))
         if item:
             out[sc] = item
     return out
 
 
-def _methods(entry: dict, values: bool = True) -> list[dict]:
+# ── thesis text: redaction and the deterministic number check (owner, 2026-12-07, item F) ──────────────────────
+#
+# By formula, not by word list: a currency amount is a currency marker (symbol or ISO code) next to a number; a
+# multiple is a number followed by "x" / "×"; a percentage is a number followed by "%" / "per cent"; a gap is a
+# number followed by "percentage points" / "pp" / "bps". No LLM anywhere.
+
+_CCY_MARK = r"(?:US\$|HK\$|S\$|A\$|C\$|NT\$|NZ\$|R\$|\$|RMB|CNY|HKD|SGD|USD|JPY|KRW|EUR|GBP|AUD|TWD|¥|€|£|₩)"
+_NUMBER = r"(?<![\d.,])[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+_MAGNITUDE = r"(?:\s?(?:bn|billion|b|mn|million|m|k|tn|trillion|t|thousand)(?![A-Za-z]))"
+_CCY_FIGURE = re.compile(rf"(?<![A-Za-z0-9]){_CCY_MARK}\s?(?P<num>{_NUMBER})(?P<mag>{_MAGNITUDE})?", re.I)
+_CCY_SUFFIX = re.compile(rf"(?P<num>{_NUMBER})(?P<mag>{_MAGNITUDE})?\s?(?:HKD|USD|SGD|RMB|CNY|JPY|KRW|EUR|GBP|AUD|"
+                         rf"yuan|dollars?)\b", re.I)
+_MULTIPLE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?\s?(?:x|×)(?![A-Za-z0-9])|(?<![\w.])\d+(?:\.\d+)?\s(?:times)\b", re.I)
+_PERCENT = re.compile(rf"(?P<num>{_NUMBER})\s?(?:%|per ?cent\b)", re.I)
+_GAP = re.compile(rf"(?P<num>{_NUMBER})\s?(?:percentage points?|pp\b|bps\b|basis points?)", re.I)
+REDACTED = "[value redacted]"
+
+
+def _redact(text: str) -> tuple[str, int]:
+    """Currency amounts and multiples replaced by REDACTED; returns (text, how many)."""
+    n = 0
+
+    def _sub(m):
+        nonlocal n
+        n += 1
+        return REDACTED
+    for rx in (_CCY_FIGURE, _CCY_SUFFIX, _MULTIPLE):
+        text = rx.sub(_sub, text)
+    return text, n
+
+
+def _to_float(s: str) -> Optional[float]:
+    try:
+        return float(str(s).replace(",", "").replace("−", "-"))
+    except (TypeError, ValueError):
+        return None
+
+
+def _decimals(s: str) -> int:
+    s = str(s)
+    return len(s.split(".", 1)[1]) if "." in s else 0
+
+
+#: words in the text that say what a figure is; each maps to the tags a published value carries
+_LABELS = (
+    (re.compile(r"\bdcf\b|discounted cash", re.I), "dcf"),
+    (re.compile(r"\bddm\b|dividend discount", re.I), "ddm"),
+    (re.compile(r"\bwacc\b|cost of capital|discount rate", re.I), "wacc"),
+    (re.compile(r"cost of equity", re.I), "coe"),
+    (re.compile(r"intrinsic value|fair value|\bIV\b"), "iv"),
+    (re.compile(r"price target|\btarget\b", re.I), "target"),
+    (re.compile(r"total (?:shareholder )?return|\btsr\b", re.I), "tsr"),
+    (re.compile(r"dividend yield", re.I), "yield"),
+    (re.compile(r"\bgrowth\b|\bcagr\b|\btgr\b", re.I), "growth"),
+    (re.compile(r"\bmargins?\b", re.I), "margin"),
+    (re.compile(r"\beps\b|earnings per share", re.I), "eps"),
+    (re.compile(r"\bdps\b|dividend per share|\bdividend\b", re.I), "dividend"),
+)
+#: which labels can name which unit (a "target" beside a percentage is an upside, not the target itself)
+_LABEL_UNITS = {"ccy": {"dcf", "ddm", "iv", "target", "eps", "dividend"},
+                "pct": {"dcf", "ddm", "wacc", "coe", "tsr", "yield", "growth", "margin"}, "pp": set()}
+#: a currency figure that opens a range whose far end carries a magnitude ("SGD 1.8-2.0B") is an aggregate too
+_RANGE_MAGNITUDE = re.compile(rf"\s?(?:-|–|to)\s?{_CCY_MARK}?\s?(?:\d[\d,]*(?:\.\d+)?){_MAGNITUDE}", re.I)
+#: labels whose unmatched figure is a claim about OUR valuation (growth and yield also describe the business)
+_VALUATION_LABELS = {"dcf", "ddm", "wacc", "coe", "iv", "target", "tsr"}
+_VALUATION_SENTENCE = re.compile(r"total (?:shareholder )?return|\btsr\b|price target|12-month target|intrinsic value|"
+                                 r"fair value|\bwacc\b|cost of (?:equity|capital)|\bdcf\b|\bddm\b|benchmark|"
+                                 r"convergence|terminal", re.I)
+_BENCH_WORDS = re.compile(r"benchmark|\bindex\b|S&P|Hang Seng|Straits Times|TOPIX|KOSPI|CSI ?300|the market'?s "
+                          r"expected", re.I)
+_BEHIND = re.compile(r"\btrail(?:s|ing|ed)?\b|\bbehind\b|\blag(?:s|ging)?\b|short of|underperform|\bbelow\b", re.I)
+_AHEAD = re.compile(r"\bahead\b|\bexceed(?:s|ing)?\b|\bbeat(?:s|ing)?\b|outperform|\babove\b", re.I)
+
+
+def _catalogue(key, dec, rv, entry, data, cite: _Cite) -> list[dict]:
+    """Every published figure a thesis may quote: {unit, value, field, tags, cite}. Per-share amounts in the trading
+    currency; percentages as percent; gaps in percentage points."""
+    out: list[dict] = []
+
+    def add(unit, value, field, tags, c=None):
+        v = _num(value, 6)
+        if v is not None:
+            out.append({"unit": unit, "value": v, "field": field, "tags": set(tags), "cite": c or {"source": _Cite.MODEL}})
+
+    model = cite.model("guidance", "financials", "street_consensus")
+    base = _d(entry.get("base"))
+    price = rv.get("price") if rv.get("price") is not None else _d(entry.get("pt_bridge")).get("spot")
+    target = rv.get("target_12m") if rv.get("target_12m") is not None else dec.get("price_target")
+    iv = rv.get("intrinsic_value") if rv.get("intrinsic_value") is not None else base.get("intrinsic_value")
+    add("ccy", price, "price_at_report", {"price"}, {"source": "market price at the report date"})
+    add("ccy", target, "target_12m", {"target"}, model)
+    add("ccy", iv, "intrinsic_value", {"iv"}, model)
+    table = _d(base.get("method_iv_table"))
+    for m, v in table.items():
+        ml = str(m).lower()
+        tags = {"leg"} | ({"dcf"} if "dcf" in ml else set()) | ({"ddm"} if "ddm" in ml or "dividend" in ml else set())
+        li = _d(_d(base.get("leg_inputs")).get(m))
+        add("ccy", v, f"valuation_methods[{m}].value", tags, cite.model(*_metric_fields(li.get("metric"))))
+    # each leg's own inputs: its per-share metric (EPS, BVPS) and the rates a GGM / DDM / RI leg runs on
+    _rate_tags = {"coe": "coe", "cost_of_equity": "coe", "ke": "coe", "roe": "roe", "rote": "roe", "g": "growth",
+                  "tgr": "growth", "growth": "growth", "wacc": "wacc", "payout": "payout", "target_yield": "yield"}
+    for m, li in _d(base.get("leg_inputs")).items():
+        if not isinstance(li, dict):
+            continue
+        ml = str(li.get("metric") or m).lower()
+        tag = "dividend" if ("dps" in ml or "dividend" in ml) else "eps"
+        add("ccy", li.get("per_share_metric"), f"valuation_methods[{m}].per_share_metric", {tag, "metric"},
+            cite.sourced(*_metric_fields(li.get("metric")), fallback="financial data (no numbered source)"))
+        for k, tg in _rate_tags.items():
+            v = li.get(k)
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and -1 < v < 1:
+                add("pct", _pct(v, 4), f"valuation_methods[{m}].{k}_pct", {tg}, model)
+    # the model's own per-share estimates and the rates its statements run on (in the valuation currency)
+    ts = _d(entry.get("three_statements"))
+    fx = _num(ts.get("fx_to_valuation"), 8) or 1.0
+    eps = [x for x in _l(_d(ts.get("income")).get("eps") or _d(ts.get("rows")).get("eps")) if isinstance(x, (int, float))]
+    for i, x in enumerate(eps[:2]):
+        add("ccy", x * fx, f"model.eps[FY+{i + 1}E]", {"eps"}, model)
+    dps = [x for x in _l(_d(ts.get("income")).get("dividends_per_share") or _d(ts.get("rows")).get("dividend_per_share"))
+           if isinstance(x, (int, float))]
+    for i, x in enumerate(dps[:2]):
+        add("ccy", x * fx, f"model.dividend_per_share[FY+{i + 1}E]", {"dividend"}, model)
+    sa = {**_d(_d(entry.get("forecast_context")).get("statement_assumptions")), **_d(ts.get("assumptions"))}
+    for k, tg in (("coe", "coe"), ("management_target_roe", "roe"), ("payout_ratio", "payout")):
+        v = _d(sa.get(k)).get("value") if isinstance(sa.get(k), dict) else sa.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            add("pct", _pct(v, 4), f"model.assumptions.{k}_pct", {tg}, model)
+    for k in ("steady_roe", "steady_rote"):
+        add("pct", _pct(ts.get(k), 4), f"model.{k}_pct", {"roe"}, model)
+    t12 = _d(entry.get("12m_targets"))
+    for sc in ("bull", "base", "bear"):
+        add("ccy", _d(entry.get(sc)).get("intrinsic_value"), f"scenarios.{sc}.intrinsic_value", {"iv", "scenario"}, model)
+        add("ccy", t12.get(sc), f"scenarios.{sc}.target_12m", {"target", "scenario"}, model)
+        add("pct", _pct(_d(_d(_d(data.get("scenario_analysis")).get(key)).get(sc)).get("probability"), 4),
+            f"scenarios.{sc}.probability", {"probability"}, model)
+    cons = _d(entry.get("consensus_pt"))
+    add("ccy", cons.get("consensus") or cons.get("median"), "consensus_target", {"target", "consensus"},
+        cite.sourced("consensus_pt", fallback="consensus data"))
+    add("ccy", _d(entry.get("sotp_breakdown")).get("per_share"), "sotp.per_share", {"sotp"},
+        cite.sourced("sotp", fallback=_Cite.MODEL))
+    add("ccy", rv.get("projected_dps"), "projected_dividend_per_share", {"dividend"}, model)
+    band = _neutral_band(rv, target) or {}
+    add("ccy", band.get("low"), "rating_logic.neutral_band.low", {"band"}, model)
+    add("ccy", band.get("high"), "rating_logic.neutral_band.high", {"band"}, model)
+    prior = _d(_d(_d(data.get("prior_recap")).get(key)).get("recap_json"))
+    add("ccy", prior.get("price_target"), "prior_report.target_12m", {"target", "prior"}, {"source": "prior report"})
+    # percentages
+    bench = _d(rv.get("benchmark"))
+    add("pct", _pct(rv.get("tsr_12m"), 4), "rating_logic.tsr_12m_pct", {"tsr"}, model)
+    add("pct", _pct(rv.get("capital_gain_12m"), 4), "capital_gain_12m_pct", {"tsr", "capital"}, model)
+    add("pct", _pct(rv.get("dividend_yield"), 4), "dividend_yield_pct", {"yield"}, model)
+    add("pct", _pct(bench.get("expected_return"), 4), "rating_logic.benchmark_expected_return_pct",
+        {"benchmark", "coe"}, {"source": "benchmark (risk-free + equity premium + country risk)"})
+    for k, tag in (("risk_free", "rf"), ("equity_risk_premium", "erp"), ("country_risk_premium", "crp")):
+        add("pct", _pct(bench.get(k), 4), f"benchmark.{k}_pct", {tag}, {"source": "benchmark inputs"})
+    if isinstance(rv.get("excess_return_bps"), (int, float)):
+        add("pp", rv["excess_return_bps"] / 100.0, "rating_logic.excess_return_bps", {"excess"}, model)
+    fc = _d(_d(entry.get("wacc_build")).get("firm_capm"))
+    add("pct", _pct(fc.get("cost_of_equity"), 4), "dcf.wacc_build.cost_of_equity_pct", {"coe"}, model)
+    add("pct", _pct(entry.get("wacc"), 4), "dcf.wacc_pct", {"wacc"}, model)
+    li_dcf = _d(_d(base.get("leg_inputs")).get("DCF")) or next(
+        (v for v in _d(base.get("leg_inputs")).values() if isinstance(v, dict) and v.get("kind") == "dcf"), {})
+    add("pct", _pct(li_dcf.get("wacc"), 4), "dcf.wacc_pct", {"wacc"}, model)
+    add("pct", _pct(li_dcf.get("tgr") if li_dcf.get("tgr") is not None else base.get("tgr"), 4),
+        "dcf.terminal_growth_pct", {"growth", "terminal"}, model)
+    add("pct", _pct(li_dcf.get("growth_base") if li_dcf.get("growth_base") is not None else base.get("growth_rate"), 4),
+        "dcf.growth_base_pct", {"growth"}, cite.model("guidance", "street_consensus"))
+    for i, g in enumerate(_l(li_dcf.get("growth_schedule"))[:10]):
+        add("pct", _pct(g, 4), f"dcf.growth_path_pct[{i}]", {"growth"}, cite.model("guidance", "street_consensus"))
+    add("pct", _pct(li_dcf.get("fcf_margin_base") or base.get("fcf_margin_start"), 4), "dcf.fcf_margin_start_pct",
+        {"margin"}, model)
+    pt = _d(entry.get("pt_bridge"))
+    add("pct", _pct(pt.get("capture"), 4), "capture_pct", {"capture"}, model)
+    try:
+        if target and price:
+            add("pct", (float(target) / float(price) - 1) * 100, "upside_to_target_pct", {"upside", "target"}, model)
+        if iv and price:
+            add("pct", (float(iv) / float(price) - 1) * 100, "upside_to_intrinsic_value_pct", {"upside", "iv"}, model)
+    except (TypeError, ValueError, ZeroDivisionError):
+        pass
+    for w in _l(base.get("effective_weights")):
+        if isinstance(w, dict):
+            add("pct", _pct(w.get("weight"), 4), f"valuation_methods[{w.get('method')}].weight", {"weight"}, model)
+    add("pct", _share_pct(base.get("tv_pct")), "dcf.terminal_value_share_pct", {"terminal"}, model)
+    return out
+
+
+def _label_near(text: str, start: int, end: int, unit: str = "ccy") -> Optional[str]:
+    """The label a figure is given: a label word right after it in the same clause, else the nearest before it in
+    the same clause (within 45 characters). Only labels that can name a figure of this unit count."""
+    ok = _LABEL_UNITS.get(unit, set())
+    after = re.split(r"[,;.()]|\band\b", text[end:end + 25], maxsplit=1)[0]
+    for rx, tag in _LABELS:
+        if tag in ok and re.match(r"\s*(?:[A-Za-z\-]+\s+)?(?:" + rx.pattern + ")", after, rx.flags):
+            return tag
+    # the figure's own clause: back to the last sentence end, comma, parenthesis or semicolon
+    clause_start = max(text.rfind(". ", 0, start), text.rfind("\n", 0, start), text.rfind(";", 0, start),
+                       text.rfind(",", 0, start), text.rfind("(", 0, start), text.rfind(")", 0, start), -1) + 1
+    before = text[max(clause_start, start - 45):start]
+    best, pos = None, -1
+    for rx, tag in _LABELS:
+        if tag not in ok:
+            continue
+        for m in rx.finditer(before):
+            if m.end() > pos:
+                best, pos = tag, m.end()
+    return best
+
+
+def _sentence_at(text: str, i: int) -> str:
+    a = max(text.rfind(". ", 0, i), text.rfind("\n", 0, i)) + 1
+    b = min([x for x in (text.find(". ", i), text.find("\n", i)) if x >= 0] or [len(text)])
+    return text[a:b]
+
+
+def _matches(unit: str, x: float, dec: int, cat: list[dict]) -> list[dict]:
+    tol_abs = 0.5 * 10 ** (-dec)
+    return [c for c in cat if c["unit"] == unit
+            and abs(abs(x) - abs(c["value"])) <= tol_abs + 0.006 * abs(c["value"]) + 1e-9]
+
+
+def _thesis_check(text: str, cat: list[dict], rv: dict) -> tuple[list[dict], list[str]]:
+    """(thesis_claims, consistency_notes). Claims: each per-share currency figure and each valuation percentage in
+    the thesis, matched to the published value it quotes (with that value's sources) or listed as unsupported.
+    Notes: a figure that matches no published value; a figure whose label names one thing while it matches another
+    (a scenario value called "DCF"); a benchmark direction the rating view contradicts. Reports, never rewrites."""
+    claims: list[dict] = []
+    notes: list[str] = []
+    tags_present = set().union(*[c["tags"] for c in cat]) if cat else set()
+    figures = []
+    for rx, unit in ((_CCY_FIGURE, "ccy"), (_CCY_SUFFIX, "ccy"), (_GAP, "pp"), (_PERCENT, "pct")):
+        for m in rx.finditer(text):
+            if any(m.start() < e and s < m.end() for s, e, *_ in figures):
+                continue                                    # one figure, one reading
+            if unit == "ccy" and (m.group("mag") or _RANGE_MAGNITUDE.match(text, m.end())):
+                continue                                    # an aggregate ($8bn of cash): research, not a per-share value
+            figures.append((m.start(), m.end(), unit, m))
+    for s, e, unit, m in sorted(figures, key=lambda f: f[0]):
+        raw = m.group(0).strip()
+        x = _to_float(m.group("num"))
+        if x is None:
+            continue
+        sentence = _sentence_at(text, s)
+        label = _label_near(text, s, e, unit)
+        if unit == "pct" and not (label in _VALUATION_LABELS or _VALUATION_SENTENCE.search(sentence)):
+            continue                                        # a business statistic, not a claim about the valuation
+        if unit == "pp" and not (_BENCH_WORDS.search(sentence) or re.search(r"\breturn\b", sentence, re.I)):
+            continue                                        # a spread move (credit cost, NIM), not the rating gap
+        hits = _matches(unit, x, _decimals(m.group("num")), cat)
+        if label and hits and not any(label in h["tags"] for h in hits) and label in tags_present:
+            own = [c for c in cat if label in c["tags"] and c["unit"] == unit]
+            notes.append(_text(f"'{raw}' is called {label.upper() if len(label) <= 4 else label} but matches "
+                               f"{', '.join(h['field'] for h in hits[:3])}"
+                               + (f"; the published {label} figure is {own[0]['value']:,.2f} ({own[0]['field']})"
+                                  if own else "") + ".", 300))
+        if hits:
+            h = next((h for h in hits if label and label in h["tags"]), hits[0])
+            claims.append({"text": raw, "value": x, "matched_field": h["field"], **h["cite"]})
+        else:
+            claims.append({"text": raw, "value": x, "matched_field": None, "unsupported": True})
+            if (unit == "ccy" and label not in ("eps", "dividend")) or label in _VALUATION_LABELS or unit == "pp":
+                notes.append(_text(f"'{raw}'" + (f" ({label})" if label else "")
+                                   + " matches no published value, leg or scenario within rounding.", 240))
+    exc = rv.get("excess_return_bps")
+    if isinstance(exc, (int, float)) and exc != 0:
+        for sent in re.split(r"(?<=[.!?])\s+|\n", text):
+            if not _BENCH_WORDS.search(sent):
+                continue
+            behind, ahead = bool(_BEHIND.search(sent)), bool(_AHEAD.search(sent))
+            if behind == ahead:
+                continue
+            if (behind and exc > 0) or (ahead and exc < 0):
+                notes.append(_text(f"The text says the return is {'behind' if behind else 'ahead of'} the benchmark, "
+                                   f"but the rating view has it {abs(exc):,.0f} bps {'ahead' if exc > 0 else 'behind'}: "
+                                   f"\"{sent.strip()}\"", 400))
+    return claims, notes[:12]
+
+
+def _recap_catalysts(run_id: str) -> list[str]:
+    """This report's watched catalysts, from its recap row (report_recaps.recap_json.catalysts), when one exists."""
+    try:
+        from src.data import db
+        if not db.table_exists("report_recaps"):
+            return []
+        rows = db.query("SELECT recap_json FROM report_recaps WHERE run_id = ?", [run_id]) or []
+        for r in rows:
+            j = _row(r, "recap_json", 0)
+            j = json.loads(j) if isinstance(j, str) else j
+            return [c for c in (_prose(x) for x in _l(_d(j).get("catalysts"))) if c][:8]
+    except Exception as exc:                                # noqa: BLE001
+        logger.debug("mcp: recap catalysts unavailable: %s", exc)
+    return []
+
+
+def _methods(entry: dict, values: bool = True, cite: Optional[_Cite] = None) -> list[dict]:
     base = _d(entry.get("base"))
     table = _d(base.get("method_iv_table"))
+    li = _d(base.get("leg_inputs"))
     out = []
     for w in _l(base.get("effective_weights")) or [{"method": p.get("name"), "weight": p.get("weight")}
                                                       for p in _l(base.get("profile_weights")) if isinstance(p, dict)]:
@@ -582,7 +961,10 @@ def _methods(entry: dict, values: bool = True) -> list[dict]:
         if not wt:                                          # a zero-weight method does not feed the answer
             continue
         val = table.get(w.get("value_key") or m) if values else None
-        out.append({k: v for k, v in {"method": m, "weight": wt, "value": _num(val)}.items() if v is not None})
+        item = {k: v for k, v in {"method": m, "weight": wt, "value": _num(val)}.items() if v is not None}
+        if cite is not None and "value" in item:
+            item.update(cite.model(*_metric_fields(_d(li.get(w.get("value_key") or m) or li.get(m)).get("metric"))))
+        out.append(item)
     return out
 
 
@@ -766,6 +1148,46 @@ def get_report(user, ticker) -> dict:
     cons = _d(entry.get("consensus_pt"))
     logic = _rating_logic(rv, target, under_review=under_review, unrated=unrated, rating=rating)
     risks, risks_note = _key_risks(dec, logic, entry.get("trading_currency"))
+    reg = _registry(data, key)
+    cite = _Cite(reg)
+    # F (owner, 2026-12-07): the full thesis. A name with no published value has its currency figures and
+    # multiples redacted by formula (prod 09626.HK leaked "HK$92.73 on 9.87x" past the writer's prompt ban).
+    thesis = _prose(dec.get("rationale") or dec.get("reasoning"))
+    headline = _prose(dec.get("headline"))
+    catalysts = _recap_catalysts(meta["run_id"])
+    redacted = 0
+    if hide:
+        n = 0
+        if thesis:
+            thesis, n = _redact(thesis)
+            redacted += n
+        if headline:
+            headline, n = _redact(headline)
+            redacted += n
+        red_risks = []
+        for s in risks:
+            s2, n = _redact(s)
+            redacted += n
+            red_risks.append(s2)
+        risks = red_risks
+        red_cat = []
+        for s in catalysts:
+            s2, n = _redact(s)
+            redacted += n
+            red_cat.append(s2)
+        catalysts = red_cat
+    claims, notes = (_thesis_check(thesis or "", _catalogue(key, dec, rv, entry, data, cite), rv)
+                     if (thesis and not hide) else ([], []))
+    change_view = [s for s in risks if re.match(r"(Upside|Downside) risk|The (rating|published rating)|At the report "
+                                                r"price the Neutral band", s)]
+    figure_sources = None if hide else {k: v for k, v in {
+        "price_at_report": {"source": "market price at the report date"},
+        "target_12m": cite.model("guidance", "financials", "street_consensus"),
+        "intrinsic_value": cite.model("guidance", "financials", "street_consensus"),
+        "total_return_12m_pct": cite.model("guidance", "financials", "street_consensus"),
+        "consensus_target": cite.sourced("consensus_pt", fallback="consensus data")
+        if (cons.get("consensus") or cons.get("median")) is not None else None,
+    }.items() if v}
     out = {
         "ticker": key,
         "name": _company_name(data, key) or _cached_names([key]).get(key),
@@ -787,13 +1209,25 @@ def get_report(user, ticker) -> dict:
         "total_return_12m_pct": None if hide else _pct(rv.get("tsr_12m")),
         "rating_basis": None if (under_review or unrated) else _prose(rv.get("callout")),
         "rating_logic": logic,
-        "headline": _text(dec.get("headline"), 200),
-        "thesis": _text(dec.get("rationale") or dec.get("reasoning"), 900),
+        "figure_sources": figure_sources,
+        "headline": headline,
+        "thesis": thesis,
+        "values_redacted_note": (f"{redacted} currency value(s) and multiple(s) were redacted from the text: no value "
+                                 f"is published for this report.") if redacted else None,
+        "thesis_claims": claims or None,
+        "consistency_notes": notes or None,
+        "consistency_basis": ("Deterministic check of the thesis's per-share currency figures and valuation "
+                              "percentages against the published values, legs and scenarios (within rounding); "
+                              "business statistics and aggregates are not checked. The text is not rewritten.")
+        if (thesis and not hide) else None,
+        "catalysts": catalysts or None,
+        "what_would_change_the_view": change_view or None,
         "profile": entry.get("profile") or data.get("profile_name"),
         "sector": data.get("sector"),
         "anchor_method": entry.get("anchor_method"),
-        "valuation_methods": None if under_review else _methods(entry, values=not unrated),
-        "scenarios": None if under_review else _scenarios(entry, data, key, values=not unrated),
+        "valuation_methods": None if under_review else _methods(entry, values=not unrated, cite=cite),
+        "scenarios": None if under_review else _scenarios(entry, data, key, values=not unrated, cite=cite,
+                                                           redact=hide),
         "unpublished_note": ("No intrinsic value, target or method values are published for this report; the methods "
                              "and scenario assumptions are listed for context only.") if unrated else None,
         "consensus_target": _num(cons.get("consensus") or cons.get("median")),
@@ -801,9 +1235,14 @@ def get_report(user, ticker) -> dict:
         "key_risks_note": risks_note,
         "data_limitations": [x for x in limitations if x][:6],
         "coverage_note": _text(_d(rv.get("coverage")).get("note"), 240),
-        "filings_since_report": filings or None,
+        "filings_since_report": [{**f, **cite.sourced("filing_watch", fallback="filing watch")} for f in filings]
+        or None,
         "news_events_since_report": news_events or None,
-        "sources": _sources(data),
+        "sources": _sources(data, key),
+        "source_types": _source_types(reg),
+        "sources_note":("Numbered as in the web report and PDF; a figure's sources: [n] refers to these. "
+                         "\"model estimate\" marks a figure our model produced (input_sources lists what it was "
+                         "built from).") if reg is not None else None,
         "disclaimer": DISCLAIMER,
     }
     return {k: v for k, v in out.items() if v not in (None, [], {})}
@@ -1120,12 +1559,12 @@ def get_valuation(user, ticker) -> dict:
         out = {**head, "rating": rating if rating in ("Unrated", "Withheld") else "Unrated",
                "rating_reason": _text(reason or _d(entry.get("rating_state")).get("reason"), 300),
                "profile": entry.get("profile"), "anchor_method": entry.get("anchor_method"),
-               "profile_rationale": _text(entry.get("profile_rationale"), 300),
+               "profile_rationale": _prose(entry.get("profile_rationale")),
                "price_at_report": _num(rv.get("price") if rv.get("price") is not None
                                        else _d(entry.get("pt_bridge")).get("spot")),
                "intended_methods": methods or None,
                "loss_maker": _loss_maker(entry, values=False),
-               "scenarios": _scenarios(entry, data, key, values=False) or None,
+               "scenarios": _scenarios(entry, data, key, values=False, redact=True) or None,
                "note": ("This report is unrated: no intrinsic value, target, method values or DCF are published "
                         "until the issue in rating_reason is resolved."),
                "disclaimer": DISCLAIMER}
@@ -1133,6 +1572,7 @@ def get_valuation(user, ticker) -> dict:
     base = _d(entry.get("base"))
     li = _d(base.get("leg_inputs"))
     table = _d(base.get("method_iv_table"))
+    cite = _Cite(_registry(data, key))
     weighted = []
     for w in _l(base.get("effective_weights")):
         if isinstance(w, dict):
@@ -1140,22 +1580,39 @@ def get_valuation(user, ticker) -> dict:
             vk = w.get("value_key") or m
             if not _num(w.get("weight"), 3):                # zero weight: a cross-check, not a leg
                 continue
-            leg = _leg(m, _d(li.get(vk)) or _d(li.get(m)), w.get("weight"), table.get(vk))
+            leg_in = _d(li.get(vk)) or _d(li.get(m))
+            leg = _leg(m, leg_in, w.get("weight"), table.get(vk))
             if w.get("bucket"):
                 leg["bucket"] = w.get("bucket")
+            leg.update(cite.model(*_metric_fields(leg_in.get("metric"))))
+            if leg_in.get("per_share_metric") is not None or leg_in.get("metric_value") is not None:
+                leg["metric_sources"] = cite.sourced(*_metric_fields(leg_in.get("metric")),
+                                                     fallback="financial data (no numbered source)")
             weighted.append(leg)
     used = {x.get("method") for x in weighted}
     # A method that does not apply to a loss-maker carries no value anywhere (no display-only figure).
     _na = {r.get("method") for r in _l(entry.get("methods_not_applicable")) if isinstance(r, dict)}
-    cross = [{"method": m, "value": _num(v)} for m, v in table.items()
+    cross = [{"method": m, "value": _num(v), **cite.model(*_metric_fields(_d(li.get(m)).get("metric")))}
+             for m, v in table.items()
              if m not in used and m not in _na and v is not None and not (m == "DCF" and "DCF (2-stage)" in used)]
     pt = _d(entry.get("pt_bridge"))
     cons = _d(entry.get("consensus_pt"))
+    sotp = _sotp(entry)
+    if sotp:
+        sotp.update(cite.sourced("sotp", "sotp.discount", fallback=_Cite.MODEL))
+    dcf = _dcf(entry) if _dcf_weighted(entry) else None
+    if dcf:
+        dcf.update(cite.model("guidance", "street_consensus", "financials", "filed.*"))
+    model = cite.model("guidance", "financials", "street_consensus")
     out = {
         **head,
         "profile": entry.get("profile"),
         "anchor_method": entry.get("anchor_method"),
-        "profile_rationale": _text(entry.get("profile_rationale"), 300),
+        "profile_rationale": _prose(entry.get("profile_rationale")),
+        "figure_sources": {"intrinsic_value": model, "target_12m": model,
+                           "price_at_report": {"source": "market price at the report date"},
+                           **({"consensus_target": cite.sourced("consensus_pt", fallback="consensus data")}
+                              if cons else {})},
         "intrinsic_value": _num(rv.get("intrinsic_value") if rv.get("intrinsic_value") is not None
                                 else base.get("intrinsic_value")),
         "target_12m": _num(rv.get("target_12m") if rv.get("target_12m") is not None else dec.get("price_target")),
@@ -1164,12 +1621,12 @@ def get_valuation(user, ticker) -> dict:
         "capture": _num(pt.get("capture"), 3),
         "legs": weighted,
         "cross_checks": cross or None,
-        "scenarios": _scenarios(entry, data, key),
-        "dcf": _dcf(entry) if _dcf_weighted(entry) else None,
+        "scenarios": _scenarios(entry, data, key, cite=cite),
+        "dcf": dcf,
         "dcf_note": (None if (_dcf_weighted(entry) or (_dcf(entry) or {}).get("value_per_share") is None) else
                      "The DCF carries no weight in this valuation, so its figures are not published."),
         "loss_maker": _loss_maker(entry),
-        "sotp": _sotp(entry),
+        "sotp": sotp,
         "consensus_target": {k: _num(v) for k, v in cons.items() if v is not None} or None,
         "disclaimer": DISCLAIMER,
     }

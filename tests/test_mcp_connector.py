@@ -263,12 +263,16 @@ def test_get_report_summary_and_access_control(client):
     assert r["ticker"] == "AAPL" and r["name"] == "Apple Inc." and r["run_id"] == sys_run
     assert r["rating"] == "Overweight" and r["target_12m"] == 120.0 and r["intrinsic_value"] == 140.0
     assert r["price_at_report"] == 100.0 and r["upside_to_target_pct"] == 20.0 and r["currency"] == "USD"
-    assert r["valuation_methods"] == [{"method": "DCF (2-stage)", "weight": 0.6, "value": 150.0},
-                                      {"method": "Forward P/E", "weight": 0.4, "value": 125.0}]
-    assert r["scenarios"]["bear"] == {"intrinsic_value": 90.0, "target_12m": 95.0, "probability": 0.2,
-                                      "assumptions": "Demand slows."}
+    assert [{k: m[k] for k in ("method", "weight", "value")} for m in r["valuation_methods"]] == [
+        {"method": "DCF (2-stage)", "weight": 0.6, "value": 150.0}, {"method": "Forward P/E", "weight": 0.4, "value": 125.0}]
+    assert all(m["source"] == "model estimate" for m in r["valuation_methods"])
+    assert {k: v for k, v in r["scenarios"]["bear"].items() if k != "source"} == {
+        "intrinsic_value": 90.0, "target_12m": 95.0, "probability": 0.2, "assumptions": "Demand slows."}
     assert r["key_risks"][0].startswith("Downside risk") and r["data_limitations"]
-    assert r["sources"] == [{"id": 1, "title": "Q3 release", "url": "https://ir.example.test/q3", "type": "web_search"}]
+    # the P0-2 per-ticker registry (owner, 2026-12-07): every item, numbered as in the web report and PDF
+    assert r["sources"][0]["n"] == 1 and r["sources"][0]["title"] == "Q3 release"
+    assert r["sources"][0]["url"] == "https://ir.example.test/q3"
+    assert [s["n"] for s in r["sources"]] == list(range(1, len(r["sources"]) + 1))
     assert r["report_url"] == f"https://app.example.test/#/report/{sys_run}" and "Not investment advice" in r["disclaimer"]
     # another user's private report is invisible, even by exact ticker
     denied = _call(client, tok, "get_report", {"ticker": "NVDA"})
@@ -306,7 +310,7 @@ def test_get_valuation_detail(client):
     assert [l["method"] for l in v["legs"]] == ["DCF (2-stage)", "Forward P/E"]
     pe = v["legs"][1]
     assert pe["multiple"] == 25.0 and pe["multiple_derivation"]["peer_multiple"] == 20.0 and pe["weight"] == 0.4
-    assert v["cross_checks"] == [{"method": "EPV", "value": 80.0}]
+    assert [{k: c[k] for k in ("method", "value")} for c in v["cross_checks"]] == [{"method": "EPV", "value": 80.0}]
     d = v["dcf"]
     assert d["wacc_pct"] == 9.0 and d["terminal_growth_pct"] == 3.0 and d["growth_path_pct"] == [20.0, 15.0, 10.0]
     assert d["terminal_value_share_pct"] == 60.0 and d["projection"][0]["revenue"] == 6.0e9
