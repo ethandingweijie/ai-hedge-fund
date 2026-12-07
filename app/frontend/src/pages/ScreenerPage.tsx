@@ -262,7 +262,7 @@ function FilterDropdown({
         onClick={() => setOpen(v => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`h-8 md:h-9 pl-2.5 md:pl-3 pr-2 md:pr-2.5 text-xs md:text-[12px] rounded-lg border flex items-center gap-1.5 transition-colors
+        className={`h-9 pl-3 pr-2.5 text-[13px] rounded-lg border flex items-center gap-1.5 transition-colors
           ${active
             ? 'bg-primary text-primary-foreground border-primary'
             : 'bg-card text-muted-foreground border-border active:bg-muted'}`}
@@ -792,9 +792,9 @@ export function ScreenerPage() {
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="min-h-full flex flex-col bg-background ui-flat">
-      <TabHero title={t("Screener")} />
+      <TabHero title={t("Screener")} menuStyle />
       {/* Market segmented control */}
-      <div className="px-3 md:px-6 pt-3">
+      <div className="px-4 md:px-6 pt-1 md:pt-3">
         {/* Scrolls sideways (owner, 2026-12-06): six markets do not fit as fixed tabs on a phone. */}
         <div className="flex items-center gap-1 p-1 bg-muted/60 border border-border/60 rounded-lg overflow-x-auto scrollbar-hide">
           {MARKETS.map(m => (
@@ -810,7 +810,7 @@ export function ScreenerPage() {
                 setLoading(true);
                 setMarket(m); setSector('all'); setCapId('all');
               }}
-              className={`shrink-0 md:flex-1 px-3 h-8 md:h-9 rounded-md text-xs md:text-[12.5px] font-medium whitespace-nowrap transition-colors
+              className={`shrink-0 md:flex-1 px-3.5 h-9 rounded-md text-sm font-medium whitespace-nowrap transition-colors
                 ${market === m ? 'bg-card text-foreground shadow-sm border border-border' : 'text-muted-foreground active:text-foreground'}`}
             >
               {MARKET_LABELS[m]}
@@ -821,18 +821,21 @@ export function ScreenerPage() {
 
       {/* Search bar with the filters inside, flush right:
           Sector | Market cap | VGPM(sort) */}
-      <div className="px-3 md:px-6 pt-2.5">
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-muted/60 border border-border focus-within:bg-card focus-within:border-brand/40 px-2 py-1.5 transition-colors">
-          <div className="relative flex-1 min-w-[9rem]">
-            <Search className="absolute left-1.5 top-1/2 -translate-y-1/2 text-muted-foreground/70" width={15} height={15}/>
+      <div className="px-4 md:px-6 pt-3">
+        <div className={isDesktop
+          ? 'flex flex-wrap items-center gap-2 rounded-xl bg-muted/60 border border-border focus-within:bg-card focus-within:border-brand/40 px-2.5 py-1.5 transition-colors'
+          : 'flex flex-col gap-2'}>
+          <div className={isDesktop ? 'relative flex-1 min-w-[9rem]'
+            : 'relative rounded-xl bg-muted/60 border border-border focus-within:bg-card focus-within:border-brand/40 px-2 transition-colors'}>
+            <Search className={`absolute top-1/2 ${isDesktop ? 'left-1.5' : 'left-3'} -translate-y-1/2 text-muted-foreground/70`} width={17} height={17}/>
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder={t("Search ticker or name")}
-              className="w-full h-11 md:h-10 pl-7 pr-2 text-[13px] md:text-[14px] bg-transparent focus:outline-none placeholder:text-muted-foreground/70 text-foreground"
+              className="w-full h-11 pl-8 pr-2 text-[16px] bg-transparent focus:outline-none placeholder:text-muted-foreground/70 text-foreground"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 ml-auto justify-end">
+          <div className={isDesktop ? 'flex flex-wrap items-center gap-2 ml-auto justify-end' : 'flex flex-wrap items-center gap-2'}>
             <FilterDropdown label="Sector" value={sector} options={sectorOptions} onSelect={setSector} searchable/>
             <FilterDropdown label="Market Cap" value={capId} options={capOptions} onSelect={setCapId}/>
             <FilterDropdown label="Sort" value={sortKey} options={SORT_OPTIONS}
@@ -843,7 +846,7 @@ export function ScreenerPage() {
 
       {/* Describe a screen: a second line of the filter bar. Plain words in,
           the controls above and the chips below set from them. */}
-      <div className="px-3 md:px-6 pt-2">
+      <div className="px-4 md:px-6 pt-2">
         <DescribeScreenInput
           query={aiQuery}
           onQueryChange={setAiQuery}
@@ -854,7 +857,7 @@ export function ScreenerPage() {
       </div>
 
       {/* Filter chips (editable), what could not be applied, My screens */}
-      <div className="px-3 md:px-6 pt-1">
+      <div className="px-4 md:px-6 pt-1">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
           <div className="flex-1 min-w-[12rem]">
             <ScreenFilterChips
@@ -882,31 +885,31 @@ export function ScreenerPage() {
       </div>
 
       {/* Rows */}
-      <div className="px-3 md:px-6 pt-2 pb-6 flex-1">
-        <div className="flex items-center justify-between px-1 mb-1.5">
+      <div className="px-4 md:px-6 pt-6 pb-6 flex-1">
+        <div className="flex items-center justify-between px-1 mb-1">
           <div className="flex items-center gap-1.5">
-            <span className="text-[15px] md:text-[17px] font-semibold text-foreground">
+            <span className="text-[15px] font-semibold text-muted-foreground">
               {t("Top candidates")}
             </span>
             {lastRefreshed && (
-              <span className="inline-flex items-center gap-1 text-xs md:text-xs text-muted-foreground/70">
+              <span className="inline-flex items-center gap-1 text-[13px] text-muted-foreground/70">
                 <span className="w-1 h-1 rounded-full bg-brand"/>
                 {t('updated {time}', { time: lastRefreshed.toLocaleTimeString() })}
               </span>
             )}
           </div>
-          <span className="text-xs md:text-xs text-muted-foreground/70">
+          <span className="text-[15px] text-muted-foreground">
             {rows.length.toLocaleString()} · {market}
             {loadingMore && <> · {t("loading more…")}</>}
           </span>
         </div>
 
-        <div className="rounded-lg border border-border bg-card overflow-hidden shadow-sm">
+        <div className="flex flex-col">
           {/* Header row — the desktop header shares DESK_GRID with the body
               rows; the mobile header's gap-2 must match the mobile body rows'
               grid so the 12-column tracks line up exactly under each row. */}
           {isDesktop ? (
-            <div className={`px-4 py-2.5 border-b border-border/60 text-xs font-medium text-muted-foreground ${DESK_GRID}`}>
+            <div className={`px-1 pt-1 pb-2 text-[13px] font-semibold text-muted-foreground ${DESK_GRID}`}>
               <span>{t("Ticker")}</span>
               <span className="hidden lg:block text-right">{t("Price")}</span>
               <span className="hidden lg:block text-right">{t("Change")}</span>
@@ -919,7 +922,7 @@ export function ScreenerPage() {
               <span aria-hidden />
             </div>
           ) : (
-            <div className="px-3 py-2 border-b border-border/60 grid grid-cols-12 items-center gap-2 text-xs font-medium text-muted-foreground">
+            <div className="px-1 pt-1 pb-2 grid grid-cols-12 items-center gap-2 text-[13px] font-semibold text-muted-foreground">
               <span className="col-span-5">{t("Ticker · Sector")}</span>
               <span className="col-span-2 text-right">{t("Score")}</span>
               <div className="col-span-5 flex justify-end">
@@ -931,7 +934,7 @@ export function ScreenerPage() {
           )}
 
           {loadError && !data ? (
-            <div className="px-3 py-10 text-center text-[12px] text-muted-foreground">
+            <div className="px-3 py-10 text-center text-[15px] text-muted-foreground">
               <div>
                 {loadError === TIMEOUT_ERROR
                   ? t('The screener is taking longer than usual to load. It keeps building in the background — try again in a moment.')
@@ -940,13 +943,13 @@ export function ScreenerPage() {
               <button
                 type="button"
                 onClick={() => load()}
-                className="mt-3 h-8 px-3 rounded-md border border-border bg-card text-foreground text-[12px] hover:bg-muted transition-colors"
+                className="mt-3 h-9 px-3 rounded-md border border-border bg-card text-foreground text-[13px] hover:bg-muted transition-colors"
               >
                 {t("Retry")}
               </button>
             </div>
           ) : loading && !data ? (
-            <div className="px-3 py-10 text-center text-[12px] text-muted-foreground/70" role="status">
+            <div className="px-3 py-10 text-center text-[15px] text-muted-foreground/70" role="status">
               <div>{t("Loading…")}</div>
               {slowLoad && (
                 <div className="mt-1.5">
@@ -955,54 +958,54 @@ export function ScreenerPage() {
               )}
             </div>
           ) : rows.length === 0 ? (
-            <div className="px-3 py-10 text-center text-[12px] text-muted-foreground/70">
+            <div className="px-3 py-10 text-center text-[15px] text-muted-foreground/70">
               {t("No matches. Adjust filters.")}
             </div>
           ) : isDesktop ? (
             /* ── Desktop rows: dense table-style list, hover actions ────────
                Click anywhere on the row to open the report; Analyse/Watch
                reveal on hover (swipe gestures are phone-only). */
-            pageRows.map((r, i) => (
+            pageRows.map(r => (
               <div
                 key={r.symbol}
                 onClick={() => handleOpen(r.symbol)}
-                className={`group cursor-pointer px-4 py-3 hover:bg-muted/40 transition-colors ${i > 0 ? 'border-t border-border/60' : ''}`}
+                className="group cursor-pointer px-1 py-4 min-h-[88px] flex flex-col justify-center hover:bg-muted/40 transition-colors border-t border-border/50"
               >
                 <div className={DESK_GRID}>
                   {/* Ticker · company · sector·mcap */}
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2 min-w-0">
-                      <span className="text-[13.5px] font-semibold text-foreground tabular-nums shrink-0">{r.symbol}</span>
-                      {market === 'ALL' && <span className="text-[10px] font-medium text-muted-foreground border border-border/70 rounded px-1 shrink-0">{rowMarket(r)}</span>}
-                      <span className="text-[12px] text-muted-foreground truncate">{r.companyName}</span>
+                      <span className="font-mono text-[17px] font-bold text-foreground shrink-0">{r.symbol}</span>
+                      {market === 'ALL' && <span className="text-xs font-medium text-muted-foreground border border-border/70 rounded px-1 shrink-0">{rowMarket(r)}</span>}
+                      <span className="text-[15px] text-muted-foreground truncate">{r.companyName}</span>
                     </div>
-                    <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground/70">
+                    <div className="mt-1 flex items-center gap-1.5 text-[13px] text-muted-foreground/70">
                       <span className="truncate">{r.sector ? t(r.sector) : '—'}</span>
                       <span className="text-muted-foreground/50">·</span>
                       <span className="tabular-nums shrink-0">{formatMarketCap(r.marketCap, r.currency ?? MARKET_CCY[market])}</span>
                     </div>
                   </div>
                   {/* Price — lg+ only, in sync with DESK_GRID's template */}
-                  <div className="hidden lg:block text-right text-[13px] font-medium text-foreground tabular-nums">
+                  <div className="hidden lg:block text-right text-[17px] font-semibold text-foreground tabular-nums">
                     {formatPrice(r.price, r.currency ?? MARKET_CCY[market])}
                   </div>
                   {/* % change — lg+ only */}
                   <div className="hidden lg:block text-right">
                     {r.change_pct != null ? (
-                      <span className={`text-[12.5px] font-semibold tabular-nums ${r.change_pct >= 0 ? 'text-gain' : 'text-loss'}`}>
+                      <span className={`text-[15px] font-semibold tabular-nums ${r.change_pct >= 0 ? 'text-gain' : 'text-loss'}`}>
                         {r.change_pct >= 0 ? '+' : ''}{r.change_pct.toFixed(2)}%
                       </span>
                     ) : (
-                      <span className="text-[12.5px] text-muted-foreground/40">—</span>
+                      <span className="text-[15px] text-muted-foreground/40">—</span>
                     )}
                   </div>
                   {/* Score */}
                   <div className="flex flex-col items-end">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-[14px] font-semibold text-foreground tabular-nums">
+                      <span className="text-[17px] font-semibold text-foreground tabular-nums">
                         {r.composite_score ?? '—'}
                       </span>
-                      <span className="text-xs text-muted-foreground/70">/100</span>
+                      <span className="text-[13px] text-muted-foreground/70">/100</span>
                     </div>
                     <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden mt-1">
                       <div
@@ -1016,10 +1019,10 @@ export function ScreenerPage() {
                   </div>
                   {/* Grades under the V/G/P/M header letters */}
                   <div className="flex items-center justify-end gap-0">
-                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.valuation?.grade}/></div>
-                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.growth?.grade}/></div>
-                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.profitability?.grade}/></div>
-                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.momentum?.grade}/></div>
+                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.valuation?.grade} size="md"/></div>
+                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.growth?.grade} size="md"/></div>
+                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.profitability?.grade} size="md"/></div>
+                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.momentum?.grade} size="md"/></div>
                   </div>
                   {/* Hover actions */}
                   <div
@@ -1053,7 +1056,7 @@ export function ScreenerPage() {
               <SwipeRow
                 key={r.symbol}
                 onClick={() => handleOpen(r.symbol)}
-                className={i > 0 ? 'border-t border-border/60' : ''}
+                className={i > 0 ? 'border-t border-border/50' : ''}
                 actions={[
                   {
                     icon: <Search width={18} height={18} strokeWidth={2}/>,
@@ -1070,14 +1073,14 @@ export function ScreenerPage() {
                   },
                 ]}
               >
-                <div className="w-full text-left grid grid-cols-12 items-center gap-2 px-3 py-4 active:bg-muted/60 transition-colors">
+                <div className="w-full text-left grid grid-cols-12 items-center gap-2 px-1 py-4 min-h-[88px] bg-background active:bg-muted/60 transition-colors">
                   <div className="col-span-5 min-w-0">
-                    <div className="text-[12.5px] font-semibold text-foreground tabular-nums truncate">
+                    <div className="font-mono text-[17px] font-bold text-foreground truncate">
                       {r.symbol}
-                      {market === 'ALL' && <span className="ml-1.5 text-[10px] font-medium text-muted-foreground border border-border/70 rounded px-1">{rowMarket(r)}</span>}
+                      {market === 'ALL' && <span className="ml-1.5 align-middle font-sans text-xs font-medium text-muted-foreground border border-border/70 rounded px-1">{rowMarket(r)}</span>}
                     </div>
-                    <div className="text-xs text-muted-foreground truncate">{r.companyName}</div>
-                    <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground/70">
+                    <div className="text-[15px] leading-5 mt-0.5 text-muted-foreground truncate">{r.companyName}</div>
+                    <div className="mt-1 flex items-center gap-1.5 text-[13px] text-muted-foreground/70">
                       <span className="truncate">{r.sector ? t(r.sector) : '—'}</span>
                       <span className="text-muted-foreground/50">·</span>
                       <span className="tabular-nums">{formatMarketCap(r.marketCap, r.currency ?? MARKET_CCY[market])}</span>
@@ -1085,10 +1088,10 @@ export function ScreenerPage() {
                   </div>
                   <div className="col-span-2 flex flex-col items-end">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-[14px] font-semibold text-foreground tabular-nums">
+                      <span className="text-[17px] font-semibold text-foreground tabular-nums">
                         {r.composite_score ?? '—'}
                       </span>
-                      <span className="text-xs text-muted-foreground/70">/100</span>
+                      <span className="text-[13px] text-muted-foreground/70">/100</span>
                     </div>
                     <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden mt-1">
                       <div
@@ -1102,10 +1105,10 @@ export function ScreenerPage() {
                   </div>
                   {/* Bare grades under the V/G/P/M column header */}
                   <div className="col-span-5 flex items-center justify-end gap-0">
-                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.valuation?.grade}/></div>
-                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.growth?.grade}/></div>
-                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.profitability?.grade}/></div>
-                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.momentum?.grade}/></div>
+                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.valuation?.grade} size="md"/></div>
+                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.growth?.grade} size="md"/></div>
+                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.profitability?.grade} size="md"/></div>
+                    <div className="w-9 flex justify-center"><GradeChip grade={r.vgpm?.momentum?.grade} size="md"/></div>
                   </div>
                 </div>
               </SwipeRow>
@@ -1114,12 +1117,12 @@ export function ScreenerPage() {
         </div>
 
         {rows.length > PAGE_SIZE && (
-          <div className="mt-3 px-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="mt-4 px-1 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
             <button
               type="button"
               disabled={page === 0}
               onClick={() => setPage(p => Math.max(0, p - 1))}
-              className="h-8 px-3 rounded-md border border-border bg-card disabled:opacity-40 hover:bg-muted transition-colors"
+              className="h-9 px-3 rounded-md border border-border bg-card disabled:opacity-40 hover:bg-muted transition-colors"
             >
               {t("Previous")}
             </button>
@@ -1130,7 +1133,7 @@ export function ScreenerPage() {
               type="button"
               disabled={page >= pageCount - 1}
               onClick={() => setPage(p => Math.min(pageCount - 1, p + 1))}
-              className="h-8 px-3 rounded-md border border-border bg-card disabled:opacity-40 hover:bg-muted transition-colors"
+              className="h-9 px-3 rounded-md border border-border bg-card disabled:opacity-40 hover:bg-muted transition-colors"
             >
               {t("Next")}
             </button>
@@ -1138,7 +1141,7 @@ export function ScreenerPage() {
         )}
 
         <div
-          className="mt-3 px-1 text-xs text-muted-foreground"
+          className="mt-4 px-1 text-[13px] leading-5 text-muted-foreground"
           title="Score = 0.30·V + 0.25·G + 0.25·P + 0.20·M, sector-neutralised"
         >
           {t('{n} stocks', { n: data?.total ?? 0 })}

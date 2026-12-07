@@ -248,28 +248,28 @@ export function HistoryPage() {
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="min-h-full flex flex-col bg-background ui-flat">
-      <TabHero title={t("History")} menuStyle={!isDesktop} />
+      <TabHero title={t("History")} menuStyle />
       {/* Desktop: constrain to a centered column. Wider on desktop (max-w-7xl)
           to host the 2-column run grid below; narrower (max-w-5xl) otherwise.
           On mobile the max-width exceeds the 430px frame, so it no-ops and the
           content fills the phone width as before. */}
       <div className={`w-full mx-auto flex flex-1 flex-col ${isDesktop ? 'max-w-7xl' : 'max-w-5xl'}`}>
       {/* Search bar with the filters inside, flush right: Sector | Market | Action */}
-      <div className={isDesktop ? 'px-3 pt-3' : 'px-4 pt-1'}>
+      <div className={isDesktop ? 'px-4 pt-3' : 'px-4 pt-1'}>
         <div className={isDesktop
-          ? 'flex flex-wrap items-center gap-1.5 rounded-xl bg-muted/60 border border-border focus-within:bg-card focus-within:border-brand/40 px-2 py-1.5 transition-colors'
+          ? 'flex flex-wrap items-center gap-2 rounded-xl bg-muted/60 border border-border focus-within:bg-card focus-within:border-brand/40 px-2.5 py-1.5 transition-colors'
           : 'flex flex-col gap-2'}>
           <div className={isDesktop ? 'relative flex-1 min-w-[9rem]'
             : 'relative rounded-xl bg-muted/60 border border-border focus-within:bg-card focus-within:border-brand/40 px-2 transition-colors'}>
-            <Search className={`absolute top-1/2 ${isDesktop ? 'left-1.5' : 'left-3'} -translate-y-1/2 text-muted-foreground/70`} width={isDesktop ? 15 : 17} height={isDesktop ? 15 : 17}/>
+            <Search className={`absolute top-1/2 ${isDesktop ? 'left-1.5' : 'left-3'} -translate-y-1/2 text-muted-foreground/70`} width={17} height={17}/>
             <input
               value={q}
               onChange={e => setQ(e.target.value)}
               placeholder={t("Search ticker or company")}
-              className={`w-full h-11 md:h-10 pr-2 text-[16px] md:text-[13px] bg-transparent ${isDesktop ? "pl-7" : "pl-8"} focus:outline-none placeholder:text-muted-foreground/70 text-foreground`}
+              className={`w-full h-11 pr-2 text-[16px] bg-transparent pl-8 focus:outline-none placeholder:text-muted-foreground/70 text-foreground`}
             />
           </div>
-          <div className={isDesktop ? 'flex flex-wrap items-center gap-1.5 ml-auto justify-end' : 'flex items-center gap-2'}>
+          <div className={isDesktop ? 'flex flex-wrap items-center gap-2 ml-auto justify-end' : 'flex items-center gap-2'}>
             <FilterPill
               label="Sector"
               value={sectorFilter}
@@ -295,7 +295,7 @@ export function HistoryPage() {
         </div>
       </div>
 
-      <div className={`flex-1 pb-6 ${isDesktop ? 'px-3 pt-2' : 'px-4 pt-6'}`}>
+      <div className={`flex-1 pb-6 px-4 pt-6`}>
         {/* Ongoing runs */}
         {effectiveActiveRuns.map(r => (
           <button
@@ -309,10 +309,10 @@ export function HistoryPage() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className={isDesktop ? 'text-[13px] font-semibold text-foreground tabular-nums' : 'font-mono text-[17px] font-bold text-foreground'}>{r.ticker}</span>
-                <span className={isDesktop ? 'text-xs font-medium text-brand' : 'text-[15px] font-medium text-brand'}>{t("Ongoing")}</span>
+                <span className={'font-mono text-[17px] font-bold text-foreground'}>{r.ticker}</span>
+                <span className={'text-[15px] font-medium text-brand'}>{t("Ongoing")}</span>
               </div>
-              <div className={`text-muted-foreground truncate ${isDesktop ? 'text-xs' : 'text-[15px]'}`}>
+              <div className={`text-muted-foreground truncate text-[15px]`}>
                 started {daysAgo(r.startedAt)}
               </div>
             </div>
@@ -321,11 +321,11 @@ export function HistoryPage() {
         ))}
 
         {/* Recent analyses header */}
-        <div className={`flex items-center justify-between px-1 ${isDesktop ? 'mb-1.5' : 'mb-1'}`}>
-          <span className={isDesktop ? 'text-xs font-semibold text-muted-foreground' : 'text-[15px] font-semibold text-muted-foreground'}>
+        <div className={`flex items-center justify-between px-1 mb-1`}>
+          <span className={'text-[15px] font-semibold text-muted-foreground'}>
             {t("Recent analyses")}
           </span>
-          <span className={isDesktop ? 'text-xs text-muted-foreground/70' : 'text-[15px] text-muted-foreground'}>
+          <span className={'text-[15px] text-muted-foreground'}>
             {t('{n} total', { n: history?.total ?? 0 })}
           </span>
         </div>
@@ -357,18 +357,16 @@ export function HistoryPage() {
             four w-8 grade cells with gap-2.5). Below lg the grid is
             single-column, so the second header cluster hides until lg. */}
         {isDesktop && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pb-1">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 pt-1 pb-1">
             {[0, 1].map(i => (
-              // mx-px compensates for the card's 1px border so the header's
-              // px-4 lines up exactly with the row content inside the card.
-              <div key={i} className={`items-center gap-5 px-4 mx-px ${i === 1 ? 'hidden lg:flex' : 'flex'}`}>
+              <div key={i} className={`items-center gap-5 px-1 ${i === 1 ? 'hidden lg:flex' : 'flex'}`}>
                 <div className="flex-1" />
-                <div className="w-24 shrink-0 text-center text-xs font-medium text-muted-foreground">
+                <div className="w-24 shrink-0 text-center text-[13px] font-semibold text-muted-foreground">
                   {t("Target")}
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0">
                   {['V', 'G', 'P', 'M'].map(l => (
-                    <div key={l} className="w-10 text-center text-xs font-medium text-muted-foreground">
+                    <div key={l} className="w-10 text-center text-[13px] font-semibold text-muted-foreground">
                       {l}
                     </div>
                   ))}
@@ -382,12 +380,12 @@ export function HistoryPage() {
             (denser, uses the wider column). Mobile: single bordered card with
             hairline row separators, as before. */}
         <div className={isDesktop
-          ? 'grid grid-cols-1 lg:grid-cols-2 gap-3 items-start'
+          ? 'grid grid-cols-1 lg:grid-cols-2 gap-x-12 items-start'
           : 'flex flex-col'}>
           {loading && !history ? (
-            <div className={`px-3 py-10 text-center text-[12px] text-muted-foreground/70 ${isDesktop ? 'lg:col-span-2' : ''}`}>{t("Loading…")}</div>
+            <div className={`px-3 py-10 text-center text-[15px] text-muted-foreground/70 ${isDesktop ? 'lg:col-span-2' : ''}`}>{t("Loading…")}</div>
           ) : rows.length === 0 ? (
-            <div className={`px-3 py-10 text-center text-[12px] text-muted-foreground/70 ${isDesktop ? 'lg:col-span-2' : ''}`}>
+            <div className={`px-3 py-10 text-center text-[15px] text-muted-foreground/70 ${isDesktop ? 'lg:col-span-2' : ''}`}>
               {(history?.total ?? 0) === 0
                 ? t('No analysis runs yet. Run your first one from Home.')
                 : q
@@ -402,7 +400,7 @@ export function HistoryPage() {
               isNew={recentlyCompleted?.runId === r.run_id}
               isDesktop={isDesktop}
               className={isDesktop
-                ? 'rounded-lg border border-border shadow-sm'
+                ? 'border-t border-border/50'
                 : (i > 0 ? 'border-t border-border/50' : '')}
               onOpen={() => navigate(`/report/${r.run_id}`)}
               onDelete={() => handleDelete(r.run_id)}
@@ -413,21 +411,21 @@ export function HistoryPage() {
         {/* Pagination */}
         {history && history.total > 50 && (
           <div className="flex items-center justify-between mt-4 px-1">
-            <span className="text-xs text-muted-foreground/70">
+            <span className="text-[13px] text-muted-foreground/70">
               {t('Page {p} · {n} of {total}', { p: history.page, n: history.items.length, total: history.total })}
             </span>
             <div className="flex gap-1">
               <button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="h-8 px-3 text-xs rounded-md border border-border text-muted-foreground active:bg-muted/60 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-9 px-3 text-[13px] rounded-md border border-border text-muted-foreground active:bg-muted/60 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t("Previous")}
               </button>
               <button
                 onClick={() => setPage(p => p + 1)}
                 disabled={page * 50 >= history.total}
-                className="h-8 px-3 text-xs rounded-md border border-border text-foreground/80 active:bg-muted/60 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-9 px-3 text-[13px] rounded-md border border-border text-foreground/80 active:bg-muted/60 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t("Next")}
               </button>
@@ -475,7 +473,7 @@ function HistoryRow({
       ]}
     >
       <div
-        className={`w-full text-left flex items-center transition-colors bg-background ${isDesktop ? 'px-4 py-3 gap-5' : 'px-1 py-4 gap-2 min-h-[88px]'} ${isNew ? 'bg-brand/10' : ''}`}
+        className={`w-full text-left flex items-center transition-colors bg-background ${isDesktop ? 'px-1 py-4 gap-5 min-h-[88px]' : 'px-1 py-4 gap-2 min-h-[88px]'} ${isNew ? 'bg-brand/10' : ''}`}
       >
         {/* Only the ticker column triggers the open action — price + VGPM
             cells sit outside the data-tap="open" subtree. Swipe-to-delete
@@ -489,7 +487,7 @@ function HistoryRow({
             in the list's column header row, not repeated per row. */}
         <div data-tap="open" className="min-w-0 flex-1 active:bg-muted/60 rounded-md -m-1 p-1 cursor-pointer">
           <div className="flex items-center gap-1.5">
-            <span className={isDesktop ? 'font-semibold text-foreground tabular-nums tracking-tight text-[15px]' : 'font-mono text-[17px] font-bold text-foreground'}>
+            <span className="font-mono text-[17px] font-bold text-foreground">
               {row.ticker}
             </span>
             {isNew && (
@@ -498,12 +496,12 @@ function HistoryRow({
               </span>
             )}
           </div>
-          <div className={`text-muted-foreground truncate ${isDesktop ? 'text-[12.5px]' : 'text-[15px] leading-5 mt-0.5'}`}>
+          <div className={`text-muted-foreground truncate text-[15px] leading-5 mt-0.5`}>
             {name || row.sector || '—'}
           </div>
-          <div className={`flex items-center gap-1.5 ${isDesktop ? 'mt-1' : 'mt-2'}`}>
-            <ActionPill action={row.final_action || null} size={isDesktop ? 'sm' : 'md'} />
-            <AgeBadge runAt={row.run_at} large={!isDesktop} />
+          <div className={`flex items-center gap-1.5 mt-2`}>
+            <ActionPill action={row.final_action || null} size="md" />
+            <AgeBadge runAt={row.run_at} large />
           </div>
         </div>
         {/* Price column — centred under the header's "Target" label; the
@@ -511,7 +509,7 @@ function HistoryRow({
         <div className={isDesktop ? 'shrink-0 w-24 text-center' : 'w-[80px] shrink-0 text-center'}>
           {row.price_target != null ? (
             <>
-              <div className={`font-semibold text-foreground tabular-nums ${isDesktop ? 'text-[17px]' : 'text-[17px] leading-6'}`}>
+              <div className={`font-semibold text-foreground tabular-nums text-[17px] leading-6`}>
                 {/* Owner, 2026-11-27: the listing's currency (S$ / HK$), not a bare "$". */}
                 {currencySymbol(row.ticker)}{row.price_target.toLocaleString(undefined, {
                   // Two decimals below 100 so the row matches the report (S$18.80, not S$19).
@@ -519,10 +517,10 @@ function HistoryRow({
                   maximumFractionDigits: row.price_target < 100 ? 2 : 0,
                 })}
               </div>
-              <div className={isDesktop ? 'text-[12px]' : 'text-[13px]'}><Delta v={upside}/></div>
+              <div className="text-[13px]"><Delta v={upside}/></div>
             </>
           ) : (
-            <div className={isDesktop ? 'text-xs text-muted-foreground/70' : 'text-[15px] text-muted-foreground/70'}>—</div>
+            <div className="text-[15px] text-muted-foreground/70">—</div>
           )}
         </div>
         {/* Grade cluster — chips are unlabeled (letters are in the column
@@ -627,7 +625,7 @@ function FilterPill({
         ref={btnRef}
         type="button"
         onClick={() => setOpen(o => !o)}
-        className={`h-9 md:h-8 pl-3 md:pl-2.5 pr-2 md:pr-1.5 text-[13px] md:text-xs rounded-lg border flex items-center gap-1 shrink-0 transition-colors ${
+        className={`h-9 pl-3 pr-2 text-[13px] rounded-lg border flex items-center gap-1 shrink-0 transition-colors ${
           active
             ? 'bg-brand/10 border-brand/25 text-brand'
             : 'bg-card border-border text-muted-foreground active:bg-muted/60'

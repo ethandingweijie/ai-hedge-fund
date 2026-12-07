@@ -75,37 +75,37 @@ function CoverageRow({ row, isDesktop, className, onOpen }: {
   const tgt = target(row.target, row.currency);
   return (
     <button type="button" disabled={!clickable} onClick={onOpen}
-            className={`w-full text-left flex items-center transition-colors ${isDesktop ? 'px-4 py-3 gap-5' : 'px-1 py-4 gap-2 min-h-[88px] bg-background'}
+            className={`w-full text-left flex items-center transition-colors ${isDesktop ? 'gap-5' : 'gap-2'} px-1 py-4 min-h-[88px] bg-background
               ${clickable ? 'active:bg-muted/60 hover:bg-muted/40' : 'cursor-default'} ${className}`}>
       <div className="min-w-0 flex-1">
-        <span className={isDesktop ? 'font-semibold text-foreground tabular-nums tracking-tight text-[15px]' : 'font-mono text-[17px] font-bold text-foreground'}>
+        <span className="font-mono text-[17px] font-bold text-foreground">
           {row.ticker}
         </span>
-        <div className={`text-muted-foreground truncate ${isDesktop ? 'text-[12.5px]' : 'text-[15px] leading-5 mt-0.5'}`}>{row.name}</div>
-        <div className={`flex items-center gap-1.5 ${isDesktop ? 'mt-1' : 'mt-2'}`}>
+        <div className={`text-muted-foreground truncate text-[15px] leading-5 mt-0.5`}>{row.name}</div>
+        <div className={`flex items-center gap-1.5 mt-2`}>
           {row.status === 'ready' ? (
             <>
-              <RatingPill row={row} large={!isDesktop} />
-              {row.run_at && <AgeBadge runAt={row.run_at} large={!isDesktop} />}
+              <RatingPill row={row} large />
+              {row.run_at && <AgeBadge runAt={row.run_at} large />}
             </>
           ) : (
-            <span className={isDesktop ? 'text-xs text-muted-foreground' : 'text-[15px] text-muted-foreground'}>
+            <span className="text-[15px] text-muted-foreground">
               {row.status === 'queued' ? t('Report in preparation') : t('Report not yet published')}
             </span>
           )}
         </div>
       </div>
-      <div className={isDesktop ? 'shrink-0 w-24 text-center' : 'w-[88px] shrink-0 text-center'}>
+      <div className={isDesktop ? 'shrink-0 w-28 text-center' : 'w-[88px] shrink-0 text-center'}>
         {tgt ? (
           <>
-            <div className={`font-semibold text-foreground tabular-nums ${isDesktop ? 'text-[17px]' : 'text-[17px] leading-6'}`}>{tgt}</div>
-            <div className={isDesktop ? 'text-[12px]' : 'text-[13px]'}><Delta v={row.upside_pct} /></div>
+            <div className={`font-semibold text-foreground tabular-nums text-[17px] leading-6`}>{tgt}</div>
+            <div className="text-[13px]"><Delta v={row.upside_pct} /></div>
           </>
         ) : (
-          <div className={isDesktop ? 'text-xs text-muted-foreground/70' : 'text-[15px] text-muted-foreground/70'}>—</div>
+          <div className="text-[15px] text-muted-foreground/70">—</div>
         )}
       </div>
-      <ChevronRight width={isDesktop ? 14 : 18} height={isDesktop ? 14 : 18} className={clickable ? 'text-muted-foreground/60 shrink-0' : 'invisible shrink-0'} />
+      <ChevronRight width={18} height={18} className={clickable ? 'text-muted-foreground/60 shrink-0' : 'invisible shrink-0'} />
     </button>
   );
 }
@@ -132,39 +132,28 @@ export function CoveragePage() {
   };
 
   const header = (
-    <div className={`items-center pb-1 flex ${isDesktop ? 'gap-5 px-4 mx-px' : 'gap-2 px-1'}`}>
+    <div className={`items-center pb-1 flex px-1 ${isDesktop ? 'gap-5' : 'gap-2'}`}>
       <div className="flex-1" />
-      <div className={`${isDesktop ? 'w-24 text-xs font-medium' : 'w-[88px] text-[13px] font-semibold'} shrink-0 text-center text-muted-foreground`}>{t('Target')}</div>
-      <div className={`${isDesktop ? 'w-[14px]' : 'w-[18px]'} shrink-0`} />
+      <div className={`${isDesktop ? 'w-28' : 'w-[88px]'} text-[13px] font-semibold shrink-0 text-center text-muted-foreground`}>{t('Target')}</div>
+      <div className="w-[18px] shrink-0" />
     </div>
   );
 
   return (
     <div className="min-h-full flex flex-col bg-background ui-flat">
-      <TabHero title={t('Coverage')} menuStyle={!isDesktop} />
-      <div className={`w-full mx-auto flex flex-1 flex-col pb-10 ${isDesktop ? 'max-w-7xl px-3 pt-3 gap-6' : 'max-w-5xl px-4 pt-1 gap-9'}`}>
+      <TabHero title={t('Coverage')} menuStyle />
+      <div className={`w-full mx-auto flex flex-1 flex-col pb-10 ${isDesktop ? 'max-w-7xl px-4 pt-3 gap-10' : 'max-w-5xl px-4 pt-1 gap-9'}`}>
         <div className="flex items-center justify-between gap-3 px-1">
-          {isDesktop ? (
-            <span className="text-xs font-semibold text-muted-foreground">{t('Companies we cover')}</span>
-          ) : (
-            <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-muted-foreground">{t('Companies we cover')}</p>
-              <p className="text-[15px] text-muted-foreground/80 mt-0.5">
-                {loaded ? t('{n} of {total} published', { n: published, total: rows.length }) : t('Loading…')}
-              </p>
-            </div>
-          )}
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold text-muted-foreground">{t('Companies we cover')}</p>
+            <p className="text-[15px] text-muted-foreground/80 mt-0.5">
+              {loaded ? t('{n} of {total} published', { n: published, total: rows.length }) : t('Loading…')}
+            </p>
+          </div>
           <span className="flex items-center gap-3 shrink-0">
-            {isDesktop && (
-              <span className="text-xs text-muted-foreground/70">
-                {loaded ? t('{n} of {total} published', { n: published, total: rows.length }) : t('Loading…')}
-              </span>
-            )}
             {published >= 2 && (
               <button type="button" onClick={() => navigate('/compare')}
-                      className={isDesktop
-                        ? 'h-7 px-2.5 rounded-full border border-border text-xs font-medium text-foreground hover:bg-muted'
-                        : 'h-10 px-4 rounded-full border border-border text-[15px] font-medium text-foreground hover:bg-muted'}>
+                      className="h-10 px-4 rounded-full border border-border text-[15px] font-medium text-foreground hover:bg-muted">
                 {t('Compare reports')}
               </button>
             )}
@@ -173,16 +162,16 @@ export function CoveragePage() {
 
         {groups.map(g => (
           <section key={g.market}>
-            <div className={`px-1 font-semibold text-muted-foreground ${isDesktop ? 'mb-1.5 text-xs' : 'mb-1 text-[15px]'}`}>{t(g.label)}</div>
+            <div className={`px-1 font-semibold text-muted-foreground mb-1 text-[15px]`}>{t(g.label)}</div>
             {isDesktop ? (
               <>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pb-1">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 pb-1">
                   {header}
                   <div className="hidden lg:block">{header}</div>
                 </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 items-start">
                   {g.rows.map(r => <CoverageRow key={r.ticker} row={r} isDesktop
-                    className="rounded-lg border border-border shadow-sm bg-card" onOpen={() => open(r)} />)}
+                    className="border-t border-border/50" onOpen={() => open(r)} />)}
                 </div>
               </>
             ) : (
@@ -198,7 +187,7 @@ export function CoveragePage() {
         ))}
 
         {loaded && (
-          <p className={`px-1 text-muted-foreground/80 ${isDesktop ? 'text-xs' : 'text-[13px] leading-5'}`}>
+          <p className={`px-1 text-muted-foreground/80 text-[13px] leading-5`}>
             {t('Each report is kept current by Equitable: a material filing triggers a new analysis. Upside is the 12-month target against the price on the report date. Opening a report is free; running your own analysis uses credits.')}
           </p>
         )}
