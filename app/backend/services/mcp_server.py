@@ -591,6 +591,8 @@ class _Cite:
 #: registry fields a leg's metric is read from, by the words its metric label uses
 def _metric_fields(metric) -> tuple[str, ...]:
     m = str(metric or "").lower()
+    if not m:                                               # DCF, rNPV, SOTP: built on the whole forecast
+        return ("guidance", "street_consensus", "financials", "filed.*")
     keys: list[str] = []
     if "consensus" in m or "street" in m:
         keys += ["street_consensus", "guidance.consensus"]
