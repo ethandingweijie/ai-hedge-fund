@@ -69,3 +69,12 @@ def test_floor_values_unchanged():
     from src.data.sector_profiles import FCF_MARGIN_FLOOR
     assert FCF_MARGIN_FLOOR["Telco"] == 0.05 and FCF_MARGIN_FLOOR["Consumer"] == 0.02
     assert FCF_MARGIN_FLOOR["Materials"] == 0.01 and FCF_MARGIN_FLOOR["Tech"] == -0.05
+
+
+def test_every_row_records_the_margin_before_the_floor_and_the_cap():
+    # owner, 2026-12-07 (cap audit): what the limits changed is measurable from the run itself
+    _, _, _, rows = _run(0.75, 0.0)                     # above the cap
+    assert all(r["fcf_margin_pre_limits"] == pytest.approx(0.75) for r in rows)
+    assert all(r["fcf_margin"] == pytest.approx(d._FCF_MARGIN_CAP) for r in rows)
+    _, _, _, rows = _run(-0.20, 0.05)                   # terminal year lifted by a positive floor
+    assert rows[-1]["fcf_margin_pre_limits"] == pytest.approx(-0.20) and rows[-1]["fcf_margin"] == pytest.approx(0.05)

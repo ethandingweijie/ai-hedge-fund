@@ -6844,6 +6844,7 @@ def _project_dcf(
         # forward flag, never lifted. A floor at or below zero is a loss clamp
         # and still binds every year.
         _below_floor = _fcf_floor_breached(margin_t, fcf_floor, t, years)
+        _margin_pre_limits = margin_t        # the path as modelled, before the sector floor and the cap (record only)
         margin_t = _floored_fcf_margin(margin_t, fcf_floor, terminal=(t == years))
         margin_t = min(margin_t, _FCF_MARGIN_CAP)
         f_t      = _fr[t - 1] if _dated else 1.0
@@ -6870,6 +6871,9 @@ def _project_dcf(
             "reinvest_margin_deduction": reinvest_t,
             # D3 (owner, 2026-11-27): a pre-terminal year below a positive floor, projected unlifted.
             "below_fcf_floor": _below_floor,
+            # Owner, 2026-12-07 (cap audit): the year's margin before the sector floor and the cap, so what the limits
+            # changed can be measured from the run itself. A record only: no value reads it.
+            "fcf_margin_pre_limits": _margin_pre_limits,
         })
 
     # Terminal value — use the last year's revenue/margin/WACC so growth-decay
