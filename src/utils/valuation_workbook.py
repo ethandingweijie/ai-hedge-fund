@@ -105,7 +105,6 @@ def _sotp_disc_rate(t: dict) -> tuple:
     return rate, on_assets
 
 
-_PB_FLOOR, _PB_CAP = 0.3, 4.0     # _compute_ggm_pb bounds
 
 
 #: Statement lines checked for gaps: (field, label, severity when missing).
@@ -1615,8 +1614,6 @@ class _Book:
         add("sens_p", "Sensitivity step: probability moved from bear to bull (absolute)", 0.05, PCT, "Workbook standard")
         add("gm_band", "Model invariant: forecast gross margin within this many points of the last filed year", 0.10, PCT,
             "Audit standard (2026-11-25)")
-        add("pb_floor", "Justified P/B floor (engine)", _PB_FLOOR, MULT, "Engine constant (_compute_ggm_pb)")
-        add("pb_cap", "Justified P/B cap (engine)", _PB_CAP, MULT, "Engine constant (_compute_ggm_pb)")
         sh.widths({"A": 58, "B": 2, "C": 16, "D": 16, "E": 16, "F": 44, "G": 12, "H": 50})
         sh.ws.freeze_panes = "C5"
 
@@ -5303,7 +5300,7 @@ class _Book:
                     sh.label(r + i, 1, lab, indent=1)
                     sh.put(r + i, 3, v, fmt)
                 r += len(items)
-                lines = [("Justified P/B", f"=MAX({A['pb_floor']},MIN(IFERROR((C{top}-C{top + 2})/(C{top + 1}-C{top + 2}),0),{A['pb_cap']}))", MULT),
+                lines = [("Justified P/B", f"=IFERROR((C{top}-C{top + 2})/(C{top + 1}-C{top + 2}),0)", MULT),
                          ("Value per share", f"=ROUND(C{top + 3}*C{r},{A['dp_ggm']})*C{top + 4}", NUM),
                          ("Engine value", _num(tr.get("value")), NUM),
                          ("Check", f"=C{r + 1}-C{r + 2}", NUM)]

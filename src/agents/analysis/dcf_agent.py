@@ -8400,8 +8400,9 @@ def _compute_ggm_pb(ticker: str, profile_name: str, most_recent: dict,
     if roe_book is None or roe_book <= g:
         return None          # conversion pushed it under g — no franchise value
     target_pb = (roe_book - g) / (coe - g)
-    # Guard against an implausible multiple from a bad ROE extraction.
-    target_pb = max(0.3, min(target_pb, 4.0))
+    # Owner, 2026-12-07 (no arbitrary caps): the 0.3x-4.0x clamp is removed -- the ROE is derived from the filed
+    # statements and CoE - g is held above 0.5pt above, so the Gordon multiple is published as computed.
+    target_pb = float(target_pb)
     return round(bvps * target_pb, 4), round(target_pb, 4), a
 
 
@@ -11865,7 +11866,7 @@ def _compute_method_value(
             _coe_s = float(_a["coe"])
             _g = float(_a["g"])
             if _coe_s > _g and _roe_s > _g:
-                _target_pb = max(0.3, min((_roe_s - _g) / (_coe_s - _g), 4.0))
+                _target_pb = (_roe_s - _g) / (_coe_s - _g)          # owner, 2026-12-07: no P/B cap or floor; the Gordon form is the answer, its denominator is guarded above
                 value_ps = round(float(_a["bvps"]) * _target_pb, 4)
                 _a = {**_a, "roe_book": _roe_s, "coe": _coe_s,
                       "scenario_drivers": f"return on book {_sg * _BANK_SCENARIO_ROE_SHIFT:+.0%} of itself; cost of equity held"}
@@ -11981,7 +11982,12 @@ def _compute_method_value(
         _ke_s = float(_ke_pb)
         if _ke_s <= _g_pb:
             return None
-        _pb_j = max(0.3, min((_roe_s - _g_pb) / (_ke_s - _g_pb), 4.0))
+        if _roe_s <= _g_pb:
+            # Owner, 2026-12-07: with the 0.3x floor gone, a return at or below growth has no franchise value to
+            # price -- the leg declines (as the bank GGM leg does) rather than publishing a negative multiple
+            print(f"  [pb-roe] {ticker}: return on book {_roe_s:.2%} <= g {_g_pb:.2%} -- P/B (ROE vs CoE) declined")
+            return None
+        _pb_j = (_roe_s - _g_pb) / (_ke_s - _g_pb)                  # owner, 2026-12-07: no P/B cap or floor; the Gordon form is the answer, its denominator is guarded above
         _v_pb = round(float(_bv_pb) * _pb_j, 4)
         _leg_trace(kind="ggm", target_pb=round(_pb_j, 4), value_before_band=float(_v_pb), scenario_band=1.0,
                    assumptions={"roe_book": _roe_s, "coe": _ke_s, "g": _g_pb, "bvps": float(_bv_pb),
@@ -23216,12 +23222,11 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 # 1.86x against the 2.51x its own 3.3% g supports, i.e. a
                 # 26% haircut to fair value purely from the missing term.
                 if (_bb_coe - _bb_ggm_g) > 0.005 and _bb_ggm_roe > _bb_ggm_g:
-                    _bb_fair_ptbv = max(0.3, min(4.0,
-                                        (_bb_ggm_roe - _bb_ggm_g) / (_bb_coe - _bb_ggm_g)))
+                    _bb_fair_ptbv = (_bb_ggm_roe - _bb_ggm_g) / (_bb_coe - _bb_ggm_g)   # owner, 2026-12-07: no P/B cap or floor; the Gordon form is the answer, its denominator is guarded above
                 else:
                     # Degenerate inputs — fall back to the zero-growth form
                     # rather than emitting a diverging multiple.
-                    _bb_fair_ptbv = max(0.3, min(3.0, 1.0 + (_bb_ggm_roe - _bb_coe) / _bb_coe))
+                    _bb_fair_ptbv = 1.0 + (_bb_ggm_roe - _bb_coe) / _bb_coe   # owner, 2026-12-07: unclamped (g = 0 Gordon)
                 if _bb_tbv_ps and _bb_tbv_ps > 0:
                     _bb_fair_value = round(_bb_tbv_ps * _bb_fair_ptbv, 2)
 

@@ -47,9 +47,10 @@ def test_the_justified_pb_reads_normalised_roe_not_the_five_year_mean():
           "_firm_cost_of_equity": 0.07, "book_value_per_share": 1.0}
     hotel = d._traced_method_value(method_name="P/B (ROE vs CoE)", most_recent=dict(mr), profile_name=PROFILE, **common)
     other = d._traced_method_value(method_name="P/B (ROE vs CoE)", most_recent=dict(mr), profile_name="Insurance", **common)
-    # 5% ROE, 7% CoE, 2% g -> 0.6x book; the five-year mean (0.9%) would sit on the 0.3x floor
+    # 5% ROE, 7% CoE, 2% g -> 0.6x book; the five-year mean (0.9%) is below g, so the leg declines (owner, 2026-12-07:
+    # no 0.3x floor -- a return at or below growth has no franchise value to price)
     assert abs(hotel[0] - 0.6) < 1e-6
-    assert abs(other[0] - 0.3) < 1e-6
+    assert other is None or other[0] is None
 
 
 def test_the_basket_is_the_ses_hotel_owners():

@@ -336,10 +336,14 @@ def build(footnote: dict, ticker: str, *, shares: Optional[float], net_debt: Opt
         elif cost_of_equity is None or cost_of_equity <= growth:
             captive_row["rationale"] = "no cost of equity above g for the justified P/TBV -- unpriced"
             unpriced.append(captive_row["name"])
+        elif ((captive_row["ebit"] or 0.0) * (1.0 - _JP_TAX) / (float(inp["tangible_equity"]) * fx)) <= growth:
+            # owner, 2026-12-07: no P/TBV floor -- a return at or below g has no franchise value to price
+            captive_row["rationale"] = "return on tangible equity at or below g for the justified P/TBV -- unpriced"
+            unpriced.append(captive_row["name"])
         else:
             tbv = float(inp["tangible_equity"]) * fx
             rote = (captive_row["ebit"] or 0.0) * (1.0 - _JP_TAX) / tbv
-            ptbv = max(0.3, min((rote - growth) / (cost_of_equity - growth), 4.0))
+            ptbv = (rote - growth) / (cost_of_equity - growth)      # owner, 2026-12-07: no P/B cap or floor; the Gordon form is the answer, its denominator is guarded above
             captive_value = ptbv * tbv
             captive_nd = float(inp["net_debt"]) * fx
             captive_row.update(multiple=round(ptbv, 2), value=captive_value,
