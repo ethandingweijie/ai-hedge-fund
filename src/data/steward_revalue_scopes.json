@@ -9,6 +9,14 @@
       "profiles": ["Memory / DRAM-NAND"],
       "tickers": ["005930.KS", "005935.KS", "000660.KS", "285A.T", "MU", "2408.TW"],
       "requires": "xmkt_pe_tc"
+    },
+    {
+      "id": "street_gap_year_20261207",
+      "commit": "35127075",
+      "shipped_at": "2026-12-07T00:00:00+00:00",
+      "reason": "a year between the last actual and the research's FY+1 runs on street consensus growth (3+ analysts), not the engine path (model review: NVDA FY2027 +15% engine vs +96% consensus)",
+      "profiles": [],
+      "tickers": ["NVDA", "LLY", "AMD", "02026.HK"]
     }
   ]
 }
