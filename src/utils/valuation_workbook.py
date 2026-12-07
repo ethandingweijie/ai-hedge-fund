@@ -424,6 +424,7 @@ class _Book:
         self.src: dict[str, tuple] = {}                # assumption name -> (source, as of)
         self.integrity: list[tuple] = []               # (area, description, ref or literal) -- model honesty checks
         self.info_checks: list[tuple] = []             # (area, description, ref) -- shown on Checks, outside the master flag
+        self.check7_not_recorded = False               # check 7's gate was not stored on this run (shown, not checked)
         self.stmt_checks: list[tuple] = []             # (kind, tab, description, ref) -- reported-statement data consistency
         self.peer_cell: dict[tuple, str] = {}          # (source key, value) -> Comps cell holding the peer multiple
         self.leg_meta: dict[tuple, dict] = {}          # (scenario, leg) -> {"kind", "row"} on Multiples
@@ -718,7 +719,10 @@ class _Book:
         sh.label(4, 1, "Valuation tie-out flag (rebuilt − engine on everything that feeds IV and target)", bold=True)
         sh.put(4, 3, '=IF(C5=0,"ALL OK","FAIL")', bold=True)
         sh.label(5, 5, "Model integrity flag (invariants, reported statements)", bold=True)
-        sh.put(5, 6, '=IF(C6+C7=0,"ALL OK","FAIL")', bold=True)
+        # a run whose check 7 could not be made (gate not recorded) says so in the flag: never a plain ALL OK over a
+        # check that was not run
+        sh.put(5, 6, '=IF(C6+C7=0,"ALL OK; DCF tie (check 7) not recorded for this run","FAIL")'
+               if getattr(self, "check7_not_recorded", False) else '=IF(C6+C7=0,"ALL OK","FAIL")', bold=True)
         sh.label(6, 5, "Memo / information rows (shown, never fail)")
         sh.put(6, 6, f'=COUNTIF({kinds},"Information")', "0")
         self.model_flag = "'Checks'!$F$5"
@@ -5067,6 +5071,22 @@ class _Book:
         _gf = (self.dr or {}).get("guidance_forecast") or {}
         _dfm = _gf.get("dcf_from_model") or {}
         _gate = list(_dfm.get("gate_adjustments") or [])
+        # Owner, 2026-12-07 (backfill): runs stored before the gate was recorded carry no gate_adjustments. When the
+        # run's own invariant 2 record says the cash-conversion gate did not act, the gate was 0 in every year: that
+        # is read from the stored record, and the check stands. When the gate acted, its size per year was not
+        # recorded: check 7 is shown as information ("not recorded for this run"), never a PASS and never a FAIL
+        # caused by the missing field.
+        _gate_note, self.check7_not_recorded = "", False
+        # (a run that recorded D2 as not used keeps its check: the note below says why the DCF did not read the Model)
+        if "gate_adjustments" not in _dfm and (not _dfm or _dfm.get("used")):
+            _inv2 = next((x for x in (_gf.get("invariants") or []) if isinstance(x, dict) and x.get("id") == 2), None)
+            if _inv2 is not None and not _inv2.get("acted"):
+                _gate_note = " (not recorded on this run; 0 in every year per the run's invariant 2 record: the gate did not act)"
+            else:
+                self.check7_not_recorded = True
+                _gate_note = (" -- NOT RECORDED for this run: the forecast's gate acted ("
+                              + (str((_inv2 or {}).get("detail") or "no invariant record")[:160]) + ") but its size per year "
+                              "was not stored before 2026-12-07; check 7 below is information, not checked")
         sh.section(r, "6. Reconciliation: Model FCFF vs DCF FCF (check 7, the DCF tie)", C0 + len(cols)); r += 1
         # Owner, 2026-12-07: check 7 compared the Model's LEVERED FCF after SBC (CFO − capex − SBC, after interest) with
         # the DCF's UNLEVERED FCFF, so it failed on every run after D2 and the Model-integrity flag always read FAIL.
@@ -5087,7 +5107,8 @@ class _Book:
             L = cols[i]
             sh.put(r, C0 + 1 + i, f"={L}{R.get('fcf_sbc', R['fcf'])}-{L}{_fcff}", MIL)
         r += 1
-        sh.label(r, 1, "+ Cash-conversion gate the forecast applied to the year (engine; 0 = none)"); sh.label(r, 2, "Input")
+        sh.label(r, 1, "+ Cash-conversion gate the forecast applied to the year (engine; 0 = none)" + _gate_note)
+        sh.label(r, 2, "Input")
         for i in range(n):
             x = _gate[i] if i < len(_gate) and isinstance(_gate[i], (int, float)) else 0.0
             sh.put(r, C0 + 1 + i, float(x) * 1e-6, MIL).font = Font(color=BLUE)
@@ -5117,14 +5138,21 @@ class _Book:
             L = get_column_letter(d["c0"] + i)
             sh.put(r, C0 + 1 + i, f"=IFERROR('DCF'!{L}{d['rev_row']}*'DCF'!{L}{d['margin_row']}/{self.A['fx']},0)", MIL)
         _d = r; r += 1
-        sh.label(r, 1, "7. DCF tie: Model FCFF + gate, floored and capped − DCF FCF (|diff| ≤ 0.01 m)", bold=True)
-        sh.label(r, 2, "Check")
+        sh.label(r, 1, "7. DCF tie: Model FCFF + gate, floored and capped − DCF FCF (|diff| ≤ 0.01 m)"
+                 + (" -- not recorded for this run: the gate's size was not stored; shown, not checked"
+                    if self.check7_not_recorded else ""), bold=True)
+        sh.label(r, 2, "Memo" if self.check7_not_recorded else "Check")
         for i in range(n):
             L = cols[i]
             # the engine carries FCF margins to 6 decimals: half a unit of that rounding on the year's revenue is the
             # tie's own precision (MU: 0.08m on 277bn of revenue), inside it the difference reads 0
             sh.put(r, C0 + 1 + i, f"=IF(ABS({L}{_p}-{L}{_d})<=ABS({L}{R['rev']})*{self.A['half6']},0,"
                                   f"ROUND({L}{_p}-{L}{_d},{self.A['dp_check']}))", MIL, bold=True)
+            if self.check7_not_recorded:
+                self.info_checks.append(("Model", f"{labels[i]}: 7. DCF tie -- not recorded for this run (the cash-conversion "
+                                                  "gate acted; its size per year was not stored): the difference is shown, "
+                                                  "not checked", _ref("Model", r, C0 + 1 + i)))
+                continue
             self.integrity.append(("Model", f"{labels[i]}: 7. DCF tie -- Model FCFF (gate, floor, cap) − DCF FCF ({self.ccy} m; "
                                             "|diff| ≤ 0.01 m)", _ref("Model", r, C0 + 1 + i)))
         r += 1
@@ -5134,8 +5162,15 @@ class _Book:
             sh.put(r, C0 + 1 + i, f"=IFERROR({L}{r - 1}/ABS({L}{_d}),0)", PCT)
         r += 1
         _proj = _dfm.get("dcf_projection") or {}
-        sh.note(r, 1, ("The DCF reads the Model's FCFF (owner decision D2): the check holds to rounding. "
+        sh.note(r, 1, ("Check 7 is not recorded for this run: the forecast's cash-conversion gate acted and its size per "
+                       "year was not stored, so the difference above is information, not a check. "
+                       if self.check7_not_recorded else
+                       "The DCF reads the Model's FCFF (owner decision D2): the check holds to rounding. "
                        if _dfm.get("used") else
+                       "This run was priced before the DCF read the Model (no D2 record): the DCF priced the forecast's "
+                       "own FCF path, which the Model rebuilds line by line; any difference above is a real gap between "
+                       "the two. "
+                       if not _dfm else
                        "The DCF did NOT read the Model on this run (" + str(_dfm.get("reason") or "no D2 record") + "): "
                        "the check fails by the gap between the Model and the forecast's own path. ")
                 + (str(_proj.get("note")) if _proj.get("note") else ""))

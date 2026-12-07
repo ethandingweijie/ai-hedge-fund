@@ -1202,6 +1202,10 @@ def get_run_result(run_id: str, user_id: int = None, apply_overrides: bool = Tru
             _refresh_statements(_payload)
         except Exception as _ts_exc:  # noqa: BLE001
             logger.info("statement refresh on read failed for %s: %s", run_id, _ts_exc)
+        # Owner, 2026-12-07: trace step 9 of a run stored before the LOE fix printed the un-eroded growth; it is
+        # re-rendered from the forecast's own recorded schedules (the path the DCF ran), never recomputed.
+        from src.agents.analysis.guidance_forecast import trace_on_read as _trace_on_read
+        _trace_on_read(_payload)
         # Owner, 2026-10-03 (interactive agent): a user's accepted estimate override is applied on
         # read, never written into the stored run, so web, PDF and Excel agree and a revert is a delete.
         if apply_overrides:

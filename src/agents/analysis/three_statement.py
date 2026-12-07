@@ -629,8 +629,46 @@ def refresh_on_read(dr: dict, raw_financials: Optional[dict]) -> bool:
         return False
 
 
+def label_bank_years_on_read(dr: dict, raw_financials: Optional[dict]) -> bool:
+    """A bank / insurer model stored with relative labels (FY+1E..FY+5E: its opening carried no fiscal year) gets the
+    run's own fiscal years on read (owner, 2026-12-07 backfill). The opening year is the raw-financials year whose
+    balance sheet IS the opening -- matched on currency-free ratios (assets / equity and net income / assets), since
+    the opening may be in the valuation currency -- and the labels follow it: FY{opening + k}E, as a run built today
+    prints. Labels only; no figure moves. No unique match, no change. Never raises."""
+    try:
+        th = dr.get("three_statements") if isinstance(dr, dict) else None
+        if not (isinstance(th, dict) and th.get("kind") in ("bank", "insurer")):
+            return False
+        labels = th.get("fy_labels") or []
+        if not labels or not all(re.fullmatch(r"FY\+\d+E", str(x)) for x in labels):
+            return False
+        op = th.get("opening") or {}
+        ta, eq, ni = _f(op.get("total_assets")), _f(op.get("equity")), _f(op.get("net_income"))
+        if not (ta and eq and ni is not None) or not isinstance(raw_financials, dict):
+            return False
+        close = lambda x, y: abs(x - y) <= 1e-4 * max(abs(y), 1e-12)   # noqa: E731
+        hits = set()
+        for k, r in raw_financials.items():
+            if not (isinstance(r, dict) and _fy(k)):
+                continue
+            rta, req, rni = _f(r.get("total_assets")), _f(r.get("total_equity") or r.get("shareholders_equity")), _f(r.get("net_income"))
+            # a latest row without equity (U11.SI "FY2025 (Latest)") is matched on net income / assets alone
+            if rta and rni is not None and close(rni / rta, ni / ta) and (not req or close(rta / req, ta / eq)):
+                hits.add(_fy(k))
+        if len(hits) != 1:
+            return False
+        fy0 = hits.pop()
+        ks = [int(str(x)[3:-1]) for x in labels]                    # "FY+3E" -> 3
+        th["fy_labels"] = [f"FY{fy0 + k}E" for k in ks]
+        th["fy_labels_basis"] = f"opening year FY{fy0} matched in the run's raw financials (labelled on read)"
+        return True
+    except Exception:                                      # noqa: BLE001 -- a label never sinks a read
+        return False
+
+
 def refresh_payload_on_read(payload: dict) -> int:
-    """Every ticker of a stored run (see refresh_on_read); raw financials are flat (one ticker) or keyed by ticker."""
+    """Every ticker of a stored run (see refresh_on_read); raw financials are flat (one ticker) or keyed by ticker.
+    Bank / insurer models stored with relative year labels are labelled on read (label_bank_years_on_read)."""
     try:
         data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
         raw = data.get("raw_financials") or {}
@@ -638,6 +676,7 @@ def refresh_payload_on_read(payload: dict) -> int:
         for t, dr in (data.get("dcf_range") or {}).items():
             rt = raw.get(t) if isinstance(raw.get(t), dict) and not _fy(t) else raw
             n += bool(refresh_on_read(dr, rt))
+            label_bank_years_on_read(dr, rt)
         return n
     except Exception:                                      # noqa: BLE001
         return 0

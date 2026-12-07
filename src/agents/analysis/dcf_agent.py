@@ -267,23 +267,13 @@ def _loe_scale_forecast(gf: Optional[dict], loe: dict) -> None:
     gf["growth_schedule"] = list(loe["growth_schedule"])
     gf["loe_index"] = list(loe["index"])
     # Owner, 2026-12-07 (600276.SS): step 9 printed the growth path before the overlay (21.2%..1.6%) while the DCF ran
-    # the eroded one (15.8%..0.3%); the trace now prints the schedule the DCF runs.
+    # the eroded one (15.8%..0.3%); the trace now prints the schedule the DCF runs, and the invariants and terminal say
+    # they were measured on the unscaled rows. Shared with the read path, which re-renders runs stored before the fix.
     try:
-        from src.agents.analysis.guidance_forecast import hand_to_dcf_detail
-        for _st in gf.get("steps") or []:
-            if isinstance(_st, dict) and _st.get("n") == 9:
-                _old = str(_st.get("detail") or "")
-                _tail = _old[_old.find(" The DCF "):] if " The DCF " in _old else ""     # the D2 sentence stays
-                _st["detail"] = (hand_to_dcf_detail(gf["growth_schedule"], gf.get("fcf_margin_schedule") or [],
-                                                    (gf.get("inputs") or {}).get("fcf_margin_base"))
-                                 + " Growth is after the loss-of-exclusivity overlay (revenue index "
-                                 + ", ".join(f"{float(x):.2f}" for x in loe["index"]) + " of the un-eroded path)." + _tail)
+        from src.agents.analysis.guidance_forecast import step9_after_loe
+        step9_after_loe(gf, force=True)
     except Exception:                                      # noqa: BLE001 -- the trace never sinks the valuation
         pass
-    # the invariants and terminal were measured on the unscaled rows; say so rather than leave them looking current
-    for _inv in gf.get("invariants") or []:
-        if isinstance(_inv, dict) and "before the LOE overlay" not in str(_inv.get("detail")):
-            _inv["detail"] = f"{_inv.get('detail')} (measured before the LOE overlay scaled the rows)"
 
 
 def _reverse_dcf(dcf_kwargs: dict, spot: Optional[float], lo: float = -0.30, hi: float = 0.60) -> Optional[dict]:

@@ -1334,6 +1334,50 @@ def hand_to_dcf_detail(growth: list, fcf_margins: list, fcf_margin_base=None) ->
     return hand
 
 
+#: Marks a step 9 that prints the growth after the LOE overlay (written at run time, or re-rendered on read).
+LOE_STEP9_MARK = "Growth is after the loss-of-exclusivity overlay"
+
+
+def step9_after_loe(gf: Optional[dict], force: bool = False) -> bool:
+    """Step 9 re-rendered from the forecast's OWN recorded schedules once the LOE overlay has replaced the growth
+    path (gf["loe_index"] present): the schedule the DCF ran, never a recomputed one. Used by the agent at run time
+    and on read for runs stored before 2026-12-07, whose step 9 still printed the un-eroded path (LLY cee36530:
+    years 7-10 printed 7.1%..3.6% while the DCF ran 1.2%..3.3%). Idempotent; `force` re-renders a step 9 already marked (the agent, after
+    a new overlay). Returns whether step 9 changed."""
+    if not isinstance(gf, dict) or not gf.get("loe_index") or not gf.get("growth_schedule"):
+        return False
+    changed = False
+    for st in gf.get("steps") or []:
+        if not (isinstance(st, dict) and st.get("n") == 9) or (LOE_STEP9_MARK in str(st.get("detail") or "") and not force):
+            continue
+        old = str(st.get("detail") or "")
+        tail = old[old.find(" The DCF "):] if " The DCF " in old else ""          # the D2 sentence stays
+        st["detail"] = (hand_to_dcf_detail(gf["growth_schedule"], gf.get("fcf_margin_schedule") or [],
+                                           (gf.get("inputs") or {}).get("fcf_margin_base"))
+                        + f" {LOE_STEP9_MARK} (revenue index " + ", ".join(f"{float(x):.2f}" for x in gf["loe_index"])
+                        + " of the un-eroded path)." + tail)
+        changed = True
+    for inv in gf.get("invariants") or []:
+        if isinstance(inv, dict) and "before the LOE overlay" not in str(inv.get("detail")):
+            inv["detail"] = f"{inv.get('detail')} (measured before the LOE overlay scaled the rows)"
+    return changed
+
+
+def trace_on_read(payload: dict) -> int:
+    """Every forecast of a stored run (base and scenarios, every ticker) through `step9_after_loe`. Never raises."""
+    n = 0
+    try:
+        data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+        for dr in (data.get("dcf_range") or {}).values():
+            if not isinstance(dr, dict):
+                continue
+            gfs = [dr.get("guidance_forecast")] + list((dr.get("guidance_forecast_scenarios") or {}).values())
+            n += sum(bool(step9_after_loe(g)) for g in gfs if isinstance(g, dict))
+    except Exception:                                      # noqa: BLE001 -- a trace never sinks a read
+        pass
+    return n
+
+
 def _trace_steps(**k) -> list[dict]:
     """The thinking shown on the page and in the exports: one step per principle, with the numbers
     the build actually used (owner, 2026-10-03: the user sees the agent work the valuation out)."""

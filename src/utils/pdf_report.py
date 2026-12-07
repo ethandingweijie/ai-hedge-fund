@@ -163,6 +163,17 @@ def _src_mark(*fields: str) -> str:
         return ""
 
 
+def _unresolved_brief_markers(text: str, reg: "dict | None") -> str:
+    """[n] markers in the brief that the registry cannot place print as [?] (owner, 2026-12-07 backfill). A marker
+    with no footnote entry (MSFT 4aaca525, 8031.T 6e59b8b5, AMZN fc0835a7) used to pass through raw, so [85] read as
+    SOURCES item 85, an unrelated source; text with no registry at all (the deep-research fallback) numbers its notes
+    its own way. Markers the registry knows are left for replace_brief_markers to renumber."""
+    if not text:
+        return text
+    refs = (reg or {}).get("brief_refs") or {}
+    return re.sub(r"\[(\d{1,3})\](?!\()", lambda m: m.group(0) if (reg and m.group(1) in refs) else "[?]", text)
+
+
 # ── Colour palette ─────────────────────────────────────────────────────────────
 C_NAVY  = colors.HexColor("#0d1b2a")
 C_BLUE  = colors.HexColor("#1565c0")
@@ -3367,7 +3378,11 @@ def _sources_section(regs: dict, styles, page_w: float) -> list:
                 body += " · <i>low-tier</i>"               # social / video / user-generated / unrecognised host
             if it.get("snippet"):
                 body += f"<br/><i>“{_strip(str(it['snippet'])[:220])}”</i>"
-            if it.get("url"):
+            if it.get("url") and re.search(r"(\.\.\.|…)/?$", str(it["url"])):
+                # Owner, 2026-12-07 (backfill; MU 2d0672e2, 8031.T 6e59b8b5): the research notes stored a URL cut short
+                # ("/press-release/2026/..."), which no link can open; printed as text, never as a live link.
+                body += f"<br/>{_strip(str(it['url']))[:150]} <i>(address cut short in the research notes)</i>"
+            elif it.get("url"):
                 # 2026-12-07 (600276.SS): the href is percent-encoded (a CJK path is not a valid attribute value for
                 # ReportLab's parser, and not a valid URL); the visible text keeps the characters as the source wrote them.
                 _raw = str(it["url"])
@@ -3653,7 +3668,10 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
     )
 
     if industry_brief and _src_primary and industry_brief == (result.get("industry_brief") or ""):
-        industry_brief = _renumber_brief(industry_brief, _src_primary)
+        industry_brief = _renumber_brief(_unresolved_brief_markers(industry_brief, _src_primary), _src_primary)
+    elif industry_brief:
+        # the fallback text (deep research) numbers its notes its own way, not this report's SOURCES list
+        industry_brief = _unresolved_brief_markers(industry_brief, None)
     if industry_brief:
         _render_md_block(industry_brief, story, styles, page_w, collector=_collect)
     else:
