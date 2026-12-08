@@ -641,8 +641,8 @@ def test_the_reinvestment_gate_is_observation_only_and_says_so():
         dcf_agent._project_dcf).parameters
 
     # (3) the terminal estimate is uncharged
-    y10 = src[src.index("_y10_fcf_margin = min("):]
-    y10 = y10[:y10.index("_FCF_MARGIN_CAP)") + len("_FCF_MARGIN_CAP)")]
+    y10 = src[src.index("_y10_fcf_margin = _capped_fcf_margin("):]
+    y10 = y10[:y10.index("terminal=True))") + len("terminal=True))")]
     assert "_reinvestment_margin_deduction" not in y10, y10
 
 
@@ -744,8 +744,6 @@ def test_the_briefs_nike_arithmetic_is_right_about_a_cap_the_engine_does_not_use
     proportionally instead, which needs no second margin definition to be
     coherent.
     """
-    from src.data.sector_profiles import FCF_MARGIN_FLOOR
-
     hist = [(51_000, 28_000, 8_400, 5_800), (50_000, 27_000, 5_400, 6_200),
             (46_000, 25_000, 5_100, 6_500), (44_000, 24_000, 4_800, 6_100)]
     dsi = [(inv / cogs) * 365.0 for _, cogs, inv, _ in hist]
@@ -757,11 +755,10 @@ def test_the_briefs_nike_arithmetic_is_right_about_a_cap_the_engine_does_not_use
     cap = min(ebit / rev for rev, _, _, ebit in hist[:3])
     assert cap == pytest.approx(0.11373, abs=1e-5), cap
 
-    # And what the engine actually floors a Consumer margin at:
-    assert FCF_MARGIN_FLOOR["Consumer"] == 0.02
-    assert FCF_MARGIN_FLOOR["Consumer"] < cap, (
-        "if the Consumer floor ever rose above the brief's cap, the two "
-        "mechanisms would start to interact and this note would be wrong")
+    # The Consumer +2% sector floor this note compared against was retired (owner, 2026-12-08): no floor now
+    # interacts with the brief's cap.
+    import src.data.sector_profiles as _sp
+    assert not hasattr(_sp, "FCF_MARGIN_FLOOR")
 
 
 def test_an_inventory_buildup_caps_the_terminal_margin():

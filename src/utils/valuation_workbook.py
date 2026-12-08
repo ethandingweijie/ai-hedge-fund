@@ -63,10 +63,9 @@ PCT2 = "0.00%;(0.00%)"
 MULT = "0.00\"x\""
 FY = "\"FY\"yyyy"
 
-try:  # pragma: no cover
-    from src.agents.analysis.dcf_agent import _FCF_MARGIN_CAP as _ENGINE_MARGIN_CAP
-except Exception:  # noqa: BLE001
-    _ENGINE_MARGIN_CAP = 0.60
+#: The FCF-margin cap a run priced BEFORE the owner removed it (2026-12-08). A run's DCF trace records the cap it ran
+#: under (`fcf_margin_cap`, None = no cap); a trace without the key predates the record and ran at 0.60.
+_LEGACY_MARGIN_CAP = 0.60
 
 _TV_SPREAD_GUARD = 0.005          # _project_dcf: terminal WACC >= g + 0.5%
 try:  # pragma: no cover
@@ -505,6 +504,16 @@ class _Book:
                        + ")" + (f": {_th.get('skipped')}" if _th.get("skipped") else "")
                        + ". The Model tab's forecast is not used for any figure here; trace before relying on it.")
         return out
+
+    def margin_cap(self) -> Optional[float]:
+        """The FCF-margin cap this run's DCF ran under: the trace's `fcf_margin_cap` (None = no cap, owner 2026-12-08),
+        else the legacy 0.60 for a run recorded before the key existed."""
+        for s_ in SCENARIOS:
+            leg = (self.scen(s_).get("leg_inputs") or {}).get("DCF") or {}
+            if "fcf_margin_cap" in leg:
+                v = leg.get("fcf_margin_cap")
+                return float(v) if isinstance(v, (int, float)) else None
+        return _LEGACY_MARGIN_CAP
 
     def dcf_present(self) -> bool:
         """Audit 2026-11-25: a DCF projection was recorded (weighted or not). An unweighted one is built as a
@@ -1324,8 +1333,9 @@ class _Book:
         r += 1
 
         sh.section(r, "Terminal value and margins", 8); r += 1
-        add("margin_cap", "FCF margin cap (engine constant; already applied inside the per-year margin path)",
-            _ENGINE_MARGIN_CAP, PCT, "Engine constant (dcf_agent._FCF_MARGIN_CAP)", "")
+        if self.margin_cap() is not None:      # a run priced before 2026-12-08; newer runs have no cap
+            add("margin_cap", "FCF margin cap (engine constant at the run date; already applied inside the per-year margin path)",
+                self.margin_cap(), PCT, "Engine constant (dcf_agent._FCF_MARGIN_CAP, before 2026-12-08)", "")
         add("tv_guard", "Terminal spread guard: WACC ≥ g + (engine)", _TV_SPREAD_GUARD, PCT2,
             "Engine constant (_project_dcf)", "")
         r += 1
@@ -1367,6 +1377,12 @@ class _Book:
                      "terminal_nopat_ratio": ("Guidance forecast terminal.nopat_to_ufcf", _fy0),
                      "terminal_ronic_spread": ("Owner constant (engine default 0)", "")}
             for key, lab, fmt in drivers:
+                # Owner, 2026-12-08: a run with no sector floor (None in every scenario) gets no floor row -- a blank
+                # cell would read as a 0% floor in the formulas that reference it.
+                if key == "fcf_floor" and all(
+                        _num(((self.scen(s).get("leg_inputs") or {}).get("DCF") or {}).get("fcf_floor")) is None
+                        for s in SCENARIOS):
+                    continue
                 sh.label(r, 1, lab, indent=1)
                 for j, s in enumerate(SCENARIOS):
                     tr = (self.scen(s).get("leg_inputs") or {}).get("DCF") or {}
@@ -1650,7 +1666,8 @@ class _Book:
                 m = base + dlt
                 if fl is not None and (fl <= 0 or t == len(rows)):
                     m = max(m, fl)
-                m = min(m, _ENGINE_MARGIN_CAP)
+                if self.margin_cap() is not None:
+                    m = min(m, self.margin_cap())
                 if not _close(m, x.get("fcf_margin")):
                     return False
             return True
@@ -1684,14 +1701,15 @@ class _Book:
                     continue
                 pre = get_column_letter(3 + j) + str(pre0 + t)
                 fl = self.A.get(f"fcf_floor:{s}{sfx}")
-                cap = self.A["margin_cap"]
+                cap = self.A.get("margin_cap")
                 fl_v = _num((traces.get(s) or {}).get("fcf_floor"))
                 if fl is None or fl_v is None:
-                    f = f"=MIN({cap},{pre})"
+                    inner = pre
                 elif t == len(rows) - 1:
-                    f = f"=MIN({cap},MAX({pre},{fl}))"
+                    inner = f"MAX({pre},{fl})"
                 else:
-                    f = f"=MIN({cap},IF({fl}<=0,MAX({pre},{fl}),{pre}))"
+                    inner = f"IF({fl}<=0,MAX({pre},{fl}),{pre})"
+                f = f"=MIN({cap},{inner})" if cap else f"={inner}"
                 sh.put(r, 3 + j, f, PCT2)
                 self.A[f"m{t + 1}:{s}{sfx}"] = _ref("Assumptions", r, 3 + j)
             r += 1

@@ -369,7 +369,8 @@ def recompute(payload: dict, ticker: str, overrides: dict) -> dict:
         iv_dcf, pv_fcf, pv_tv, rows = _project_dcf(
             revenue_base=float(leg["revenue_base"]), fcf_margin_base=float(leg.get("fcf_margin_base") or 0.0),
             growth_rate=float(leg.get("growth_base") or 0.0), margin_delta_per_year=0.0, wacc=float(wacc), tgr=float(tgr),
-            fcf_floor=float(leg.get("fcf_floor") or 0.0), net_debt=float(leg.get("net_debt") or 0.0), shares=float(leg["shares"]),
+            # a stored run re-prices at the floor it recorded; None (no floor, owner 2026-12-08) is not a 0% floor
+            fcf_floor=(float(leg["fcf_floor"]) if leg.get("fcf_floor") is not None else None), net_debt=float(leg.get("net_debt") or 0.0), shares=float(leg["shares"]),
             growth_schedule=fc["growth_schedule"], wacc_schedule=leg.get("wacc_schedule") if not shared.get("wacc") else None,
             margin_delta_absolute=_num(leg.get("margin_delta_absolute")), margin_schedule=_ms,
             minority_interest=float(leg.get("minority_interest") or 0.0), preferred_equity=float(leg.get("preferred_equity") or 0.0),

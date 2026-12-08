@@ -296,6 +296,11 @@ def test_terminal_growth_survives_bear_exactly_where_the_roic_clears_wacc():
 _QUANT = 5e-5   # every one of these leaves is published rounded to 4 decimals
 
 
+#: The cap the golden snapshots were recorded under: none since the owner removed the cap and the sector floors on
+#: 2026-12-08 (cap audit; snapshots re-recorded that day, `fcf_floor` None). The clamp below is then the identity.
+_RECORDED_CAP = None
+
+
 def _clamp(x: float, floor: float) -> float:
     """The margin clamp BOTH `_project_dcf` and the Y10 Gate B estimate apply.
 
@@ -311,7 +316,8 @@ def _clamp(x: float, floor: float) -> float:
     than of the raw proportionality: if either side stops clamping, or clamps to
     a different number, the ratio breaks.
     """
-    return min(max(x, floor), dcf_agent._FCF_MARGIN_CAP)
+    x = max(x, floor) if floor is not None else x
+    return x if _RECORDED_CAP is None else min(x, _RECORDED_CAP)
 
 
 def _binds(name: str, s: str) -> str | None:
@@ -324,9 +330,9 @@ def _binds(name: str, s: str) -> str | None:
     p = _proj(name)
     fmb, floor = p["fcf_margin_base"], p["fcf_floor"]
     raw = fmb + p[f"scenarios.{s}.margin_delta_absolute"]
-    if raw < floor:
+    if floor is not None and raw < floor:
         return "floor"
-    if raw > dcf_agent._FCF_MARGIN_CAP:
+    if _RECORDED_CAP is not None and raw > _RECORDED_CAP:
         return "cap"
     return None
 
@@ -509,12 +515,12 @@ def test_that_ratio_reduces_to_the_scenario_margin_multipliers():
 #: and `base_iv` is bit-identical on all 14 — each of the three stays on the same
 #: side of its gate, so no valuation could move.
 _CLAMP_BINDS = {
-    #                    half     before    after
-    # after = 0.1724 at the original recording; 0.2364 since the 2026-09-26
-    # re-recording on the Wave 4 pin (the floor still binds, on a new margin base).
-    ("COST", "bear"):    ("floor", 0.1603, 0.2364),
-    ("C38U_SI", "bull"): ("cap",   0.0331, 0.0296),
-    ("V", "bull"):       ("cap",   0.5007, 0.4417),
+    #                    half     clamped (to 2026-12-07)   unclamped (since 2026-12-08)
+    # Owner, 2026-12-08 (cap audit): the cap and the sector floors are gone, so the three leaves the clamp moved are
+    # back on the margin the model forecasts. `after` is the re-recorded value; `before` the last clamped one.
+    ("COST", "bear"):    ("floor", 0.2364, 0.2001),
+    ("C38U_SI", "bull"): ("cap",   0.0296, 0.0334),
+    ("V", "bull"):       ("cap",   0.4417, 0.5013),
 }
 
 
@@ -539,7 +545,8 @@ def test_the_clamp_binds_on_exactly_three_scenario_margins():
             b = _binds(name, s)
             if b:
                 found[(name, s)] = b
-    assert found == {k: v[0] for k, v in _CLAMP_BINDS.items()}, found
+    # Owner, 2026-12-08: no clamp exists, so none binds (the table below records the three it used to).
+    assert found == {}, found
     # No BASE margin is clamped on any fixture, which is what makes the base the
     # denominator both ratio tests divide by.
     assert not any(s == "base" for _, s in found), found
@@ -584,7 +591,7 @@ def test_the_y10_estimate_and_the_engine_read_the_same_clamp():
     after it, a charge larger than the margin would be silently absorbed and the
     gate record would describe a deduction the projection never took.
     """
-    assert dcf_agent._FCF_MARGIN_CAP == 0.60
+    assert dcf_agent._FCF_MARGIN_CAP is None           # owner, 2026-12-08: no cap (the helper is still the one site)
     eng = inspect.getsource(dcf_agent._project_dcf)
     seq = [
         "margin_t = fcf_margin_base + margin_delta_absolute",
@@ -593,7 +600,7 @@ def test_the_y10_estimate_and_the_engine_read_the_same_clamp():
         "margin_t -= reinvest_t",
         # D3 (owner, 2026-11-27): the floor goes through the one helper, terminal year only when positive.
         "margin_t = _floored_fcf_margin(margin_t, fcf_floor, terminal=(t == years))",
-        "margin_t = min(margin_t, _FCF_MARGIN_CAP)",
+        "margin_t = _capped_fcf_margin(margin_t)",
     ]
     at = [eng.index(s) for s in seq]        # ValueError names the missing one
     assert at == sorted(at), list(zip(seq, at))
@@ -601,8 +608,8 @@ def test_the_y10_estimate_and_the_engine_read_the_same_clamp():
     # below cannot be reached by one and missed by the other.
     assert "fcf_margin_base + margin_delta_absolute" in eng
     run = inspect.getsource(dcf_agent.run_dcf_agent)
-    assert "_y10_fcf_margin = min(" in run
-    assert "_floored_fcf_margin(fcf_margin_base + md_abs, fcf_floor, terminal=True), _FCF_MARGIN_CAP)" in run
+    assert "_y10_fcf_margin = _capped_fcf_margin(" in run
+    assert "_floored_fcf_margin(fcf_margin_base + md_abs, fcf_floor, terminal=True))" in run
     # The pre-fix form, so a revert is a named failure rather than a delta.
     assert "_y10_fcf_margin = fcf_margin_base + md_abs" not in run
     # The parity this test is named for, stated as the thing that would break
@@ -610,8 +617,8 @@ def test_the_y10_estimate_and_the_engine_read_the_same_clamp():
     # The charge ships observation-only, so parity currently means "neither
     # charges". Whoever wires it live has to move BOTH, and this assert turns
     # that from a note in a comment into a red test.
-    y10 = run[run.index("_y10_fcf_margin = min("):]
-    y10 = y10[:y10.index("_FCF_MARGIN_CAP)") + len("_FCF_MARGIN_CAP)")]
+    y10 = run[run.index("_y10_fcf_margin = _capped_fcf_margin("):]
+    y10 = y10[:y10.index("terminal=True))") + len("terminal=True))")]
     assert "_reinvestment_margin_deduction" not in y10, y10
     assert not [ln for ln in inspect.getsource(dcf_agent).splitlines()
                 if "sales_to_capital=" in ln and not ln.lstrip().startswith("#")

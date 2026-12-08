@@ -388,7 +388,8 @@ class TestTheInvariantsAreNotDuplicated:
         src = inspect.getsource(dcf_agent.run_dcf_agent)
         assert "profile=profile_name," in src
         assert "margin_headroom=_reinvest_headroom)" in src
-        assert "_reinvest_headroom = float(fcf_margin_base) - float(fcf_floor)" in src
+        # owner, 2026-12-08: no sector floor -- the headroom is the base margin above zero ("not into negative territory")
+        assert "_reinvest_headroom = float(fcf_margin_base) - (float(fcf_floor) if fcf_floor is not None else 0.0)" in src
 
     def test_the_gate_record_still_says_not_applied_and_publishes_both_gates(self):
         src = inspect.getsource(dcf_agent)

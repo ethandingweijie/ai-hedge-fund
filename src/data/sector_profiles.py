@@ -864,36 +864,12 @@ TERMINAL_GROWTH_RATES: dict[str, dict[str, float]] = {
 }
 
 
-# ── 3. FCF Margin Floor ───────────────────────────────────────────────────────
-
-# Minimum FCF margin the DCF projection is allowed to reach in the bear case.
-# Prevents nonsensical negative-to-infinity FCF projections for companies
-# with currently negative FCF (e.g., early-growth SaaS, UBER, Crypto miners).
-# The floor is not a guarantee — it is a clamping bound during projection.
+# ── 3. FCF Margin Floor (RETIRED) ─────────────────────────────────────────────
 #
-# Owner, 2026-11-27 (D3): a POSITIVE floor is a TERMINAL floor. It binds the
-# terminal year of the DCF only (dcf_agent._floored_fcf_margin) -- the steady
-# state a going concern in the sector reaches; earlier years below it are
-# projected as modelled and raise a forward flag naming the years
-# (leg_inputs.DCF.fcf_floor_breach_years), never lifted. A floor at or below
-# zero is a loss clamp and still binds every projected year. Values unchanged.
-FCF_MARGIN_FLOOR: dict[str, float] = {
-    "Tech":        -0.05,   # allow modest negative FCF (growth-phase SaaS)
-    "Consumer":     0.02,   # consumer staples should always generate some FCF
-    "Biopharma":   -0.20,   # pre-revenue biotechs can be deeply FCF-negative
-    "Telco":        0.05,   # infrastructure FCF should stay positive
-    "Crypto":      -0.10,   # miners can be FCF-negative below hash-price breakeven
-    "Energy":       0.00,   # utilities/power should be at least breakeven
-    "Financials":          0.00,   # financial FCF proxied via retained earnings
-    "Industrials":         0.02,
-    "RealEstate":          0.05,   # REITs should maintain positive distributable cash
-    "REIT":                0.05,   # SGX REITs (same as RealEstate)
-    "Transportation":      0.00,   # airlines can go FCF-negative in downturns
-    "Materials":           0.01,   # commodity producers maintain thin but positive FCF at cycle trough
-    "Resources":           0.00,   # E&P/mining FCF can be zero at commodity trough
-    "ProfessionalServices": 0.05,  # asset-light businesses should maintain positive FCF
-    "Semiconductor":       -0.05,  # fab buildouts can push FCF negative during CapEx cycles
-}
+# Owner, 2026-12-08 (cap audit): the per-sector FCF-margin floor (`FCF_MARGIN_FLOOR`: Tech -5%, Consumer +2%, Telco
+# +5% ...) is removed. It lifted loss-makers' projections so the DCF valued a company the model did not forecast, and
+# it manufactured a positive Year-10 ROIC the growth-premium gate read as quality. A NEGATIVE terminal FCF margin
+# DECLINES the DCF leg (dcf_agent._dcf_terminal_declines). A stored run re-prices at the floor it recorded.
 
 
 # ── 3b. Biopharma rNPV parameters ─────────────────────────────────────────────

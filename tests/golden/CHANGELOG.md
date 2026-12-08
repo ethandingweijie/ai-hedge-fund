@@ -2121,3 +2121,11 @@ This entry supersedes nothing: the 2026-09-18T14:40:47 entry above records the f
 - tolerance: ±5% on numeric leaves
 - reason: SG hotel owner-operators (owner 2026-12-05/06): new Property / Hotel Owner-Operator (SG) profile, SES hotel basket + floor, normalised-ROE justified P/B. Only param_version (constants hash) moves; no golden routes to the profile, no numeric leaf moves.
 
+## 2026-12-08T02:01:15+00:00
+
+- regenerated at HEAD: `2096e68a`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: Cap audit 2026-12-08 (owner sign-off): FCF-margin cap and sector floors removed; a negative terminal margin declines the DCF; no fallback onto a refused DCF
+

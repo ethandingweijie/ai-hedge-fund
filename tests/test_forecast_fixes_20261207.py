@@ -95,12 +95,14 @@ def test_step_nine_is_re_rendered_after_the_loe_overlay():
 # ── item 5: the D2 record names the floor-binding years; the flag no longer claims a path the DCF did not run ─
 
 def test_the_projection_record_applies_the_floor_and_cap_like_project_dcf():
+    # a stored run's recorded floor; no cap since 2026-12-08 (owner, cap audit), so 0.70 passes through
     rec = d._dcf_projection_record([-0.40, -0.10, 0.02, 0.70, 0.05], -0.20, years=5)
-    assert rec["margins"] == [pytest.approx(x) for x in (-0.20, -0.10, 0.02, d._FCF_MARGIN_CAP, 0.05)]
-    assert rec["floor_binding_years"] == [1] and rec["cap_binding_years"] == [4]
+    assert rec["margins"] == [pytest.approx(x) for x in (-0.20, -0.10, 0.02, 0.70, 0.05)]
+    assert rec["floor_binding_years"] == [1] and rec["cap_binding_years"] == []
     assert "binds in year(s) 1" in rec["note"] and "-40.0%" in rec["note"]
     for t, m in enumerate([-0.40, -0.10, 0.02, 0.70, 0.05], 1):                 # the same rule the DCF projects
-        assert rec["margins"][t - 1] == pytest.approx(min(d._floored_fcf_margin(m, -0.20, terminal=(t == 5)), d._FCF_MARGIN_CAP))
+        assert rec["margins"][t - 1] == pytest.approx(d._capped_fcf_margin(d._floored_fcf_margin(m, -0.20, terminal=(t == 5))))
+    assert d._dcf_projection_record([-0.40, 0.70], None, years=2)["margins"] == [-0.40, 0.70]   # a new run: no limits
     pos = d._dcf_projection_record([0.01, 0.01, 0.01], 0.05, years=3)        # a positive floor binds the terminal year only
     assert pos["floor_binding_years"] == [3] and pos["margins"][:2] == [0.01, 0.01]
     assert d._dcf_projection_record([0.1, 0.1], -0.2, years=2)["note"] is None
