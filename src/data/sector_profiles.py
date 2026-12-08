@@ -869,7 +869,7 @@ TERMINAL_GROWTH_RATES: dict[str, dict[str, float]] = {
 # Owner, 2026-12-08 (cap audit): the per-sector FCF-margin floor (`FCF_MARGIN_FLOOR`: Tech -5%, Consumer +2%, Telco
 # +5% ...) is removed. It lifted loss-makers' projections so the DCF valued a company the model did not forecast, and
 # it manufactured a positive Year-10 ROIC the growth-premium gate read as quality. A NEGATIVE terminal FCF margin
-# DECLINES the DCF leg (dcf_agent._dcf_terminal_declines). A stored run re-prices at the floor it recorded.
+# gets NO terminal value (dcf_agent._project_dcf, zero_negative_terminal). A stored run re-prices at the floor it recorded.
 
 
 # ── 3b. Biopharma rNPV parameters ─────────────────────────────────────────────

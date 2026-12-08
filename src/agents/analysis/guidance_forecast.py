@@ -692,7 +692,15 @@ def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_grow
             out["flags"].append(f"Guided EPS and guided margin are not compatible: they imply a {implied_tax:.0%} tax-and-non-operating take "
                                 f"(history {tax:.0%}); the forecast takes the EBIT margin guided EPS implies "
                                 f"({out['margin_T_guided']:.1%}, not {mT:.1%})")
-    if ni_T_from_eps is not None and ebit_T is None and income_valued_elsewhere_ratio(hist) <= 0:
+    if (ni_T_from_eps is not None and ebit_T is None and targets.get("eps_adjusted")
+            and not targets.get("eps_basis_ratio")):
+        # Owner, 2026-10-06 (plan E28) applied to the EPS-only branch too (2026-12-08, CSCO review): an adjusted
+        # (non-GAAP) EPS excludes amortisation, SBC and one-offs, so it cannot set a GAAP margin -- CSCO's $6.00 adjusted
+        # EPS back-solved a 34.9% EBIT margin against 24.3% filed GAAP. It stays for the forward P/E; the margin follows
+        # the company's own history. (A block carrying a measured adjusted / reported ratio has already converted.)
+        out["flags"].append(f"Guided EPS {epsT:,.2f} is on an adjusted (non-GAAP) basis: it does not set the GAAP "
+                            "margin, which follows the company's own history")
+    elif ni_T_from_eps is not None and ebit_T is None and income_valued_elsewhere_ratio(hist) <= 0:
         # back-solve the EBIT the EPS needs at the history's tax and interest (not for a holdco whose EPS is mostly
         # the income of stakes valued in the bridge -- owner, 2026-12-02, Singtel)
         _ebit_eps = (ni_T_from_eps - _nonop_T) / (1.0 - tax) + interest

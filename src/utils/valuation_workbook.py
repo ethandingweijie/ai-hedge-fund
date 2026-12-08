@@ -317,6 +317,10 @@ def _driver(tr: dict, key: str) -> Any:
         # Owner, 2026-11-25: a trace that records the value-driver terminal inputs was priced with it
         return (1.0 if any(k in tr for k in ("terminal_nopat_ratio", "terminal_ronic_spread"))
                 or tr.get("terminal_formula") == "value_driver" else 0.0) if tr else None
+    if key == "zero_negative_terminal":
+        # Owner, 2026-12-08 (cap audit): a negative terminal margin gets no terminal value. Read from the run: a run
+        # priced before the rule (no record) carries 0 and its terminal value as priced, so its Check still ties.
+        return (1.0 if (tr.get("zero_negative_terminal") is True or tr.get("terminal_value_zeroed")) else 0.0) if tr else None
     if key == "terminal_nopat_ratio":
         v = tr.get(key)
         if v is None:
@@ -1361,7 +1365,9 @@ class _Book:
                        # Owner, 2026-11-25: the value-driver terminal value (see the DCF tab)
                        ("terminal_vd", "Value-driver terminal value applies (1 = TV × (1 − g/RONIC); 0 = Gordon, a run priced before 2026-11-25)", "0"),
                        ("terminal_nopat_ratio", "Terminal NOPAT / UFCF ratio (guidance forecast; 1 when absent)", "0.0000"),
-                       ("terminal_ronic_spread", "RONIC spread over the terminal WACC (owner; 0 = growth earns its cost of capital)", PCT2)]
+                       ("terminal_ronic_spread", "RONIC spread over the terminal WACC (owner; 0 = growth earns its cost of capital)", PCT2),
+                       # Owner, 2026-12-08 (cap audit): no terminal value on a negative terminal-year margin
+                       ("zero_negative_terminal", "No terminal value when the final year's FCF margin is negative (1 = applies; 0 = a run priced before 2026-12-08, or the loss-maker path)", "0")]
             _dsrc = {"revenue_base": ("Engine DCF trace: last filed fiscal year (FMP)", _fy0),
                      "fcf_margin_base": ("Engine DCF trace: trailing owner-earnings margin (FMP)", _fy0),
                      "margin_delta_absolute": ("Engine scenario rule (dcf_agent)", ""),
@@ -1375,7 +1381,8 @@ class _Book:
                      "terminal_loe_multiplier": ("Engine LOE input (1 = none)", ""),
                      "terminal_vd": ("Engine DCF trace: value-driver terminal recorded", ""),
                      "terminal_nopat_ratio": ("Guidance forecast terminal.nopat_to_ufcf", _fy0),
-                     "terminal_ronic_spread": ("Owner constant (engine default 0)", "")}
+                     "terminal_ronic_spread": ("Owner constant (engine default 0)", ""),
+                     "zero_negative_terminal": ("Engine rule (owner, 2026-12-08)", "")}
             for key, lab, fmt in drivers:
                 # Owner, 2026-12-08: a run with no sector floor (None in every scenario) gets no floor row -- a blank
                 # cell would read as a 0% floor in the formulas that reference it.
@@ -2842,8 +2849,10 @@ class _Book:
                       f"=IF({vd}=1,IF(B{K['ronic']}>0,IFERROR(1-{tg}/B{K['ronic']},1),1),1)", "0.0000"),
             "fcf_t1": ("Terminal cash flow: final full year × ratio × (1 + g) × reinvestment factor",
                        f"={Lc}{rv}*{Lc}{mr}*B{K['ratio']}*(1+{tg})*B{K['reinv']}", MIL),
-            "tv": ("Terminal value = terminal cash flow / (WACC − g) × LOE multiplier",
-                   f"=IFERROR(B{K['fcf_t1']}/(B{K['tw']}-{tg}),0)*{A[f'terminal_loe_multiplier:{s}{sfx}']}", MIL),
+            "tv": ("Terminal value = terminal cash flow / (WACC − g) × LOE multiplier; zero when the final year's margin is "
+                   "negative and the no-terminal-value rule applies (Assumptions)",
+                   f"=IF(AND(N({A[f'zero_negative_terminal:{s}{sfx}']})=1,{Lc}{mr}<0),0,"
+                   f"IFERROR(B{K['fcf_t1']}/(B{K['tw']}-{tg}),0)*{A[f'terminal_loe_multiplier:{s}{sfx}']})", MIL),
             "pv_tv_bs": ("PV of terminal value (balance-sheet date) = TV × final discount factor × (1 + terminal WACC) ^ TV timing shift",
                          f"=B{K['tv']}*{Lc}{der}*(1+B{K['tw']})^N({tvmy})", MIL),
             "carry": ("Carry to the valuation date: (1 + year-1 rate) ^ years", f"=(1+{F}{wr})^{roll}", "0.0000"),
@@ -2913,6 +2922,8 @@ class _Book:
         t_end = f"SUM(${F}${fsr}:${Lc}${fsr})"
         bridge = f"-{nd}+$B${K['mi']}+$B${K['pe']}+$B${K['noa']}"
         loe = A[f"terminal_loe_multiplier:{s}{sfx}"]
+        # owner, 2026-12-08: no terminal value on a negative final-year margin, as in the block above
+        _tvon = f"IF(AND(N({A[f'zero_negative_terminal:{s}{sfx}']})=1,${Lc}${mr}<0),0,1)"
         for i, k in enumerate((-2, -1, 0, 1, 2)):
             rr = r + 1 + i
             sh.put(rr, 1, f"={center_w}+({self._kx(k)})*{A['sens_w']}", PCT2, bold=True)
@@ -2922,7 +2933,7 @@ class _Book:
                 # the same value-driver terminal value as above, at the flexed WACC and growth (RONIC = WACC + spread)
                 _rf = f"IF({vd}=1,IF({wc}+{rsp}>0,1-{gc}/({wc}+{rsp}),1),1)"
                 f = (f"=IFERROR(IF({wc}<={gc},NA(),((SUMPRODUCT(${F}${fr}:${Lc}${fr}/(1+{wc})^${F}${tpr}:${Lc}${tpr})"
-                     f"+${Lc}${rv}*${Lc}${mr}*$B${K['ratio']}*(1+{gc})*{_rf}/({wc}-{gc})*{loe}/(1+{wc})^{t_end})"
+                     f"+${Lc}${rv}*${Lc}${mr}*$B${K['ratio']}*(1+{gc})*{_rf}/({wc}-{gc})*{loe}/(1+{wc})^{t_end}*{_tvon})"
                      f"*(1+{wc})^{roll}{bridge})/{shs}),NA())")
                 sh.put(rr, 2 + j, f, NUM)
         return r + 6

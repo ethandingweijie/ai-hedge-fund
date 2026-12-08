@@ -1095,6 +1095,8 @@ def test_the_projector_has_none_of_the_inputs_the_briefs_patch_needs():
         "terminal_ronic_spread",  # owner-set moat spread over WACC (default 0)
         # 2026-11-27 (owner, D2): equity-accounted stakes in the one equity bridge (None = the run's figure).
         "non_operating_assets",
+        # 2026-12-08 (owner, cap audit): no terminal value on a negative terminal margin; a switch, still margin-only.
+        "zero_negative_terminal",
     ], params
     for absent in ("overrides", "effective_tax_rate", "capex", "da",
                    "depreciation", "ebit",

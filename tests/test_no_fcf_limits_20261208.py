@@ -1,4 +1,7 @@
-"""Owner, 2026-12-08 (cap audit): no FCF-margin cap, no sector floor; a non-positive terminal margin DECLINES the DCF.
+"""Owner, 2026-12-08 (cap audit): no FCF-margin cap, no sector floor; a NEGATIVE terminal margin gets NO terminal value.
+
+The first rule (decline the DCF) removed the most pessimistic leg and raised IVs in the guidance-inclusive A/B (CRWD
++134%, 09868.HK +29.5%), so the owner chose to keep the leg and drop only the perpetuity of the burn.
 
 The A/B on 43 names (same inputs, limits on vs off) showed the cap bound on one name (V bull, +1.6%) and the floors
 hid two defects: ANT's bear value fell back onto the DCF the engine had disabled (-11.98 floored, -468.26 unfloored),
@@ -33,19 +36,35 @@ def test_engine_records_no_floor_and_no_cap():
     assert '"fcf_margin_cap": _FCF_MARGIN_CAP' in src
 
 
-def test_only_a_negative_terminal_margin_declines():
-    assert d._dcf_terminal_declines([{"fcf_margin": 0.10}, {"fcf_margin": -0.01}])
-    assert not d._dcf_terminal_declines([{"fcf_margin": 0.10}, {"fcf_margin": 0.0}])      # D8 zero bear is kept
-    assert not d._dcf_terminal_declines([{"fcf_margin": -1e-15}])                         # float dust is zero
-    assert not d._dcf_terminal_declines([{"fcf_margin": -0.30}, {"fcf_margin": 0.02}])   # burn years, positive end
-    assert not d._dcf_terminal_declines([])
+def test_a_negative_terminal_gets_no_terminal_value():
+    # owner, 2026-12-08: the explicit years are valued as projected; past them no perpetual burn is priced
+    iv, pv_fcf, pv_tv, rows = _run(-0.05)
+    assert pv_tv == 0.0 and rows[-1]["terminal_value_zeroed"] is True
+    assert iv == pytest.approx(pv_fcf) and iv < 0                    # the burn years still count
+    # the loss-maker path keeps its own value (F1): its terminal value is priced as projected
+    _, _, pv_tv_lm, rows_lm = _run(-0.05, zero_negative_terminal=False)
+    assert pv_tv_lm < 0 and rows_lm[-1]["terminal_value_zeroed"] is False
 
 
-def test_core_dcf_and_family_legs_decline_on_a_negative_terminal():
+def test_zero_and_positive_terminals_keep_their_terminal_value():
+    _, _, pv_tv0, rows0 = _run(0.0)                                  # D8 zero bear: TV of a zero cash flow, kept
+    assert pv_tv0 == 0.0 and rows0[-1]["terminal_value_zeroed"] is False
+    _, _, _, dust = _run(-1e-15)                                     # float dust is zero
+    assert dust[-1]["terminal_value_zeroed"] is False
+    _, _, pv_tv, rows = _run(0.10)
+    assert pv_tv > 0 and rows[-1]["terminal_value_zeroed"] is False
+    # burn years with a positive end keep the terminal value
+    _, _, pv_tv_s, rows_s = _run(0.0, margin_schedule=[-0.30] * 9 + [0.02])
+    assert pv_tv_s > 0 and rows_s[-1]["terminal_value_zeroed"] is False
+
+
+def test_the_dcf_stays_in_the_blend_on_a_negative_terminal():
     src = inspect.getsource(d.run_dcf_agent)
-    assert '"DCF": None if (_dcf_family_disabled or _dcf_term_declined) else iv_dcf' in src
+    assert '"DCF": None if _dcf_family_disabled else iv_dcf' in src
+    assert "zero_negative_terminal=not _lm_path_scn" in src
     cm = inspect.getsource(d._compute_method_value)
-    assert cm.count("if _dcf_terminal_declines(_rows):") == 2
+    assert 'declined="terminal FCF margin below zero"' not in cm
+    assert cm.count('zero_negative_terminal=_pj.get("zero_negative_terminal", True)') == 2
 
 
 def test_no_leg_never_falls_back_onto_the_refused_dcf():

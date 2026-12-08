@@ -379,7 +379,9 @@ def recompute(payload: dict, ticker: str, overrides: dict) -> dict:
             terminal_nopat_ratio=((fc.get("terminal") or {}).get("nopat_to_ufcf")),   # owner, 2026-11-25: value-driver TV
             terminal_ronic_spread=float(leg.get("terminal_ronic_spread") or 0.0),
             # owner, 2026-11-27 (D2): the run's equity-accounted stakes, explicitly (0 for most names)
-            non_operating_assets=float(leg.get("non_operating_assets") or 0.0))
+            non_operating_assets=float(leg.get("non_operating_assets") or 0.0),
+            # owner, 2026-12-08: no terminal value on a negative terminal margin, as the run did (loss-maker path exempt)
+            zero_negative_terminal=bool(leg.get("zero_negative_terminal", True)))
         iv_dcf = _num(iv_dcf)
         rec["forecast"] = gfm.summary(fc)
         if sc == "base":

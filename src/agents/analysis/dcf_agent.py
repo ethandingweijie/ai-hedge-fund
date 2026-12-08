@@ -6352,7 +6352,7 @@ def _r1_structured_guidance(ticker: str,
 # bound on one name (V bull, +1.6%) and the sector floors (Tech -5%, Consumer +2%, Telco +5% ...) lifted loss-makers'
 # projections, so the DCF valued a company the model did not forecast; the floor also manufactured a positive Year-10
 # ROIC (09866.HK: -152% -> +14.6%) that the growth-premium gate read as quality. A NEGATIVE terminal margin
-# now DECLINES the DCF leg (`_dcf_terminal_declines`) instead of being floored. `None` = no cap; the constant stays so
+# now gets NO terminal value (`_project_dcf`, zero_negative_terminal) instead of being floored. `None` = no cap; the constant stays so
 # a run's trace can record the cap it ran under (`fcf_margin_cap`) and the workbook rebuilds older runs at 0.60.
 _FCF_MARGIN_CAP: Optional[float] = None
 
@@ -6362,23 +6362,9 @@ def _capped_fcf_margin(margin: float) -> float:
     return margin if _FCF_MARGIN_CAP is None else min(margin, _FCF_MARGIN_CAP)
 
 
-#: Below this a terminal margin is negative; at or above it, zero (floating-point dust from base - sigma).
+#: Below this a terminal margin is negative and gets no terminal value (owner, 2026-12-08); at or above it, zero
+#: (floating-point dust from base - sigma) -- the D8 bear stress, kept as projected.
 _TERMINAL_DECLINE_TOL = 1e-9
-
-
-def _dcf_terminal_declines(rows: Optional[list]) -> bool:
-    """True when the projection's terminal-year FCF margin is NEGATIVE (owner, 2026-12-08).
-
-    A going-concern terminal value on a negative cash margin is not a value: the perpetuity of a cash burn prices the
-    company as a liability forever. The DCF leg declines and the blend renormalises onto the legs that value the
-    company; the projection stays recorded (shadow) so the decline is traceable. A ZERO terminal margin is kept
-    (owner, 2026-12-08): it is the D8 bear stress ("to zero but not through it") -- the business earns no cash and the
-    DCF is worth about its net cash -- and declining it handed its weight to the multiples, so the bear ROSE
-    (MU +31%, SPCX +39%, 09888.HK +25% in the A/B)."""
-    if not rows:
-        return False
-    m = rows[-1].get("fcf_margin")
-    return isinstance(m, (int, float)) and float(m) < -_TERMINAL_DECLINE_TOL
 
 
 def _sales_to_capital(row: Optional[dict]) -> Optional[float]:
@@ -6699,6 +6685,7 @@ def _project_dcf(
     terminal_nopat_ratio: Optional[float] = None,
     terminal_ronic_spread: float = 0.0,
     non_operating_assets: Optional[float] = None,
+    zero_negative_terminal: bool = True,
 ) -> tuple[float, float, float, list[dict]]:
     """
     Core DCF engine.  Returns (intrinsic_value_per_share, pv_fcf_sum_per_share,
@@ -6909,7 +6896,16 @@ def _project_dcf(
     rev_T    = rev_t
     fcf_T    = rev_T * margin_t
     wacc_T   = _w_by_year[years - 1]
-    if not include_terminal:
+    # Owner, 2026-12-08 (cap audit): a NEGATIVE terminal-year margin gets NO terminal value. The ten explicit years
+    # are valued as forecast, burn included; past them the company is not priced as burning cash forever -- limited
+    # liability, the shareholder can walk away (the F1 reasoning, applied to the terminal only). No margin is lifted
+    # and the leg stays in the blend, so a pessimistic DCF is not swapped for the multiples. The loss-maker path
+    # passes False: it votes at its own value (F1, 2026-12-05).
+    _tv_zeroed = bool(zero_negative_terminal and include_terminal and annual_rows
+                      and float(margin_t) < -_TERMINAL_DECLINE_TOL)
+    if annual_rows:
+        annual_rows[-1]["terminal_value_zeroed"] = _tv_zeroed
+    if not include_terminal or _tv_zeroed:
         # A DEPLETING asset has no going concern past its reserve life. Setting
         # tgr=0 is not the same thing: Gordon with g=0 still returns FCF/WACC,
         # a perpetuity roughly 10x the final year's cash flow. For a mine, that
@@ -9901,6 +9897,7 @@ def _compute_method_value(
             preferred_equity=_preferred_equity(most_recent),
             timing=_pj.get("timing"),
             terminal_multiplier=_pj.get("terminal_multiplier"), terminal_nopat_ratio=_pj.get("terminal_nopat_ratio"), terminal_ronic_spread=_pj.get("terminal_ronic_spread", 0.0),
+            zero_negative_terminal=_pj.get("zero_negative_terminal", True),
         )
         if _fade:
             _bound = {**(_bound or {}), "fcf_guidance_fade": {
@@ -9919,9 +9916,8 @@ def _compute_method_value(
                    preferred_equity=_preferred_equity(most_recent),
                    pv_fcf_per_share=float(_pv_fcf), pv_tv_per_share=float(_pv_tv),
                    projection_rows=_rows, timing=_pj.get("timing"), **({"backlog_bound": _bound} if _bound else {}))
-        if _dcf_terminal_declines(_rows):                  # owner, 2026-12-08: no floor; a negative terminal declines
-            _leg_trace(declined="terminal FCF margin below zero")
-            return None
+        if _rows and _rows[-1].get("terminal_value_zeroed"):   # owner, 2026-12-08: no terminal value on a negative margin
+            _leg_trace(terminal_value_zeroed=True)
         return iv
 
     # ── DCF / DCF variants ─────────────────────────────────────────────────
@@ -9947,6 +9943,7 @@ def _compute_method_value(
             preferred_equity=_preferred_equity(most_recent),
             timing=_pj.get("timing"),
             terminal_multiplier=_pj.get("terminal_multiplier"), terminal_nopat_ratio=_pj.get("terminal_nopat_ratio"), terminal_ronic_spread=_pj.get("terminal_ronic_spread", 0.0),
+            zero_negative_terminal=_pj.get("zero_negative_terminal", True),
         )
         _leg_trace(kind="dcf", revenue_base=float(revenue_base),
                    fcf_margin_base=float(fcf_margin_base), growth_base=float(growth_base),
@@ -9960,9 +9957,8 @@ def _compute_method_value(
                    preferred_equity=_preferred_equity(most_recent),
                    pv_fcf_per_share=float(_pv_fcf), pv_tv_per_share=float(_pv_tv),
                    projection_rows=_rows, timing=_pj.get("timing"))
-        if _dcf_terminal_declines(_rows):                  # owner, 2026-12-08: no floor; a negative terminal declines
-            _leg_trace(declined="terminal FCF margin below zero")
-            return None
+        if _rows and _rows[-1].get("terminal_value_zeroed"):   # owner, 2026-12-08: no terminal value on a negative margin
+            _leg_trace(terminal_value_zeroed=True)
         return iv
 
     # ── Depleting Asset DCF (finite life, no terminal value) ───────────────
@@ -20818,6 +20814,11 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 "terminal_ronic_spread": float(most_recent.get("_terminal_ronic_spread") or 0.0),   # owner, 2026-11-25 (moat)
                 "guided_years": (int((_gf or {}).get("horizon_years") or 0) if _gf else 0),   # audit I3: overlays start after
             }
+            # The loss-maker path DCF (LOSSMAKER_VALUATION, default OFF) keeps the owner's 2026-12-05 rules: it votes
+            # at its own value (F1) and is floored at net cash (Q1), so its terminal value is not zeroed here.
+            _lm_path_scn = bool(((_lossmaker or {}).get("path") or {}).get("applied")
+                                and scenario in ((((_lossmaker or {}).get("path") or {}).get("fcf_margin_paths")) or {}))
+            _dcf_projection["zero_negative_terminal"] = not _lm_path_scn
             iv_dcf, pv_fcf, pv_tv, _proj_rows = _project_dcf(
                 revenue_base=revenue_base,
                 fcf_margin_base=fcf_margin_base,
@@ -20838,6 +20839,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 terminal_multiplier=_loe_tv_mult,
                 terminal_nopat_ratio=_dcf_projection.get("terminal_nopat_ratio"),
                 terminal_ronic_spread=_dcf_projection.get("terminal_ronic_spread", 0.0),
+                zero_negative_terminal=not _lm_path_scn,
             )
             leg_inputs["DCF"] = {
                 "kind": "dcf", "value": iv_dcf,
@@ -20863,20 +20865,16 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 "guidance_channel": _gc,          # None when guidance did not set years 1–E
                 "guidance_forecast": ({k: v for k, v in _gf.items() if k not in ("rows", "curve")} if _gf else None),
             }
-            # Owner, 2026-12-08 (cap audit): no floor lifts a negative terminal margin; the DCF leg declines (zero is kept).
-            _lm_path_scn = bool(((_lossmaker or {}).get("path") or {}).get("applied")
-                                and scenario in ((((_lossmaker or {}).get("path") or {}).get("fcf_margin_paths")) or {}))
-            # The loss-maker path DCF (LOSSMAKER_VALUATION, default OFF) keeps the owner's 2026-12-05 rules: it votes
-            # at its own value (F1) and is floored at net cash (Q1), so it is not declined here.
-            _dcf_term_declined = _dcf_terminal_declines(_proj_rows) and not _lm_path_scn
-            if _dcf_term_declined:
-                leg_inputs["DCF"]["declined"] = "terminal FCF margin below zero"
-                if not _dcf_family_disabled:
-                    forward_flags.append(
-                        f"DCF declined ({scenario}): the terminal-year FCF margin is "
-                        f"{float(_proj_rows[-1].get('fcf_margin') or 0.0):.1%} of revenue, and a terminal value on a "
-                        "negative cash margin is not a value; the blend renormalises onto the other legs "
-                        "(no sector floor lifts it)")
+            # Owner, 2026-12-08 (cap audit): no floor lifts a negative terminal margin; the DCF stays in the blend with
+            # NO terminal value (the explicit years as forecast, no perpetual burn). A zero terminal margin is kept as is.
+            leg_inputs["DCF"]["zero_negative_terminal"] = not _lm_path_scn
+            _dcf_tv_zeroed = bool(_proj_rows and _proj_rows[-1].get("terminal_value_zeroed"))
+            leg_inputs["DCF"]["terminal_value_zeroed"] = _dcf_tv_zeroed
+            if _dcf_tv_zeroed and not _dcf_family_disabled:
+                forward_flags.append(
+                    f"DCF terminal value set to zero ({scenario}): the terminal-year FCF margin is "
+                    f"{float(_proj_rows[-1].get('fcf_margin') or 0.0):.1%} of revenue, and the company is not valued as "
+                    "burning cash forever; the ten forecast years are valued as projected and no margin is lifted")
             # D3 (owner, 2026-11-27): the positive sector floor binds the terminal year only; earlier years below it
             # are projected as modelled and disclosed here, with the years, rather than lifted silently.
             _floor_breach = [i + 1 for i, _r in enumerate(_proj_rows or []) if _r.get("below_fcf_floor")]
@@ -20905,7 +20903,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                         growth_schedule=_growth_schedule, wacc_schedule=_wacc_schedule, margin_delta_absolute=md_abs,
                         margin_schedule=_gf_margin_sched, timing=_dcf_timing_ctx, terminal_multiplier=_loe_tv_mult,
                         terminal_nopat_ratio=_dcf_projection.get("terminal_nopat_ratio"),
-                        terminal_ronic_spread=_dcf_projection.get("terminal_ronic_spread", 0.0)),
+                        terminal_ronic_spread=_dcf_projection.get("terminal_ronic_spread", 0.0),
+                        zero_negative_terminal=not _lm_path_scn),
                         (resolved_mcap / shares) if (resolved_mcap and shares) else None)
                     if _rdcf:
                         most_recent["_reverse_dcf"] = _rdcf
@@ -21086,7 +21085,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             # any profile method — None here flows through the structural
             # gate and methods_unavailable.
             method_values: dict[str, Optional[float]] = {
-                "DCF": None if (_dcf_family_disabled or _dcf_term_declined) else iv_dcf
+                "DCF": None if _dcf_family_disabled else iv_dcf
             }
             # Phase 1.2B observation state, reset per scenario. Declared here
             # rather than inside `if profile_data:` so the path-B blend below
@@ -22001,7 +22000,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                     # equally to both paths, so recording it would put a
                     # constant factor into a difference that is meant to be
                     # attributable to the leg swap alone.
-                # Owner, 2026-12-08 (cap audit): when no leg values the scenario (the DCF disabled or declined AND
+                # Owner, 2026-12-08 (cap audit): when no leg values the scenario (the DCF disabled AND
                 # every other method uncomputable) the scenario is NOT priced on the DCF the engine refused -- that
                 # fallback only looked tame while the sector floor held it (ANT bear -11.98, -468.26 unfloored). No
                 # leg = no established equity value: recorded at zero, the limited-liability floor F1 already uses,
@@ -22009,7 +22008,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 if blended_iv is None:
                     forward_flags.append(
                         f"{scenario.capitalize()}: no valuation leg values this scenario (DCF "
-                        + ("disabled" if _dcf_family_disabled else "declined" if _dcf_term_declined else "unavailable")
+                        + ("disabled" if _dcf_family_disabled else "unavailable")
                         + ", every other method uncomputable); equity value is not established and is recorded at "
                         "0.00 (limited liability), not at the refused DCF")
                     blend_breakdown = {**(blend_breakdown or {}), "no_leg_values": True}
