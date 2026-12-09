@@ -12,6 +12,10 @@ Owner decisions and inputs still needed before charging customers (status 2026-1
       `APP_BASE_URL`, webhook endpoint → then a test-mode payment → then `BILLING_ENFORCED=true` (billing goes last)
 - [ ] **EDINET API key** (Japan filings; registration retried later -- CAPTCHA/sign-up popup needs the owner) → Railway
       `EDINET_API_KEY` on ai-hedge-fund + worker. Until then Japan uses TDnet + FMP. (`DART_API_KEY` is set.)
+- [ ] **Security review B5 -- Google / Apple sign-in audience** (2026-12-09): confirm `GOOGLE_CLIENT_ID` and
+      `APPLE_CLIENT_ID` are set on Railway (ai-hedge-fund). Unset, `auth_service.py` skips the id_token audience check,
+      so a token the victim issued to any other site could sign an attacker into their account. Then (engineering):
+      refuse to boot without them, and require Google's `email_verified` before linking an account by email.
 - [ ] D4 decisions still open: (b) moat ROIC without goodwill, (c) growth-fade base rates
 - [ ] China A-shares (docs/markets/CHINA.md): licensing questions for the lawyer -- questions only, no conclusions:
   - Does publishing ratings / 12-month targets on SSE/SZSE companies to subscribers OUTSIDE mainland China need any
