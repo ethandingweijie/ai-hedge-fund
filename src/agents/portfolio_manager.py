@@ -65,9 +65,15 @@ _PM_RATIONALE_SYSTEM_PROMPT = (
     "currency (\"S$61.00\", \"US$305\", \"HK$74\"), never a bare "
     "\"$\" on a non-USD name. Do not describe a currency label as a "
     "risk; if a figure's currency is ambiguous, omit the figure.\n"
+    "Unit rule — every figure keeps the unit the inputs give it: a value "
+    "per share carries its currency and is never called a multiple; a "
+    "multiple is written with 'x' and never carries a currency; a leg with "
+    "no multiple in the inputs (a DCF, an SOTP) is stated as a value per "
+    "share, not as a multiple.\n"
     "Valuation-basis rule — exactly one theme MUST state the method and "
     "the inputs behind the price target in the house form: name the "
-    "method, the multiple, and the driver (e.g. \"our GGM assumes a "
+    "method, the multiple where the checklist's weighted legs give one, "
+    "and the driver (e.g. \"our GGM assumes a "
     "2.51x FY26e P/BV on a 16.6% ROE and an 8.6% cost of equity\"). "
     "Never quote a price target the supplied anchors do not support.\n"
     "Balance rule — carry at least one genuine negative even on a BUY, "
@@ -911,8 +917,10 @@ def _quant_block_text(ticker: str, state, scenario: dict) -> str:
         _ab = {}
     if _ab.get("method"):
         _ap = [f"method {_ab['method']}"]
-        for _k, _l in (("wacc", "WACC"), ("cost_of_equity", "CoE"),
-                       ("terminal_growth", "terminal g"),
+        # Analyst review 2026-12-09 (one WACC per report): the broker's rates are labelled as the broker's, so the
+        # writer cannot print them as ours beside the valuation's own WACC below.
+        for _k, _l in (("wacc", "the broker's WACC (not ours)"), ("cost_of_equity", "the broker's cost of equity"),
+                       ("terminal_growth", "the broker's terminal g"),
                        ("holdco_discount", "holdco discount")):
             if _ab.get(_k) is not None:
                 _ap.append(f"{_l} {_ab[_k] * 100:.2f}%")
@@ -938,7 +946,8 @@ def _quant_block_text(ticker: str, state, scenario: dict) -> str:
 
     _wacc = dcf.get("wacc")
     if isinstance(_wacc, (int, float)) and _wacc > 0:
-        lines.append(f"WACC {_wacc * 100:.1f}%" if _wacc <= 1 else f"WACC {_wacc:.1f}%")
+        lines.append((f"WACC {_wacc * 100:.1f}%" if _wacc <= 1 else f"WACC {_wacc:.1f}%")
+                     + " (the valuation's discount rate: the only WACC to cite as ours)")
     for _case in ("bear", "base", "bull"):
         _iv = (dcf.get(_case) or {}).get("intrinsic_value")
         if isinstance(_iv, (int, float)) and _iv > 0:
@@ -2211,9 +2220,26 @@ def run_advanced_portfolio_manager(state) -> dict:
         # Rendered by the frontend "Decision inputs" card (both render
         # paths) and persisted through web_runs.full_result_json.
         _vgpm_t = (state["data"].get("vgpm") or {}).get(ticker) or {}
+        # Analyst review 2026-12-09 (rating vs bands): the report showed two "long-run" calls on two rules -- the
+        # research view's structural rating (intrinsic value x carry, TSR vs the benchmark +/-500 bps) and this
+        # card's band (upside to blended IV, +15% / -10% / -20%). They disagreed (03690.HK: band SHORT, structural
+        # Underweight, both labelled the long-run view; MELI: band BUY at +134% beside a structural rating that
+        # need not match). One rule now: when a rating is published the card's band IS the structural rating,
+        # mapped to its action. The IV ladder still decides the action only on the no-target path, and its
+        # reading is kept on record as `iv_ladder_action`.
+        _band_shown, _band_canonical = _band, False
+        if isinstance(research_view, dict) and research_view.get("structural_rating") and not _is_unrated:
+            try:
+                from src.decisions.ratings import to_action as _to_action
+                _band_shown, _band_canonical = _to_action(research_view["structural_rating"]).value, True
+            except (KeyError, ValueError):
+                _band_shown = _band
         d["decision_inputs"] = {
             "quantitative": {
-                "band_action": _band,
+                "band_action": _band_shown,
+                "band_rule": ("structural rating: intrinsic value carried 12 months, TSR vs the benchmark +/-500 bps"
+                              if _band_canonical else "upside to blended intrinsic value: +15% / -10% / -20%"),
+                "iv_ladder_action": _band,
                 # The executed decision and its rating, beside the band. The
                 # card showed only the band, so 09988.HK read "BUY" above a
                 # SELL decision (band on IV, decision on 12m TSR).

@@ -260,6 +260,31 @@ def family_checklist(family: Optional[str], dr: Optional[dict], scenario: Option
                          + (f"; blended IV {sym}{_f(b.get('intrinsic_value'))}" if b.get("intrinsic_value") else ""))
         else:
             lines.append(f"Anchor {anchor} did not compute this run; the blend renormalised over {b.get('methods_used')}")
+    # Analyst review 2026-12-09 (narrative unit errors): the house form asks the writer for "the method, the
+    # multiple and the driver", but the anchors gave only per-share values for most legs (an SOTP or a DCF has no
+    # single multiple), and the writer filled the slot with a per-share figure ("a 202.4x SOTP multiple"). Every
+    # weighted leg is now stated with its units: the value per share with its currency, the multiple with "x" and
+    # what it is applied to, or the discount rate for a cash-flow leg.
+    _li_all = b.get("leg_inputs") or {}
+    _leg_bits = []
+    for ew in (b.get("effective_weights") or []):
+        if not isinstance(ew, dict) or not ew.get("weight"):
+            continue
+        nm = ew.get("method")
+        val = table.get(ew.get("value_key") or nm)
+        if not isinstance(val, (int, float)):
+            continue
+        li = _li_all.get(ew.get("value_key") or nm) or {}
+        bit = f"{nm} ({float(ew['weight']):.0%} weight): {sym}{_f(val)} per share"
+        if isinstance(li.get("multiple"), (int, float)) and li.get("kind") in ("equity_multiple", "ev_multiple"):
+            bit += f", from a {_f(li['multiple'])}x multiple on {li.get('metric') or 'the metric'}"
+        elif li.get("kind") == "dcf" and isinstance(dr.get("wacc"), (int, float)):
+            bit += f", discounted at the WACC of {float(dr['wacc']) * 100:.1f}%"
+        else:
+            bit += " (a value per share, not a multiple)"
+        _leg_bits.append(bit)
+    if _leg_bits:
+        lines.append("Weighted legs, base case (values per share; multiples marked x): " + "; ".join(_leg_bits))
     for x in (b.get("legs_dropped") or []):
         if isinstance(x, dict) and x.get("weight"):
             lines.append(f"Leg {x.get('method')} (w={x.get('weight')}) dropped: {x.get('reason')}")
@@ -403,17 +428,67 @@ def _allowed(v: float, pool: list[float]) -> bool:
     return False
 
 
+#: Analyst review 2026-12-09 (narrative unit errors): the guard matched VALUES only, so a per-share value supplied
+#: as "SOTP leg $202.39" passed when the draft wrote "a 202.4x multiple" -- the number was in the inputs, its unit
+#: was not. Each number now also carries the unit its context gives it: money (a currency mark before it),
+#: multiple (an "x" after it) or percent. Deterministic; no model call.
+_CCY_BEFORE = re.compile(r"(?:US\$|S\$|HK\$|A\$|C\$|NT\$|R\$|\$|€|£|¥|₩|₹|\b(?:RMB|USD|SGD|HKD|JPY|KRW|CNY|EUR|GBP|AUD|TWD|INR))\s?$")
+_MULT_AFTER = re.compile(r"^\s?(?:x|×)(?![A-Za-z])")
+_PCT_AFTER = re.compile(r"^\s?(?:%|pp\b|bps?\b|percent|percentage point)", re.IGNORECASE)
+
+
+def numbers_with_units(text: str) -> list[tuple[float, Optional[str]]]:
+    """(absolute value, unit) for every number: 'money', 'multiple', 'pct', 'conflict' (a currency mark AND an 'x':
+    a money amount written as a multiple) or None when the context names no unit."""
+    out: list[tuple[float, Optional[str]]] = []
+    text = text or ""
+    for m in _NUM_RE.finditer(text):
+        s = m.group(0).replace(",", "").lstrip("+")
+        try:
+            v = abs(float(s))
+        except ValueError:
+            continue
+        before, after = text[max(0, m.start() - 4):m.start()], text[m.end():m.end() + 20]
+        money = bool(_CCY_BEFORE.search(before))
+        mult = bool(_MULT_AFTER.match(after))
+        unit = ("conflict" if money and mult else "money" if money else "multiple" if mult
+                else "pct" if _PCT_AFTER.match(after) else None)
+        out.append((v, unit))
+    return out
+
+
+def _unit_error(v: float, unit: Optional[str], pool_u: list[tuple[float, Optional[str]]]) -> bool:
+    """A money figure or a multiple whose value the inputs carry ONLY under other units (never untagged, never in
+    its own unit). A value the inputs do not carry at all is the value check's business, not this one's."""
+    if unit == "conflict":
+        return True
+    if unit not in ("money", "multiple"):
+        return False
+    tol = max(0.006 * v, 0.006)
+    units = {u for p, u in pool_u if abs(v - p) <= tol}
+    return bool(units) and None not in units and unit not in units
+
+
 def number_guard(rationale: str, inputs_text: str) -> dict:
-    """Which numbers in the draft are not in the inputs, and the sentences that carry them."""
+    """Which numbers in the draft are not in the inputs -- or are in them under a different unit (a per-share
+    value written as a multiple) -- and the sentences that carry them."""
     pool = numbers_in(inputs_text)
+    pool_u = numbers_with_units(inputs_text)
     sentences = re.split(r"(?<=[.;!?])\s+|\n", rationale or "")
-    offenders, bad_sentences = [], []
+    offenders, bad_sentences, unit_errors = [], [], []
     for s in sentences:
-        bad = [n for n in numbers_in(s) if not _allowed(n, pool)]
+        bad = []
+        for n, u in numbers_with_units(s):
+            if _unit_error(n, u, pool_u):
+                bad.append(n)
+                unit_errors.append({"value": n, "unit_written": "multiple" if u == "conflict" else u,
+                                    "sentence": s.strip()})
+            elif not _allowed(n, pool):
+                bad.append(n)
         if bad:
             offenders.extend(bad); bad_sentences.append(s.strip())
     return {"ok": not offenders, "offending_numbers": offenders, "offending_sentences": bad_sentences,
-            "checked": len(numbers_in(rationale or ""))}
+            "unit_errors": unit_errors, "checked": len(numbers_in(rationale or ""))}
 
 
 def strip_offending(rationale: str, verdict: dict) -> str:
@@ -431,7 +506,17 @@ def strip_offending(rationale: str, verdict: dict) -> str:
 
 
 def retry_instruction(verdict: dict) -> str:
-    nums = ", ".join(f"{n:g}" for n in verdict.get("offending_numbers") or [])
-    return ("\nREWRITE: the previous draft cited figures that are not in the supplied inputs: "
-            f"{nums}. Remove them or replace them with figures that appear verbatim in the anchors, "
-            "the family checklist, the rating block or the research digest. Do not add new figures.\n")
+    ue = verdict.get("unit_errors") or []
+    ue_vals = {e.get("value") for e in ue}
+    nums = ", ".join(f"{n:g}" for n in verdict.get("offending_numbers") or [] if n not in ue_vals)
+    out = "\nREWRITE:"
+    if nums:
+        out += (" the previous draft cited figures that are not in the supplied inputs: "
+                f"{nums}. Remove them or replace them with figures that appear verbatim in the anchors, "
+                "the family checklist, the rating block or the research digest. Do not add new figures.")
+    if ue:
+        out += (" The previous draft gave these figures the wrong unit: "
+                + "; ".join(f"{e['value']:g} written as a {e['unit_written']}" for e in ue)
+                + ". Use each figure with the unit the inputs give it: a value per share carries its currency and is"
+                  " never a multiple; a multiple is written with 'x' and never carries a currency.")
+    return out + "\n"

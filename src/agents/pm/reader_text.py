@@ -496,6 +496,18 @@ def build_risks_to_rating(*, rating_label: Optional[str], spot, target, view: Op
     yld = _num(view.get("dividend_yield")) or 0.0
     lbl = str(rating_label or view.get("rating_label") or "").strip()
     rank = _rank(lbl)
+    # Analyst review 2026-12-09 (rating vs target band): the band edges below are the canonical rating rule
+    # (src.decisions.ratings.rate: 12-month TSR vs the benchmark, +/-500 bps), so they are stated for the rating
+    # that rule gives -- the TACTICAL rating. When a rule above it set the headline (the Neutral cap on an
+    # unreconciled valuation, the value-trap or stale-research gate), the published label is not where the
+    # target sits in the band; INTC printed "stays Neutral while the target sits between US$65 and US$71" beside
+    # a US$61.10 target. The sentence now names the band rating and the override instead.
+    _tac = _RANK_LABEL.get(_rank(view.get("tactical_rating")))
+    _overridden = bool(_tac and rank is not None and _rank(_tac) != rank)
+    if _tac and rank is not None:
+        rank_band, lbl_band = _rank(_tac), _tac
+    else:
+        rank_band, lbl_band = rank, lbl
     scen = scenario or {}
     bridge_sc = (pt_bridge or {}).get("scenarios") or {}
 
@@ -524,24 +536,33 @@ def build_risks_to_rating(*, rating_label: Optional[str], spot, target, view: Op
              + (f" ({why})" if why else "")
              + (f" intrinsic value is about {_money(iv_c, sym)} and" if iv_c else "")
              + f" the 12-month target would be {_money(tgt_c, sym)} ({(tgt_c / spot - 1) * 100:+.0f}% from today's price)")
-        if r_at and lbl and r_at.lower() != lbl.lower():
-            s += f", which would make the rating {r_at}, not {lbl}"
+        if r_at and lbl_band and r_at.lower() != lbl_band.lower():
+            s += f", which would make the rating {r_at}, not {lbl_band}"
         out.append(s + ".")
     # 2. the target at which the rating changes
-    if spot and target and exp is not None and rank is not None:
+    if spot and target and exp is not None and rank_band is not None:
         thr = 0.05
-        if rank == 2:
-            t_edge = spot * (1 + exp + thr - yld)
-            out.append(f"The rating falls to Neutral if the 12-month target drops below about {_money(t_edge, sym)} at "
-                       f"today's price ({(t_edge / target - 1) * 100:+.0f}% versus our target), the point where expected "
+        up = spot * (1 + exp + thr - yld)        # the Overweight edge at today's price
+        dn = spot * (1 + exp - thr - yld)        # the Underweight edge
+        if _overridden:
+            _why = ("the valuation is unreconciled (our methods disagree too widely for conviction)"
+                    if view.get("valuation_unreconciled") else
+                    "a value-trap or stale-research check allows no new position" if rank_band == 2 and rank == 1 else
+                    "a rule above the return test")
+            _where = (f"above about {_money(up, sym)}" if rank_band == 2 else
+                      f"below about {_money(dn, sym)}" if rank_band == 0 else
+                      f"between about {_money(dn, sym)} and {_money(up, sym)}")
+            out.append(f"On 12-month total return alone our target would rate the stock {lbl_band}: it sits {_where} at "
+                       f"today's price, where Neutral spans about {_money(dn, sym)} to {_money(up, sym)}; the published "
+                       f"rating is {lbl} because {_why}.")
+        elif rank_band == 2:
+            out.append(f"The rating falls to Neutral if the 12-month target drops below about {_money(up, sym)} at "
+                       f"today's price ({(up / target - 1) * 100:+.0f}% versus our target), the point where expected "
                        f"total return no longer beats the benchmark by five percentage points.")
-        elif rank == 0:
-            t_edge = spot * (1 + exp - thr - yld)
-            out.append(f"The rating rises to Neutral if the 12-month target exceeds about {_money(t_edge, sym)} at "
-                       f"today's price ({(t_edge / target - 1) * 100:+.0f}% versus our target).")
-        elif rank == 1:
-            up = spot * (1 + exp + thr - yld)
-            dn = spot * (1 + exp - thr - yld)
+        elif rank_band == 0:
+            out.append(f"The rating rises to Neutral if the 12-month target exceeds about {_money(dn, sym)} at "
+                       f"today's price ({(dn / target - 1) * 100:+.0f}% versus our target).")
+        elif rank_band == 1:
             out.append(f"The rating stays Neutral while the 12-month target sits between about {_money(dn, sym)} and "
                        f"{_money(up, sym)} at today's price.")
     # 3. balance sheet and dilution past their thresholds

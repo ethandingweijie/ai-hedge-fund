@@ -117,8 +117,9 @@ def _report_context(payload: dict, ticker: str) -> list[str]:
         out.append(f"DECISION: {dec.get('action')}; price target {_n(dec.get('price_target'))}.")
     di = (dec.get("decision_inputs") or {}).get("quantitative") or {}
     if di.get("band_action"):
-        out.append(f"VALUATION BAND (long-run value check, price vs intrinsic value only): {di.get('band_action')}; "
-                   f"upside to intrinsic value {di.get('upside_to_iv_pct')}%. The rating can differ from the band.")
+        out.append(f"VALUATION BAND (long-run value check; rule: {di.get('band_rule') or 'upside to intrinsic value'}): "
+                   f"{di.get('band_action')}; upside to intrinsic value {di.get('upside_to_iv_pct')}%. The 12-month "
+                   f"rating can differ from the band.")
     if dec.get("headline"):
         out.append(f"HEADLINE: {_clip(dec.get('headline'), 200)}")
     if dec.get("rationale"):

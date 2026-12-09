@@ -84,7 +84,17 @@ export function RatingOneLiner({ view, className = '' }: { view: ResearchView; c
   const { t } = useI18n();
   const w = ratingWords({ research_rating: view.research_rating, rating_label: view.rating_label, under_review: view.under_review, action: view.trade_action });
   if (!w) return null;
-  return <p className={`text-[13px] leading-relaxed text-muted-foreground ${className}`}>{ratingOneLiner(w.primary, view.benchmark?.name, t)}</p>;
+  // Analyst review 2026-12-09: a rating held by a rule above the return test (the Neutral cap on an unreconciled
+  // valuation, the value-trap / stale-research gate) is not where the target sits in the band the one-liner
+  // defines. Say which band the return arithmetic gives, so the definition and the figures never contradict.
+  const band = !view.under_review && view.tactical_rating && view.tactical_rating !== view.research_rating
+    ? wordsFromResearch(view.tactical_rating) : null;
+  return (
+    <p className={`text-[13px] leading-relaxed text-muted-foreground ${className}`}>
+      {ratingOneLiner(w.primary, view.benchmark?.name, t)}
+      {band && ` ${t('On the 12-month return alone the target is in the {b} band; the rating is held at {r} for the reason under "Why this rating".', { b: t(band.primary), r: t(w.primary) })}`}
+    </p>
+  );
 }
 
 function fmtDay(iso?: string | null): string | null {

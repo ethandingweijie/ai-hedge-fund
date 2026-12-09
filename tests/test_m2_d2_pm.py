@@ -331,7 +331,11 @@ def test_sizing_uses_conviction_not_zero(pm_llm):
 def test_decision_inputs_payload_shape(pm_llm):
     d, _ = _run(_state(scenario=_scenario(-15.0, pt_12m=90.0)))
     di = d["decision_inputs"]
-    assert di["quantitative"]["band_action"] == "SHORT"
+    # Analyst review 2026-12-09: with a published rating the card's band is the structural rating (one rule with the
+    # headline); the IV ladder's reading stays on record.
+    assert di["quantitative"]["band_action"] == "SELL"
+    assert di["quantitative"]["band_rule"].startswith("structural rating")
+    assert di["quantitative"]["iv_ladder_action"] == "SHORT"
     assert di["quantitative"]["upside_to_iv_pct"] == -15.0
     assert "trap_verdict" in di["quantitative"]
     assert "research_tier" in di["qualitative"]

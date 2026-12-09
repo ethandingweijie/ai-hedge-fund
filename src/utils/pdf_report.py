@@ -1022,7 +1022,8 @@ def _compute_vgpm(
     base       = dcf_ticker.get("base") or {}
     current_p  = scen_ticker.get("current_price") or 0
     base_iv    = base.get("intrinsic_value") or 0
-    wacc       = dcf_ticker.get("wacc") or 0.10
+    # Analyst review 2026-12-09 (one WACC per report): no stand-in 10% when the run has no WACC -- the spread is N/A.
+    wacc       = dcf_ticker.get("wacc") or None
     shares     = dcf_ticker.get("shares_outstanding") or 0
     rev_base   = dcf_ticker.get("revenue_base") or 0
     fcf_margin = dcf_ticker.get("fcf_margin_base") or 0
@@ -1117,7 +1118,7 @@ def _compute_vgpm(
         if isinstance(yr_data, dict):
             _ni  = float(yr_data.get("net_income") or 0)
             _rev = float(yr_data.get("revenue")    or 0)
-    if _rev > 0:
+    if _rev > 0 and isinstance(wacc, (int, float)) and wacc > 0:
         roic_proxy = _ni / (_rev * 0.35)
         roic_spread = roic_proxy - wacc
         # SECTOR-AWARE: Bank +2pp spread = A; Tech needs +15pp for the
@@ -1499,7 +1500,7 @@ def _section_2f(
     bear  = dcf_data.get("bear", {})
     base  = dcf_data.get("base", {})
     bull  = dcf_data.get("bull", {})
-    wacc  = dcf_data.get("wacc", 0.0)
+    wacc  = dcf_data.get("wacc")          # None prints "—", never a 0.0% WACC (review 2026-12-09)
     profile  = dcf_data.get("profile", "—")
     data_src = dcf_data.get("data_source", "—")
     cal_err  = dcf_data.get("calibration_error", False)

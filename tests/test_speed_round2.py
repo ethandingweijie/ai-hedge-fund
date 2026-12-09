@@ -337,7 +337,7 @@ class TestAssembleIndustryBriefMerged:
         assert "Forward P/E: 30.0 (consensus EPS 4.00)" in brief   # 60*2 / 4
         assert "Trailing P/E: 60.0" in brief
         assert "EV/EBITDA: 50.0" in brief
-        assert "ROIC 12.0% vs WACC 10.0%" in brief and "value creation" in brief
+        assert "ROIC 12.0% vs sector reference cost of capital 10.0% (sector table, not the valuation's WACC)" in brief and "value creation" in brief
         assert "FCF Margin: 40.0%" in brief                        # (4/2)*0.20
         # KPI plumbing
         assert merged_state["data"]["sector_kpis"] == {"rule_of_40": 55.0}

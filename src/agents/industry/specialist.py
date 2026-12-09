@@ -1023,9 +1023,12 @@ def assemble_industry_brief_merged(state: AgentState) -> bool:
     else:
         _spread = roic - _wacc
         _tag = "value creation" if _spread > 0 else ("value destruction" if _spread < 0 else "at cost of capital")
+        # Analyst review 2026-12-09 (one WACC per report): this agent runs before the valuation, so the rate here
+        # is the sector table's, not the WACC the DCF discounts at (a firm CAPM since 2026-11-25). It is labelled
+        # as the sector reference rate so the report never shows two different figures both called "WACC".
         roic_line = (
-            f"ROIC {_fmt_num(roic, pct=True)} vs WACC {_fmt_num(_wacc, pct=True)} "
-            f"→ spread {_fmt_num(abs(_spread), pct=True)} {_tag}"
+            f"ROIC {_fmt_num(roic, pct=True)} vs sector reference cost of capital {_fmt_num(_wacc, pct=True)} "
+            f"(sector table, not the valuation's WACC) → spread {_fmt_num(abs(_spread), pct=True)} {_tag}"
         )
 
     # FCF margin = (FCF/share ÷ EPS) × net margin (per-share derivation avoids
@@ -1276,12 +1279,15 @@ def run_industry_specialist(state: AgentState) -> AgentState:
     # Merchant Power) use the correct Damodaran base rate rather than the flat 9%.
     _val_profile = state["data"].get("valuation_profile", "") or ""
     _prelim_wacc = get_wacc(sector, leverage=0.0, profile=_val_profile)
+    # Analyst review 2026-12-09 (one WACC per report): the valuation's own WACC is set later (firm CAPM) and can
+    # differ from this table rate, so the brief must not call this rate "WACC" -- the report printed both.
     _wacc_anchor_note = (
-        f"\n\nWACC ANCHOR (mandatory): Use WACC = {_prelim_wacc * 100:.1f}% "
+        f"\n\nCOST-OF-CAPITAL ANCHOR (mandatory): use the sector reference cost of capital = {_prelim_wacc * 100:.1f}% "
         f"(Damodaran sector-calibrated rate for {sector}"
         + (f" / {_val_profile}" if _val_profile else "")
-        + ") for ALL ROIC-WACC spread "
-        f"calculations in this brief. Do NOT substitute your own CAPM estimate."
+        + ") for ALL ROIC spread calculations in this brief. Do NOT substitute your own CAPM estimate. "
+        "Call it the \"sector reference cost of capital\", never \"WACC\" or \"our WACC\": the valuation sets the "
+        "company's WACC later and it can differ."
     )
 
     # Dynamic section header reflects actual data provenance
