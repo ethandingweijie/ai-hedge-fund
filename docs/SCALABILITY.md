@@ -41,9 +41,13 @@ still holds it.
 
 Still open:
 
-- **The per-user "concurrent" cap is really starts per 45 min.** `rate_limiter` slots are never released; they
-  age out of a rolling 2700 s window (`routes/analysis.py`, `slot_ttl_seconds=2700`). A Free user whose run finished
-  in 2 min cannot start another for 45 min. Owner decision: release on completion, or keep it as a rate cap.
+- **DONE (owner 2026-12-09): the per-user concurrent cap now releases when the run ends.** `check_limits` returns
+  a `SlotLease`; the route binds it to the run id (`ratelimit:lease:<run_id>` in Redis, or in-process when the B6
+  fallback took the slot), and every terminal path calls `rate_limiter.release_run(run_id)`: worker finally
+  (success/failure/cancel), the queue stream's terminal event, never-started queue expiry, the in-process
+  pipeline's finally. GETDEL/pop makes it exactly-once. Paths that never start a run (cached, 409, 503, errors)
+  free it in the `run_analysis` wrapper; waiters free it when their stream ends. Safety TTL
+  `ANALYSIS_SLOT_SAFETY_TTL_S` (default 5700 s) frees a crashed run's slot; 429 now says `Retry-After: 60`.
 - **One worker replica = 10 runs.** Beyond ~10 concurrent new runs, waits grow linearly. `WORKER_MAX_JOBS` and more
   replicas are the lever, bounded by Qwen TPM: 25 runs × ~40k TPM ≈ 1M of 2.5M.
 - Each SSE stream holds one Redis pub/sub connection (`progress_bus._iter_redis`). Watch the Redis plan's

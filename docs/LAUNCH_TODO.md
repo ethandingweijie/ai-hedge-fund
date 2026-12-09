@@ -56,9 +56,8 @@ Owner decisions and inputs still needed before charging customers (status 2026-1
 - [ ] Item 3: shared self-tuning Qwen limiter, global admission + fair queue, batch priority, diagnostics, load test
       (2026-12-09: engineering done, see docs/SCALABILITY.md -- customers ahead of batch in admission and the arq
       queue, queue position while waiting for a worker, SSE silence + abandoned-job fixes, opt-in shedding /
-      limiter ramp, local end-to-end load test tests/load/run_load.py. Owner: the per-user cap is "starts per 45
-      min" not "at once" -> owner 2026-12-09: release on completion (building); Railway flags and capacity moved to
-      Owner inputs above)
+      limiter ramp, local end-to-end load test tests/load/run_load.py. Per-user cap now releases on run end
+      (owner 2026-12-09, safety TTL ANALYSIS_SLOT_SAFETY_TTL_S). Railway flags and capacity: Owner inputs above)
 - [ ] Item 4: extractor evaluation set
 - [ ] Item 5: pre-launch sweep + profile pin audit (top ~500 US / 100 HK / 50 SG) on the batch queue
       (2026-12-09: ready, NOT run -- owner runs it, it spends LLM money: docs/prelaunch/BATCH_SWEEP_RUNBOOK.md,

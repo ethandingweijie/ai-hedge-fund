@@ -211,6 +211,13 @@ async def run_analysis_pipeline_task(
     finally:
         if _slot:
             await _admission.release(run_id)               # item 3: give the global run slot back
+        # Owner, 2026-12-09: free the customer's per-user concurrency slot now that the run is over (success, failure
+        # or cancel). Exactly once: the web stream's terminal event calls the same release_run; only one finds it.
+        try:
+            from app.backend.services import rate_limiter as _rl
+            await _rl.release_run(run_id)
+        except Exception as exc:                            # noqa: BLE001
+            logger.warning("worker: concurrency slot release failed for %s: %s", run_id, exc)
         # Release the distributed dedup slot on EVERY exit path (success,
         # pipeline error, unexpected exception) — otherwise an immediate
         # re-run of the same ticker waits out the full 65-min DEDUP_TTL, and

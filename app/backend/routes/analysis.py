@@ -201,8 +201,46 @@ async def _shed_if_saturated() -> None:
 
 # ── POST /analysis/run ────────────────────────────────────────────────────────
 
+def _analysis_slot_ttl() -> int:
+    """ANALYSIS_SLOT_SAFETY_TTL_S (default 5700 = 30 min queue + 60 min job + 5): the per-user concurrency slot is
+    released when the run ends (owner, 2026-12-09); this only frees the slot of a run that crashed without releasing."""
+    try:
+        return max(300, int(os.environ.get("ANALYSIS_SLOT_SAFETY_TTL_S", "5700") or 5700))
+    except (TypeError, ValueError):
+        return 5700
+
+
+async def _release_when_done(gen, lease):
+    """Stream `gen`, then free the caller's concurrency slot however the stream ends (a waiter joining someone else's
+    run holds a slot only while it waits)."""
+    from app.backend.services import rate_limiter
+    try:
+        async for chunk in gen:
+            yield chunk
+    finally:
+        await rate_limiter.release(lease)
+
+
 @router.post("/run")
 async def run_analysis(body: dict, request: Request, db: Session = Depends(get_db)):
+    """POST /analysis/run -- see _run_analysis. Owner, 2026-12-09: the per-user concurrency slot taken inside is
+    freed when the run ends. Any path that returns or raises WITHOUT handing the slot to a run or a stream
+    (cached replay, 409, 503, an error before the run starts) frees it here."""
+    box: dict = {}
+    try:
+        resp = await _run_analysis(body, request, db, box)
+    except BaseException:
+        if box.get("lease") is not None and not box.get("owned"):
+            from app.backend.services import rate_limiter
+            await rate_limiter.release(box["lease"])
+        raise
+    if box.get("lease") is not None and not box.get("owned"):
+        from app.backend.services import rate_limiter
+        await rate_limiter.release(box["lease"])
+    return resp
+
+
+async def _run_analysis(body: dict, request: Request, db: Session, box: dict):
     """
     Start a full 10-phase pipeline run for a ticker.
     Returns a text/event-stream SSE response with:
@@ -283,13 +321,17 @@ async def run_analysis(body: dict, request: Request, db: Session = Depends(get_d
     # ── Per-user rate limits (Phase 3c) — checked after the cache fast path
     # so cached replays don't consume quota. Counts only real pipeline
     # starts; enforced in-process while Redis is absent (B6, 2026-12-09).
+    # Owner, 2026-12-09: the concurrency slot is RELEASED when the run ends (success, failure, cancel, queue expiry);
+    # the TTL only covers a run that crashed without releasing. The lease is handed to the run below (box["owned"]).
     from app.backend.services import rate_limiter
-    await rate_limiter.check_limits(
+    _lease = await rate_limiter.check_limits(
         user=_caller, scope="analysis",
         daily_limit=_caller.daily_pipeline_limit if _caller else None,
         concurrent_limit=(await asyncio.to_thread(_billing.concurrent_limit, _caller)) if _caller else None,
-        slot_ttl_seconds=2700,  # 45-min rolling window ≈ longest pipeline
+        slot_ttl_seconds=_analysis_slot_ttl(),
+        retry_after_s=60,
     )
+    box["lease"] = _lease
 
     # ── Queue mode (Phase 2d): Redis available → execute in the arq worker ──
     # Progress streams back over progress_bus (Redis pub/sub); the runner's
@@ -301,7 +343,7 @@ async def run_analysis(body: dict, request: Request, db: Session = Depends(get_d
         try:
             _q_api_keys = await asyncio.to_thread(ApiKeyService(db).get_api_keys_dict, user_id)
             _queued = await _start_queue_run(
-                ticker, model_name, user_id, _q_api_keys, ask_id=_ask_id
+                ticker, model_name, user_id, _q_api_keys, ask_id=_ask_id, lease_box=box
             )
         except HTTPException:
             raise
@@ -430,8 +472,9 @@ async def run_analysis(body: dict, request: Request, db: Session = Depends(get_d
                 # The dedup slot is already cleaned up by the runner's finally block.
                 _reason = "Previous analysis was orphaned" if _orphaned else "Previous analysis failed"
                 yield f"event: error\ndata: {json.dumps({'error': _reason + ' — please retry to start a fresh run.'})}\n\n"
+        box["owned"] = True                                 # the waiter's slot is freed when its stream ends
         return StreamingResponse(
-            waiting_generator(),
+            _release_when_done(waiting_generator(), box.get("lease")),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
@@ -449,6 +492,9 @@ async def run_analysis(body: dict, request: Request, db: Session = Depends(get_d
         _run_slot.event.set()
         raise internal_error(logger, "run_analysis api-key load")
     _run_id = _run_slot.run_id
+    # The run owns the caller's concurrency slot from here: _run()'s finally frees it (success, failure, cancel).
+    await rate_limiter.bind_run(_run_id, box.get("lease"))
+    box["owned"] = True
     # A fresh phase map for this run: the previous run's map (and its
     # pipeline_complete marker) must not bleed into this one's status.
     _live_phases.pop(ticker.upper(), None)
@@ -576,6 +622,7 @@ async def run_analysis(body: dict, request: Request, db: Session = Depends(get_d
                     asyncio.create_task(_delayed_cleanup())
 
                 _run_slot.event.set()
+                await rate_limiter.release_run(_run_id)     # owner 2026-12-09: free the user's concurrency slot
                 await phase_events.put(
                     {"phase": "__pipeline_done__", "status": "done", "summary": ""}
                 )
@@ -655,14 +702,20 @@ async def _start_queue_run(
     user_id: Optional[int],
     api_keys: dict,
     ask_id: Optional[str] = None,
+    lease_box: Optional[dict] = None,
 ):
     """Claim the distributed dedup slot and enqueue the pipeline.
 
     Returns a StreamingResponse (runner or waiter flavour), or None when the
     caller should fall back to the in-process path (claim lost to a race with
     no readable holder, or the enqueue itself failed).
+
+    lease_box (owner, 2026-12-09): {"lease": SlotLease | None}. A runner binds the lease to its run id (freed by the
+    worker's finally, the stream's terminal event or the never-started cleanup -- whichever comes first); a waiter
+    frees it when its stream ends. Either way lease_box["owned"] is set; on None / raise the caller still owns it.
     """
-    from app.backend.services import queue_client
+    from app.backend.services import queue_client, rate_limiter
+    _lease = (lease_box or {}).get("lease")
 
     # Canonical key construction — MUST match the worker-side release in
     # worker.run_analysis_pipeline_task (queue_client.build_dedup_key).
@@ -683,9 +736,11 @@ async def _start_queue_run(
                 return None  # neither claim nor read worked — fall back
             if ask_id:
                 raise HTTPException(status_code=409, detail=_ASK_BUSY.format(t=ticker))
+            if lease_box is not None:
+                lease_box["owned"] = True
             return StreamingResponse(
-                _queue_stream_generator(runner_id, ticker, model_name, waiter=True,
-                                        user_id=user_id),
+                _release_when_done(_queue_stream_generator(runner_id, ticker, model_name, waiter=True,
+                                                           user_id=user_id), _lease),
                 media_type="text/event-stream",
                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
             )
@@ -708,6 +763,11 @@ async def _start_queue_run(
         logger.warning("enqueue failed (%s) — falling back to in-process run", exc)
         await queue_client.release_run(dedup_key)
         return None
+
+    # The run owns the caller's concurrency slot from here (owner, 2026-12-09).
+    await rate_limiter.bind_run(run_id, _lease)
+    if lease_box is not None:
+        lease_box["owned"] = True
 
     _queue_run_owners[run_id] = user_id
     while len(_queue_run_owners) > _QUEUE_RUN_OWNERS_MAX:
@@ -783,8 +843,12 @@ async def _queue_stream_generator(
             except asyncio.TimeoutError:
                 if loop.time() > deadline:
                     if not started and _from_queue is not None:
-                        await _from_queue.abandon_unstarted(queue_client_job_id,
-                                                            _from_queue.build_dedup_key(ticker), run_id)
+                        if await _from_queue.abandon_unstarted(queue_client_job_id,
+                                                               _from_queue.build_dedup_key(ticker), run_id):
+                            # Removed before any worker took it: the run is over, free the user's slot. (If a
+                            # worker took it meanwhile, its finally frees the slot instead.)
+                            from app.backend.services import rate_limiter as _rl
+                            await _rl.release_run(run_id)
                         _busy = ("The analysis service is busy and your run did not start within 30 minutes. "
                                  "Please try again shortly.")
                         yield f"event: error\ndata: {json.dumps({'error': _busy})}\n\n"
@@ -810,6 +874,13 @@ async def _queue_stream_generator(
             except StopAsyncIteration:
                 break
             started = True
+
+            if event.get("completed") and not waiter:
+                # Owner, 2026-12-09: the run ended -- free the user's concurrency slot. The worker's finally does
+                # the same; release_run takes the lease once, so whichever is first frees it. This one also covers
+                # a slot the web's in-process fallback took (B6), which the worker process cannot see.
+                from app.backend.services import rate_limiter as _rl
+                await _rl.release_run(run_id)
 
             if event.get("completed"):
                 if event.get("phase") == "pipeline_error" or event.get("status") == "error":

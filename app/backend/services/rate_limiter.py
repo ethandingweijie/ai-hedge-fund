@@ -8,11 +8,20 @@ Two dimensions per scope, both enforced atomically in Redis via Lua:
 
 * daily      — pipeline starts per UTC day (INCR counter that expires at
                day end).
-* concurrent — starts within a rolling slot window (sorted set of slot
-               tokens scored by start time; entries older than the window
-               are pruned on every check, so slots self-clear after the
-               scope's typical run duration — no release wiring into every
-               completion path; a crashed run frees its slot by expiry).
+* concurrent — slots in a sorted set of tokens scored by start time.
+               Entries older than the scope's window are pruned on every
+               check. Scopes that release (analysis, owner 2026-12-09) hand
+               the caller a SlotLease: the slot is freed the moment the run
+               ends -- success, failure, cancel or queue expiry -- and the
+               window is only a SAFETY TTL for a run that crashed without
+               releasing. Other scopes keep the rolling window (starts per
+               window).
+
+Release is exactly-once across processes: `bind_run(run_id, lease)` parks the
+lease under `ratelimit:lease:<run_id>` (Redis, GETDEL on release) or, when the
+slot was taken by the in-process fallback, in this process's dict (pop on
+release). Every terminal path calls `release_run(run_id)`; only the first one
+finds the lease, the rest are no-ops.
 
 DEGRADES, DOES NOT FAIL OPEN (security review 2026-12-09, B6): no Redis,
 Redis unreachable, or a Redis error mid-check → the same limits are
@@ -30,11 +39,13 @@ able to debug a saturated system).
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import threading
 import time
 import uuid
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -169,14 +180,115 @@ class _LocalLimiter:
             self._slots[key] = members
             return 0
 
+    def release_slot(self, key: str, token: str) -> bool:
+        with self._lock:
+            members = self._slots.get(key)
+            if not members or token not in members:
+                return False
+            members.pop(token, None)
+            if not members:
+                self._slots.pop(key, None)
+            return True
+
     def reset(self) -> None:
         with self._lock:
             self._counters.clear()
             self._counter_day = None
             self._slots.clear()
+            _LOCAL_LEASES.clear()
 
 
 _LOCAL = _LocalLimiter()
+
+
+# ---------------------------------------------------------------------------
+# Slot leases (owner, 2026-12-09): release the concurrency slot when the run ends.
+# ---------------------------------------------------------------------------
+_LEASE_PREFIX = f"{_KEY_PREFIX}:lease:"
+
+
+@dataclass
+class SlotLease:
+    """One held concurrency slot: enough to free it from any process."""
+    scope: str
+    user_id: int
+    token: str
+    backend: str            # "redis" | "local" (the B6 in-process fallback took it)
+    ttl_s: int              # the safety TTL the slot was taken with
+
+    @property
+    def key(self) -> str:
+        return f"{_KEY_PREFIX}:{self.scope}:active:{self.user_id}"
+
+    def to_json(self) -> str:
+        return json.dumps(asdict(self))
+
+    @classmethod
+    def from_json(cls, raw) -> Optional["SlotLease"]:
+        try:
+            d = json.loads(raw if isinstance(raw, str) else raw.decode())
+            return cls(**d)
+        except Exception:                                   # noqa: BLE001
+            return None
+
+
+#: run_id -> lease for slots taken by the in-process fallback (only this process can free them)
+_LOCAL_LEASES: dict[str, SlotLease] = {}
+_LEASES_LOCK = threading.Lock()
+
+
+async def release(lease: Optional[SlotLease]) -> bool:
+    """Free the slot now. True = a slot was removed (False: already freed, expired, or Redis unreachable -- the
+    safety TTL then frees it). Never raises."""
+    if lease is None:
+        return False
+    if lease.backend == "local":
+        return _LOCAL.release_slot(lease.key, lease.token)
+    try:
+        r = await _redis_or_none()
+        if r is None:
+            logger.warning("rate_limiter: Redis down -- %s slot for user %s frees by its safety TTL",
+                           lease.scope, lease.user_id)
+            return False
+        return bool(int(await r.zrem(lease.key, lease.token) or 0))
+    except Exception as exc:                                # noqa: BLE001
+        logger.warning("rate_limiter: slot release failed (%s) -- frees by its safety TTL", exc)
+        return False
+
+
+async def bind_run(run_id: str, lease: Optional[SlotLease]) -> None:
+    """Park the lease under the run id so whichever process ends the run can free it (release_run)."""
+    if lease is None or not run_id:
+        return
+    if lease.backend == "redis":
+        try:
+            r = await _redis_or_none()
+            if r is not None:
+                await r.set(_LEASE_PREFIX + run_id, lease.to_json(), ex=int(lease.ttl_s) + 300)
+                return
+        except Exception as exc:                            # noqa: BLE001
+            logger.warning("rate_limiter: could not park the lease for run %s (%s) -- kept in process", run_id, exc)
+    with _LEASES_LOCK:
+        _LOCAL_LEASES[run_id] = lease
+
+
+async def release_run(run_id: Optional[str]) -> bool:
+    """Free the slot bound to this run, exactly once: the first caller takes the lease (pop / GETDEL), later
+    callers find nothing. True = this call freed it."""
+    if not run_id:
+        return False
+    with _LEASES_LOCK:
+        lease = _LOCAL_LEASES.pop(run_id, None)
+    if lease is None:
+        try:
+            r = await _redis_or_none()
+            if r is not None:
+                raw = await r.getdel(_LEASE_PREFIX + run_id)
+                lease = SlotLease.from_json(raw) if raw else None
+        except Exception as exc:                            # noqa: BLE001
+            logger.warning("rate_limiter: lease lookup for run %s failed (%s)", run_id, exc)
+            return False
+    return await release(lease)
 
 
 class _LocalBackend:
@@ -243,7 +355,9 @@ def status() -> dict:
 
 
 async def _enforce(r, *, user_id, scope: str, daily_limit: Optional[int],
-                   concurrent_limit: Optional[int], slot_ttl_seconds: int) -> None:
+                   concurrent_limit: Optional[int], slot_ttl_seconds: int,
+                   retry_after_s: Optional[int] = None) -> Optional[str]:
+    """Returns the slot token when a concurrency slot was taken."""
     # Daily cap first: INCR is atomic; a rejected request leaves one
     # extra count, which is harmless (the user is at their cap anyway
     # and the counter resets at UTC midnight).
@@ -266,12 +380,13 @@ async def _enforce(r, *, user_id, scope: str, daily_limit: Optional[int],
     if concurrent_limit is not None:
         active_key = f"{_KEY_PREFIX}:{scope}:active:{user_id}"
         now = time.time()
+        token = uuid.uuid4().hex
         acquired = await r.eval(
             _SLOT_ACQUIRE_LUA, 1, active_key,
             str(now - slot_ttl_seconds),   # prune cutoff
             str(concurrent_limit),
             str(now),
-            uuid.uuid4().hex,
+            token,
             str(slot_ttl_seconds + 60),    # whole-key TTL backstop
         )
         if not int(acquired):
@@ -280,8 +395,10 @@ async def _enforce(r, *, user_id, scope: str, daily_limit: Optional[int],
                 detail=(f"Too many concurrent {scope} runs "
                         f"(limit {concurrent_limit}). "
                         f"Wait for one to finish and retry."),
-                headers={"Retry-After": str(slot_ttl_seconds)},
+                headers={"Retry-After": str(retry_after_s or slot_ttl_seconds)},
             )
+        return token
+    return None
 
 
 async def check_limits(
@@ -291,21 +408,29 @@ async def check_limits(
     daily_limit: Optional[int],
     concurrent_limit: Optional[int],
     slot_ttl_seconds: int,
-) -> None:
+    retry_after_s: Optional[int] = None,
+) -> Optional[SlotLease]:
     """Raise HTTPException(429) when the user is over the scope's limits.
+
+    Returns the SlotLease when a concurrency slot was taken (None otherwise). A caller that releases on completion
+    binds it to its run (bind_run) and frees it with release_run / release; one that ignores it keeps the old
+    rolling-window behaviour (the slot ages out after slot_ttl_seconds).
 
     Always allows when: user is None (service/scheduler call), the user is
     an admin, or both limits are None. When Redis is unavailable or errors,
     the same limits are enforced in-process (see module docstring).
     """
     if user is None or (daily_limit is None and concurrent_limit is None):
-        return
+        return None
     if getattr(user, "role", "member") == "admin":
-        return
+        return None
 
     kw = dict(user_id=user.id, scope=scope, daily_limit=daily_limit,
               concurrent_limit=concurrent_limit,
-              slot_ttl_seconds=slot_ttl_seconds)
+              slot_ttl_seconds=slot_ttl_seconds, retry_after_s=retry_after_s)
+
+    def _lease(token, backend):
+        return SlotLease(scope, user.id, token, backend, int(slot_ttl_seconds)) if token else None
     try:
         r = await _redis_or_none()
     except Exception as exc:                                  # noqa: BLE001
@@ -315,9 +440,9 @@ async def check_limits(
 
     if r is not None:
         try:
-            await _enforce(r, **kw)
+            token = await _enforce(r, **kw)
             _mark_healthy()
-            return
+            return _lease(token, "redis")
         except HTTPException:
             raise
         except Exception as exc:                              # noqa: BLE001
@@ -326,10 +451,11 @@ async def check_limits(
 
     _mark_degraded(reason)
     try:
-        await _enforce(_LOCAL_BACKEND, **kw)
+        return _lease(await _enforce(_LOCAL_BACKEND, **kw), "local")
     except HTTPException:
         raise
     except Exception:
         # The in-process limiter is plain dict arithmetic; if even it breaks,
         # allow rather than take the endpoint down (never fail closed).
         logger.exception("rate_limiter: in-process fallback failed — allowing request")
+        return None

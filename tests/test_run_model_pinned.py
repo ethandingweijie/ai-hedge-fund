@@ -15,7 +15,7 @@ def test_default_run_model_is_qwen_and_env_can_roll_it_back(monkeypatch):
 
 
 def test_run_start_ignores_the_requested_model():
-    src = inspect.getsource(a.run_analysis)
+    src = inspect.getsource(a._run_analysis)   # the body behind the run_analysis slot-release wrapper (2026-12-09)
     assert "model_name = _run_model()" in src
     assert "model_name = validate_model_input" not in src
 
