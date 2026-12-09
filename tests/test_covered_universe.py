@@ -50,17 +50,17 @@ def _web_run(run_id, ticker, run_at, *, user_id=None, checkpoint=0, payload=None
 
 # ── the universe file ──────────────────────────────────────────────────────
 
-def test_universe_has_the_41_owner_names_in_canonical_form():
+def test_universe_has_the_44_owner_names_in_canonical_form():
     from src.data.covered_universe import load
     from src.tools.ticker_canonical import canonical_ticker
     uni = load()
-    assert len(uni) == 41                                   # 35 + 6 for ETF look-through (owner 2026-12-09)
+    assert len(uni) == 44                                   # 35 + 6 + 3 for ETF look-through (owner 2026-12-09)
     by_market = {}
     for e in uni:
         assert canonical_ticker(e["ticker"]) == e["ticker"], e
         assert e["name"] and e["currency"] in ("USD", "HKD")
         by_market.setdefault(e["market"], []).append(e["ticker"])
-    assert len(by_market["US"]) == 19 and len(by_market["HK"]) == 18 and len(by_market["US-China"]) == 4
+    assert len(by_market["US"]) == 21 and len(by_market["HK"]) == 19 and len(by_market["US-China"]) == 4
     assert {"09988.HK", "00700.HK", "02026.HK", "ANT", "SPCX", "LKNCY"} <= {e["ticker"] for e in uni}
     assert all(e["currency"] == ("HKD" if e["market"] == "HK" else "USD") for e in uni)
 
@@ -78,7 +78,7 @@ def test_covered_names_are_watched_by_the_filing_watcher(monkeypatch):
     monkeypatch.setattr(news_ingest, "watched_tickers", lambda recent_days, limit: ["9988.HK", "ZTS"])
     monkeypatch.setattr(fw, "holdco_template_tickers", lambda: [])
     cov = fw.covered_tickers()
-    assert cov[:2] == ["09988.HK", "ZTS"] and len(cov) == len(set(cov)) == 42
+    assert cov[:2] == ["09988.HK", "ZTS"] and len(cov) == len(set(cov)) == 45
     assert {"NVDA", "02026.HK", "LKNCY"} <= set(cov)
 
 
@@ -269,7 +269,7 @@ def test_list_takes_the_newest_system_run_only(temp_db):
     _web_run("hk-raw", "9988.HK", _ts(t0), payload=_payload("9988.HK"))              # pre-canonical spelling
     cu._record_build("q1", "AMD", "missing", None, "nightly")
     rows = {r["ticker"]: r for r in cu.coverage_list(use_cache=False)}
-    assert len(rows) == 41
+    assert len(rows) == 44
     n = rows["NVDA"]
     assert (n["status"], n["run_id"], n["target"], n["spot"], n["upside_pct"]) == ("ready", "sys-new", 130.0, 100.0, 30.0)
     assert n["name"] == "NVIDIA" and n["currency"] == "USD" and n["rating"] == "Overweight"
@@ -295,10 +295,10 @@ def test_status_counts_and_digest_line(temp_db):
     _web_run("sys", "TSLA", _ts(datetime.now()))
     cu._record_build("q1", "AMD", "missing", None, "nightly")
     c = cu.status_counts()
-    assert (c["names"], c["ready"], c["queued"], c["missing"], c["queued_24h"]) == (41, 1, 1, 39, 1)
-    assert cu.format_line(c) == "Coverage: 41 names, 1 ready, 1 queued tonight (39 missing)"
+    assert (c["names"], c["ready"], c["queued"], c["missing"], c["queued_24h"]) == (44, 1, 1, 42, 1)
+    assert cu.format_line(c) == "Coverage: 44 names, 1 ready, 1 queued tonight (42 missing)"
     from src.monitoring import steward as sw
-    assert "Coverage: 41 names, 1 ready, 1 queued tonight" in sw.format_text(
+    assert "Coverage: 44 names, 1 ready, 1 queued tonight" in sw.format_text(
         {"status": "ok", "generated_at": "x", "coverage": c})
 
 
@@ -315,7 +315,7 @@ def test_lookup_endpoints(temp_db):
     _web_run("sys", "00700.HK", _ts(datetime.now()), payload=_payload("00700.HK", target=600.0, price=500.0))
     c = _analysis_client()
     rows = c.get("/analysis/covered").json()
-    assert len(rows) == 41 and next(r for r in rows if r["ticker"] == "00700.HK")["status"] == "ready"
+    assert len(rows) == 44 and next(r for r in rows if r["ticker"] == "00700.HK")["status"] == "ready"
     r = c.get("/analysis/covered/700.HK")
     assert r.status_code == 200 and r.json()["run_id"] == "sys" and r.json()["upside_pct"] == 20.0
     assert c.get("/analysis/covered/MU").status_code == 404
@@ -380,7 +380,7 @@ def test_owner_console_routes_are_admin_only(temp_db, monkeypatch):
     assert c.post("/owner/covered/build", json={"tickers": ["NVDA"], "max": 35}).status_code == 200
     assert seen == {"tickers": ["NVDA"], "max_runs": 35, "trigger": "owner:1"}
     ov = c.get("/owner/covered").json()
-    assert len(ov["names"]) == 41 and ov["enabled"] is True and ov["refresh_days"] is None
+    assert len(ov["names"]) == 44 and ov["enabled"] is True and ov["refresh_days"] is None
 
 
 def test_batch_job_prefix_sets_batch_priority():
@@ -399,7 +399,7 @@ def test_owner_all_rebuilds_every_name_current_or_not(temp_db):
     cu = temp_db
     _web_run("cur", "NVDA", _ts(datetime.now()))
     q = _Queue()
-    res = _pass(cu, q, tickers=["all"], max_runs=41, stagger=0)
-    assert len(res["enqueued"]) == 41 and len(q.jobs) == 41
+    res = _pass(cu, q, tickers=["all"], max_runs=44, stagger=0)
+    assert len(res["enqueued"]) == 44 and len(q.jobs) == 44
     reasons = {e["ticker"]: e["reason"] for e in res["enqueued"]}
     assert reasons["NVDA"] == "owner" and reasons["MU"] == "missing"
