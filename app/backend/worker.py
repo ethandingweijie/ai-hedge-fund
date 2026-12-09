@@ -152,7 +152,14 @@ async def run_analysis_pipeline_task(
                         f"(about {eta_min} min)"),
             "queue_position": ahead, "eta_minutes": eta_min})
 
-    _slot = await _admission.acquire(run_id, on_wait=_queued)
+    # Readiness item 5: a system run (covered build, sweep -- PRIORITY "batch", set in _on_job_start) waits behind
+    # every customer's run in the admission line.
+    try:
+        from src.llm.global_limiter import PRIORITY as _PRIORITY
+        _prio = _PRIORITY.get()
+    except Exception:                                       # noqa: BLE001
+        _prio = "interactive"
+    _slot = await _admission.acquire(run_id, on_wait=_queued, priority=_prio)
     try:
         try:
             rid, _result = await analysis_service.run_analysis_pipeline(
@@ -978,6 +985,15 @@ async def run_assumption_steward_sweep_task(ctx: dict) -> dict:
 
 # ── WorkerSettings — arq entry point ──────────────────────────────────────────
 
+def _worker_max_jobs() -> int:
+    """WORKER_MAX_JOBS (default 10): concurrent jobs per worker process. Invalid / < 1 -> 10."""
+    try:
+        n = int(os.environ.get("WORKER_MAX_JOBS", "10") or 10)
+    except (TypeError, ValueError):
+        return 10
+    return n if n >= 1 else 10
+
+
 async def _on_job_start(ctx: dict) -> None:
     """Item 3 (owner, 2026-11-28): scheduled / cron jobs draw on the shared Qwen limiter at BATCH priority -- they
     keep LLM_BATCH_RESERVE of the bucket free for customers. arq runs this inside the job's own task before creating
@@ -1079,7 +1095,9 @@ class WorkerSettings:
         cron_jobs = []
     queue_name = QUEUE_NAME
     redis_settings = build_redis_settings()
-    max_jobs = 10            # plan: 10 concurrent pipelines per worker
+    # plan: 10 concurrent pipelines per worker. WORKER_MAX_JOBS overrides (readiness item 5: lets the load harness and a
+    # bigger worker box size it without a code change); default unchanged.
+    max_jobs = _worker_max_jobs()
     job_timeout = 3600       # 60 min — deep research ~12 min, full VGPM backfill
                              # can exceed 30 min; timeout is a cap, not a delay
     keep_result = 3600       # results retrievable for 1 h after completion

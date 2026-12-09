@@ -259,6 +259,13 @@ async def admin_diag(request: Request, secret: str = "", health: int = 0, canary
                 out["queue"]["admission"] = await _adm.snapshot(_r)
             except Exception as _ae:                       # noqa: BLE001
                 out["queue"]["admission"] = {"error": str(_ae)[:200]}
+            # Readiness item 5: the arq queue split customer / system, and the shed threshold in force.
+            try:
+                from app.backend.services import queue_client as _qcl
+                out["queue"]["backlog"] = await _qcl.queue_backlog()
+                out["queue"]["backlog"]["shed_at"] = _qcl.shed_threshold()
+            except Exception as _be:                       # noqa: BLE001
+                out["queue"]["backlog"] = {"error": str(_be)[:200]}
             try:
                 import asyncio
                 from src.llm import global_limiter as _glim

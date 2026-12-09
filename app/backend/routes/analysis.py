@@ -171,6 +171,29 @@ def _require_run_writer(run_id: str, request: Request, db: Session):
                                                 "run your own analysis to set estimates")
 
 
+async def _shed_if_saturated() -> None:
+    """503 + Retry-After when ANALYSIS_QUEUE_SHED_AT customer jobs are already waiting for a worker. No-op when the
+    threshold is 0 (default), queue mode is off, or Redis errors."""
+    from app.backend.services import queue_client
+    limit = queue_client.shed_threshold()
+    if limit <= 0:
+        return
+    try:
+        if not await queue_client.queue_mode_enabled():
+            return
+        backlog = await queue_client.queue_backlog()
+    except Exception as exc:                                # noqa: BLE001
+        logger.warning("load shedding check failed (%s) -- allowing the run", exc)
+        return
+    if backlog.get("due_customer", 0) >= limit:
+        raise HTTPException(
+            status_code=503,
+            detail=("Analyses are in high demand right now and yours would wait too long to start. "
+                    "No credit was used -- please try again in a few minutes."),
+            headers={"Retry-After": "300"},
+        )
+
+
 # ── POST /analysis/run ────────────────────────────────────────────────────────
 
 @router.post("/run")
@@ -236,6 +259,12 @@ async def run_analysis(body: dict, request: Request, db: Session = Depends(get_d
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
+
+    # ── Load shedding (readiness item 5; ANALYSIS_QUEUE_SHED_AT, default 0 = off): with that many customers' runs
+    # already due and unclaimed, a new run could only sit in the queue until it expires -- say so now, before any
+    # credit is reserved, instead of after 30 minutes. Admins are never refused. Fails open.
+    if not _is_admin_user(_caller):
+        await _shed_if_saturated()
 
     # ── Plan credits (pricing 2026-11-28) — after the cache fast path, so a
     # cached replay is free. Shadow-recorded until BILLING_ENFORCED; then a
@@ -600,6 +629,8 @@ _FIXED_DONE_COUNT = 16
 # an error instead of heartbeating forever (and can pick the run up from
 # history). Applies to both the queue-mode stream and the in-process stream.
 _QUEUE_STREAM_DEADLINE = 1800
+#: seconds between queue-position checks while a customer's job waits for a worker (readiness item 5)
+_QUEUE_POSITION_POLL_S = 15.0
 
 
 _ASK_BUSY = ("An analysis of {t} is running right now. Once it finishes, ask again to fold this development "
@@ -708,54 +739,106 @@ async def _queue_stream_generator(
     loop = asyncio.get_event_loop()
     deadline = loop.time() + _QUEUE_STREAM_DEADLINE
     stream = progress_bus.iter_events(run_id)
-    while True:
-        try:
-            event = await asyncio.wait_for(stream.__anext__(), timeout=60.0)
-        except asyncio.TimeoutError:
-            if loop.time() > deadline:
-                yield (
-                    f"event: error\ndata: "
-                    f"{json.dumps({'error': 'Timed out waiting for the analysis worker (30 min).'})}\n\n"
-                )
-                return
-            yield "event: heartbeat\ndata: {}\n\n"
-            continue
-        except StopAsyncIteration:
-            break
+    # Readiness item 5: until the worker's first event, the job is still in the arq queue. Poll its place every
+    # _QUEUE_POSITION_POLL_S and show it (the admission line already does this once a worker holds the job), and if it
+    # never starts by the deadline take it out and free the ticker's dedup slot (a job that expires unclaimed never
+    # reaches the worker's release, so the next request for the ticker would wait on it for 65 min).
+    _from_queue = queue_client_job_id = None
+    if not waiter:
+        from app.backend.services import queue_client as _qc
+        _from_queue = _qc
+        queue_client_job_id = f"analysis:{run_id}"
+    # One pending read of the stream, kept across timeouts. asyncio.wait_for(stream.__anext__()) CANCELS the read on a
+    # timeout, which closes the async generator -- the next read raised StopAsyncIteration and the SSE ended with no
+    # terminal event after the first 60 s of silence (e.g. a job waiting for a worker). Found in readiness item 5.
+    _pending: list = [None]
 
-        if event.get("completed"):
-            if event.get("phase") == "pipeline_error" or event.get("status") == "error":
-                yield (
-                    f"event: error\ndata: "
-                    f"{json.dumps({'error': event.get('summary', 'Analysis failed')})}\n\n"
-                )
-            elif waiter:
-                # Match the in-process waiter contract: hand back the cached run
-                # -- scoped to this caller and provider family.
-                cached = await _scoped_cached_run(ticker, 5, user_id, model_name)
-                if cached:
+    async def _next_event(timeout: float):
+        if _pending[0] is None:
+            _pending[0] = asyncio.ensure_future(stream.__anext__())
+        done, _ = await asyncio.wait({_pending[0]}, timeout=timeout)
+        if not done:
+            raise asyncio.TimeoutError
+        task, _pending[0] = _pending[0], None
+        return task.result()                                # StopAsyncIteration when the stream ended
+
+    started = waiter
+    last_pos = None
+    try:
+        while True:
+            try:
+                event = await _next_event(60.0 if started else _QUEUE_POSITION_POLL_S)
+            except asyncio.TimeoutError:
+                if loop.time() > deadline:
+                    if not started and _from_queue is not None:
+                        await _from_queue.abandon_unstarted(queue_client_job_id,
+                                                            _from_queue.build_dedup_key(ticker), run_id)
+                        _busy = ("The analysis service is busy and your run did not start within 30 minutes. "
+                                 "Please try again shortly.")
+                        yield f"event: error\ndata: {json.dumps({'error': _busy})}\n\n"
+                        return
                     yield (
-                        f"event: cached\ndata: "
-                        f"{json.dumps({'run_id': cached['run_id'], 'ticker': ticker, 'run_at': cached['run_at']})}\n\n"
+                        f"event: error\ndata: "
+                        f"{json.dumps({'error': 'Timed out waiting for the analysis worker (30 min).'})}\n\n"
                     )
-                elif not await _run_in_scope(run_id, user_id, model_name):
-                    # The runner's run belongs to another account or provider:
-                    # handing back its id would 404 (or show the wrong model).
-                    _msg = ("Another analysis of " + ticker + " has just finished"
-                            " — please retry to start your own run.")
-                    yield f"event: error\ndata: {json.dumps({'error': _msg})}\n\n"
+                    return
+                if not started and _from_queue is not None:
+                    pos = await _from_queue.job_position(queue_client_job_id)
+                    if pos is not None and pos != last_pos:
+                        last_pos = pos
+                        _ahead = "analysis" if pos == 1 else "analyses"
+                        yield (f"event: progress\ndata: " + json.dumps({
+                            "phase": "pipeline_queued", "status": "running",
+                            "summary": (f"Waiting for a free analyst: {pos} {_ahead} ahead of yours" if pos
+                                        else "Starting shortly: yours is next in line"),
+                            "queue_position": pos}) + "\n\n")
+                        continue
+                yield "event: heartbeat\ndata: {}\n\n"
+                continue
+            except StopAsyncIteration:
+                break
+            started = True
+
+            if event.get("completed"):
+                if event.get("phase") == "pipeline_error" or event.get("status") == "error":
+                    yield (
+                        f"event: error\ndata: "
+                        f"{json.dumps({'error': event.get('summary', 'Analysis failed')})}\n\n"
+                    )
+                elif waiter:
+                    # Match the in-process waiter contract: hand back the cached run
+                    # -- scoped to this caller and provider family.
+                    cached = await _scoped_cached_run(ticker, 5, user_id, model_name)
+                    if cached:
+                        yield (
+                            f"event: cached\ndata: "
+                            f"{json.dumps({'run_id': cached['run_id'], 'ticker': ticker, 'run_at': cached['run_at']})}\n\n"
+                        )
+                    elif not await _run_in_scope(run_id, user_id, model_name):
+                        # The runner's run belongs to another account or provider:
+                        # handing back its id would 404 (or show the wrong model).
+                        _msg = ("Another analysis of " + ticker + " has just finished"
+                                " — please retry to start your own run.")
+                        yield f"event: error\ndata: {json.dumps({'error': _msg})}\n\n"
+                    else:
+                        yield (
+                            f"event: complete\ndata: "
+                            f"{json.dumps({'run_id': run_id, 'ticker': ticker})}\n\n"
+                        )
                 else:
                     yield (
                         f"event: complete\ndata: "
                         f"{json.dumps({'run_id': run_id, 'ticker': ticker})}\n\n"
                     )
-            else:
-                yield (
-                    f"event: complete\ndata: "
-                    f"{json.dumps({'run_id': run_id, 'ticker': ticker})}\n\n"
-                )
-            return
-        yield f"event: progress\ndata: {json.dumps(event)}\n\n"
+                return
+            yield f"event: progress\ndata: {json.dumps(event)}\n\n"
+    finally:
+        if _pending[0] is not None and not _pending[0].done():
+            _pending[0].cancel()
+        try:
+            await stream.aclose()
+        except Exception:                                   # noqa: BLE001
+            pass
 
 
 async def _run_in_scope(run_id: str, user_id: Optional[int],
