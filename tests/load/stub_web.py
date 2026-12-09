@@ -40,14 +40,39 @@ def _install_buffer_poll() -> None:
     pb._iter_redis = _iter_buffer
 
 
+def _size_sqlite_pool() -> None:
+    """The local SQLite engine uses SingletonThreadPool (one connection per thread, pool_size 5). Under a burst the
+    route's asyncio.to_thread DB reads run on more than 5 threads and SQLAlchemy detaches / reuses connections across
+    threads ("can't checkout a detached connection fairy", then a hard crash of the process). Production is
+    PostgreSQL (QueuePool), so the harness sizes the SQLite pool to the thread count instead of measuring a local-only
+    failure."""
+    import sqlalchemy.pool as _pool
+    _orig = _pool.SingletonThreadPool.__init__
+
+    def _init(self, creator, pool_size=5, **kw):
+        _orig(self, creator, pool_size=max(pool_size, 256), **kw)
+    _pool.SingletonThreadPool.__init__ = _init
+
+
+def _block_inprocess_pipeline() -> None:
+    """The real pipeline must never run in the harness's web process (it would try real providers)."""
+    from app.backend.services import analysis_service
+
+    async def _refuse(*_a, **_k):
+        raise RuntimeError("load test: in-process pipeline blocked (the queue path failed)")
+    analysis_service.run_analysis_pipeline = _refuse
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, required=True)
     a = ap.parse_args(argv)
     if not os.environ.get("REDIS_URL", "").startswith("redis://127.0.0.1:"):
         raise SystemExit("stub_web: REDIS_URL must be the harness's local Redis")
+    _size_sqlite_pool()
     if os.environ.get("LOAD_POLL_PROGRESS") == "1":
         _install_buffer_poll()
+    _block_inprocess_pipeline()
     import uvicorn
     from app.backend.main import app
     uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning")

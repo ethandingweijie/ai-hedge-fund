@@ -171,6 +171,11 @@ def _require_run_writer(run_id: str, request: Request, db: Session):
                                                 "run your own analysis to set estimates")
 
 
+def _inprocess_fallback_enabled() -> bool:
+    """ANALYSIS_INPROCESS_FALLBACK (default on): when queue mode is on but enqueueing failed, run in the web process."""
+    return os.environ.get("ANALYSIS_INPROCESS_FALLBACK", "on").strip().lower() not in ("0", "off", "false", "no")
+
+
 async def _shed_if_saturated() -> None:
     """503 + Retry-After when ANALYSIS_QUEUE_SHED_AT customer jobs are already waiting for a worker. No-op when the
     threshold is 0 (default), queue mode is off, or Redis errors."""
@@ -305,6 +310,13 @@ async def run_analysis(body: dict, request: Request, db: Session = Depends(get_d
             _queued = None
         if _queued is not None:
             return _queued
+        # Readiness item 5: with queue mode ON, a failure here used to run the full pipeline inside the WEB process
+        # (outside admission and the worker cap) -- under load, every transient error becomes a web-side pipeline.
+        # ANALYSIS_INPROCESS_FALLBACK=off answers 503 instead; default on keeps the old behaviour.
+        if not _inprocess_fallback_enabled():
+            raise HTTPException(status_code=503, headers={"Retry-After": "60"},
+                                detail="The analysis service is briefly unavailable; please try again in a minute. "
+                                       "The credit held for this run is returned automatically within the hour.")
 
     # ── Dedup lock: prevent duplicate pipelines for the same ticker ──────────
     # Uses a per-ticker asyncio.Event so that concurrent requests for the

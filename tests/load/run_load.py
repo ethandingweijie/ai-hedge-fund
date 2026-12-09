@@ -89,6 +89,7 @@ def base_env(redis_port: int, llm_port: int, tmp: Path, a) -> dict:
         "LLM_RATE_START": "2", "LLM_COOLDOWN_S": "1",
         "COVERED_UNIVERSE": "off",
         "LOAD_POLL_PROGRESS": "0" if a.redis_url else "1",
+        "ANALYSIS_INPROCESS_FALLBACK": "off",              # a queue-path failure is an error here, never a web run
     })
     for k in ("ANTHROPIC_API_KEY", "DASHSCOPE_API_KEY", "OPENAI_API_KEY", "FMP_API_KEY", "TAVILY_API_KEY"):
         env[k] = ""
@@ -272,6 +273,10 @@ def main(argv=None) -> int:
                   f"{str(r['learned_rps'] or '-')[:6]:>8} {r['wall_s']:>5.0f}s", flush=True)
             for kind, cnt in r["error_kinds"].items():
                 print(f"        {cnt} x {kind}", flush=True)
+            dead = [(Path(str(p.args[1])).name[:24], p.returncode) for p in procs if p.poll() is not None]
+            if dead:
+                print(f"        child process(es) exited: {dead} -- see the logs in {tmp}", flush=True)
+                break
             time.sleep(2.0)
         if a.json:
             Path(a.json).write_text(json.dumps({"args": vars(a), "results": results}, indent=1, default=str),

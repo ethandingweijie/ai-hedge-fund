@@ -247,6 +247,13 @@ def test_shed_off_by_default_and_on_when_saturated(monkeypatch):
     assert ei.value.status_code == 503 and ei.value.headers["Retry-After"] == "300"
 
 
+def test_inprocess_fallback_flag(monkeypatch):
+    monkeypatch.delenv("ANALYSIS_INPROCESS_FALLBACK", raising=False)
+    assert A._inprocess_fallback_enabled() is True                # default: unchanged behaviour
+    monkeypatch.setenv("ANALYSIS_INPROCESS_FALLBACK", "off")
+    assert A._inprocess_fallback_enabled() is False
+
+
 # ── worker size ───────────────────────────────────────────────────────────────
 
 def test_worker_max_jobs_env(monkeypatch):
