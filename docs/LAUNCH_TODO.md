@@ -19,6 +19,16 @@ Owner decisions and inputs still needed before charging customers (status 2026-1
 - [ ] **Holdco look-through for SoftBank Group and Hanwha** (2026-12-09): add `9984.T` and `000880.KS` to
       `FEATURE_RESOURCE_HOLDCO_TICKERS` on Railway (ai-hedge-fund). Until then their look-through templates do not
       price and both names show "Valuation withheld". Hanwha's 40.5% discount is still PROPOSED (owner to accept).
+- [ ] **Railway settings from the scalability review** (2026-12-09, docs/SCALABILITY.md), on ai-hedge-fund + worker:
+      `ANALYSIS_INPROCESS_FALLBACK=off` (recommended: a queue error then returns "busy" instead of running the whole
+      pipeline inside the web process, outside admission and the worker cap); `LLM_RATE_GROWTH=0.25` (faster limiter
+      ramp after a cold start: -31% p95 at 50 users locally); `ANALYSIS_QUEUE_SHED_AT=<queue depth>` (answer "busy"
+      before any credit is reserved; off until set). Optional caps: `COMPLACENCY_SCORE_DAILY_LIMIT`,
+      `HUNDRED_Q_RESCORE_DAILY_LIMIT` (default 10/day each).
+- [ ] **Launch capacity** (owner: yes, add capacity, 2026-12-09): one worker replica x `WORKER_MAX_JOBS=10` is about
+      80 runs/hour. Add worker replicas on Railway (preferred: separate processes, separate memory) and/or raise
+      `WORKER_MAX_JOBS`; the ceiling is Qwen TPM (25 concurrent runs is about 1M of the 2.5M quota).
+- [ ] **Pre-launch sweep: ON HOLD** (owner, 2026-12-09). Ready, not run: docs/prelaunch/BATCH_SWEEP_RUNBOOK.md.
 - [ ] D4 decisions still open: (b) moat ROIC without goodwill, (c) growth-fade base rates
 - [ ] China A-shares (docs/markets/CHINA.md): licensing questions for the lawyer -- questions only, no conclusions:
   - Does publishing ratings / 12-month targets on SSE/SZSE companies to subscribers OUTSIDE mainland China need any
@@ -47,8 +57,8 @@ Owner decisions and inputs still needed before charging customers (status 2026-1
       (2026-12-09: engineering done, see docs/SCALABILITY.md -- customers ahead of batch in admission and the arq
       queue, queue position while waiting for a worker, SSE silence + abandoned-job fixes, opt-in shedding /
       limiter ramp, local end-to-end load test tests/load/run_load.py. Owner: the per-user cap is "starts per 45
-      min" not "at once" (release on completion?); turn on LLM_RATE_GROWTH / ANALYSIS_QUEUE_SHED_AT?; worker
-      replicas vs WORKER_MAX_JOBS)
+      min" not "at once" -> owner 2026-12-09: release on completion (building); Railway flags and capacity moved to
+      Owner inputs above)
 - [ ] Item 4: extractor evaluation set
 - [ ] Item 5: pre-launch sweep + profile pin audit (top ~500 US / 100 HK / 50 SG) on the batch queue
       (2026-12-09: ready, NOT run -- owner runs it, it spends LLM money: docs/prelaunch/BATCH_SWEEP_RUNBOOK.md,
