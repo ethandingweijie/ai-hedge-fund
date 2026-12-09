@@ -247,7 +247,8 @@ def test_f_aapl_is_pinned_to_the_ecosystem_profile_not_hyperscaler():
     assert (m["SOTP (Hardware + Services)"]["weight"], m["DCF"]["weight"], m["Shareholder Yield"]["weight"]) == (0.40, 0.35, 0.25)
     assert m["SOTP (Hardware + Services)"]["anchor"] and m["SOTP (Hardware + Services)"]["fallback"] == "P/FCF (NTM)"
     assert "AAPL" not in rc.PROFILE_PEER_BASKETS["Hyperscaler / Tech Conglomerate"]["US"]
-    assert rc.CROSS_MARKET_BASKETS[CTE]["symbols"] == ("MSFT", "GOOGL", "RMS.PA", "MC.PA", "005930.KS", "SONY")
+    assert rc.CROSS_MARKET_BASKETS[CTE]["symbols"] == ("MSFT", "GOOGL", "005930.KS", "SONY", "1810.HK", "LOGI", "GRMN",
+                                                 "7974.T")      # owner 2026-12-09: luxury houses replaced
     assert sp._profile_wacc_rate("Tech", CTE)[0] == 0.0825 and d._PROFILE_TGR[CTE]["base"] == 0.0275
 
 

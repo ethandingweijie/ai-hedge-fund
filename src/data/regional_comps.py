@@ -433,10 +433,13 @@ CROSS_MARKET_BASKETS: dict[str, dict] = {
     "Grocery & Discount Retail": {"markets": ("SES",),
                                   "symbols": ("D01.SI", "CPALL.BK", "CPAXT.BK", "BJC.BK", "PGOLD.PS", "8267.T",
                                               "WOW.AX", "COL.AX", "OV8.SI")},
-    # Owner, 2026-10-10 (AAPL spec): ecosystem monetisation (MSFT, GOOGL), luxury annuity pricing power (Hermes,
-    # LVMH) and the hardware floor (Samsung, Sony) -- a blended basket no single market or label holds.
+    # Owner, 2026-10-10 (AAPL spec): ecosystem monetisation (MSFT, GOOGL) and the hardware floor (Samsung, Sony) --
+    # a blended basket no single market or label holds. Owner, 2026-12-09 (analyst review): the luxury houses
+    # (RMS.PA, MC.PA) are replaced by the 2026-12-04 branded consumer-device OEMs, so the peer table and the
+    # P/FCF fallback sit on the same premise as the SOTP hardware basket. Rollback: restore RMS.PA, MC.PA.
     "Consumer Technology Ecosystem": {"markets": ("US",),
-                                      "symbols": ("MSFT", "GOOGL", "RMS.PA", "MC.PA", "005930.KS", "SONY")},
+                                      "symbols": ("MSFT", "GOOGL", "005930.KS", "SONY", "1810.HK", "LOGI", "GRMN",
+                                                  "7974.T")},
     # Owner, 2026-11-25 (premium-franchise review): the AAPL hardware + services SOTP prices each segment on
     # live forward P/E medians instead of the 2026-10-10 fixed 16.5x / 29x. Hardware: premium consumer hardware
     # and luxury annuity brands; services: asset-light platform and network franchises. Not profile baskets
