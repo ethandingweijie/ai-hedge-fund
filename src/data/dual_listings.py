@@ -26,6 +26,9 @@ DUAL_LISTINGS: dict[str, tuple[str, int]] = {
     "02015.HK": ("LI", 2),      # Li Auto
     "09866.HK": ("NIO", 1),     # NIO
     "09868.HK": ("XPEV", 2),    # XPeng
+    # KE Holdings: 1 ADS = 3 Class A ordinary shares (investor FAQ https://keholdings.gcs-web.com/investor-faqs;
+    # 2023 20-F https://sec.gov/Archives/edgar/data/1809587/000110465924052448/beke-20231231x20f.htm). Owner 2026-12-09.
+    "02423.HK": ("BEKE", 3),    # KE Holdings (Beike)
 }
 
 #: Share classes of one company on the same exchange: class -> (the class a report is kept on, shares of that class

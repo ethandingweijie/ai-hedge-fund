@@ -9,8 +9,10 @@ with enough of its weight covered by current Equitable reports -- one look-throu
              = IV'_i / P'_i for a holding whose SAME company has a report on another listing (owner, 2026-12-09:
                             GOOG via GOOGL, BABA via 09988.HK and the reverse; src/data/dual_listings): IV' is the
                             report's IV x FX(report ccy -> holding ccy, src.tools.api.get_fx_rate_detail) x
-                            report-listing shares per holding share (ADS ratio); P' is the holding's own quote. An
-                            unknown ADS ratio or FX rate is never guessed: the holding stays at 1.0 and says why
+                            report-listing shares per holding share (ADS ratio); P' is the report's spot converted
+                            the same way, so r_i equals the report's own IV / spot (one basis for every row). An
+                            unknown ADS ratio is never guessed: the holding stays at 1.0 and says why. A missing FX
+                            rate does not block the value; the figures stay in the report's currency
              = 1.0          for every other holding (held at market price)
     w_i      = the holding's fund weight; the sum runs over the fund's whole reported holdings list
     gross    = sum(w_i * r_i) / sum(w_i) - 1
@@ -285,43 +287,39 @@ def _default_fx(frm: str, to: str) -> dict:
     return get_fx_rate_detail(frm, to)
 
 
-def _default_quote(asset: str) -> Optional[float]:
-    from app.backend.services.etf_metadata_service import _fetch_price, _get_fmp_key
-    key = _get_fmp_key()
-    return _fetch_price(asset, key) if key else None
+def convert_report(cov: dict, link: dict, asset: str, fx_fn: Callable[[str, str], dict]) -> dict:
+    """The report's IV and spot shown in the holding's own listing terms (coordinator decision 2026-12-09).
 
-
-def convert_report(cov: dict, link: dict, asset: str, fx_fn: Callable[[str, str], dict],
-                   quote_fn: Callable[[str], Optional[float]]) -> dict:
-    """The report's IV in the holding's own listing terms, against the holding's own price.
-
-    iv_h = IV_report x FX(report ccy -> holding ccy) x shares (report-listing shares per holding share).
-    price_h = the holding's own quote; if none, the report's spot converted the same way (so the ratio is the
-    report's). Returns {ok, iv, price, currency, fx, fx_pair, fx_source, shares, price_source, reason}."""
+    Every row uses the same basis: the report's own IV over the report's own spot at the report date. Both are
+    multiplied by the same k = FX(report ccy -> holding ccy) x shares (report-listing shares per holding share), so
+    the ratio is exactly the report's; the conversion only expresses the figures in the holding's units.
+    No share ratio -> not valued (never guessed). No FX rate -> still valued (the ratio is unitless), figures shown in
+    the report's currency per report-listing share, reason "no_fx_display".
+    Returns {ok, iv, price, currency, fx, fx_pair, fx_source, shares, reason}."""
     h_ccy = listing_currency(asset) or cov.get("currency")
     r_ccy = cov.get("currency") or h_ccy
     out = {"ok": False, "iv": None, "price": None, "currency": h_ccy, "fx": None, "fx_pair": f"{r_ccy}/{h_ccy}",
-           "fx_source": None, "shares": link.get("shares"), "price_source": None, "reason": None}
+           "fx_source": None, "shares": link.get("shares"), "reason": None}
     if link.get("shares") is None:
         out["reason"] = "no_ratio"
-        return out
-    if r_ccy == h_ccy:
-        fx, src = 1.0, "identity"
-    else:
-        d = fx_fn(r_ccy, h_ccy) or {}
-        fx, src = d.get("rate"), d.get("source") or ("fallback" if d.get("fallback") else None)
-    if not isinstance(fx, (int, float)) or fx <= 0:
-        out["reason"] = "no_fx"
         return out
     iv, spot = cov.get("iv"), cov.get("spot")
     if not isinstance(iv, (int, float)) or not isinstance(spot, (int, float)) or spot <= 0 or iv < 0:
         out["reason"] = "no_value"
         return out
+    if r_ccy == h_ccy:
+        fx, src = 1.0, "identity"
+    else:
+        try:
+            d = fx_fn(r_ccy, h_ccy) or {}
+        except Exception:                                  # noqa: BLE001
+            d = {}
+        fx, src = d.get("rate"), d.get("source") or ("fallback" if d.get("fallback") else None)
+    if not isinstance(fx, (int, float)) or fx <= 0:
+        out.update({"ok": True, "iv": float(iv), "price": float(spot), "currency": r_ccy, "reason": "no_fx_display"})
+        return out
     k = float(fx) * float(link["shares"])
-    own = quote_fn(asset)
-    price = float(own) if isinstance(own, (int, float)) and own > 0 else float(spot) * k
-    out.update({"ok": True, "iv": float(iv) * k, "price": price, "fx": float(fx), "fx_source": src,
-                "price_source": "quote" if isinstance(own, (int, float)) and own > 0 else "report_converted"})
+    out.update({"ok": True, "iv": float(iv) * k, "price": float(spot) * k, "fx": float(fx), "fx_source": src})
     return out
 
 
@@ -340,15 +338,13 @@ def _fee_fraction(expense_ratio) -> Optional[float]:
 
 def look_through(holdings: list[dict], index: dict[str, dict], expense_ratio=None,
                  threshold: float = COVERAGE_THRESHOLD, max_rows: int = MAX_ROWS,
-                 fx_fn: Optional[Callable[[str, str], dict]] = None,
-                 quote_fn: Optional[Callable[[str], Optional[float]]] = None) -> dict:
+                 fx_fn: Optional[Callable[[str, str], dict]] = None) -> dict:
     """The look-through over a fund's holdings. See the module docstring for the formula.
 
     Returns {rows, other, covered_weight, coverage_threshold, gross_upside, fee, upside, publishable, reason,
     holdings_count}. Fractions, not percents. `upside` is None unless publishable. A holding valued through the
-    same company's report on another listing carries `via` (the FX, the share ratio and the price used)."""
+    same company's report on another listing carries `via` (the report, the share ratio and the FX used)."""
     fx_fn = fx_fn or _default_fx
-    quote_fn = quote_fn or _default_quote
     fx_cache: dict = {}
 
     def _fx(a: str, b: str) -> dict:
@@ -359,12 +355,6 @@ def look_through(holdings: list[dict], index: dict[str, dict], expense_ratio=Non
                 logger.info("etf_lookthrough: fx %s/%s failed: %s", a, b, exc)
                 fx_cache[(a, b)] = {}
         return fx_cache[(a, b)]
-
-    def _quote(a: str) -> Optional[float]:
-        try:
-            return quote_fn(a)
-        except Exception:                                  # noqa: BLE001
-            return None
 
     clean = [h for h in holdings if _w(h) > 0 and h.get("asset")]
     clean.sort(key=_w, reverse=True)
@@ -380,8 +370,8 @@ def look_through(holdings: list[dict], index: dict[str, dict], expense_ratio=Non
         cov, link = resolve_report(h["asset"], index)
         via = None
         if cov is not None and link is not None and not cov.get("under_review"):
-            conv = convert_report(cov, link, h["asset"], _fx, _quote)
-            via = {**link, **{k: conv[k] for k in ("fx", "fx_pair", "fx_source", "price_source", "reason")}}
+            conv = convert_report(cov, link, h["asset"], _fx)
+            via = {**link, **{k: conv[k] for k in ("fx", "fx_pair", "fx_source", "reason")}}
             iv, spot, ccy = conv["iv"], conv["price"], conv["currency"]
             valued = conv["ok"]
         else:
@@ -401,7 +391,7 @@ def look_through(holdings: list[dict], index: dict[str, dict], expense_ratio=Non
             basis = "no_report"
         elif cov.get("under_review"):
             basis = "under_review"
-        elif via and via.get("reason") in ("no_ratio", "no_fx"):
+        elif via and via.get("reason") == "no_ratio":
             basis = via["reason"]
         elif not valued:
             basis = "no_value"

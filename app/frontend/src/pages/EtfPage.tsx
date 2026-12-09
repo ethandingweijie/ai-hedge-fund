@@ -93,7 +93,6 @@ function basisText(row: EtfHoldingRow, t: (s: string, v?: Record<string, string 
   if (row.basis === 'under_review') return t('Report under review; held at market price');
   if (row.basis === 'no_value') return t('Report publishes no value; held at market price');
   if (row.basis === 'no_ratio') return t('{r} report covers this company, but the share ratio between the listings is not on file; held at market price', { r: row.report_ticker ?? '' });
-  if (row.basis === 'no_fx') return t('{r} report covers this company, but no exchange rate was available; held at market price', { r: row.report_ticker ?? '' });
   return t('No Equitable report; held at market price');
 }
 
@@ -107,7 +106,8 @@ function viaText(row: EtfHoldingRow, t: (s: string, v?: Record<string, string | 
                              : t('1 {r} share per {n} shares', { n: +(1 / v.shares).toFixed(4), r: v.report_ticker ?? '' }));
   }
   if (v.fx != null && v.fx !== 1) parts.push(`${v.fx_pair} ${v.fx.toFixed(4)}${v.fx_source === 'fallback' ? ` (${t('fallback rate')})` : ''}`);
-  if (v.price_source === 'quote') parts.push(t('against this listing’s price'));
+  if (v.reason === 'no_fx_display') parts.push(t('no exchange rate available, figures shown in the report’s currency'));
+  parts.push(t('IV and price from the report date'));
   return parts.join(' · ');
 }
 

@@ -1023,10 +1023,10 @@ export const ZH: Record<string, string> = {
   "we could not find this fund's details": '我们找不到此基金的资料',
   "we do not have this fund's holdings, so there is no look-through value": '我们没有此基金的持仓数据，因此没有穿透估值',
   '{r} report covers this company, but the share ratio between the listings is not on file; held at market price': '{r} 报告覆盖该公司，但两地上市的股份比例未有记录；按市价计算',
-  '{r} report covers this company, but no exchange rate was available; held at market price': '{r} 报告覆盖该公司，但无法取得汇率；按市价计算',
   'Valued with the {r} report': '采用 {r} 报告估值',
   '{n} {r} shares per share': '每股对应 {n} 股 {r}',
   '1 {r} share per {n} shares': '每 {n} 股对应 1 股 {r}',
   'fallback rate': '备用汇率',
-  'against this listing’s price': '对比本上市地股价',
+  'no exchange rate available, figures shown in the report’s currency': '无可用汇率，数字以报告货币显示',
+  'IV and price from the report date': '内在价值与股价均取自报告日',
 };

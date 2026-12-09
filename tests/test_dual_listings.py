@@ -8,6 +8,7 @@ from src.data import dual_listings as dl
     ("09988.HK", "BABA", 8), ("9988.HK", "BABA", 8), ("09618.HK", "JD", 2),
     ("09888.HK", "BIDU", 8), ("09999.HK", "NTES", 5), ("09961.HK", "TCOM", 1),
     ("02015.HK", "LI", 2), ("09866.HK", "NIO", 1), ("09868.HK", "XPEV", 2),
+    ("02423.HK", "BEKE", 3), ("2423.HK", "BEKE", 3),           # KE Holdings: 1 ADS = 3 Class A (20-F, owner 2026-12-09)
 ])
 def test_hk_lines_resolve_to_their_adr_and_back(hk, adr, ratio):
     assert dl.adr_for(hk) == adr
