@@ -18,6 +18,7 @@ import { parseIntent, subjectIsSymbol, subjectCandidates, confidentMatch, splitN
 import { API_BASE_URL } from '@/config';
 import { extractLatestFinancials, isBiopharmaSector, isTechSector, classifyTechSubtype } from '@/lib/utils';
 import { cnCanonical } from '@/lib/markets/china';
+import { useEtfList, listedEtf, isCnEtfCode, etfKey } from '@/lib/etf';
 // v2 imports
 import { V2ReportView } from '@/components/v2/V2ReportView';
 import { useActiveRun, mergeDataPreserve } from '@/contexts/active-run-context';
@@ -212,14 +213,15 @@ function SectionCompleteBadge() {
 
 // ── Landing search: market support gating ────────────────────────────────────
 // The pipeline covers US / HK / SG / China A-share / Tokyo / Korea listings. Suggestions
-// outside those markets are greyed out and unclickable; ETFs listed on the
-// supported markets are greyed out too but carry a blue WIP tag.
+// outside those markets are greyed out and unclickable. An ETF on a supported market carries a monochrome "ETF" tag
+// and opens the ETF look-through page (owner, 2026-12-09), never a run.
 export function suggestionMarket(s: CompanySearchResult): 'US' | 'HK' | 'SG' | 'CN' | 'JP' | 'KR' | null {
   const t  = (s.ticker || '').toUpperCase();
   if (t.endsWith('.HK')) return 'HK';
   if (t.endsWith('.SI')) return 'SG';
   // A-shares: a stock code on SSE/SZSE (B-shares, BSE and index codes stay unsupported -- cnCanonical rejects them)
-  if (/\.(SS|SZ)$/.test(t)) return cnCanonical(t) ? 'CN' : null;
+  // A-share ETF fund codes (510300.SS, 159915.SZ) are the China market too, for an ETF suggestion only.
+  if (/\.(SS|SZ)$/.test(t)) return cnCanonical(t) || (s.type === 'etf' && isCnEtfCode(t)) ? 'CN' : null;
   // Tokyo: the 4-character TSE code (7203, 130A) + .T -- the only Japanese form FMP and the pipeline accept.
   if (/^[1-9][0-9A-Z][0-9][0-9A-Z]\.T$/.test(t)) return 'JP';
   // Korea: KOSPI (.KS) and KOSDAQ (.KQ). Yahoo labels the venues "KSE" / "KOSDAQ"; FMP "KSC" / "KOE".
@@ -348,7 +350,7 @@ async function resolveCompareParts(parts: string[]): Promise<string[] | null> {
 }
 
 function suggestionDisabled(s: CompanySearchResult): boolean {
-  return suggestionMarket(s) === null || s.type === 'etf';
+  return suggestionMarket(s) === null;
 }
 
 // Exact symbol match first ("NVDA" for "nvda"; "D05.SI" for "d05"), then symbol-prefix matches, then the server's
@@ -374,6 +376,9 @@ export function ReportPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { mode } = useLayoutMode();
+  const etfList = useEtfList();
+  // An ETF opens its look-through page (owner, 2026-12-09) -- never a pipeline run.
+  const openEtf = (sym: string) => { setShowSugg(false); navigate(`/etf/${encodeURIComponent(etfKey(sym))}`); };
 
   // ── Navigation flags from hamburger menu ────────────────────────────────────
   const locState = location.state as { fresh?: boolean; resume?: boolean } | null;
@@ -426,6 +431,12 @@ export function ReportPage() {
   const compareKnown = useRef<Set<string>>(new Set());
   compareKnown.current = new Set([...compareNames.map(n => n.ticker), ...coverage.map(c => c.ticker.toUpperCase())]);
   const pickSuggestion = (s: CompanySearchResult) => {
+    if (s.type === 'etf' || listedEtf(etfList, s.ticker)) {
+      setSuggestions([]);
+      setSuggActive(-1);
+      openEtf(s.ticker);
+      return;
+    }
     setTicker(s.ticker);
     setMatched(s);
     setShowSugg(false);
@@ -721,6 +732,7 @@ export function ReportPage() {
   const startRun = (raw: string, askId?: string) => {
     const t = raw.trim().toUpperCase();
     if (!t) return;
+    if (!askId && listedEtf(etfList, t)) { openEtf(t); return; }   // a listed ETF typed as a symbol
     setTicker(t);                       // the box keeps what was typed; a run always tracks the canonical symbol
     setAsk(null);
     runStartedAt.current = new Date().toISOString();
@@ -769,6 +781,7 @@ export function ReportPage() {
     // (owner, 2026-12-05): its ready report opens, otherwise it is analysed -- no pick from the list needed.
     const runResolved = (hit: CompanySearchResult) => {
       setShowSugg(false);
+      if (hit.type === 'etf' || listedEtf(etfList, hit.ticker)) { openEtf(hit.ticker); return; }
       const r = readyCovered(coverage, hit.ticker);
       if (r?.run_id) { navigate(`/report/${r.run_id}`); return; }
       setTicker(hit.ticker.toUpperCase());
@@ -1260,7 +1273,9 @@ export function ReportPage() {
     const bareAnalyse = route.kind === 'bare' && !bareCompare(ticker);   // "analyse" alone: waiting for a company
     // The company the box is about once intent words are stripped ("analyse nvda" -> NVDA).
     const subjectUpper = route.kind === 'symbol' ? route.subject.toUpperCase() : route.intent.subject.toUpperCase();
-    const sendLabel = isCompare ? tr('Compare') : isQuestion ? tr('Ask')
+    // A fund on the ETF list (or an ETF suggestion picked) opens its page: no Pulse recall, the button says Open.
+    const isEtfTyped = !!listedEtf(etfList, subjectUpper) || (!!matched && matched.type === 'etf' && matchedFor === subjectUpper);
+    const sendLabel = isCompare ? tr('Compare') : isQuestion ? tr('Ask') : isEtfTyped ? tr('Open')
       : (route.kind === 'symbol' || bareAnalyse || (matched && matchedFor === subjectUpper)) ? tr('Analyse') : tr('Search');
     // The company the typed name resolved to (CHAGEE -> CHA): the Pulse card and a Pulse run use its ticker.
     const resolvedUpper = matched && matchedFor === subjectUpper ? matched.ticker.toUpperCase() : subjectUpper;
@@ -1365,7 +1380,7 @@ export function ReportPage() {
                      onUpdate={(t, askId) => startRun(t, askId)}
                      onClose={() => setAsk(null)} />
           ) : (
-            <PulseCard ticker={isQuestion || isCompare || bareAnalyse ? '' : resolvedUpper} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
+            <PulseCard ticker={isQuestion || isCompare || bareAnalyse || isEtfTyped ? '' : resolvedUpper} suppressed={showSugg} onOpenReport={(id) => navigate(`/report/${id}`)} onRunFull={runFullFromPulse} />
           )}
 
           {/* Popular marquee tape: each chip carries the company logo (P0-3, 2026-12-03) */}
@@ -1546,8 +1561,8 @@ export function ReportPage() {
                           <div className={`font-semibold tabular-nums flex items-center gap-1.5 ${disabled ? 'text-muted-foreground' : 'text-foreground'}`}>
                             {s.ticker}
                             {isEtf && market !== null && (
-                              <span className="text-xs font-bold uppercase tracking-wider text-brand" title="ETF support is in progress">
-                                WIP
+                              <span className="text-xs font-semibold px-1.5 py-px rounded-full border border-[var(--hairline)] bg-surface-2 text-content-high" title={tr('Opens the fund page: what it holds and its look-through value')}>
+                                {tr('ETF')}
                               </span>
                             )}
                             {readyCovered(coverage, s.ticker) && (

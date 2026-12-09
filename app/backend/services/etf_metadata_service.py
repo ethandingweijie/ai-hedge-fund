@@ -215,6 +215,11 @@ def _fetch_etf_info(ticker: str, key: str) -> dict:
             "name": row.get("name"),
             "expenseRatio": row.get("expenseRatio"),
             "assetsUnderManagement": row.get("assetsUnderManagement"),
+            # Used by the ETF look-through page (etf_lookthrough.py); the Robo payload picks its own keys.
+            "issuer": row.get("etfCompany"),
+            "assetClass": row.get("assetClass"),
+            "navCurrency": row.get("navCurrency"),
+            "holdingsCountReported": row.get("holdingsCount"),
         }
     except Exception as exc:
         logger.warning("etf/info failed for %s: %s", ticker, exc)
@@ -398,3 +403,79 @@ def get_etf_universe(force_refresh: bool = False) -> list[dict]:
 
     _set_cached(results)
     return results
+
+
+# ── Single-fund detail for the ETF look-through page (owner, 2026-12-09) ──────
+# Same FMP endpoints and the same cache table as the Robo universe, one row per fund under its own key, so the
+# look-through page never refetches inside the TTL and a Robo refresh never invalidates it. Holdings are kept in full
+# (no _LOOKTHROUGH_DEPTH cut): the look-through normalises over the whole list.
+
+_DETAIL_KEY = "etf_detail_v1:"
+_FULL_DEPTH = 100_000
+
+
+def _fetch_country_weightings(ticker: str, key: str) -> list[dict]:
+    """Raw country weights [{country, pct}] heaviest first (the Robo service folds these into regions)."""
+    try:
+        r = requests.get(f"{_STABLE}/etf/country-weightings", params={"symbol": ticker, "apikey": key}, timeout=10)
+        if not r.ok:
+            return []
+        data = r.json()
+        if not isinstance(data, list):
+            return []
+        out = []
+        for row in data:
+            pct = _parse_pct(row.get("weightPercentage"))
+            if row.get("country") and pct is not None and pct > 0:
+                out.append({"country": str(row["country"]), "pct": round(pct, 2)})
+        return sorted(out, key=lambda x: -x["pct"])
+    except Exception as exc:
+        logger.warning("etf/country-weightings failed for %s: %s", ticker, exc)
+        return []
+
+
+def _fetch_fund_detail(ticker: str, key: str) -> dict:
+    info = _fetch_etf_info(ticker, key)
+    hold = _fetch_holdings(ticker, key, depth=_FULL_DEPTH)
+    return {
+        "ticker": ticker,
+        "name": info.get("name"),
+        "issuer": info.get("issuer"),
+        "assetClass": info.get("assetClass"),
+        "navCurrency": info.get("navCurrency"),
+        "expenseRatio": info.get("expenseRatio"),
+        "assetsUnderManagement": info.get("assetsUnderManagement"),
+        "price": _fetch_price(ticker, key),
+        "sectorWeights": _fetch_sector_weightings(ticker, key),
+        "countryWeights": _fetch_country_weightings(ticker, key),
+        "holdings": hold["holdings"],
+        "holdingsCount": hold["holdingsCount"],
+        "fetchedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+
+
+def get_fund_detail(ticker: str, force_refresh: bool = False) -> dict:
+    """One fund's metadata + full holdings, cached _TTL_HOURS per fund in etf_metadata_cache. Blocking (FMP);
+    call through asyncio.to_thread from a route. No FMP key -> an empty detail (the page says holdings are
+    unavailable), never an error."""
+    _ensure_table()
+    ck = _DETAIL_KEY + ticker.upper()
+    if not force_refresh:
+        row = db.query_one("SELECT results_json, expires_at FROM etf_metadata_cache WHERE cache_key = ?", [ck])
+        if row and datetime.now(timezone.utc).isoformat() <= row["expires_at"]:
+            return json.loads(row["results_json"])
+    key = _get_fmp_key()
+    if not key:
+        logger.error("get_fund_detail: no FMP API key configured")
+        return {"ticker": ticker, "name": None, "issuer": None, "assetClass": None, "navCurrency": None,
+                "expenseRatio": None, "assetsUnderManagement": None, "price": None, "sectorWeights": {},
+                "countryWeights": [], "holdings": [], "holdingsCount": 0, "fetchedAt": None}
+    detail = _fetch_fund_detail(ticker, key)
+    now = datetime.now(timezone.utc)
+    db.execute(
+        "INSERT INTO etf_metadata_cache (cache_key, fetched_at, expires_at, results_json) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT(cache_key) DO UPDATE SET fetched_at = excluded.fetched_at, "
+        "expires_at = excluded.expires_at, results_json = excluded.results_json",
+        [ck, now.isoformat(), (now + timedelta(hours=_TTL_HOURS)).isoformat(), json.dumps(detail)],
+    )
+    return detail

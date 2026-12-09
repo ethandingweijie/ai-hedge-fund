@@ -67,6 +67,7 @@ PUBLIC_PATHS: frozenset[str] = frozenset({
     "/billing/plans",       # the pricing page renders before sign-in
     "/billing/webhook",     # Stripe; authenticated by its HMAC signature (stripe_billing.verify), not a JWT
     "/analysis/covered",    # covered universe list (owner, 2026-12-03): system-run summaries, read-only, no user data
+    "/etf/list",            # ETF look-through launch list (owner, 2026-12-09): a static file, no user data
     "/mcp",                 # MCP connector; authenticated by a personal access token in routes/mcp.py, not a JWT
     "/oauth/authorize",     # MCP OAuth (routes/mcp_oauth.py): validates, then sends the browser to the app's consent page
     "/oauth/token",         # client credentials + PKCE / refresh token in the body, not a JWT

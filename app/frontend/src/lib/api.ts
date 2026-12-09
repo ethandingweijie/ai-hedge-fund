@@ -1274,6 +1274,7 @@ export interface CoveredName {
   rating_code:  string | null;
   target:       number | null;
   spot:         number | null;     // price the report was run against
+  iv?:          number | null;     // base intrinsic value (listing currency); null when no valuation is published
   upside_pct:   number | null;
   under_review: boolean;
   status:       'ready' | 'queued' | 'missing';
@@ -1281,6 +1282,86 @@ export interface CoveredName {
 }
 export function getCoverage(): Promise<CoveredName[]> {
   return fetchJson(`${BASE}/analysis/covered`);
+}
+
+// ── ETF look-through (owner, 2026-12-09) ────────────────────────────────────
+// GET /etf/list is public (the landing search tags these "ETF"); GET /etf/{ticker} is signed in and spends 1 credit
+// only when the page publishes a look-through value (once per fund per window_hours).
+export interface EtfListEntry {
+  ticker:   string;
+  name:     string;
+  listing:  string;                // 'US' | 'HK' | 'CN' | 'SG' | 'KR' | 'JP'
+  kind:     string;                // broad | sector | country | bond | commodity | leveraged | inverse
+  scope:    'in' | 'out';
+  holdings: 'fmp' | 'unavailable';
+}
+export interface EtfList { funds: EtfListEntry[]; credits: number; window_hours: number; coverage_threshold: number }
+
+export interface EtfHoldingRow {
+  ticker:        string;
+  name:          string | null;
+  market:        string | null;
+  weight:        number;           // fraction of the fund (as reported)
+  norm_weight:   number;           // fraction of the holdings list the look-through normalises over
+  basis:         'valued' | 'no_report' | 'no_value' | 'under_review';
+  ratio:         number | null;    // IV / price; 1.0 at market; null when no value is published
+  contribution:  number | null;    // norm_weight * (ratio - 1): this row's part of the headline
+  report_ticker: string | null;
+  run_id:        string | null;
+  run_at:        string | null;
+  rating:        string | null;
+  rating_code:   string | null;
+  under_review:  boolean;
+  iv:            number | null;
+  price:         number | null;
+  currency:      string | null;
+}
+export interface EtfLookThrough {
+  rows:               EtfHoldingRow[];
+  other:              { count: number; weight: number; norm_weight: number; valued_count: number; contribution: number | null } | null;
+  covered_weight:     number;
+  coverage_threshold: number;
+  gross_upside:       number | null;
+  fee:                number | null;
+  upside:             number | null;
+  publishable:        boolean;
+  reason:             string | null;
+  holdings_count:     number;
+}
+export interface EtfSignal {
+  verdict?: string | null; direction?: string | null; composite?: number | null; justification?: string | null;
+  as_of?: string | null; created_at?: string | null; label?: string | null;
+  region?: string | null; etf?: string | null; primary?: boolean; source?: string;
+}
+export interface EtfPage {
+  ticker:          string;
+  name:            string;
+  issuer:          string | null;
+  asset_class:     string | null;
+  expense_ratio:   number | null;  // fraction a year
+  aum:             number | null;
+  aum_currency:    string | null;
+  price:           number | null;
+  holdings_count:  number;
+  top_holdings:    { ticker: string; name: string | null; weight: number; market: string | null }[];
+  sector_weights:  { sector: string; weight: number }[];
+  country_weights: { country: string; weight: number }[];
+  market_weights:  Record<string, number>;
+  fetched_at:      string | null;
+  scope:           { in_scope: boolean; code: string; kind: string | null; sentence: string | null; listed: boolean; reason: string | null };
+  coverage_threshold: number;
+  look_through:    EtfLookThrough | null;
+  headline:        string | null;
+  signals:         { fundflow: EtfSignal | null; momentum: EtfSignal | null };
+  billing:         { charged: boolean; credits: number; reason: string; window_hours: number };
+}
+
+export function getEtfList(): Promise<EtfList> {
+  return fetchJson(`${BASE}/etf/list`);
+}
+
+export function getEtfPage(ticker: string): Promise<EtfPage> {
+  return fetchJson(`${BASE}/etf/${encodeURIComponent(ticker)}`, { headers: _authHeaders() });
 }
 
 // ── Market questions (owner, 2026-11-28) ─────────────────────────────────────

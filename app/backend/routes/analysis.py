@@ -1811,6 +1811,28 @@ async def search_companies(q: str = Query(default="", min_length=1), limit: int 
     except Exception:
         pass
 
+    # ── 0a. ETF look-through launch list (owner, 2026-12-09): a fund code or name on the list is offered as an ETF
+    # (A-share fund codes such as 510300.SS never reach the stock searches above) ─
+    try:
+        from app.backend.services.etf_lookthrough import load_universe as _etf_uni, fund_key as _etf_key
+        _qk, _ql = _etf_key(q), q.lower()
+        _qcodes = {_qk, _etf_key(f"{q}.HK") if q.isdigit() and len(q) <= 5 else _qk}
+        _by_name = 0
+        for _e in _etf_uni():
+            if len(results) >= limit:
+                break
+            _code = _e["ticker"].split(".")[0]
+            _code_hit = _e["ticker"] in _qcodes or (q.isdigit() and len(q) == 6 and _code == q)
+            _name_hit = not _code_hit and len(_ql) >= 4 and _ql in _e["name"].lower() and _by_name < 3
+            if (_code_hit or _name_hit) and _e["ticker"] not in seen:
+                _by_name += int(_name_hit)
+                seen.add(_e["ticker"])
+                _ex = {"HK": "HKSE", "SG": "SES", "CN": "SHH" if _e["ticker"].endswith(".SS") else "SHZ",
+                       "JP": "JPX", "KR": "KSC"}.get(_e["listing"], "AMEX")
+                results.append({"ticker": _e["ticker"], "name": _e["name"], "exchange": _ex, "type": "etf"})
+    except Exception:
+        pass
+
     # ── 0b. Chinese names of covered names ("腾讯", "苹果", "星展银行") -- the connector's map (owner, 2026-12-05) ─
     if any("一" <= ch <= "鿿" for ch in q):
         try:

@@ -127,6 +127,14 @@ def concurrent_limit(user) -> Optional[int]:
 #: "limited" -- valued on general industry defaults, labelled so on the report -- and costs 1 credit, not 2.
 CREDITS_PER_RUN = CREDIT_COSTS["covered"]    # the smallest charge
 RESERVATION_HOLD_MIN = 60
+#: ETF look-through page (owner, 2026-12-09): opening an in-scope ETF page that publishes a look-through value costs 1
+#: credit, from the same ledger as runs (kind 'etf_view', settled at once: the page is delivered on read). Re-opening
+#: the same ETF inside ETF_VIEW_WINDOW_H is free -- the window is the fund-data freshness (etf_metadata_service caches
+#: a fund's holdings 24 h), the way a re-run inside the run cache window replays the cached run for nothing. A page
+#: with no look-through value (out of scope, holdings unavailable, below the coverage threshold) is never charged.
+ETF_VIEW_CREDITS = 1
+ETF_VIEW_WINDOW_H = 24
+ETF_VIEW_KIND = "etf_view"
 #: a completed run is matched to a reservation started up to this long before the run's own run_at.
 _SETTLE_SLACK_MIN = 5
 
@@ -276,15 +284,18 @@ def _settled_runs(user_id: int, since: Optional[datetime], now: datetime, source
     from src.data import db
     completed = completed or _completed_run_since
     params: list = [user_id, source]
-    where = "user_id = ? AND kind = 'run' AND source = ?"
+    where = f"user_id = ? AND kind IN ('run', '{ETF_VIEW_KIND}') AND source = ?"
     if since is not None:
         where += " AND created_at >= ?"
         params.append(_iso(since))
-    rows = db.query(f"SELECT created_at, credits, ticker FROM usage_ledger WHERE {where}", params) or []
+    rows = db.query(f"SELECT created_at, credits, ticker, kind FROM usage_ledger WHERE {where}", params) or []
     total = 0
     for r in rows:
         at = _parse(_get(r, "created_at", 0))
         if at is None:
+            continue
+        if _get(r, "kind", 3) == ETF_VIEW_KIND:              # an ETF page is delivered on read: always settled
+            total += int(_get(r, "credits", 1) or 0)
             continue
         if now - at < timedelta(minutes=RESERVATION_HOLD_MIN) or completed(user_id, _get(r, "ticker", 2), at):
             total += int(_get(r, "credits", 1) or 0)
@@ -443,7 +454,56 @@ def reserve_run(user, ticker: str, now: Optional[datetime] = None, model_name: O
         return None
 
 
-_RUN_LABEL = {"covered": "This analysis", "new": "A first analysis of this ticker",
+def reserve_etf_view(user, etf_ticker: str, now: Optional[datetime] = None) -> dict:
+    """Charge an ETF look-through page view (ETF_VIEW_CREDITS) unless this user opened the same ETF within
+    ETF_VIEW_WINDOW_H. Returns {charged, credits, reason, window_hours, usage}; reason: charged | reopen | exempt
+    (admin / service call). Raises LimitReached when enforced and too few credits are left (fails closed, like
+    reserve_run). The caller decides whether the page carries a value; call this only when it does."""
+    out = {"charged": False, "credits": 0, "reason": "exempt", "window_hours": ETF_VIEW_WINDOW_H, "usage": None}
+    if user is None or _is_admin(user):
+        return out
+    from src.data import db
+    now = now or _now()
+    t = str(etf_ticker or "").strip().upper()
+    try:
+        ensure_tables()
+        recent = db.query_one("SELECT id FROM usage_ledger WHERE user_id = ? AND kind = ? AND ticker = ? "
+                              "AND created_at >= ? LIMIT 1",
+                              [user.id, ETF_VIEW_KIND, t, _iso(now - timedelta(hours=ETF_VIEW_WINDOW_H))])
+        if recent:
+            return {**out, "reason": "reopen", "usage": usage(user, now)}
+        u = usage(user, now)
+        cost = ETF_VIEW_CREDITS
+        if enforced() and u["left"] != UNLIMITED and u["left"] < cost:
+            raise LimitReached(_limit_detail(u, cost, "etf_view"))
+        from_addon = min(u["addon_left"], cost - min(u["plan_left"], cost))
+        from_plan = cost - from_addon
+        # The ref carries the hour, so two concurrent first opens collide on ref UNIQUE and charge once.
+        bucket = now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H")
+        for source, n in (("plan", from_plan), ("addon", from_addon)):
+            if n > 0:
+                try:
+                    db.execute("INSERT INTO usage_ledger (user_id, created_at, kind, credits, ticker, source, ref, "
+                               "note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                               [user.id, _iso(now), ETF_VIEW_KIND, n, t, source,
+                                f"etf:{user.id}:{t}:{bucket}:{source}", "etf look-through"])
+                except Exception as exc:                    # noqa: BLE001 -- a concurrent open won the ref
+                    if "unique" in str(exc).lower() or "duplicate" in str(exc).lower():
+                        return {**out, "reason": "reopen", "usage": usage(user, now)}
+                    raise
+        return {**out, "charged": True, "credits": cost, "reason": "charged", "usage": usage(user, now)}
+    except LimitReached:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        if enforced():
+            logger.error("billing: reserve_etf_view failed for user %s (%s) -- blocking (fail closed)", user.id, exc)
+            raise LimitReached({"code": "billing_unavailable",
+                                "message": "Usage could not be checked right now. Please try again shortly."})
+        logger.warning("billing: reserve_etf_view failed for user %s (%s) -- not enforced, allowing", user.id, exc)
+        return {**out, "reason": "unmetered"}
+
+
+_RUN_LABEL = {"covered": "This analysis", "etf_view": "An ETF look-through page", "new": "A first analysis of this ticker",
               "limited": "A first analysis of a company outside our tuned coverage",
               "premium": "An analysis on the Anthropic model"}
 

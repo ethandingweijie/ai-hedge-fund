@@ -441,12 +441,23 @@ def summarise(ticker: str, payload: dict) -> dict:
         target = _num(sa.get("12m_price_target")) or _num(dec.get("price_target"))
     spot = _num(rv.get("price")) or _num(sa.get("current_price")) or _num((dr.get("pt_bridge") or {}).get("spot"))
     action = str(dec.get("action") or "").upper() or None
+    # Base intrinsic value: the published IV, else the DCF range's base case -- in the listing currency, like spot.
+    # None when the report publishes no valuation (unrated / withheld / under review), the rule the MCP connector
+    # applies. Read by the ETF look-through (etf_lookthrough.py), which needs IV and spot from the same report.
+    unrated = ((dr.get("rating_state") or {}).get("state") == "unrated"
+               or str(rv.get("research_rating") or "").upper() == "UNRATED"
+               or str(rv.get("rating_label") or "").lower().startswith(("unrated", "valuation withheld")))
+    base = dr.get("base") if isinstance(dr.get("base"), dict) else {}
+    iv = _num(rv.get("intrinsic_value")) if rv.get("intrinsic_value") is not None else _num(base.get("intrinsic_value"))
+    if unrated or rv.get("under_review"):
+        iv = None
     return {
         "rating": rv.get("rating_label") or (action.title() if action else None),
         "rating_code": rv.get("research_rating") or action,
         "action": action,
         "target": target,
         "spot": spot,
+        "iv": iv,
         "sector": data.get("sector") or None,
     }
 
@@ -454,9 +465,13 @@ def summarise(ticker: str, payload: dict) -> dict:
 def _summary_for(run_id: str, ticker: str, run_at: str) -> dict:
     from src.data import db
     row = db.query_one("SELECT summary_json FROM covered_summaries WHERE run_id = ?", [run_id])
+    stale = False
     if row:
         try:
-            return json.loads(_g(row, "summary_json", 0))
+            cached = json.loads(_g(row, "summary_json", 0))
+            if "iv" in cached:
+                return cached
+            stale = True                       # cached before the summary carried "iv" (2026-12-09): rebuild once
         except (TypeError, ValueError):
             pass
     prow = db.query_one("SELECT full_result_json FROM web_runs WHERE run_id = ?", [run_id])
@@ -466,6 +481,9 @@ def _summary_for(run_id: str, ticker: str, run_at: str) -> dict:
         payload = {}
     s = summarise(ticker, payload)
     try:
+        if stale:
+            db.execute("UPDATE covered_summaries SET summary_json = ? WHERE run_id = ?", [json.dumps(s), run_id])
+            return s
         db.execute("INSERT INTO covered_summaries (run_id, ticker, run_at, summary_json, created_at) VALUES (?, ?, ?, ?, ?) "
                    "ON CONFLICT (run_id) DO NOTHING", [run_id, ticker, run_at, json.dumps(s), _iso()])
     except Exception as exc:                               # noqa: BLE001
@@ -491,15 +509,17 @@ def _held() -> dict[str, dict]:
 def _row(e: dict, last: Optional[dict], pending: Optional[dict], held: Optional[dict]) -> dict:
     out = {"ticker": e["ticker"], "name": e["name"], "market": e["market"], "currency": e["currency"],
            "run_id": None, "run_at": None, "rating": None, "rating_code": None, "target": None, "spot": None,
-           "upside_pct": None, "under_review": False,
+           "iv": None, "upside_pct": None, "under_review": False,
            "status": "ready" if last else ("queued" if pending else "missing"),
            "refreshing": bool(last and pending)}
     if last:
         s = _summary_for(last["run_id"], e["ticker"], last["run_at"])
         out.update({"run_id": last["run_id"], "run_at": last["run_at"], "rating": s.get("rating"),
-                    "rating_code": s.get("rating_code"), "target": s.get("target"), "spot": s.get("spot")})
+                    "rating_code": s.get("rating_code"), "target": s.get("target"), "spot": s.get("spot"),
+                    "iv": s.get("iv")})
         if held:
-            out.update({"rating": "Under review", "rating_code": "UNRATED", "target": None, "under_review": True})
+            out.update({"rating": "Under review", "rating_code": "UNRATED", "target": None, "iv": None,
+                        "under_review": True})
         if out["target"] is not None and out["spot"]:
             out["upside_pct"] = round((out["target"] / out["spot"] - 1) * 100, 1)
     return out

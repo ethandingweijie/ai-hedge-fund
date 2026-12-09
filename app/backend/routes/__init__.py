@@ -26,6 +26,7 @@ from app.backend.routes.price_moves import router as price_moves_router
 from app.backend.routes.mcp import router as mcp_router, account_router as mcp_account_router
 from app.backend.routes.mcp_oauth import router as mcp_oauth_router
 from app.backend.routes.compare import router as compare_router
+from app.backend.routes.etf import router as etf_router
 
 # Main API router
 api_router = APIRouter()
@@ -58,3 +59,4 @@ api_router.include_router(mcp_router)
 api_router.include_router(mcp_account_router)
 api_router.include_router(mcp_oauth_router)
 api_router.include_router(compare_router)
+api_router.include_router(etf_router)
