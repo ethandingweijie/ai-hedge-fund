@@ -88,11 +88,27 @@ function RatingPill({ row }: { row: EtfHoldingRow }) {
   );
 }
 
-function basisText(row: EtfHoldingRow, t: (s: string) => string): string {
+function basisText(row: EtfHoldingRow, t: (s: string, v?: Record<string, string | number>) => string): string {
   if (row.basis === 'valued') return '';
   if (row.basis === 'under_review') return t('Report under review; held at market price');
   if (row.basis === 'no_value') return t('Report publishes no value; held at market price');
+  if (row.basis === 'no_ratio') return t('{r} report covers this company, but the share ratio between the listings is not on file; held at market price', { r: row.report_ticker ?? '' });
+  if (row.basis === 'no_fx') return t('{r} report covers this company, but no exchange rate was available; held at market price', { r: row.report_ticker ?? '' });
   return t('No Equitable report; held at market price');
+}
+
+/** How a row valued through another listing's report was converted: the report, the share ratio and the FX. */
+function viaText(row: EtfHoldingRow, t: (s: string, v?: Record<string, string | number>) => string): string {
+  const v = row.via;
+  if (!v) return '';
+  const parts = [t('Valued with the {r} report', { r: v.report_ticker ?? '' })];
+  if (v.kind === 'dual_listing' && v.shares != null) {
+    parts.push(v.shares >= 1 ? t('{n} {r} shares per share', { n: +v.shares.toFixed(4), r: v.report_ticker ?? '' })
+                             : t('1 {r} share per {n} shares', { n: +(1 / v.shares).toFixed(4), r: v.report_ticker ?? '' }));
+  }
+  if (v.fx != null && v.fx !== 1) parts.push(`${v.fx_pair} ${v.fx.toFixed(4)}${v.fx_source === 'fallback' ? ` (${t('fallback rate')})` : ''}`);
+  if (v.price_source === 'quote') parts.push(t('against this listing’s price'));
+  return parts.join(' · ');
 }
 
 function HoldingRow({ row, showValues, isDesktop }: { row: EtfHoldingRow; showValues: boolean; isDesktop: boolean }) {
@@ -111,6 +127,9 @@ function HoldingRow({ row, showValues, isDesktop }: { row: EtfHoldingRow; showVa
         </div>
         <div className="text-muted-foreground truncate text-[14px] leading-5">{row.name}</div>
         {row.basis !== 'valued' && <div className="text-[12px] text-muted-foreground/80">{basisText(row, t)}</div>}
+        {row.basis === 'valued' && row.via && (
+          <div className="text-[12px] text-muted-foreground/80">{viaText(row, t)}</div>
+        )}
       </div>
       <div className="w-16 shrink-0 text-right tabular-nums text-[15px] text-foreground">{pct(row.weight, 2)}</div>
       {showValues && (

@@ -1303,7 +1303,7 @@ export interface EtfHoldingRow {
   market:        string | null;
   weight:        number;           // fraction of the fund (as reported)
   norm_weight:   number;           // fraction of the holdings list the look-through normalises over
-  basis:         'valued' | 'no_report' | 'no_value' | 'under_review';
+  basis:         'valued' | 'no_report' | 'no_value' | 'under_review' | 'no_ratio' | 'no_fx';
   ratio:         number | null;    // IV / price; 1.0 at market; null when no value is published
   contribution:  number | null;    // norm_weight * (ratio - 1): this row's part of the headline
   report_ticker: string | null;
@@ -1315,6 +1315,11 @@ export interface EtfHoldingRow {
   iv:            number | null;
   price:         number | null;
   currency:      string | null;
+  // Valued through the same company's report on another listing (GOOG via GOOGL, BABA via 09988.HK): the report used,
+  // report-listing shares per holding share, the FX applied and where the holding's price came from.
+  via:           { kind: 'share_class' | 'dual_listing'; report_ticker: string | null; shares: number | null;
+                   fx?: number | null; fx_pair?: string | null; fx_source?: string | null;
+                   price_source?: 'quote' | 'report_converted' | null; reason?: string | null } | null;
 }
 export interface EtfLookThrough {
   rows:               EtfHoldingRow[];

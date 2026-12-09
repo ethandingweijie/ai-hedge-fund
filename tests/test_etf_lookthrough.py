@@ -268,3 +268,65 @@ def test_route_charges_only_a_page_with_a_value(store, monkeypatch):
     got = asyncio.run(route.etf_page("EWK", user=_user()))
     assert got["billing"] == {"charged": False, "credits": 0, "reason": "free", "window_hours": b.ETF_VIEW_WINDOW_H}
     assert calls == ["EWJ"]
+
+
+# ── same company, another listing (owner, 2026-12-09) ────────────────────────
+
+def _no_net_fx(a, b):
+    raise AssertionError("no FX needed")
+
+
+def test_goog_is_valued_through_the_googl_report_in_the_same_currency():
+    idx = lt.coverage_index([_cov("GOOGL", 220, 200)])
+    out = lt.look_through([_h("GOOG", 100)], idx, 0, threshold=0.0, fx_fn=_no_net_fx, quote_fn=lambda a: 210.0)
+    r = out["rows"][0]
+    assert r["basis"] == "valued" and r["report_ticker"] == "GOOGL"
+    assert r["via"]["kind"] == "share_class" and r["via"]["shares"] == 1.0 and r["via"]["fx"] == 1.0
+    assert (r["iv"], r["price"], r["currency"]) == (220.0, 210.0, "USD")
+    assert r["ratio"] == pytest.approx(220 / 210)
+
+
+def test_an_adr_is_valued_through_the_hk_report_with_fx_and_the_ads_ratio():
+    # BABA: one ADS = 8 ordinary shares (src/data/dual_listings); the report is on 09988.HK in HKD
+    idx = lt.coverage_index([_cov("09988.HK", 150.0, 120.0, currency="HKD")])
+    fx = lambda a, b: {"rate": 0.128, "source": "live"} if (a, b) == ("HKD", "USD") else {}
+    out = lt.look_through([_h("BABA", 100)], idx, 0, threshold=0.0, fx_fn=fx, quote_fn=lambda a: 125.0)
+    r = out["rows"][0]
+    assert r["basis"] == "valued" and r["report_ticker"] == "09988.HK" and r["currency"] == "USD"
+    assert r["via"] == {"kind": "dual_listing", "report_ticker": "09988.HK", "shares": 8.0, "fx": 0.128,
+                        "fx_pair": "HKD/USD", "fx_source": "live", "price_source": "quote", "reason": None}
+    assert r["iv"] == pytest.approx(150.0 * 0.128 * 8)                     # 153.6 USD per ADS
+    assert r["ratio"] == pytest.approx(153.6 / 125.0)
+
+
+def test_an_hk_line_is_valued_through_an_adr_report_and_without_a_quote_uses_the_converted_spot():
+    idx = lt.coverage_index([_cov("BIDU", 120.0, 100.0)])                  # a report on the ADR (USD)
+    fx = lambda a, b: {"rate": 7.8, "source": "fallback"}
+    out = lt.look_through([_h("9888.HK", 100)], idx, 0, threshold=0.0, fx_fn=fx, quote_fn=lambda a: None)
+    r = out["rows"][0]
+    assert r["via"]["shares"] == pytest.approx(1 / 8) and r["via"]["price_source"] == "report_converted"
+    assert r["iv"] == pytest.approx(120 * 7.8 / 8) and r["price"] == pytest.approx(100 * 7.8 / 8)
+    assert r["ratio"] == pytest.approx(1.2)
+
+
+def test_an_unknown_ads_ratio_is_never_guessed_the_holding_stays_at_market(monkeypatch):
+    from src.data import dual_listings as dl
+    monkeypatch.setitem(dl.DUAL_LISTINGS, "02423.HK", ("BEKE", None))      # a pair with no verified ratio
+    idx = lt.coverage_index([_cov("02423.HK", 60.0, 40.0, currency="HKD")])
+    out = lt.look_through([_h("BEKE", 100)], idx, 0, threshold=0.0, fx_fn=_no_net_fx, quote_fn=lambda a: 20.0)
+    r = out["rows"][0]
+    assert (r["basis"], r["ratio"], r["contribution"], r["iv"]) == ("no_ratio", 1.0, 0.0, None)
+    assert r["report_ticker"] == "02423.HK" and out["covered_weight"] == 0.0
+
+
+def test_a_missing_fx_rate_keeps_the_holding_at_market():
+    idx = lt.coverage_index([_cov("09988.HK", 150.0, 120.0, currency="HKD")])
+    out = lt.look_through([_h("BABA", 100)], idx, 0, threshold=0.0, fx_fn=lambda a, b: {"rate": None},
+                          quote_fn=lambda a: 125.0)
+    assert out["rows"][0]["basis"] == "no_fx" and out["rows"][0]["ratio"] == 1.0
+
+
+def test_new_covered_names_are_in_the_universe():
+    from src.data.covered_universe import load
+    got = {e["ticker"] for e in load()}
+    assert {"CSCO", "WMT", "COST", "00981.HK", "02423.HK", "09961.HK"} <= got

@@ -28,6 +28,25 @@ DUAL_LISTINGS: dict[str, tuple[str, int]] = {
     "09868.HK": ("XPEV", 2),    # XPeng
 }
 
+#: Share classes of one company on the same exchange: class -> (the class a report is kept on, shares of that class
+#: per share of this class). Same currency, same economics per share (owner, 2026-12-09: the ETF look-through values
+#: GOOG with the GOOGL report). Add a pair only when the economic ratio is fixed by the charter.
+SHARE_CLASSES: dict[str, tuple[str, float]] = {
+    "GOOG": ("GOOGL", 1.0),     # Alphabet class C / class A: identical economic rights, no votes on C
+}
+
+
+def share_class_twin(ticker: str) -> Optional[tuple[str, float]]:
+    """(twin class, twin shares per share of `ticker`) for either side of a SHARE_CLASSES pair, else None."""
+    t = (ticker or "").strip().upper()
+    if t in SHARE_CLASSES:
+        return SHARE_CLASSES[t]
+    for k, (twin, ratio) in SHARE_CLASSES.items():
+        if twin == t:
+            return k, 1.0 / ratio
+    return None
+
+
 #: HK names with an unsponsored ADR that files nothing with the SEC. Listed so
 #: segment providers skip a pointless SEC round-trip (see segment_providers).
 NO_SEC_FILER: frozenset[str] = frozenset({"00700.HK", "01810.HK", "03690.HK"})
