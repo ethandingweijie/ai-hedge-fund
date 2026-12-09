@@ -7,8 +7,9 @@
  * toaster (the hamburger used to sit at z-10000 purely to outrank it).
  *
  * Sectioned by intent — workflow first, identity chrome last:
- *   ANALYZE     New / Current Analysis + recent runs
- *   EXPLORE     long-tail destinations not on the floating bottom bar
+ *   ANALYZE     New Analysis + recent runs
+ *   EXPLORE     the core set (History, Screener, Watchlist, News, Portfolio)
+ *   MORE TOOLS  folded: Current Analysis and the rest of nav-config's 'more' group
  *   PREFERENCES theme, layout mode, sign out
  *
  * Mounted in both shells (desktop reaches it via direct URL); the desktop
@@ -17,7 +18,7 @@
  */
 import { useEffect, useState } from 'react';
 import {
-  ChevronLeft, Plus, BarChart2, MessageSquare, Zap, LogOut,
+  ChevronLeft, ChevronDown, Plus, BarChart2, MessageSquare, Zap, LogOut,
   Sun, Moon, Monitor, User, PieChart, BookMarked, Newspaper, FileText, Trash2, Plug, type LucideIcon,
 } from 'lucide-react';
 import { deleteAccount } from '@/lib/api';
@@ -27,7 +28,7 @@ import { useTheme, type Theme } from '@/contexts/theme-context';
 import { getHistory } from '@/lib/api';
 import { parseBackendIso } from '@/lib/utils';
 import type { RunSummary } from '@/lib/reportTypes';
-import { NAV_ITEMS, useAppNav } from '@/components/nav-config';
+import { NAV_ITEMS, useAppNav, MORE_GROUP_LABEL, MORE_GROUP_HINT, MORE_OPEN_KEY } from '@/components/nav-config';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { LayoutModeToggle } from '@/components/LayoutModeToggle';
 import { actionTone } from '@/lib/semanticColors';
@@ -133,7 +134,17 @@ export function MenuPage() {
   const byAction = (a: 'new' | 'resume') => NAV_ITEMS.find((i) => i.action === a)!;
   const byPath = (p: string) => NAV_ITEMS.find((i) => i.path === p)!;
 
-  const initial = (user?.name ?? user?.email ?? '?')[0]?.toUpperCase() ?? '?';
+  // Shares the sidebar's open/closed preference.
+  const [moreOpen, setMoreOpen] = useState(() => {
+    try { return localStorage.getItem(MORE_OPEN_KEY) === '1'; } catch { return false; }
+  });
+  const toggleMore = () => {
+    const next = !moreOpen;
+    setMoreOpen(next);
+    try { localStorage.setItem(MORE_OPEN_KEY, next ? '1' : '0'); } catch { /* private mode */ }
+  };
+
+  const initial =(user?.name ?? user?.email ?? '?')[0]?.toUpperCase() ?? '?';
 
   return (
     <div className="min-h-full bg-background ui-flat">
@@ -173,7 +184,6 @@ export function MenuPage() {
           <SectionLabel>Analyze</SectionLabel>
           <Card>
             <Row icon={Plus} label="New Analysis" onClick={() => handleNav(byAction('new'))} />
-            <Row icon={BarChart2} label="Current Analysis" onClick={() => handleNav(byAction('resume'))} />
             {recentRuns.length > 0 && (
               <div className="pt-2 pb-1">
                 <p className="text-[15px] font-semibold text-muted-foreground px-1 mb-1">{t('Recent')}</p>
@@ -210,30 +220,52 @@ export function MenuPage() {
                 reachable only by typing the URL. Looked up byPath so they stay
                 tied to the same nav definitions the sidebar uses. */}
             {/* The landing screen has no bottom tab bar (owner, 2026-12-05), so its destinations are here too. */}
-            <Row icon={byPath('/screener').icon} label="Screener" onClick={() => handleNav(byPath('/screener'))} />
-            <Row icon={byPath('/research-ideas').icon} label="Research" onClick={() => handleNav(byPath('/research-ideas'))} />
-            <Row icon={byPath('/robo-strategy').icon} label="Robo" onClick={() => handleNav(byPath('/robo-strategy'))} />
+            {/* Core set (nav-config groups, readiness item 4): the beginner journey. */}
             <Row icon={byPath('/history').icon} label="History" onClick={() => handleNav(byPath('/history'))} />
-            <Row icon={byPath('/coverage').icon} label="Coverage" onClick={() => handleNav(byPath('/coverage'))} />
+            <Row icon={byPath('/screener').icon} label="Screener" onClick={() => handleNav(byPath('/screener'))} />
             <Row icon={BookMarked} label="Watchlist" onClick={() => handleNav(byPath('/watchlist'))} />
             <Row icon={Newspaper} label="News" onClick={() => handleNav(byPath('/news'))} />
-            <Row icon={byPath('/calendar').icon} label="Earnings" onClick={() => handleNav(byPath('/calendar'))} />
             <Row icon={PieChart} label="Portfolio" onClick={() => handleNav(byPath('/portfolio'))} />
-            <Row icon={MessageSquare} label="Discuss" onClick={() => handleNav(byPath('/discuss'))} />
-            {/* Connections (owner, 2026-12-04): the Claude / ChatGPT connector opens on its own page. */}
-            <Row icon={Plug} label="Connections" onClick={() => handleNav(byPath('/connections'))} />
-            {user?.role === 'admin' && (
-              <Row icon={byPath('/owner').icon} label="Owner Console" onClick={() => handleNav(byPath('/owner'))} />
-            )}
-            {user?.can_view_model_accuracy && (
-              <Row
-                icon={byPath('/model-accuracy').icon}
-                label="Model Accuracy"
-                onClick={() => handleNav(byPath('/model-accuracy'))}
-              />
-            )}
             <Row icon={Zap} label="Pricing" onClick={() => navigate('/pricing')} />
           </Card>
+        </section>
+
+        {/* "More tools": the rest of nav-config's 'more' group, folded so a beginner sees a short menu. */}
+        <section>
+          <button
+            type="button"
+            onClick={toggleMore}
+            aria-expanded={moreOpen}
+            className="w-full flex items-center gap-2 px-1 mb-1 text-left"
+          >
+            <span className="text-[15px] font-semibold text-muted-foreground">{t(MORE_GROUP_LABEL)}</span>
+            <ChevronDown size={18} className={`text-muted-foreground transition-transform ${moreOpen ? '' : '-rotate-90'}`} />
+          </button>
+          {!moreOpen && (
+            <p className="text-sm text-muted-foreground px-1">{t(MORE_GROUP_HINT)}</p>
+          )}
+          {moreOpen && (
+            <Card>
+              <Row icon={BarChart2} label="Current Analysis" onClick={() => handleNav(byAction('resume'))} />
+              <Row icon={byPath('/coverage').icon} label="Coverage" onClick={() => handleNav(byPath('/coverage'))} />
+              <Row icon={byPath('/calendar').icon} label="Earnings" onClick={() => handleNav(byPath('/calendar'))} />
+              <Row icon={byPath('/research-ideas').icon} label="Research Ideas" onClick={() => handleNav(byPath('/research-ideas'))} />
+              <Row icon={byPath('/robo-strategy').icon} label="Robo Strategy" onClick={() => handleNav(byPath('/robo-strategy'))} />
+              <Row icon={MessageSquare} label="Discuss" onClick={() => handleNav(byPath('/discuss'))} />
+              {/* Connections (owner, 2026-12-04): the Claude / ChatGPT connector opens on its own page. */}
+              <Row icon={Plug} label="Connections" onClick={() => handleNav(byPath('/connections'))} />
+              {user?.role === 'admin' && (
+                <Row icon={byPath('/owner').icon} label="Owner Console" onClick={() => handleNav(byPath('/owner'))} />
+              )}
+              {user?.can_view_model_accuracy && (
+                <Row
+                  icon={byPath('/model-accuracy').icon}
+                  label="Model Accuracy"
+                  onClick={() => handleNav(byPath('/model-accuracy'))}
+                />
+              )}
+            </Card>
+          )}
         </section>
 
         <section>

@@ -17,18 +17,20 @@
  * from ActiveRunContext — the same state that drives HistoryPage's Ongoing
  * cards), so a running analysis is visible from every screen.
  */
-import { Filter, Lightbulb, Microscope, Wallet, History } from 'lucide-react';
+import { Filter, Newspaper, Microscope, PieChart, History } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLayoutMode } from '@/contexts/layout-mode-context';
 import { useActiveRun } from '@/contexts/active-run-context';
 import { useI18n } from '@/i18n';
 import { useNavHidden } from '@/lib/navChrome';
 
+// The core set from nav-config (readiness item 4): the beginner journey. Research
+// Ideas and Robo Strategy moved to the "More tools" group (menu page / sidebar).
 const ITEMS = [
   { label: 'Screener',  icon: Filter,     path: '/screener' },
-  { label: 'Research',  icon: Lightbulb,  path: '/research-ideas' },
+  { label: 'News',      icon: Newspaper,  path: '/news' },
   { label: 'Analysis',  icon: Microscope, path: '/report' },
-  { label: 'Robo',      icon: Wallet,     path: '/robo-strategy' },
+  { label: 'Portfolio', icon: PieChart,   path: '/portfolio' },
   { label: 'History',   icon: History,    path: '/history' },
 ];
 

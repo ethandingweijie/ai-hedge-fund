@@ -50,7 +50,13 @@ export const ZH: Record<string, string> = {
   'Resume your in-progress or most recent analysis': '继续进行中或最近一次的分析',
   'Latest coverage across everything on your watchlist': '自选股的最新报道',
   "Your holdings vs the system's latest valuation signals": '你的持仓与系统最新估值信号对比',
-  'Get a personalized portfolio recommendation': '获取个性化投资组合建议',
+  'Model portfolio ideas by risk level': '按风险等级划分的模型投资组合思路',
+  'More tools': '更多工具',
+  'Coverage, earnings, research ideas, model portfolios and more': '覆盖公司、财报、研究灵感、模型投资组合等',
+  'Earnings': '财报',
+  'Companies Equitable keeps a current report on': 'Equitable 持续更新报告的公司',
+  'Stories and filings across your holdings, watchlist or the covered companies, ranked': '你的持仓、自选股或覆盖公司的新闻与公告，按重要性排序',
+  'Results dates, consensus and what was reported': '业绩公布日期、市场一致预期与实际公布结果',
   'How valuations turned out, and proposed corrections awaiting your approval': '估值的实际表现，以及待你批准的修正建议',
 
   // ── Landing ───────────────────────────────────────────────────────────

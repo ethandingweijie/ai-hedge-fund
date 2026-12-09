@@ -3,7 +3,8 @@
  * ==================
  * Persistent left navigation rail for the desktop / iPad shell. Reuses the
  * shared NAV_ITEMS + useAppNav (same nav semantics as the mobile drawer) and
- * the shared Theme / Layout-mode toggles.
+ * the shared Theme / Layout-mode toggles. Shows the core set, with the rest
+ * behind a "More tools" disclosure (see nav-config groups).
  *
  * Collapse behaviour: a chevron toggles between a full 240px rail (icon +
  * label + bottom settings cluster) and a 64px icon-only rail (icons + compact
@@ -14,7 +15,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   User, LogOut, Zap, Sun, Moon, Monitor, Smartphone,
-  ChevronsLeft, ChevronsRight, FileText,
+  ChevronsLeft, ChevronsRight, ChevronDown, MoreHorizontal, FileText,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/auth-context';
 import { useTheme } from '@/contexts/theme-context';
@@ -22,7 +23,9 @@ import { useLayoutMode } from '@/contexts/layout-mode-context';
 import { getHistory, getModelAccuracyBadge } from '@/lib/api';
 import { parseBackendIso } from '@/lib/utils';
 import type { RunSummary } from '@/lib/reportTypes';
-import { visibleNavItems, useAppNav, type NavItem } from '@/components/nav-config';
+import {
+  groupedNavItems, useAppNav, MORE_GROUP_LABEL, MORE_GROUP_HINT, MORE_OPEN_KEY, type NavItem,
+} from '@/components/nav-config';
 import { LayoutModeToggle } from '@/components/LayoutModeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -74,6 +77,51 @@ export function DesktopSidebar({ collapsed, onToggleCollapse }: DesktopSidebarPr
     return location.pathname === item.path || location.pathname.startsWith(item.path + '/');
   };
 
+  // Core set always shown; the "More tools" group opens on demand. The choice
+  // persists, and the group is forced open while one of its pages is active
+  // so the current location is never hidden.
+  const nav = groupedNavItems(user);
+  const [moreOpen, setMoreOpen] = useState(() => {
+    try { return localStorage.getItem(MORE_OPEN_KEY) === '1'; } catch { return false; }
+  });
+  // 'resume' matches every /report page; it must not pin the group open there.
+  const moreActive = nav.more.some((i) => i.action !== 'resume' && isActive(i));
+  const showMore = moreOpen || moreActive;
+  const toggleMore = () => {
+    const next = !showMore;
+    setMoreOpen(next);
+    try { localStorage.setItem(MORE_OPEN_KEY, next ? '1' : '0'); } catch { /* private mode */ }
+  };
+
+  const renderItem = (item: NavItem) => {
+    const { label, icon: Icon, hint } = item;
+    const active = isActive(item);
+    return (
+      <button
+        key={label}
+        onClick={() => handleNav(item)}
+        title={collapsed ? t(label) : (hint ? t(hint) : undefined)}
+        className={`w-full flex items-center rounded-md transition-colors
+          ${collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2'}
+          ${active
+            ? 'bg-primary/10 text-primary'
+            : 'text-foreground/80 hover:bg-muted hover:text-foreground'
+          }`}
+      >
+        <Icon size={18} strokeWidth={active ? 2.2 : 1.7} className={active ? 'text-primary shrink-0' : 'text-muted-foreground shrink-0'} />
+        {!collapsed && <span className={`text-sm font-medium truncate ${active ? 'text-primary' : ''}`}>{t(label)}</span>}
+        {!collapsed && item.path === '/model-accuracy' && eligibleProposals > 0 && (
+          <span
+            className="ml-auto text-xs font-bold leading-none px-1.5 py-0.5 rounded-full bg-foreground text-background"
+            title={`${eligibleProposals} proposal(s) eligible for promotion`}
+          >
+            {eligibleProposals}
+          </span>
+        )}
+      </button>
+    );
+  };
+
   const cycleTheme = () =>
     setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'auto' : 'light');
 
@@ -105,34 +153,27 @@ export function DesktopSidebar({ collapsed, onToggleCollapse }: DesktopSidebarPr
 
       {/* ── Nav items ──────────────────────────────────────────────────────── */}
       <nav className="flex-1 overflow-y-auto py-2 px-2 space-y-0.5">
-        {visibleNavItems(user).map((item) => {
-          const { label, icon: Icon, hint } = item;
-          const active = isActive(item);
-          return (
+        {nav.core.map(renderItem)}
+
+        {/* "More tools" disclosure: the advanced group stays one click away. */}
+        {nav.more.length > 0 && (
+          <>
             <button
-              key={label}
-              onClick={() => handleNav(item)}
-              title={collapsed ? t(label) : (hint ? t(hint) : undefined)}
-              className={`w-full flex items-center rounded-md transition-colors
-                ${collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2'}
-                ${active
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-foreground/80 hover:bg-muted hover:text-foreground'
-                }`}
+              type="button"
+              onClick={toggleMore}
+              aria-expanded={showMore}
+              title={collapsed ? t(MORE_GROUP_LABEL) : t(MORE_GROUP_HINT)}
+              className={`w-full flex items-center rounded-md transition-colors text-muted-foreground hover:bg-muted hover:text-foreground
+                ${collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2 mt-1'}`}
             >
-              <Icon size={18} strokeWidth={active ? 2.2 : 1.7} className={active ? 'text-primary shrink-0' : 'text-muted-foreground shrink-0'} />
-              {!collapsed && <span className={`text-sm font-medium truncate ${active ? 'text-primary' : ''}`}>{t(label)}</span>}
-              {!collapsed && item.path === '/model-accuracy' && eligibleProposals > 0 && (
-                <span
-                  className="ml-auto text-xs font-bold leading-none px-1.5 py-0.5 rounded-full bg-foreground text-background"
-                  title={`${eligibleProposals} proposal(s) eligible for promotion`}
-                >
-                  {eligibleProposals}
-                </span>
-              )}
+              {collapsed
+                ? <MoreHorizontal size={18} strokeWidth={1.7} className="shrink-0" />
+                : <ChevronDown size={18} strokeWidth={1.7} className={`shrink-0 transition-transform ${showMore ? '' : '-rotate-90'}`} />}
+              {!collapsed && <span className="text-sm font-medium truncate">{t(MORE_GROUP_LABEL)}</span>}
             </button>
-          );
-        })}
+            {showMore && nav.more.map(renderItem)}
+          </>
+        )}
 
         {/* Recent runs — expanded only */}
         {!collapsed && recentRuns.length > 0 && (
