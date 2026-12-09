@@ -3386,6 +3386,81 @@ def _sotp_parts(segments: dict[str, float], tier: str = "default",
     return _reconcile_segment_ebitda(parts, company_ebitda)
 
 
+def _segment_peer_basket_cfg(ticker: str) -> Optional[dict]:
+    """sector_profiles.SEGMENT_PEER_BASKETS for this ticker, or None (and None with SEGMENT_PEER_SOTP=off)."""
+    if not _switch_on("SEGMENT_PEER_SOTP"):
+        return None
+    try:
+        from src.data.sector_profiles import SEGMENT_PEER_BASKETS
+        from src.tools.ticker_canonical import canonical_ticker
+        return SEGMENT_PEER_BASKETS.get(canonical_ticker(ticker)) or SEGMENT_PEER_BASKETS.get(str(ticker).upper())
+    except Exception:                                      # noqa: BLE001
+        return None
+
+
+def _peer_segment_sotp(ticker: str, segments: dict, cfg: dict, forward_consensus: Optional[dict], scenario: str,
+                       shares: float, net_debt: Optional[float], most_recent: dict,
+                       profile_name: str) -> Optional[float]:
+    """Segment SOTP on peer-derived multiples (owner, 2026-12-09: TSLA, option (a)).
+
+    Each business segment is classified (`_classify_segment`, type only -- the tier multiple is discarded) and
+    priced at the median of the comps-store basket its type maps to (`regional_comps.label_cohort_multiple`: named
+    members, valued company excluded, MAD-screened, floor). The multiple is NTM EV/Revenue, so it is applied to NTM
+    segment revenue: the filed segment revenue scaled to the consensus NTM revenue of this scenario (3+ analysts),
+    pro rata -- the street publishes no segment consensus, and the allocation is stated on every row. Without that
+    consensus the trailing field prices the filed revenue. No growth premium or scenario band on top: the peer
+    median is the multiple. Equity = sum of segment EVs - net debt (net cash added back). A segment with no basket or
+    a short one is unpriced and named; below 85% of revenue priced the leg declines, as the tier SOTP does."""
+    from src.data import regional_comps as _rc
+    biz = {k: float(v) for k, v in (segments or {}).items()
+           if isinstance(v, (int, float)) and v > 0 and not _is_non_business_segment(k)}
+    seg_total = sum(biz.values())
+    if seg_total <= 0 or shares <= 0:
+        return None
+    fc = forward_consensus or {}
+    fc_rev = (fc.get("revenue") or {}).get(scenario)
+    forward = bool(_trailing_to_forward_enabled() and _ntm_forward_enabled() and isinstance(fc_rev, (int, float))
+                   and fc_rev > 0 and (fc.get("analyst_count_revenue") or 0) >= 3)
+    field = cfg.get("field", "ev_revenue_ntm") if forward else cfg.get("trailing_field", "ev_revenue")
+    scale = (float(fc_rev) / seg_total) if forward else 1.0
+    parts: list[dict] = []
+    for name, rev in biz.items():
+        seg_type, _tier_mult = _classify_segment(name)
+        bk = (cfg.get("baskets") or {}).get(seg_type)
+        row = {"segment": name, "type": seg_type, "basis": "ev_revenue", "revenue_reported": rev,
+               "revenue": rev * scale, "revenue_basis": (f"NTM: filed revenue x {scale:.4f} (consensus NTM revenue "
+                                                         f"{float(fc_rev):,.0f} / filed segment total {seg_total:,.0f}, "
+                                                         f"{scenario})" if forward else "filed (trailing)")}
+        if not bk:
+            parts.append({**row, "multiple": None, "ev": 0.0,
+                          "note": f"no peer basket for segment type {seg_type!r} -- unpriced"})
+            continue
+        d = _rc.label_cohort_multiple(bk["exchange"], bk["label"], bk["cohort"], field, exclude=ticker) or {}
+        if not isinstance(d.get("value"), (int, float)) or d["value"] <= 0:
+            parts.append({**row, "multiple": None, "ev": 0.0, "peer_basket": d or {**bk, "field": field},
+                          "note": (f"{bk['label']} ({bk['cohort']}) {field}: "
+                                   + (f"{d.get('short')} peers after screening, floor {d.get('floor')}"
+                                      if "short" in d else "no current median in the comps store") + " -- unpriced")})
+            continue
+        mult = float(d["value"])
+        parts.append({**row, "multiple": mult, "ev": row["revenue"] * mult,
+                      "multiple_source": (f"median {field} of {d['peer_count']} {bk['label']} ({bk['cohort']}, "
+                                          f"{bk['exchange']}) peers, members as of {str(d.get('members_as_of'))[:10]}"),
+                      "peer_basket": d})
+    priced = sum(p["revenue_reported"] for p in parts if p.get("multiple"))
+    if priced / seg_total < _SOTP_MIN_PRICED_REVENUE:
+        most_recent.setdefault("_sotp_refusals", {})[profile_name or "?"] = {
+            "priced_share": priced / seg_total, "parts": parts}
+        return None
+    total_ev = sum(float(p["ev"]) for p in parts)
+    _leg_trace(kind="sotp", metric=f"Sum of segment EVs (peer-derived {field})", metric_value=float(total_ev),
+               shares=float(shares), tier="peer_baskets", segments=parts, priced_share_of_revenue=priced / seg_total,
+               growth_premium=1.0, multiple_basis=field,
+               multiple_derivation="each segment at the screened median of its named comps-store basket "
+                                   "(sector_profiles.SEGMENT_PEER_BASKETS); no literal multiple, no growth premium")
+    return _ev_to_equity_ps(total_ev, net_debt, most_recent, shares, non_operating_assets=0.0)
+
+
 #: Every spelling of the segment SOTP leg (see `_compute_method_value`).
 _SOTP_SEGMENT_METHOD_NAMES: frozenset[str] = frozenset(
     {"SOTP (segments)", "Sum of Parts", "SOTP", "SOTP (Segments)"})
@@ -10292,6 +10367,12 @@ def _compute_method_value(
         seg = most_recent.get("segment_breakdown")
         if not seg or shares <= 0:
             return None
+        # Owner, 2026-12-09 (TSLA, option (a)): a name with peer baskets per segment type is priced on them -- the
+        # median of named, current comps-store members -- never on the tier table below.
+        _psb_cfg = _segment_peer_basket_cfg(ticker)
+        if _psb_cfg is not None:
+            return _peer_segment_sotp(ticker, seg, _psb_cfg, forward_consensus, scenario, shares, net_debt,
+                                      most_recent, profile_name)
         # Tier-adjust segment multiples: ecosystem leaders (AAPL, MSFT, V/MA,
         # luxury) get "premium" multiples on each segment type, materially
         # uplifting SOTP so it tracks market cap for healthy market-multiple
@@ -12840,6 +12921,29 @@ _EV_REVENUE_GATED_PROFILES = frozenset({"Automotive & EV"})
 
 #: Where the freed weight goes when the gate fires.
 _EV_REVENUE_REALLOCATION = (("Forward P/E", 0.5), ("EV/EBITDA", 0.5))
+
+
+def _ticker_method_override(ticker: str, profile_name: str,
+                            profile_data: Optional[dict]) -> tuple[Optional[dict], Optional[dict]]:
+    """(profile_data, record): the ticker's own method table from sector_profiles.TICKER_METHOD_OVERRIDES when the
+    run resolved the profile it was written for. Copy-on-write; SEGMENT_PEER_SOTP=off is the rollback."""
+    if not profile_data or not _switch_on("SEGMENT_PEER_SOTP"):
+        return profile_data, None
+    try:
+        from src.data.sector_profiles import TICKER_METHOD_OVERRIDES
+        from src.tools.ticker_canonical import canonical_ticker
+        ov = TICKER_METHOD_OVERRIDES.get(canonical_ticker(ticker)) or TICKER_METHOD_OVERRIDES.get(str(ticker).upper())
+    except Exception:                                      # noqa: BLE001
+        return profile_data, None
+    if not ov or ov.get("profile") != profile_name:
+        return profile_data, None
+    methods = [dict(m) for m in ov["methods"]]
+    rec = {"profile": profile_name, "source": "sector_profiles.TICKER_METHOD_OVERRIDES",
+           "replaced": [{"name": m.get("name"), "weight": m.get("weight")} for m in profile_data.get("methods") or []],
+           "methods": [{"name": m["name"], "weight": m["weight"], "anchor": bool(m.get("anchor"))} for m in methods],
+           "rationale": ov.get("rationale")}
+    return {**profile_data, "methods": methods,
+            "rationale": (ov.get("rationale") or profile_data.get("rationale"))}, rec
 
 
 def _gate_ev_revenue(profile_data: Optional[dict], profile_name: str,
@@ -17884,6 +17988,13 @@ def run_dcf_agent(state: AgentState) -> AgentState:
             _iv_calibration_k = _calibration_mod.iv_multiplier(ticker, active=_active_cal)
         except Exception:                                  # noqa: BLE001
             _active_cal, _iv_calibration_k = None, None
+
+        # Owner, 2026-12-09 (TSLA, option (a)): a ticker-scoped method table under its own profile. Before the
+        # EV/Revenue gate, which then has no sales leg to move.
+        profile_data, _tmo_rec = _ticker_method_override(ticker, profile_name, profile_data)
+        if _tmo_rec:
+            _routing_trace["method_override"] = _tmo_rec
+            progress.update_status(agent_id, ticker, "Method table: ticker-scoped (segment SOTP anchor)")
 
         profile_data, _ev_rev_gated = _gate_ev_revenue(
             profile_data, profile_name, most_recent)

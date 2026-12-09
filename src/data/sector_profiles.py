@@ -3984,6 +3984,57 @@ INDUSTRY_VALUATION_PROFILES: dict[str, dict[str, dict]] = {
 }
 
 
+# ── Ticker-scoped method tables (owner, 2026-12-09: TSLA, option (a)) ─────────
+# A company whose profile is right for everything EXCEPT its method table keeps the profile (WACC, growth fade,
+# gates, KPI framework, peer tables) and takes its own legs here. Applied only while the run resolved `profile`;
+# SEGMENT_PEER_SOTP=off restores the profile's table.
+#
+# TSLA (Automotive & EV). The profile's anchor is EV/Revenue 0.35; Tesla earns EBITDA, so `_gate_ev_revenue`
+# removes it and hands its weight to Forward P/E and EV/EBITDA, both priced on the legacy-OEM basket (P/E is a leg
+# the profile excludes). Its anchor slot is taken instead by the segment SOTP -- the same EV/Revenue logic on the
+# auto business, with Energy Generation & Storage and Services priced on the listed businesses they resemble
+# (SEGMENT_PEER_BASKETS below) -- at the profile's own anchor weight, 0.35. DCF 0.30, P/BV 0.20 and EV/EBITDA 0.15
+# are the profile's rows unchanged. Same shape as the other operating-company SOTP anchors (Consumer Technology
+# Ecosystem: SOTP 0.40 anchor + DCF + one more leg); the anchor weight is this profile's, not a new number. With
+# no segment note the anchor degrades to the DCF (plan D7) and the run says so.
+TICKER_METHOD_OVERRIDES: dict[str, dict] = {
+    "TSLA": {
+        "profile": "Automotive & EV",
+        "methods": [
+            {"name": "SOTP (segments)", "weight": 0.35, "anchor": True,  "implementable": True},
+            {"name": "DCF",             "weight": 0.30, "anchor": False, "implementable": True},
+            {"name": "P/BV",            "weight": 0.20, "anchor": False, "implementable": True},
+            {"name": "EV/EBITDA",       "weight": 0.15, "anchor": False, "implementable": True},
+        ],
+        "rationale": ("Owner, 2026-12-09 (option (a)): anchored on a segment SOTP whose multiples are the current NTM "
+                      "EV/Revenue medians of the listed businesses each segment resembles -- automotive on the large "
+                      "US automakers, energy generation & storage on the large US electrical-equipment makers, "
+                      "services & other on the large US auto retailers / service networks -- plus net cash. The "
+                      "remaining legs are the Automotive & EV profile's own."),
+    },
+}
+
+#: Owner, 2026-12-09 (TSLA, option (a)): segment type -> the comps-store basket whose median prices it. Read by
+#: `regional_comps.label_cohort_multiple` (named members, valued company excluded, MAD-screened, floor 5) on
+#: `field` -- NTM EV/Revenue, applied to the segment's NTM revenue (its filed revenue scaled to consensus NTM
+#: revenue). A segment whose type has no basket, or whose basket is short, is unpriced and named; the SOTP's 85%
+#: priced-revenue bar then decides whether the leg speaks. No literal multiple anywhere. The basket choice is the
+#: judgement and is written down here for review: Automotive = "Auto - Manufacturers" large (owner); Energy
+#: Generation And Storage = "Electrical Equipment & Parts" large (owner); Services And Other (used vehicles,
+#: service, paid charging, insurance) = "Auto - Dealerships" large -- PROPOSED, the listed businesses closest to it.
+SEGMENT_PEER_BASKETS: dict[str, dict] = {
+    "TSLA": {
+        "field": "ev_revenue_ntm",
+        "trailing_field": "ev_revenue",
+        "baskets": {
+            "auto":     {"exchange": "US", "label": "Auto - Manufacturers",         "cohort": "large"},
+            "energy":   {"exchange": "US", "label": "Electrical Equipment & Parts", "cohort": "large"},
+            "services": {"exchange": "US", "label": "Auto - Dealerships",           "cohort": "large"},
+        },
+    },
+}
+
+
 # ── Sector peer multiples for relative valuation ──────────────────────────────
 # EV/EBITDA and P/E peer medians used by multi-method engine in dcf_agent.py.
 # Source: Damodaran sector multiples, January 2026.

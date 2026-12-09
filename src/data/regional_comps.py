@@ -2302,6 +2302,50 @@ def subject_symbol(sym: str) -> str:
     return s_
 
 
+def label_cohort_multiple(exchange: str, label: str, cohort: str, field: str, *,
+                          exclude: Optional[str] = None, max_age_days: float = MAX_AGE_DAYS) -> dict:
+    """One industry label's cohort median for one field, re-taken over its NAMED members, with its derivation.
+
+    Owner, 2026-12-09 (TSLA, option (a)): a segment of a company is priced at the median of the listed businesses it
+    resembles, read from this store -- never a literal. The median is re-screened exactly as `get_regional_multiples`
+    re-screens a rung: the valued company out of its own basket, members without a market cap or with multiples on a
+    cap 3x off the screener's out, the MAD trim, then the floor (MIN_INDUSTRY_PEERS). The label's stored median must
+    be current (`load_comps`, max_age_days); the members are the ones the store holds for it. Returns
+    {value, peer_count, members_used [{symbol, name, market_cap, value}], label_median, label_computed_at,
+    members_as_of, ...}, or {"short": n, ...} when fewer than the floor survive, or {} when the label has no current
+    median for the field."""
+    row = load_comps(exchange, "industry", label, cohort, max_age_days).get(field)
+    if row is None:
+        return {}
+    mem = load_members(exchange, "industry", label, cohort)
+    _subj = subject_symbol(exclude) if exclude else None
+    _cell = lambda m_: ((m_.get("metrics") or {}).get(field) or {})        # noqa: E731
+    inband = [m_ for m_ in mem if _cell(m_).get("in_band") and isinstance(_cell(m_).get("value"), (int, float))]
+    self_rows = [m_ for m_ in inband if _subj and subject_symbol(m_.get("symbol")) == _subj]
+    no_mcap = [m_ for m_ in inband if not (m_.get("market_cap") or 0) > 0]
+    base = [m_ for m_ in inband if m_ not in self_rows and m_ not in no_mcap]
+    sm = screened_median(field, base, MIN_INDUSTRY_PEERS, value_of=lambda m_: float(_cell(m_)["value"]),
+                         symbol_of=lambda m_: m_.get("symbol"), mcap_of=lambda m_: m_.get("market_cap"),
+                         metrics_of=lambda m_: m_.get("metrics"))
+    out: dict = {"exchange": exchange, "label": label, "cohort": cohort, "field": field,
+                 "label_median": round(float(row["value"]), 6), "label_peer_count": row["peer_count"],
+                 "label_computed_at": row.get("computed_at"), "floor": MIN_INDUSTRY_PEERS,
+                 **({"subject_excluded": True} if self_rows else {}),
+                 **({"excluded_no_market_cap": [m_.get("symbol") for m_ in no_mcap]} if no_mcap else {}),
+                 **({"excluded_mcap_mismatch": [m_.get("symbol") for m_ in sm.get("mcap_mismatch") or []]}
+                    if sm.get("mcap_mismatch") else {}),
+                 **({"members_trimmed": [{"symbol": m_.get("symbol"), "value": v_} for m_, v_ in sm["trimmed"]]}
+                    if sm.get("trimmed") else {})}
+    if "value" not in sm:
+        return {**out, "short": int(sm.get("short") or 0)}
+    kept = sm["kept"]
+    out.update(value=round(float(sm["value"]), 6), peer_count=len(kept),
+               members_used=[{"symbol": m_.get("symbol"), "name": m_.get("name"),
+                              "market_cap": m_.get("market_cap"), "value": round(float(v_), 6)} for m_, v_ in kept],
+               members_as_of=max((str(m_.get("computed_at") or "") for m_, _ in kept), default=None))
+    return out
+
+
 def get_regional_multiples(
     exchange: str,
     industry: Optional[str] = None,

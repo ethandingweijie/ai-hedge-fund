@@ -561,7 +561,9 @@ def read_comps(ticker: str) -> dict | None:
 _STORE_READERS = ("profile_basket_multiples", "basket_multiples", "label_multiples_ruled",
                   "developer_cluster_multiples", "label_member_symbols", "basket_field_values",
                   # owner, 2026-12-01 (D-new-5): the memory through-cycle P/E; unrecorded -> {} (the trailing P/E)
-                  "through_cycle_pe_basket")
+                  "through_cycle_pe_basket",
+                  # owner, 2026-12-09 (TSLA option (a)): a segment's peer-derived multiple; unrecorded -> {} (unpriced)
+                  "label_cohort_multiple")
 _LIST_READERS = ("label_member_symbols", "basket_field_values")
 
 
