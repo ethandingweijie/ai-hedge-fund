@@ -23,7 +23,7 @@ the same ticker inside the hold window reuses the first reservation (the dedup p
 
 Enforcement is behind BILLING_ENFORCED (default off). Off: usage is recorded and reported but nothing is blocked,
 so this can deploy before Stripe is configured. On: a plan limit FAILS CLOSED (a ledger read error blocks the
-start) -- unlike the Redis capacity guards, which fail open. Admins are always exempt.
+start) -- unlike the Redis capacity guards, which degrade to per-process limits. Admins are always exempt.
 """
 from __future__ import annotations
 

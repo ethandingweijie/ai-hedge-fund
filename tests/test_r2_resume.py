@@ -405,7 +405,9 @@ def test_scoring_fallback_warns_once_per_sector_metric(monkeypatch, caplog):
     assert len(warns) == 1  # a 50-ticker sweep must not spam the log
 
 
-def test_rate_limiter_fail_open_warns_throttled(monkeypatch, caplog):
+def test_rate_limiter_degraded_warns_throttled(monkeypatch, caplog):
+    # B6 (2026-12-09): Redis down no longer fails open -- limits move to the
+    # in-process fallback; the degraded warning stays throttled.
     import logging as _logging
     from types import SimpleNamespace
 
@@ -421,6 +423,8 @@ def test_rate_limiter_fail_open_warns_throttled(monkeypatch, caplog):
 
     fake = _FakeTime()
     monkeypatch.setattr(rate_limiter, "time", fake)
+    monkeypatch.setattr(rate_limiter, "_FAIL_OPEN_WARNED_AT", 0.0)
+    rate_limiter._LOCAL.reset()
 
     async def _not_ready():
         return False
@@ -433,12 +437,12 @@ def test_rate_limiter_fail_open_warns_throttled(monkeypatch, caplog):
     with caplog.at_level(_logging.WARNING,
                          logger="app.backend.services.rate_limiter"):
         await_ok = asyncio.run(rate_limiter.check_limits(**kwargs))   # warn #1
-        assert await_ok is None                                        # fail OPEN
+        assert await_ok is None                                        # allowed (under the cap)
         asyncio.run(rate_limiter.check_limits(**kwargs))               # throttled
-        assert len([r for r in caplog.records if "fail open" in r.getMessage()]) == 1
+        assert len([r for r in caplog.records if "in-process fallback" in r.getMessage()]) == 1
         fake._mono += rate_limiter._FAIL_OPEN_WARN_INTERVAL_S + 1
         asyncio.run(rate_limiter.check_limits(**kwargs))               # warn #2
-        assert len([r for r in caplog.records if "fail open" in r.getMessage()]) == 2
+        assert len([r for r in caplog.records if "in-process fallback" in r.getMessage()]) == 2
 
 
 def test_progress_bus_live_warn_throttled(monkeypatch, caplog):

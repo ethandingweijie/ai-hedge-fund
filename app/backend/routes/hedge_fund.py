@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 async def run(request_data: HedgeFundRequest, request: Request, db: Session = Depends(get_db)):
     try:
         # ── Per-user rate limits (Phase 3c): max 2 concurrent graph runs.
-        # Fails open without Redis; service calls (state.user None) exempt.
+        # In-process fallback without Redis (B6); service calls (state.user None) exempt.
         # HTTPException(429) passes through the except clause below unchanged.
         from app.backend.services import rate_limiter
         await rate_limiter.check_limits(

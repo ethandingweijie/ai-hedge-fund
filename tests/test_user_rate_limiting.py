@@ -1,4 +1,4 @@
-"""Phase 3c — per-user rate limiting (Redis sliding window, fails open).
+"""Phase 3c — per-user rate limiting (Redis sliding window; in-process fallback, B6).
 
 The limiter guards pipeline-starting endpoints:
 * daily cap      — INCR counter per UTC day (atomic Lua)
@@ -6,8 +6,8 @@ The limiter guards pipeline-starting endpoints:
                     self-expire after the scope's run window — no release
                     wiring into completion paths needed.
 
-Fail-open is a hard requirement: no Redis / any error → allow. Until the
-Railway Redis addon exists, nothing changes in production.
+No Redis / any Redis error → the same limits enforced in-process (B6,
+security review 2026-12-09); it never fails closed.
 
 The _FakeRedis below mirrors the semantics of the two Lua scripts — the
 tests exercise check_limits through its real code path (key layout,
@@ -128,17 +128,27 @@ def test_admin_exempt(fake_redis):
     assert fake_redis.eval_count == 0
 
 
-def test_fail_open_when_redis_unavailable(redis_down):
-    # Limits that would trip immediately — must still pass with no Redis.
-    _check(None, daily_limit=0, concurrent_limit=0)
+def test_redis_unavailable_degrades_to_in_process_limits(redis_down):
+    # B6 (security review 2026-12-09): no Redis no longer means no limits —
+    # the in-process fallback enforces the same caps (tests/test_rate_limit_metering.py).
+    RL._LOCAL.reset()
+    _check(None, daily_limit=1, concurrent_limit=None)
+    with pytest.raises(HTTPException) as exc:
+        _check(None, daily_limit=1, concurrent_limit=None)
+    assert exc.value.status_code == 429
+    RL._LOCAL.reset()
 
 
-def test_fail_open_on_redis_error(fake_redis, monkeypatch):
+def test_redis_error_degrades_to_in_process_limits(fake_redis, monkeypatch):
     async def _boom(*a, **k):
         raise RuntimeError("redis exploded")
 
+    RL._LOCAL.reset()
     monkeypatch.setattr(fake_redis, "eval", _boom)
-    _check(None, daily_limit=1, concurrent_limit=1)  # must not raise
+    _check(None, daily_limit=1, concurrent_limit=1)  # first call allowed
+    with pytest.raises(HTTPException):
+        _check(None, daily_limit=1, concurrent_limit=1)
+    RL._LOCAL.reset()
 
 
 # ---------------------------------------------------------------------------

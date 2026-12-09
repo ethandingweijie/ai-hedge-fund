@@ -269,6 +269,14 @@ async def admin_diag(request: Request, secret: str = "", health: int = 0, canary
     except Exception:
         out["queue"] = {"ok": False, "error": _tb.format_exc()[-800:]}
 
+    # 8a. Rate limiter mode (security review 2026-12-09, B6): "in_process_fallback" means Redis was down or erroring
+    # on the last check and limits are enforced per process only (looser across replicas, reset on restart).
+    try:
+        from app.backend.services import rate_limiter as _rl
+        out["rate_limiter"] = _rl.status()
+    except Exception:
+        out["rate_limiter"] = {"ok": False, "error": _tb.format_exc()[-800:]}
+
     # 8b. Roadmap #4: the production health report, on request (?health=1) -- it reads the day's run payloads.
     if health:
         try:

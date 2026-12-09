@@ -248,7 +248,7 @@ async def run_analysis(body: dict, request: Request, db: Session = Depends(get_d
 
     # ── Per-user rate limits (Phase 3c) — checked after the cache fast path
     # so cached replays don't consume quota. Counts only real pipeline
-    # starts; fails open (allows) while Redis is absent.
+    # starts; enforced in-process while Redis is absent (B6, 2026-12-09).
     from app.backend.services import rate_limiter
     await rate_limiter.check_limits(
         user=_caller, scope="analysis",

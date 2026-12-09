@@ -2425,12 +2425,12 @@ async def score_complacency_adhoc(
             "deduped":   True,
         }
 
-    # Per-user rate limits (Phase 3c) — after dedupe, so re-attaching to an
-    # in-flight job never consumes quota. Service calls (actor None) exempt.
-    await rate_limiter.check_limits(
-        user=actor, scope="research",
-        daily_limit=30, concurrent_limit=2, slot_ttl_seconds=2100,
-    )
+    # Metering (go-to-market item 2): a plan feature on every plan, but each
+    # call spends LLM money -> a per-user daily cap of its own
+    # (COMPLACENCY_SCORE_DAILY_LIMIT, default 10) plus 2 concurrent. After
+    # dedupe, so re-attaching to an in-flight job never consumes quota.
+    # Service calls (actor None) and admins exempt.
+    await rate_limiter.check_feature(actor, "complacency_score")
 
     job_id = job_store.create_job("score_adhoc", ticker=ticker,
                                   user_id=actor.id if actor else None)
@@ -2980,13 +2980,22 @@ async def get_hundred_q_job(job_id: str):
 
 
 @router.post("/ideas/hundred-q/{ticker}/rescore")
-async def rescore_hundred_q_ticker(ticker: str, force_qual: bool = False):
+async def rescore_hundred_q_ticker(
+    ticker: str,
+    force_qual: bool = False,
+    actor: User | None = Depends(require_user_or_service),
+):
     """
     Ad-hoc single-ticker rescore (the UI's "Force rescore" button) — NOT
     the pillar-scoped event-trigger path. force_qual=true re-scores every
     registered qualitative question for this ticker (an explicit,
     user-initiated exception to the "never re-run all ~33" rule).
+
+    Metered (go-to-market item 2): a per-user daily cap
+    (HUNDRED_Q_RESCORE_DAILY_LIMIT, default 10) plus 2 concurrent; admins
+    and service calls exempt.
     """
+    await rate_limiter.check_feature(actor, "hundred_q_rescore")
     try:
         from src.research_ideas.hundred_q.runner import score_ticker_full
         result = await asyncio.to_thread(score_ticker_full, ticker, force_qual)
