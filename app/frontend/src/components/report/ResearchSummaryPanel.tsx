@@ -10,6 +10,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { API_BASE_URL } from '@/config';
+import { getStoredToken } from '@/contexts/auth-context';
 import { Markdown } from '@/components/report/shared/Markdown';
 
 const API_BASE = API_BASE_URL;
@@ -139,7 +140,13 @@ export function ResearchSummaryPanel({
     setLoading(true);
     fetch(`${API_BASE}/analysis/research-summary`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      // The server builds the summary from the stored run; a user's own run needs their sign-in to be read.
+      headers: (() => {
+        const h: Record<string, string> = { 'Content-Type': 'application/json' };
+        const token = getStoredToken();
+        if (token) h.Authorization = `Bearer ${token}`;
+        return h;
+      })(),
       body: JSON.stringify({
         run_id: runId,
         ticker,

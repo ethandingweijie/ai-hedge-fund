@@ -997,6 +997,23 @@ def get_cached_run(
     }
 
 
+def get_research_sources(run_id: str) -> Optional[dict]:
+    """{user_id, ticker, industry_brief, deep_research} of a stored web run, or None. The research summary is built
+    from these, never from text the client sends (security review 2026-12-09, B3)."""
+    _ensure_web_runs_table()
+    row = _fetch_one("SELECT user_id, full_result_json FROM web_runs WHERE run_id = ?", [run_id])
+    if row is None or not row["full_result_json"]:
+        return None
+    try:
+        payload = json.loads(row["full_result_json"])
+    except Exception:
+        return None
+    data = payload.get("data") or {}
+    tickers = data.get("tickers") or ([payload["ticker"]] if payload.get("ticker") else [])
+    return {"user_id": row["user_id"], "ticker": (tickers[0] if tickers else None),
+            "industry_brief": data.get("industry_brief") or "", "deep_research": data.get("deep_research") or ""}
+
+
 def get_run_meta(run_id: str) -> Optional[dict]:
     """{user_id, model_name} of a web_runs row (checkpoint or final), or None."""
     _ensure_web_runs_table()
@@ -1023,8 +1040,9 @@ def delete_run(run_id: str, user_id: int = None) -> bool:
     """
     Delete a run from the user's History -- a SOFT delete for the learning layer.
 
-    Only the owner can delete a run. Legacy runs (user_id IS NULL) can be
-    deleted by any authenticated user for backward compatibility.
+    With a user_id, only that user's own runs can be deleted; system runs (user_id IS NULL: the covered
+    universe) cannot (security review 2026-12-09, B1 -- any account could delete the covered reports).
+    user_id=None is the privileged path (admin route, admin users, tests).
 
     What goes: the web_runs row (the report the user asked to remove).
     What stays: the archive rows (runs, ticker_signals, agent_signals) and the
@@ -1045,9 +1063,9 @@ def delete_run(run_id: str, user_id: int = None) -> bool:
     )
 
     if row is not None:
-        # Ownership check: only owner can delete (legacy runs have NULL user_id)
+        # Ownership check: a user deletes only their own run; NULL-owner (system) rows only on the privileged path
         run_user_id = row["user_id"]
-        if run_user_id is not None and user_id is not None and run_user_id != user_id:
+        if user_id is not None and run_user_id != user_id:
             return False  # Not the owner — deny deletion
 
         archive_id = row["archive_run_id"]

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.backend.database import get_db
 from app.backend.request_guards import internal_error
-from app.backend.routes.deps import require_user
+from app.backend.routes.deps import operator_gate, require_user
 from app.backend.services import screener_ai, screener_service
 
 logger = logging.getLogger(__name__)
@@ -328,7 +328,7 @@ async def get_live_prices(
 _backfill_running_local = False
 
 
-@router.post("/admin/backfill-universe")
+@router.post("/admin/backfill-universe", dependencies=[Depends(operator_gate)])
 async def backfill_universe(
     passes: int = Query(5, ge=1, le=15, description="Retry passes for rate-limited tickers"),
     delay: int = Query(30, ge=5, le=120, description="Seconds between batches for FMP rate-limit reset"),

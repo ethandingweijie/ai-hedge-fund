@@ -151,6 +151,26 @@ def _get_user(request: Request, db: Session):
     return None
 
 
+def _is_admin_user(user) -> bool:
+    return user is not None and str(getattr(user, "role", "") or "").lower() == "admin"
+
+
+def _require_run_writer(run_id: str, request: Request, db: Session):
+    """Security review 2026-12-09 (B2): a change that every reader of a run sees (an estimate override, regenerated
+    PM text) is for the run's owner; a system run (user_id NULL, the covered universe) only for an admin. Returns the
+    caller. 401 signed out, 404 unknown run, 403 otherwise."""
+    user = _get_user(request, db)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Sign in to change estimates")
+    meta = analysis_service.get_run_meta(run_id)
+    if meta is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    if _is_admin_user(user) or (meta["user_id"] is not None and meta["user_id"] == user.id):
+        return user
+    raise HTTPException(status_code=403, detail="Only the run's owner can change its estimates; "
+                                                "run your own analysis to set estimates")
+
+
 # ── POST /analysis/run ────────────────────────────────────────────────────────
 
 @router.post("/run")
@@ -945,8 +965,11 @@ async def get_run_report_pdf(run_id: str, request: Request, ticker: Optional[str
 
 @router.delete("/runs/{run_id}")
 async def delete_run(run_id: str, request: Request, db: Session = Depends(get_db)):
-    """Permanently delete a single run from the archive (only owner can delete)."""
-    user_id = _get_user_id(request, db)
+    """Remove a run from History: a user removes only their own runs; system (covered) runs only an admin."""
+    user = _get_user(request, db)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Sign in to delete a run")
+    user_id = None if _is_admin_user(user) else user.id
     try:
         deleted = await asyncio.to_thread(analysis_service.delete_run, run_id, user_id=user_id)
         if not deleted:
@@ -3234,15 +3257,29 @@ DEEP RESEARCH:
 """
 
 @router.post("/research-summary")
-async def post_research_summary(body: _ResearchSummaryReq, db: Session = Depends(get_db)):
+async def post_research_summary(body: _ResearchSummaryReq, request: Request, db: Session = Depends(get_db)):
     """Generate a 200-word analyst summary from industry brief + deep research via Qwen.
-    Result is cached in DB by run_id — subsequent calls for the same run return instantly."""
+    Result is cached in DB by run_id — subsequent calls for the same run return instantly.
+
+    Security review 2026-12-09 (B3): the summary is shared by every reader of the run, so it is built from the run's
+    STORED brief and research, for a run the caller may read (a system run, their own, or any run for an admin) --
+    never from text in the request (that let one account write any report's summary, and made this an unmetered LLM
+    endpoint). The request's industry_brief / deep_research fields are accepted and ignored."""
     from app.backend.database.models import ResearchSummaryCache
 
     # ── Reject empty run_id — prevents caching a stale summary that would be
     # served to every subsequent streaming session (all share run_id='').
     if not body.run_id or not body.run_id.strip():
         raise HTTPException(status_code=400, detail="run_id is required")
+
+    # ── The caller must be able to read the run (cached or not) ───────────────
+    src_ = await asyncio.to_thread(analysis_service.get_research_sources, body.run_id)
+    if src_ is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    _caller = _get_user(request, db)
+    if not (src_["user_id"] is None or _is_admin_user(_caller)
+            or (_caller is not None and _caller.id == src_["user_id"])):
+        raise HTTPException(status_code=404, detail="Run not found")
 
     # ── Cache hit ──────────────────────────────────────────────────────────────
     cached = db.query(ResearchSummaryCache).filter(
@@ -3251,9 +3288,9 @@ async def post_research_summary(body: _ResearchSummaryReq, db: Session = Depends
     if cached:
         return {"summary": cached.summary, "cached": True}
 
-    # ── Generate via Qwen ──────────────────────────────────────────────────────
-    industry_brief = (body.industry_brief or "").strip()
-    deep_research   = (body.deep_research  or "").strip()
+    # ── Generate via Qwen, from the stored run ─────────────────────────────────
+    industry_brief = (src_["industry_brief"] or "").strip()
+    deep_research   = (src_["deep_research"]  or "").strip()
 
     if not industry_brief and not deep_research:
         raise HTTPException(status_code=400, detail="No source content provided")
@@ -3421,6 +3458,7 @@ async def preview_estimate_override(run_id: str, body: _EstimateOverrideReq, req
 async def save_estimate_override(run_id: str, body: _EstimateOverrideReq, request: Request, db: Session = Depends(get_db)):
     """Save the override (one active per run and ticker) and return the run as every surface now reads it."""
     from app.backend.services import estimate_override_service as eo
+    await asyncio.to_thread(_require_run_writer, run_id, request, db)
     user_id, result = await asyncio.to_thread(_owned_run_or_404, run_id, request, db, False)
     t = canonical_ticker(body.ticker)
     try:
@@ -3438,6 +3476,7 @@ async def save_estimate_override(run_id: str, body: _EstimateOverrideReq, reques
 async def clear_estimate_override(run_id: str, request: Request, ticker: str, db: Session = Depends(get_db)):
     """Revert to the agent's estimates: the override is deactivated, the stored run was never changed."""
     from app.backend.services import estimate_override_service as eo
+    await asyncio.to_thread(_require_run_writer, run_id, request, db)
     user_id, _ = await asyncio.to_thread(_owned_run_or_404, run_id, request, db, False)
     t = canonical_ticker(ticker)
     n = await asyncio.to_thread(eo.clear, run_id, t)
@@ -3470,6 +3509,7 @@ async def regenerate_pm_text(run_id: str, request: Request, ticker: str, db: Ses
     The text rides the active override record and is applied on read; revert removes it with the override."""
     from app.backend.services import estimate_override_service as eo
     from app.backend.services import estimate_agent_service as ea
+    await asyncio.to_thread(_require_run_writer, run_id, request, db)
     user_id, result = await asyncio.to_thread(_owned_run_or_404, run_id, request, db, True)
     t = canonical_ticker(ticker)
     rec = await asyncio.to_thread(eo.get_active, run_id, t)

@@ -276,6 +276,7 @@ def client(monkeypatch):
         return out
 
     monkeypatch.setattr(svc, "get_run_result", fake_get)
+    monkeypatch.setattr(svc, "get_run_meta", lambda run_id: {"user_id": 1, "model_name": "m"})   # t1 owns the run (B2)
     monkeypatch.setattr(eo, "get_active", lambda run_id, ticker: store.get("rec"))
     monkeypatch.setattr(eo, "save", lambda run_id, ticker, user_id, overrides, note, result: store.__setitem__("rec", {"id": "o1", "ticker": ticker, "note": note, "created_at": "2026-10-03T00:00:00", "overrides": overrides, "result": result}) or store["rec"])
     monkeypatch.setattr(eo, "clear", lambda run_id, ticker: 1 if store.pop("rec", None) else 0)

@@ -292,7 +292,9 @@ def test_operator_gate_dependency(monkeypatch):
     monkeypatch.setenv("DB_UPLOAD_SECRET", "s3cret")
     monkeypatch.setattr(deps, "get_user_from_token", lambda tok, db: _user(role="admin" if tok == "adm" else "member"))
     monkeypatch.delenv("BILLING_ENFORCED", raising=False)
-    deps.operator_gate("Bearer mem", None, None)
+    # security review 2026-12-09 (B4): authorization does not wait for billing -- a member is refused either way
+    with pytest.raises(HTTPException):
+        deps.operator_gate("Bearer mem", None, None)
     monkeypatch.setenv("BILLING_ENFORCED", "true")
     with pytest.raises(HTTPException) as e:
         deps.operator_gate("Bearer mem", None, None)

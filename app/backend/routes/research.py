@@ -667,7 +667,7 @@ async def get_chat(idea_id: str):
         raise HTTPException(status_code=500, detail=f"{exc}\n\n{tb}")
 
 
-@router.post("/ideas/idea-of-the-day/{idea_id}/chat")
+@router.post("/ideas/idea-of-the-day/{idea_id}/chat", dependencies=[Depends(operator_gate)])
 async def post_chat(idea_id: str, body: dict):
     """
     Send a user message. Body: {"content": "..."}. Returns the appended
@@ -713,7 +713,7 @@ async def post_chat(idea_id: str, body: dict):
     return {"user_message": user_msg, "assistant_message": assistant_msg}
 
 
-@router.post("/ideas/idea-of-the-day/{idea_id}/shortlist")
+@router.post("/ideas/idea-of-the-day/{idea_id}/shortlist", dependencies=[Depends(operator_gate)])
 async def add_to_shortlist(idea_id: str, body: dict | None = None):
     note = ((body or {}).get("user_note") or None)
     try:
@@ -740,7 +740,7 @@ async def list_shortlist(limit: int = 50):
         raise HTTPException(status_code=500, detail=f"{exc}\n\n{tb}")
 
 
-@router.delete("/ideas/idea-of-the-day/shortlist/{idea_id}")
+@router.delete("/ideas/idea-of-the-day/shortlist/{idea_id}", dependencies=[Depends(operator_gate)])
 async def remove_from_shortlist(idea_id: str):
     try:
         ok = await asyncio.to_thread(contrarian_storage.remove_from_shortlist, idea_id)
@@ -1280,7 +1280,7 @@ def _execute_hk50_ticker_qual_job(job_id: str, ticker: str, force_refresh: bool)
     )
 
 
-@router.post("/ideas/hk50/qual/{ticker}")
+@router.post("/ideas/hk50/qual/{ticker}", dependencies=[Depends(operator_gate)])
 async def hk50_qual_one_ticker(
     ticker: str,
     force_refresh: bool = False,
