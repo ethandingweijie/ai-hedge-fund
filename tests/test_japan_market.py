@@ -428,13 +428,13 @@ def test_lease_basis_for_tokyo_us_gaap_filers():
 
 # ── coverage, billing, accepted pins ────────────────────────────────────────
 
-def test_pinned_tokyo_names_are_tuned_and_softbank_group_is_not():
+def test_pinned_tokyo_names_are_tuned_including_softbank_group():
     from app.backend.services.billing import run_type
     from src.data.coverage import is_tuned
     assert is_tuned("7203.T") and is_tuned("TYO:6861") and is_tuned("8306.T")
-    assert not is_tuned("9984.T")                          # owner: unchanged until its holdco inputs exist
+    assert is_tuned("9984.T")                              # 2026-12-09: its holdco look-through template exists
     assert run_type("7203.T", None, covered=False) == "new"
-    assert run_type("9984.T", None, covered=False) == "limited"
+    assert run_type("9984.T", None, covered=False) == "new"
     assert run_type("7203.T", None, covered=True) == "covered"
 
 
@@ -449,10 +449,7 @@ def test_accepted_pins_are_live_and_name_real_profiles():
         assert jp.is_jp_ticker(t) and jp.to_canonical(t) == t
         sector, profile = row["proposed"]
         assert profile in P.get(sector, {}), (t, sector, profile)
-        if t == "9984.T":
-            assert t not in live and t not in scope
-        else:
-            assert live[t] == (sector, profile) and t in scope
+        assert live[t] == (sector, profile) and t in scope    # 9984.T: re-routed 2026-12-09 with its template
     assert profile_for_ticker("8035.T", "Semiconductors") == ("Semiconductor", "Equipment / EDA")
     assert profile_for_ticker("6861.T", "Hardware, Equipment & Parts") == ("Industrials", "Capital Goods")
     assert profile_for_ticker("4502.T", "Drug Manufacturers - Specialty & Generic") == ("Biopharma", "Large Cap Pharma")

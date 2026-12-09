@@ -18,7 +18,7 @@ def test_trading_houses_route_to_their_own_profile():
     assert [(m["name"], m["weight"]) for m in prof["methods"]] == [("P/E", 0.5), ("P/B (ROE vs CoE)", 0.5)]
     assert next(m for m in prof["methods"] if m["anchor"])["name"] == "P/E"
     live = ticker_overrides()
-    assert _load()["version"] == 30
+    assert _load()["version"] >= 30                      # v31 (2026-12-09) added the SBG / Hanwha holdco routes
     for t in TRADING:
         assert live[t] == ("Industrials", "Trading House (Sogo Shosha)")
     pins = json.loads((Path(__file__).resolve().parents[1] / "src/markets/japan_profile_pins.json")

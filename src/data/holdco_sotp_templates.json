@@ -2568,6 +2568,477 @@
       ],
       "unmarked_note": "12 investees in the half-year report (2026-06-30, rcept_no 20260814003471) are not valued -- unlisted, unmatched or unpriced. Owner rule: a stake that cannot be valued is reported, never assumed. Filed carrying amount of those: KRW 1.93tn (book, not a valuation).",
       "stage": "staging"
+    },
+    "000880.KS": {
+      "name": "Hanwha Corp",
+      "currency": "KRW",
+      "status": "PROPOSED (owner to accept)",
+      "built_by": "scripts/build_kr_holdco_templates.py",
+      "built_as_of": "2026-12-09",
+      "holdco_discount": [
+        0.4047,
+        0.4047
+      ],
+      "discount_source": "MEASURED (owner rule: the holdco discount is not a constant): median of 36 month-end discounts 2023-12-31..2026-11-30, each 1 - market cap / look-through NAV on this template's scope (listed stakes at that month end's closes, less parent net debt, with the stake table, balance sheet and share count of the latest report on or before that date). Median 40.5%, interquartile 30.0%-50.2%, range 13.9%-63.7%; 2026-12-09 discount 14.5%. Unlisted stakes and the parent's own operations are NOT in the NAV, so their value sits inside the measured discount on both sides of the comparison.",
+      "discount_measurement": {
+        "method": "1 - (holdco price x outstanding common+preferred) / (sum of listed stakes at market - parent net debt)",
+        "window_months": 36,
+        "n": 36,
+        "median": 0.4047,
+        "p25": 0.3002,
+        "p75": 0.5018,
+        "min": 0.1393,
+        "max": 0.6371,
+        "current": {
+          "date": "2026-12-09",
+          "discount": 0.1453,
+          "nav": 10070464499410.0,
+          "market_cap": 8606903253900.0,
+          "holdco_price": 96900.0,
+          "shares": 88822531.0
+        },
+        "samples": [
+          {
+            "date": "2023-12-31",
+            "discount": 0.2218
+          },
+          {
+            "date": "2024-01-31",
+            "discount": 0.1393
+          },
+          {
+            "date": "2024-02-29",
+            "discount": 0.194
+          },
+          {
+            "date": "2024-03-31",
+            "discount": 0.1521
+          },
+          {
+            "date": "2024-04-30",
+            "discount": 0.1471
+          },
+          {
+            "date": "2024-05-31",
+            "discount": 0.2432
+          },
+          {
+            "date": "2024-06-30",
+            "discount": 0.3592
+          },
+          {
+            "date": "2024-07-31",
+            "discount": 0.3342
+          },
+          {
+            "date": "2024-08-31",
+            "discount": 0.4781
+          },
+          {
+            "date": "2024-09-30",
+            "discount": 0.5038
+          },
+          {
+            "date": "2024-10-31",
+            "discount": 0.6371
+          },
+          {
+            "date": "2024-11-30",
+            "discount": 0.5523
+          },
+          {
+            "date": "2024-12-31",
+            "discount": 0.5829
+          },
+          {
+            "date": "2025-01-31",
+            "discount": 0.5931
+          },
+          {
+            "date": "2025-02-28",
+            "discount": 0.5492
+          },
+          {
+            "date": "2025-03-31",
+            "discount": 0.5334
+          },
+          {
+            "date": "2025-04-30",
+            "discount": 0.6166
+          },
+          {
+            "date": "2025-05-31",
+            "discount": 0.4231
+          },
+          {
+            "date": "2025-06-30",
+            "discount": 0.3239
+          },
+          {
+            "date": "2025-07-31",
+            "discount": 0.3963
+          },
+          {
+            "date": "2025-08-31",
+            "discount": 0.413
+          },
+          {
+            "date": "2025-09-30",
+            "discount": 0.5012
+          },
+          {
+            "date": "2025-10-31",
+            "discount": 0.3567
+          },
+          {
+            "date": "2025-11-30",
+            "discount": 0.3667
+          },
+          {
+            "date": "2025-12-31",
+            "discount": 0.4881
+          },
+          {
+            "date": "2026-01-31",
+            "discount": 0.501
+          },
+          {
+            "date": "2026-02-28",
+            "discount": 0.4173
+          },
+          {
+            "date": "2026-03-31",
+            "discount": 0.5219
+          },
+          {
+            "date": "2026-04-30",
+            "discount": 0.5009
+          },
+          {
+            "date": "2026-05-31",
+            "discount": 0.378
+          },
+          {
+            "date": "2026-06-30",
+            "discount": 0.435
+          },
+          {
+            "date": "2026-07-31",
+            "discount": 0.2859
+          },
+          {
+            "date": "2026-08-31",
+            "discount": 0.3295
+          },
+          {
+            "date": "2026-09-30",
+            "discount": 0.303
+          },
+          {
+            "date": "2026-10-31",
+            "discount": 0.1808
+          },
+          {
+            "date": "2026-11-30",
+            "discount": 0.2915
+          }
+        ],
+        "scope": {
+          "unlisted_book_share_by_table": {
+            "2022-06-30": 0.3733,
+            "2022-12-31": 0.2529,
+            "2023-06-30": 0.2549,
+            "2023-12-31": 0.2658,
+            "2024-06-30": 0.2653,
+            "2024-12-31": 0.2134,
+            "2025-06-30": 0.214,
+            "2025-12-31": 0.1981,
+            "2026-06-30": 0.2135
+          },
+          "tolerance": 0.1,
+          "excluded_months": []
+        }
+      },
+      "net_debt_override": {
+        "value": 5111819000000,
+        "currency": "KRW",
+        "as_of": "2026-09-30",
+        "source": "DART Q3 report for the period ended 2026-09-30 (rcept_no 20261130001517), SEPARATE statements (fs_div OFS): debt 5,285,047,000,000 - cash 173,228,000,000. Parent level: every listed stake is marked at market with its own debt inside its price, so consolidated net debt would count the subsidiaries' twice.",
+        "components": {
+          "debt": {
+            "차입금및사채 (ifrs-full_CurrentBorrowingsAndCurrentPortionOfNoncurrentBorrowings)": 3262792000000.0,
+            "차입금및사채 (ifrs-full_LongtermBorrowings)": 2022255000000.0
+          },
+          "cash": {
+            "현금및현금성자산 (ifrs-full_CashAndCashEquivalents)": 173228000000.0
+          }
+        }
+      },
+      "shares_override": {
+        "value": 88822531,
+        "as_of": "2026-12-09",
+        "source": "DART stock totals (stockTotqySttus) of the latest report on or before the build: common + preferred outstanding, treasury excluded -- the count every discount sample above is measured on, so the look-through applies the discount on the same basis (FMP's per-line shares-float is not reliable for Korean preferred lines: Hanwha 000885.KS 153m)."
+      },
+      "divisions": [
+        {
+          "name": "HANWHA SOLUTIONS CORPORATION (009830.KS)",
+          "basis": "market_stake",
+          "listed": "009830.KS",
+          "shares_held": 63062206.0,
+          "stake_pct": 0.3615,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260831001249), 타법인출자현황: 63,062,206 shares, 36.15% as filed (DART name '한화솔루션㈜', matched to 009830.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "HANWHA LIFE INSURANCE CO., LTD. (088350.KS)",
+          "basis": "market_stake",
+          "listed": "088350.KS",
+          "shares_held": 375519118.0,
+          "stake_pct": 0.4324,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260831001249), 타법인출자현황: 375,519,118 shares, 43.24% as filed (DART name '한화생명보험㈜', matched to 088350.KS by alias). Priced as shares x last close."
+        },
+        {
+          "name": "KOREA ZINC INC (010130.KS)",
+          "basis": "market_stake",
+          "listed": "010130.KS",
+          "shares_held": 238358.0,
+          "stake_pct": 0.0114,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260831001249), 타법인출자현황: 238,358 shares, 1.14% as filed (DART name '고려아연㈜', matched to 010130.KS by registry name). Priced as shares x last close."
+        },
+        {
+          "name": "HANWHA AEROSPACE CO., LTD. (012450.KS)",
+          "basis": "market_stake",
+          "listed": "012450.KS",
+          "shares_held": 16595161.0,
+          "stake_pct": 0.3218,
+          "status": "PROPOSED (owner to accept)",
+          "source": "DART half-year report for the period ended 2026-06-30 (rcept_no 20260831001249), 타법인출자현황: 16,595,161 shares, 32.18% as filed (DART name '한화에어로스페이스㈜', matched to 012450.KS by registry name). Priced as shares x last close."
+        }
+      ],
+      "unmarked": [
+        {
+          "name": "한화호텔앤드리조트㈜",
+          "stake_pct": 0.498,
+          "carrying_value": 249132000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "한화모멘텀 주식회사",
+          "stake_pct": 1.0,
+          "carrying_value": 238293000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Hanwha International Corp.",
+          "stake_pct": 1.0,
+          "carrying_value": 154441000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "한화갤러리아㈜",
+          "stake_pct": 0.3615,
+          "carrying_value": 143627000000.0,
+          "reason": "listed as 452260.KS but no price from FMP"
+        },
+        {
+          "name": "Hanwha Japan Co., Ltd.",
+          "stake_pct": 1.0,
+          "carrying_value": 104293000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "HANWHA GLOBAL AMERICAS CORP.",
+          "stake_pct": 0.6,
+          "carrying_value": 91987000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "한화비전㈜",
+          "stake_pct": 0.3395,
+          "carrying_value": 90837000000.0,
+          "reason": "listed as 489790.KS but no price from FMP"
+        },
+        {
+          "name": "㈜대한제1호뉴스테이위탁관리부동산투자회사",
+          "stake_pct": 0.0949,
+          "carrying_value": 66421000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "한화로보틱스 주식회사",
+          "stake_pct": 0.6797,
+          "carrying_value": 62831000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "㈜대전역세권개발피에프브이",
+          "stake_pct": 0.5,
+          "carrying_value": 40619000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "건설공제조합",
+          "stake_pct": 0.0054,
+          "carrying_value": 33291000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "㈜서울역북부역세권개발",
+          "stake_pct": 0.29,
+          "carrying_value": 25525000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "㈜수서역환승센터복합개발",
+          "stake_pct": 0.46159999999999995,
+          "carrying_value": 21662000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "㈜대한제5호뉴스테이위탁관리부동산투자회사",
+          "stake_pct": 0.041299999999999996,
+          "carrying_value": 21505000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "한화기회추구 전문투자형 사모부동산투자신탁 1호",
+          "stake_pct": 0.4,
+          "carrying_value": 21325000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "대전엔바이로 주식회사",
+          "stake_pct": 0.1368,
+          "carrying_value": 19220000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Hanwha Europe Gmbh.",
+          "stake_pct": 1.0,
+          "carrying_value": 17859000000.0,
+          "reason": "no share count filed (non-share interest: fund, partnership or LLC)"
+        },
+        {
+          "name": "PT. Hanwha Mining Services Indonesia",
+          "stake_pct": 0.9987,
+          "carrying_value": 16681000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "Sao Sang Sai Gon Joint Stock Company",
+          "stake_pct": 0.25,
+          "carrying_value": 14583000000.0,
+          "reason": "unlisted"
+        },
+        {
+          "name": "81 other investees",
+          "stake_pct": null,
+          "carrying_value": 85746000000.0,
+          "reason": "each below KRW 10bn carrying value; listed in the DART table"
+        }
+      ],
+      "unmarked_note": "100 investees in the half-year report (2026-06-30, rcept_no 20260831001249) are not valued -- unlisted, unmatched or unpriced. Owner rule: a stake that cannot be valued is reported, never assumed. Filed carrying amount of those: KRW 1.52tn (book, not a valuation)."
+    },
+    "9984.T": {
+      "name": "SoftBank Group Corp.",
+      "currency": "JPY",
+      "status": "PROPOSED (2026-12-09): holdings from SBG's own NAV disclosure; the holdco discount is the OWNER's to set",
+      "built_by": "hand-built 2026-12-09 from SBG's NAV page (no DART-style registry for Japan)",
+      "built_as_of": "2026-12-09",
+      "holdco_discount": [
+        0.388,
+        0.388
+      ],
+      "discount_source": "PROPOSED, owner to set (holdco_discount_not_constant). 38.8% = SBG's own disclosed gap at 2026-09-30: 1 - reference price JPY 6,430 / NAV per share JPY 10,499. Re-priced at 2026-12-09 closes (Arm USD 153.43, SoftBank Corp JPY 242.8) the same holdings give a NAV of ~JPY 7,100/share against a JPY 3,327 price, a ~53% gap: the Vision Fund and other marks below are SBG's 30-Sep fair values and do not move with markets.",
+      "net_debt_override": {
+        "value": 11300000000000,
+        "currency": "JPY",
+        "as_of": "2026-09-30",
+        "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: net debt JPY 11.30tn = SBG net interest-bearing debt (consolidated 25.04tn less self-financing entities' 6.48tn -- Arm, SVF1, SVF2, LatAm Funds, SoftBank Corp -- less other adjustments 7.25tn incl. hybrid bonds at 50%, margin loans and prepaid forwards, the SBG-guaranteed OpenAI loan). The margin loans are deducted below at their assets, as SBG does, so they are not in this figure."
+      },
+      "divisions": [
+        {
+          "name": "Arm Holdings (ARM)",
+          "basis": "market_stake",
+          "listed": "ARM",
+          "shares_held": 922813618,
+          "stake_pct": 0.862,
+          "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: Arm gross JPY 42.06tn. Shares DERIVED, not filed on the page: 42.06tn / 157.35 / USD 289.66 (ARM close 2026-09-30) = 922.8m ADS, ~86% of Arm's ~1,070m shares."
+        },
+        {
+          "name": "Margin loan secured on Arm shares",
+          "basis": "fixed_value",
+          "amount": -24.786,
+          "negative_ok": true,
+          "currency": "USD",
+          "units_multiplier": 1000000000,
+          "fiscal_year": 2027,
+          "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: Arm adjusted 38.16tn = gross 42.06tn less JPY 3.90tn asset-backed financing (USD 24.79bn at 157.35). Held in USD: the loan does not fall when Arm does."
+        },
+        {
+          "name": "SoftBank Corp. (9434.T)",
+          "basis": "market_stake",
+          "listed": "9434.T",
+          "shares_held": 19162173372,
+          "stake_pct": 0.4,
+          "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: SBKK gross JPY 4.62tn. Shares DERIVED: 4.62tn / JPY 241.1 (9434.T close 2026-09-30) = 19.16bn, ~40.0% of 47.9bn."
+        },
+        {
+          "name": "Margin loan secured on SoftBank Corp. shares",
+          "basis": "fixed_value",
+          "amount": -1200,
+          "negative_ok": true,
+          "currency": "JPY",
+          "units_multiplier": 1000000000,
+          "fiscal_year": 2027,
+          "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: SBKK adjusted 3.42tn = gross 4.62tn less JPY 1.20tn asset-backed financing."
+        },
+        {
+          "name": "T-Mobile US (prepaid forward)",
+          "basis": "nil",
+          "fiscal_year": 2027,
+          "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: T-Mobile gross JPY 0.26tn fully offset by prepaid forward (collar) contracts: adjusted 0.00. Explicit zero."
+        },
+        {
+          "name": "SoftBank Vision Fund 1",
+          "basis": "fixed_value",
+          "amount": 3450,
+          "currency": "JPY",
+          "units_multiplier": 1000000000,
+          "fiscal_year": 2027,
+          "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: SBG's share of SVF1 NAV + accrued performance fees, JPY 3.45tn. A 30-Sep fair value, not re-priced."
+        },
+        {
+          "name": "SoftBank Vision Fund 2 (incl. OpenAI)",
+          "basis": "fixed_value",
+          "amount": 20070,
+          "currency": "JPY",
+          "units_multiplier": 1000000000,
+          "fiscal_year": 2027,
+          "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: SBG's share of SVF2 NAV, JPY 20.07tn; holds the OpenAI shares (unlisted, at SBG's mark). A 30-Sep fair value, not re-priced."
+        },
+        {
+          "name": "LatAm Funds",
+          "basis": "fixed_value",
+          "amount": 960,
+          "currency": "JPY",
+          "units_multiplier": 1000000000,
+          "fiscal_year": 2027,
+          "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: JPY 0.96tn incl. accrued performance fees."
+        },
+        {
+          "name": "Other holdings (listed incl. Intel net of collar, unlisted, SB Northstar)",
+          "basis": "fixed_value",
+          "amount": 5070,
+          "currency": "JPY",
+          "units_multiplier": 1000000000,
+          "fiscal_year": 2027,
+          "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: 'Others' JPY 5.07tn, at SBG's 30-Sep values (constituents not itemised on the page)."
+        }
+      ],
+      "check": "At 2026-09-30 prices the rows rebuild SBG's own figures: equity value of holdings 71.14tn - net debt 11.30tn = NAV 59.84tn / 5,699m shares (post 1:4 split of 2026-01-01) = JPY 10,499."
     }
   }
 }

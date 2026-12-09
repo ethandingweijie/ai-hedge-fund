@@ -713,13 +713,22 @@ def value_per_share(ticker: str, end_date: str, shares: float, *,
     division cannot be valued the method returns None, the blender drops it
     and renormalises, and `decline_reason` says exactly what is missing.
     """
+    tpl = (template if template is not None else template_for(ticker)) or {}
+    # 2026-12-09 (Hanwha 000880.KS): a template may carry the FILED share count its discount was measured on. FMP's
+    # shares-float gave Hanwha's first preferred line 153m shares (6.5tn at its price, above the issuer's market cap),
+    # so the issuer count read 220m against DART's 88.8m and the look-through per share came out 60% low. A discount
+    # measured on one count and applied on another is not the same number.
+    _so = tpl.get("shares_override") if isinstance(tpl.get("shares_override"), dict) else None
+    shares_source = None
+    if _so and isinstance(_so.get("value"), (int, float)) and _so["value"] > 0:
+        shares_source = {"replaced": shares, **_so}
+        shares = float(_so["value"])
     if not shares or shares <= 0:
         return None
     # `net_debt` comes in `to_currency` (the listing's), but the parts sum in
     # the TEMPLATE currency. They only differ for a dual-listed company on one
     # template -- 09888.HK trades in HKD against Baidu's USD template -- where
     # subtracting HKD from USD overstated the HK line's NAV 3.6x.
-    tpl = (template if template is not None else template_for(ticker)) or {}
     rep_ccy = (tpl.get("currency") or currency_of(ticker)).upper()
     if isinstance(net_debt, (int, float)) and to_currency and to_currency.upper() != rep_ccy:
         _nd_rate = _fx(to_currency.upper(), rep_ccy)
@@ -750,6 +759,8 @@ def value_per_share(ticker: str, end_date: str, shares: float, *,
         detail["listing_currency"] = (to_currency or res.get("reporting_currency") or "").upper()
         detail["shares"] = shares
         detail["per_share"] = nav / shares
+        if shares_source:
+            detail["shares_source"] = shares_source
     return nav / shares
 
 

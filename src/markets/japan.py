@@ -246,3 +246,41 @@ ADR_20F: dict[str, dict] = {
 def adr_filer(ticker: str) -> Optional[dict]:
     """The SEC 20-F filer behind a Tokyo listing, or None."""
     return ADR_20F.get(to_canonical(ticker))
+
+
+#: 2026-12-09 (PROPOSED): investment holding companies valued ONLY on a look-through of their holdings
+#: (holdco_sotp_templates.json) less parent net debt, at a discount the owner sets. SoftBank Group was held off the
+#: Japan pins (japan_profile_pins.json) "until holdco inputs exist": as a Telecom Carrier its EV/EBITDA consolidated
+#: SoftBank Corp.'s EBITDA and ignored Arm and the Vision Funds.
+LOOKTHROUGH_ONLY_HOLDCOS = frozenset({"9984.T"})
+
+
+def lookthrough_only_methods(ticker: Optional[str]) -> Optional[list[dict]]:
+    """The method set for a templated Japanese investment holdco: the look-through alone at full weight, else None."""
+    if to_canonical(ticker) not in LOOKTHROUGH_ONLY_HOLDCOS:
+        return None
+    return [{"name": "SOTP / NAV", "weight": 1.0, "anchor": True, "implementable": True}]
+
+
+def holdco_pending_verdict(ticker: Optional[str], base_scenario: Optional[dict] = None) -> Optional[dict]:
+    """Withheld, when a Japanese look-through-only holdco's template is missing or did not price the run; else None.
+    The profile's fallback legs (P/BV on the exchange's conglomerates) are not the method for these names."""
+    c = to_canonical(ticker)
+    if c not in LOOKTHROUGH_ONLY_HOLDCOS:
+        return None
+    try:
+        from src.agents.analysis import holdco_sotp
+        from src.markets.korea import lookthrough_priced
+        if holdco_sotp.template_for(c):
+            if base_scenario is None or lookthrough_priced(base_scenario):
+                return None
+            return {"code": "holdco_lookthrough_inactive", "label": "Valuation withheld",
+                    "reason": ("an investment holding company is valued only on the look-through of its holdings less "
+                               "parent net debt at an owner-set discount; a template exists but the look-through did not "
+                               "price this run (not enabled for the ticker, or a holding or the parent net debt could not "
+                               "be valued), so the valuation is withheld")}
+    except Exception:                                      # noqa: BLE001
+        pass
+    return {"code": "holdco_lookthrough_pending", "label": "Valuation withheld",
+            "reason": ("an investment holding company is valued on a look-through of its holdings at an owner-set "
+                       "discount; no look-through template exists yet, so the valuation is withheld")}

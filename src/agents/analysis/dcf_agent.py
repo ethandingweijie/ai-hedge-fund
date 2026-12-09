@@ -17905,7 +17905,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         # When the look-through cannot complete the profile is left alone and korea.holdco_pending_verdict withholds.
         try:
             from src.markets.korea import lookthrough_only_methods as _kr_lt_only
-            _kr_lt_methods = _kr_lt_only(ticker)
+            from src.markets.japan import lookthrough_only_methods as _jp_lt_only
+            _kr_lt_methods = _kr_lt_only(ticker) or _jp_lt_only(ticker)
             if _kr_lt_methods and profile_data:
                 from src.agents.analysis import holdco_sotp as _hs_kr
                 if _hs_kr.enabled_for(ticker) and _hs_kr.can_value(
@@ -23905,7 +23906,9 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 # multiples (src/markets/korea.static_multiples_verdict).
                 from src.markets.korea import holdco_pending_verdict as _kr_holdco_verdict
                 from src.markets.korea import static_multiples_verdict as _kr_static_verdict
-                _verdict = _kr_holdco_verdict(ticker, _base_sr) or _kr_static_verdict(ticker, _base_sr)
+                from src.markets.japan import holdco_pending_verdict as _jp_holdco_verdict
+                _verdict = (_kr_holdco_verdict(ticker, _base_sr) or _jp_holdco_verdict(ticker, _base_sr)
+                            or _kr_static_verdict(ticker, _base_sr))
             if _verdict:
                 _rating_state = {
                     "state": "unrated", **_verdict,

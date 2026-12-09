@@ -229,7 +229,11 @@ def listing_currency(ticker: Optional[str]) -> Optional[str]:
 #: measured discount, and only once the stake percentages are verified from DART. Until a verified template exists
 #: in holdco_sotp_templates.json the valuation is withheld (the profile's P/BV fallback is not the owner's method).
 #: Stakes as reported in the press, pending DART verification, are in docs/markets/KOREA.md.
-HOLDCOS_PENDING_VERIFICATION = frozenset({"402340.KS", "028260.KS", "003550.KS", "034730.KS"})
+HOLDCOS_PENDING_VERIFICATION = frozenset({"402340.KS", "028260.KS", "003550.KS", "034730.KS",
+                                          # 2026-12-09 (PROPOSED): Hanwha, priced as an operating company on the
+                                          # consolidated EBIT of subsidiaries it owns 32-43% of (Aerospace, Life,
+                                          # Solutions) -- forward EV/EBIT 536k vs FCF yield 57k vs a 96k price.
+                                          "000880.KS"})
 
 
 #: Owner, 2026-12-02: the same four names, once templated, are valued ONLY by the look-through (decision 6: "the

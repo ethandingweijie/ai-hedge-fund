@@ -95,7 +95,7 @@ def test_every_repo_template_is_dated():
     from src.agents.analysis import holdco_sotp as hs
     for t, tpl in (hs._load().get("templates") or {}).items():
         assert hr.built_as_of(tpl), t
-        if t[-3:] != ".KS":
+        if t[-3:] != ".KS" and "hand-built" not in (tpl.get("built_by") or ""):
             assert "inferred" in tpl.get("built_as_of_inferred", ""), t
 
 

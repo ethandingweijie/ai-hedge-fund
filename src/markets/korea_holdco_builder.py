@@ -61,6 +61,7 @@ HOLDCOS: dict[str, tuple[str, str]] = {
     "034730.KS": ("00181712", "SK Inc"),
     "003550.KS": ("00120021", "LG Corp"),
     "402340.KS": ("01596425", "SK Square"),
+    "000880.KS": ("00160588", "Hanwha Corp"),
 }
 
 #: Investees listed OUTSIDE Korea, keyed by the DART table's name. Owner-curated: a foreign listing cannot be resolved
@@ -73,6 +74,7 @@ FOREIGN_LISTINGS: dict[str, tuple[str, str]] = {
 #: DART table names that differ from the registry's corp_name (normalised form -> 6-digit stock code).
 NAME_ALIASES: dict[str, str] = {
     "삼성생명보험": "032830",        # registry: 삼성생명
+    "한화생명보험": "088350",        # registry: 한화생명 (Hanwha Life, 43.24% held by 000880.KS)
     "삼성E&A": "028050",             # table: 삼성E&A(구 삼성엔지니어링)
     "SK위탁관리부동산투자회사": "395400",  # table: 에스케이위탁관리부동산투자회사; registry: SK리츠 (SK REIT)
 }
@@ -324,6 +326,14 @@ def build_template(*, ticker: str, name: str, as_of: date, report: dict, stakes:
                        f"debt inside its price, so consolidated net debt would count the subsidiaries' twice."),
             "components": {"debt": bs["debt"], "cash": bs["cash"]},
         },
+        **({"shares_override": {
+            "value": round(current["shares"]),
+            "as_of": current["date"],
+            "source": ("DART stock totals (stockTotqySttus) of the latest report on or before the build: common + "
+                       "preferred outstanding, treasury excluded -- the count every discount sample above is measured "
+                       "on, so the look-through applies the discount on the same basis (FMP's per-line shares-float "
+                       "is not reliable for Korean preferred lines: Hanwha 000885.KS 153m)."),
+        }} if isinstance(current.get("shares"), (int, float)) and current["shares"] > 0 else {}),
         "divisions": [division_for(s, report) for s in stakes],
         "unmarked": summarise_unmarked(unmarked),
         "unmarked_note": (

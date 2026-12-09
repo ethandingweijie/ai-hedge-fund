@@ -249,8 +249,9 @@ class TestTheSchema:
             "and C07.SI for no reason a reader could explain"
         )
         # 00941.HK (2026-11-27, owner 6B) was the 17th; the four Korean holdcos (2026-12-02, DART-built) follow it.
-        assert len(keys) == 21 and keys[16] == "00941.HK"
-        assert keys[17:] == ["028260.KS", "034730.KS", "003550.KS", "402340.KS"]
+        assert len(keys) == 23 and keys[16] == "00941.HK"
+        assert keys[17:21] == ["028260.KS", "034730.KS", "003550.KS", "402340.KS"]
+        assert keys[21:] == ["000880.KS", "9984.T"]       # Hanwha (DART-built) and SoftBank Group, 2026-12-09
         # 10 shipped the template; 11 corrected its net-debt note. Nothing reads
         # `version` -- it is pinned so a correction to a SOURCED figure cannot
         # land silently in a file whose whole convention is that its numbers

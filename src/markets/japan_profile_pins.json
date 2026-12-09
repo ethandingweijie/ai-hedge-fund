@@ -196,7 +196,7 @@
         "Financials",
         "Asian Holding Company (Look-Through)"
       ],
-      "change": "re-route (blocked on inputs)",
+      "change": "re-routed 2026-12-09 (PROPOSED): holdco_sotp_templates.json 9984.T from SBG's NAV page; discount owner-set",
       "reason": "An investment holding company (Arm, SoftBank Corp., Vision Funds, OpenAI), valued by the street on NAV less net debt at a discount. Valuing it as a telecom carrier on EV/EBITDA consolidates SoftBank Corp.'s EBITDA and ignores the portfolio. The look-through needs a holdco_sotp template with the stakes from SBG's latest results presentation and an OWNER-SET discount (holdco_discount_not_constant): do not pin until both exist."
     },
     "8058.T": {
