@@ -964,10 +964,14 @@ async def get_runs(
     page_size: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    user_id = _get_user_id(request, db)
+    _user = _get_user(request, db)
+    user_id = _user.id if _user else None
+    # Privacy fix (owner, 2026-12-09): members see only their own runs. Admins keep the system / archive view.
+    # Local dev with the auth gate off and no sign-in keeps the old all-runs list.
+    own_only = (not _is_admin_user(_user)) and (_user is not None or auth_enforced())
     # Plan history window (pricing 2026-11-28): enforced only under BILLING_ENFORCED.
     from app.backend.services import billing as _billing
-    _cut = await asyncio.to_thread(_billing.history_cutoff, _get_user(request, db))
+    _cut = await asyncio.to_thread(_billing.history_cutoff, _user)
     if _cut and (not date_from or date_from < _cut):
         date_from = _cut
     try:
@@ -985,6 +989,7 @@ async def get_runs(
                 page=page,
                 page_size=page_size,
                 user_id=user_id,
+                own_only=own_only,
             )
         )
     except Exception:

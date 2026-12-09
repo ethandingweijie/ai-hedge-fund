@@ -92,6 +92,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     _cachedToken = null;
     setUser(null);
     setToken(null);
+    // Privacy (owner, 2026-12-09): in-progress run state lives in sessionStorage and in memory; clear it and reload
+    // so the next account on this device starts clean.
+    try { sessionStorage.clear(); } catch { /* storage blocked */ }
+    window.history.replaceState(null, '', window.location.pathname + '#/');
+    window.location.reload();
   }
 
   return (

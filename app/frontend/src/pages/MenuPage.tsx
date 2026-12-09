@@ -120,14 +120,21 @@ export function MenuPage() {
   const [recentRuns, setRecentRuns] = useState<RunSummary[]>([]);
 
   useEffect(() => {
+    // Privacy (owner, 2026-12-09): the list belongs to the signed-in account -- refetch when it changes, empty when
+    // signed out, and drop a response that arrives after the account changed.
+    setRecentRuns([]);
+    if (!user) return;
+    let live = true;
     // One row per ticker: re-runs of the same name collapse to the latest.
     getHistory({ page: 1, page_size: 20 })
       .then((res) => {
+        if (!live) return;
         const seen = new Set<string>();
         setRecentRuns(res.items.filter((r) => !seen.has(r.ticker) && !!seen.add(r.ticker)).slice(0, 5));
       })
       .catch(() => {});
-  }, []);
+    return () => { live = false; };
+  }, [user?.id]);
 
   // The two ReportPage entry points and the long-tail destinations live in
   // NAV_ITEMS; look them up by stable keys (action / path), not labels.

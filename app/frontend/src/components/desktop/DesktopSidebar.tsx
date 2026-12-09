@@ -54,14 +54,21 @@ export function DesktopSidebar({ collapsed, onToggleCollapse }: DesktopSidebarPr
   // Recent runs (mirrors the mobile drawer). Fetched once on mount; cheap and
   // gives the desktop rail a useful "jump back into a run" affordance.
   useEffect(() => {
+    // Privacy (owner, 2026-12-09): the list belongs to the signed-in account -- refetch when it changes, empty when
+    // signed out, and drop a response that arrives after the account changed.
+    setRecentRuns([]);
+    if (!user) return;
+    let live = true;
     // One row per ticker: re-runs of the same name collapse to the latest.
     getHistory({ page: 1, page_size: 20 })
       .then((res) => {
+        if (!live) return;
         const seen = new Set<string>();
         setRecentRuns(res.items.filter((r) => !seen.has(r.ticker) && !!seen.add(r.ticker)).slice(0, 5));
       })
       .catch(() => {});
-  }, []);
+    return () => { live = false; };
+  }, [user?.id]);
 
   // The owner sees a count when a calibration proposal is ready for a decision.
   const [eligibleProposals, setEligibleProposals] = useState(0);

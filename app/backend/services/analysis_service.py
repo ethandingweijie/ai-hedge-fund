@@ -1470,6 +1470,7 @@ def get_history(
     page: int = 1,
     page_size: int = 20,
     user_id: Optional[int] = None,
+    own_only: bool = False,
 ) -> dict:
     """
     Return a unified paginated history from both sources:
@@ -1535,8 +1536,16 @@ def get_history(
             f"UPPER({_json_field('data.macro_regime.risk_appetite', col='w.full_result_json')}) = UPPER(?)))"
         )
         web_params.extend([regime, regime])
-    if user_id is not None:
-        # Show runs belonging to this user OR legacy runs with no owner (backward compat)
+    if own_only:
+        # Privacy fix (owner, 2026-12-09): a member's history is THEIR runs only -- never system runs (user_id NULL:
+        # the covered universe), unowned legacy rows, or the CLI archive. No user -> nothing.
+        if user_id is None:
+            web_where.append("1 = 0")
+        else:
+            web_where.append("w.user_id = ?")
+            web_params.append(user_id)
+    elif user_id is not None:
+        # Admin view: this user's runs plus system / legacy runs with no owner
         web_where.append("(w.user_id = ? OR w.user_id IS NULL)")
         web_params.append(user_id)
 
@@ -1577,6 +1586,8 @@ def get_history(
     )]
     cli_params: list[Any] = list(imported_archive_ids)
     cli_where.append("r.run_id NOT IN (SELECT run_id FROM history_hidden_runs)")
+    if own_only:
+        cli_where.append("1 = 0")                  # the CLI archive belongs to no member
 
     if ticker:
         # Same tolerant match as the web_runs filter above — CLI archive rows
