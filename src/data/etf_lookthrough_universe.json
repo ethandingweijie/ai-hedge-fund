@@ -49,7 +49,7 @@
     {"ticker": "1306.T", "name": "NEXT FUNDS TOPIX ETF", "listing": "JP", "kind": "broad", "scope": "in", "holdings": "fmp", "reason": "TOPIX; TSE-listed"},
     {"ticker": "1321.T", "name": "NEXT FUNDS Nikkei 225 ETF", "listing": "JP", "kind": "broad", "scope": "in", "holdings": "fmp", "reason": "Nikkei 225; TSE-listed"},
     {"ticker": "1330.T", "name": "Nikko Listed Index Fund 225", "listing": "JP", "kind": "broad", "scope": "in", "holdings": "fmp", "reason": "Nikkei 225; TSE-listed"},
-    {"ticker": "1348.T", "name": "MAXIS TOPIX ETF", "listing": "JP", "kind": "broad", "scope": "in", "holdings": "unavailable", "reason": "TOPIX; FMP returns no holdings for 1348.T (2026-12-09)"},
+    {"ticker": "1348.T", "name": "MAXIS TOPIX ETF", "listing": "JP", "kind": "broad", "scope": "in", "holdings": "fmp", "holdings_from": {"ticker": "1306.T", "index": "TOPIX"}, "reason": "TOPIX; FMP has no holdings for 1348.T, so the page uses 1306.T's (both fully replicate TOPIX; owner 2026-12-10)"},
 
     {"ticker": "EWJ", "name": "iShares MSCI Japan ETF", "listing": "US", "kind": "country", "scope": "in", "holdings": "fmp", "reason": "Japan; holdings TSE-listed"},
     {"ticker": "DXJ", "name": "WisdomTree Japan Hedged Equity Fund", "listing": "US", "kind": "country", "scope": "in", "holdings": "fmp", "reason": "Japan, currency-hedged; holdings TSE-listed (the hedge itself is not valued)"},

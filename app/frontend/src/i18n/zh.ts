@@ -995,6 +995,7 @@ export const ZH: Record<string, string> = {
   'Expense ratio, one year': '一年管理费率',
   'Fund Flow': '资金流向',
   'Fund data via FMP, updated {d}.': '基金数据来自 FMP，更新于 {d}。',
+  'Holdings from {src}, which tracks the same index ({index}).': '持仓取自 {src}，该基金跟踪同一指数（{index}）。',
   'IV / price': '内在价值 / 股价',
   'Look-through upside': '穿透上行空间',
   'Look-through value': '穿透估值',

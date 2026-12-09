@@ -342,3 +342,36 @@ def test_new_covered_names_are_in_the_universe():
     from src.data.covered_universe import load
     got = {e["ticker"] for e in load()}
     assert {"CSCO", "WMT", "COST", "00981.HK", "02423.HK", "09961.HK"} <= got
+
+
+# ── sibling holdings (owner, 2026-12-10) ─────────────────────────────────────
+
+def test_1348_borrows_1306_holdings_but_keeps_its_own_fee_and_says_so():
+    own = _detail([], name="MAXIS TOPIX ETF", expenseRatio=0.08, price=3000.0)
+    sib = _detail([_h("7203.T", 80), _h("8306.T", 20)], name="NEXT FUNDS TOPIX ETF", expenseRatio=0.5)
+    p = lt.build_page("1348.T", detail_fn=lambda t: {"1348.T": own, "1306.T": sib}[t],
+                      coverage_fn=lambda: [_cov("7203.T", 110, 100, currency="JPY")],
+                      signals_fn=lambda t: {"fundflow": None, "momentum": None})
+    assert p["scope"]["in_scope"] and p["holdings_source"]["ticker"] == "1306.T"
+    assert p["holdings_source"]["index"] == "TOPIX"
+    assert p["expense_ratio"] == pytest.approx(0.0008) and p["price"] == 3000.0
+    assert p["look_through"]["upside"] == pytest.approx(0.08 - 0.0008)
+
+
+def test_no_sibling_holdings_stays_unavailable_and_own_holdings_win():
+    own = _detail([], name="MAXIS TOPIX ETF")
+    p = lt.build_page("1348.T", detail_fn=lambda t: own if t == "1348.T" else {},
+                      coverage_fn=lambda: [], signals_fn=lambda t: {"fundflow": None, "momentum": None})
+    assert p["scope"]["code"] == "holdings_unavailable" and p["holdings_source"] is None
+    mine = _detail([_h("7203.T", 100)])
+    p = lt.build_page("1348.T", detail_fn=lambda t: mine if t == "1348.T" else pytest.fail("sibling fetched"),
+                      coverage_fn=lambda: [], signals_fn=lambda t: {"fundflow": None, "momentum": None})
+    assert p["holdings_source"] is None and p["holdings_count"] == 1
+
+
+def test_siblings_are_only_declared_between_funds_on_the_same_index():
+    for e in lt.load_universe():
+        if e["holdings_from"]:
+            sib = lt.fund_entry(e["holdings_from"]["ticker"])
+            assert sib and sib["holdings"] == "fmp" and not sib["holdings_from"]
+            assert e["holdings_from"]["index"] in e["reason"] and e["holdings_from"]["index"] in sib["reason"]

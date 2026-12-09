@@ -105,8 +105,22 @@ def _read(path: Path) -> list[dict]:
         out.append({"ticker": k, "name": str(e.get("name") or k), "listing": str(e.get("listing") or ""),
                     "kind": str(e.get("kind") or ""), "scope": "in" if e.get("scope") == "in" else "out",
                     "holdings": "unavailable" if e.get("holdings") == "unavailable" else "fmp",
+                    "holdings_from": _sibling(e),
                     "reason": str(e.get("reason") or "")})
     return out
+
+
+def _sibling(e: dict) -> Optional[dict]:
+    """Owner, 2026-12-10: a fund FMP has no holdings for may borrow the holdings of a sibling fund that fully
+    replicates the SAME index ({"ticker": "1306.T", "index": "TOPIX"}). Never a merely similar fund; the page says
+    whose holdings it shows. Fee, AUM and price stay the fund's own."""
+    hf = e.get("holdings_from")
+    if not isinstance(hf, dict) or not hf.get("ticker") or not hf.get("index"):
+        return None
+    k = fund_key(hf["ticker"])
+    if k == fund_key(e.get("ticker")):
+        return None
+    return {"ticker": k, "index": str(hf["index"])}
 
 
 def fund_entry(ticker: Optional[str], universe: Optional[list[dict]] = None) -> Optional[dict]:
@@ -507,8 +521,21 @@ def build_page(ticker: str, *, detail_fn: Optional[Callable[[str], dict]] = None
     signals_fn = signals_fn or _stored_signals
     key = fund_key(ticker)
     entry = fund_entry(key, universe)
-    fetch_symbol = key
-    detail = detail_fn(fetch_symbol) or {}
+    detail = detail_fn(key) or {}
+    sibling = (entry or {}).get("holdings_from")
+    holdings_source = None
+    if sibling and not (detail.get("holdings") or []):
+        sib = detail_fn(sibling["ticker"]) or {}
+        if sib.get("holdings"):
+            detail = {**detail, "holdings": sib["holdings"],
+                      "holdingsCount": sib.get("holdingsCount") or len(sib["holdings"]),
+                      "sectorWeights": detail.get("sectorWeights") or sib.get("sectorWeights"),
+                      "countryWeights": detail.get("countryWeights") or sib.get("countryWeights")}
+            if not detail.get("name"):
+                detail["name"] = (entry or {}).get("name")
+            holdings_source = {"ticker": sibling["ticker"], "index": sibling["index"],
+                               "name": sib.get("name"), "fetched_at": sib.get("fetchedAt")}
+            entry = {**entry, "holdings": "fmp"}
     scope = classify(key, detail, entry)
     holdings = detail.get("holdings") or []
     total = sum(_w(h) for h in holdings) or 1.0
@@ -539,6 +566,7 @@ def build_page(ticker: str, *, detail_fn: Optional[Callable[[str], dict]] = None
         "country_weights": countries,
         "market_weights": {k: round(v, 6) for k, v in sorted(markets.items(), key=lambda kv: -kv[1])},
         "fetched_at": detail.get("fetchedAt"),
+        "holdings_source": holdings_source,
         "scope": {**scope, "listed": bool(entry), "reason": (entry or {}).get("reason")},
         "coverage_threshold": COVERAGE_THRESHOLD,
         "look_through": None,

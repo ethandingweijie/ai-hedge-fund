@@ -360,6 +360,13 @@ export function EtfPage() {
               </Section>
             )}
 
+            {page.holdings_source && (
+              <p className="px-1 text-[13px] text-muted-foreground/80">
+                {t('Holdings from {src}, which tracks the same index ({index}).',
+                   { src: page.holdings_source.ticker, index: page.holdings_source.index })}
+              </p>
+            )}
+
             {page.fetched_at && (
               <p className="px-1 text-[13px] text-muted-foreground/80">
                 {t('Fund data via FMP, updated {d}.', { d: new Date(page.fetched_at).toLocaleString() })}
