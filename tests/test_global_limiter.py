@@ -149,3 +149,29 @@ def test_fmp_shares_one_fixed_budget(r, monkeypatch):
     from src.tools import api
     monkeypatch.setattr(api, "_FMP_THROTTLE_DISABLED", False)
     api._fmp_acquire()                                            # goes through the shared bucket, no local wait
+
+
+def test_rate_growth_flag_off_by_default_and_proportional_when_on(r, monkeypatch):
+    """Readiness item 5: LLM_RATE_GROWTH=0 (default) keeps the additive step; > 0 steps by rate x growth."""
+    client, _ = r
+    monkeypatch.setenv("LLM_RATE_STEP", "0.25")
+    monkeypatch.setenv("LLM_RATE_STEP_EVERY", "1")
+    monkeypatch.setenv("LLM_RATE_MAX", "50")
+    monkeypatch.delenv("LLM_RATE_GROWTH", raising=False)
+    gl.try_acquire("g", max_wait_s=0.0)
+    for _ in range(4):
+        gl.feedback("g", 200, 0)
+    assert _state(client, "g")["rate"] == pytest.approx(3.0)          # 2 + 4 x 0.25
+    monkeypatch.setenv("LLM_RATE_GROWTH", "0.5")
+    for _ in range(2):
+        gl.feedback("g", 200, 0)
+    assert _state(client, "g")["rate"] == pytest.approx(6.75)         # 3 -> 4.5 -> 6.75
+    gl.feedback("g", 429, 0)
+    assert _state(client, "g")["rate"] == pytest.approx(3.375)        # still halved on a 429
+
+
+def test_state_ttl_env(r, monkeypatch):
+    client, _ = r
+    monkeypatch.setenv("LLM_STATE_TTL_S", "7200")
+    gl.try_acquire("t", max_wait_s=0.0)
+    assert 3600 < client.ttl("llm:limiter:t") <= 7200

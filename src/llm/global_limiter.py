@@ -13,6 +13,11 @@ Two budgets per model:
 Priority: batch work (scheduled refreshes, backfills, sweeps) may only take a request token while the bucket holds more
 than LLM_BATCH_RESERVE of its burst -- the rest is kept for customers' interactive runs.
 
+Ramp (readiness item 5, load test 2026-12-09): the additive step climbs 2 -> 8 req/s only after ~480 successful calls,
+so a cold limiter (state expires after LLM_STATE_TTL_S idle, default 3600) throttles a launch burst far below what the
+provider allows. LLM_RATE_GROWTH (default 0 = off, unchanged) makes each step max(LLM_RATE_STEP, rate x GROWTH) --
+e.g. 0.25 grows ~25% per step -- still halved on any 429.
+
 Fallback: no Redis, or any Redis error -> the caller uses the process-local bucket exactly as before. A limiter
 outage never stops a run. Kill switch: GLOBAL_LLM_LIMITER=off.
 """
@@ -48,6 +53,8 @@ def cfg() -> dict:
         "step_every": int(_f("LLM_RATE_STEP_EVERY", 20)), "burst_s": _f("LLM_BURST_SECONDS", 2.0),
         "cooldown_s": _f("LLM_COOLDOWN_S", 5.0), "batch_reserve": _f("LLM_BATCH_RESERVE", 0.3),
         "tpm_headroom": _f("LLM_TPM_HEADROOM", 0.85),
+        "rate_growth": max(0.0, _f("LLM_RATE_GROWTH", 0.0)),
+        "state_ttl_s": max(60, int(_f("LLM_STATE_TTL_S", 3600))),
     }
 
 
@@ -90,7 +97,8 @@ def _mark_down(exc) -> None:
         _CLIENT["down_until"] = time.monotonic() + 60
 
 
-# KEYS: state hash, cooldown key. ARGV: now, cost, min_fill_fraction, rate_start, burst_s, tpm_per_s, tpm_burst.
+# KEYS: state hash, cooldown key. ARGV: now, cost, min_fill_fraction, rate_start, burst_s, tpm_per_s, tpm_burst,
+# state_ttl_s.
 # Returns wait seconds (0 = granted).
 _ACQUIRE = """
 local h = KEYS[1]
@@ -112,12 +120,12 @@ if req < cost + minfill * burst then wait = (cost + minfill * burst - req) / rat
 if tpm_s > 0 and tok < 0 then wait = math.max(wait, -tok / tpm_s) end
 if wait <= 0 then req = req - cost end
 redis.call('HSET', h, 'rate', rate, 'req', req, 'tok', tok, 'ts', now)
-redis.call('EXPIRE', h, 3600)
+redis.call('EXPIRE', h, tonumber(ARGV[8]) or 3600)
 return tostring(wait)
 """
 
 # KEYS: state hash, cooldown key, success counter. ARGV: event ('ok'|'429'), tokens, rate_start, rate_min, rate_max,
-# rate_step, step_every, cooldown_ms.
+# rate_step, step_every, cooldown_ms, rate_growth, state_ttl_s.
 _FEEDBACK = """
 local h = KEYS[1]
 local rate = tonumber(redis.call('HGET', h, 'rate')) or tonumber(ARGV[3])
@@ -129,7 +137,7 @@ if ARGV[1] == '429' then
 else
   local n = redis.call('INCR', KEYS[3])
   if n >= tonumber(ARGV[7]) then
-    rate = math.min(tonumber(ARGV[5]), rate + tonumber(ARGV[6]))
+    rate = math.min(tonumber(ARGV[5]), rate + math.max(tonumber(ARGV[6]), rate * (tonumber(ARGV[9]) or 0)))
     redis.call('SET', KEYS[3], 0)
   end
   local t = tonumber(ARGV[2])
@@ -137,7 +145,7 @@ else
   redis.call('HINCRBY', h, 'nok', 1)
 end
 redis.call('HSET', h, 'rate', rate)
-redis.call('EXPIRE', h, 3600)
+redis.call('EXPIRE', h, tonumber(ARGV[10]) or 3600)
 return tostring(rate)
 """
 
@@ -172,7 +180,7 @@ def try_acquire(model: str, cost: float = 1.0, max_wait_s: float = 120.0) -> Opt
         script = r.register_script(_ACQUIRE)
         while True:
             w = float(script(keys=[h, cd], args=[time.time(), cost, minfill, c["rate_start"], c["burst_s"],
-                                                 tpm_s, tburst]))
+                                                 tpm_s, tburst, c["state_ttl_s"]]))
             if w <= 0:
                 return waited
             if waited + w > max_wait_s:
@@ -201,7 +209,8 @@ def try_acquire_fixed(key: str, rate: float, burst: float, cost: float = 1.0,
         r.hset(h, "rate", rate)                              # the configured rate always wins (no learning here)
         script = r.register_script(_ACQUIRE)
         while True:
-            w = float(script(keys=[h, cd], args=[time.time(), cost, minfill, rate, max(burst / rate, 0.1), 0, 0]))
+            w = float(script(keys=[h, cd], args=[time.time(), cost, minfill, rate, max(burst / rate, 0.1), 0, 0,
+                                                 cfg()["state_ttl_s"]]))
             if w <= 0:
                 return waited
             if waited + w > max_wait_s:
@@ -230,7 +239,8 @@ def feedback(model: Optional[str], status: int, tokens: float = 0.0,
     try:
         r.register_script(_FEEDBACK)(keys=[h, cd, okk], args=[ev, float(tokens or 0.0), c["rate_start"],
                                                               c["rate_min"], c["rate_max"], c["rate_step"],
-                                                              c["step_every"], cool_ms])
+                                                              c["step_every"], cool_ms, c["rate_growth"],
+                                                              c["state_ttl_s"]])
     except Exception as exc:                                # noqa: BLE001
         _mark_down(exc)
 
