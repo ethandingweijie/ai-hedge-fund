@@ -43,7 +43,13 @@ def test_withheld_when_the_look_through_does_not_price():
 
 def test_sbg_template_rebuilds_its_own_30_sep_nav():
     t = _templates()["9984.T"]
-    assert "PROPOSED" in t["status"] and "owner" in t["discount_source"].lower()
+    assert "ACCEPTED" in t["status"] and "owner" in t["discount_source"].lower()
+    m = t["discount_measurement"]
+    for s in m["samples"]:                                              # each point is SBG's own disclosed gap
+        assert abs(s["discount"] - (1 - s["price"] / s["nav_per_share"])) < 1e-4
+    ds = sorted(s["discount"] for s in m["samples"])
+    assert m["n"] == len(ds) == 6 and t["holdco_discount"] == [m["median"]] * 2
+    assert abs(m["median"] - (ds[2] + ds[3]) / 2) < 1e-4                # median, not the latest or a peer figure
     gross = {d["name"]: d for d in t["divisions"]}
     arm = gross["Arm Holdings (ARM)"]["shares_held"] * 289.66 * 157.35          # 2026-09-30 close, SBG's USD/JPY
     sbkk = gross["SoftBank Corp. (9434.T)"]["shares_held"] * 241.1

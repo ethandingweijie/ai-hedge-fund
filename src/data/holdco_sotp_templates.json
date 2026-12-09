@@ -2944,14 +2944,14 @@
     "9984.T": {
       "name": "SoftBank Group Corp.",
       "currency": "JPY",
-      "status": "PROPOSED (2026-12-09): holdings from SBG's own NAV disclosure; the holdco discount is the OWNER's to set",
+      "status": "ACCEPTED by owner 2026-12-09: discount = median of SBG's own six disclosed quarter-end NAV gaps",
       "built_by": "hand-built 2026-12-09 from SBG's NAV page (no DART-style registry for Japan)",
       "built_as_of": "2026-12-09",
       "holdco_discount": [
-        0.388,
-        0.388
+        0.4409,
+        0.4409
       ],
-      "discount_source": "PROPOSED, owner to set (holdco_discount_not_constant). 38.8% = SBG's own disclosed gap at 2026-09-30: 1 - reference price JPY 6,430 / NAV per share JPY 10,499. Re-priced at 2026-12-09 closes (Arm USD 153.43, SoftBank Corp JPY 242.8) the same holdings give a NAV of ~JPY 7,100/share against a JPY 3,327 price, a ~53% gap: the Vision Fund and other marks below are SBG's 30-Sep fair values and do not move with markets.",
+      "discount_source": "MEASURED, owner-accepted 2026-12-09 (holdco_discount_not_constant): median of the 6 quarter-end gaps SBG itself disclosed, Jun-2025..Sep-2026, each 1 - share price / SBG's NAV per share. Median 44.1%, interquartile 24.8%-52.1%, range 18.9%-53.8%. Measured on the same basis it is applied to: SBG's NAV marks Arm, SoftBank Corp and T-Mobile at market less their margin loans, the Vision Funds and LatAm at SBG's fair values, and deducts adjusted net debt -- exactly this template's rows. Six quarters (not Korea's 36 months) because earlier datasheets were not retrievable; re-measure as each quarter's datasheet is published.",
       "net_debt_override": {
         "value": 11300000000000,
         "currency": "JPY",
@@ -3038,7 +3038,56 @@
           "source": "SoftBank Group, Net Asset Value per Share (https://group.softbank/en/ir/stock/sotp), figures as of 2026-09-30, USD/JPY 157.35: 'Others' JPY 5.07tn, at SBG's 30-Sep values (constituents not itemised on the page)."
         }
       ],
-      "check": "At 2026-09-30 prices the rows rebuild SBG's own figures: equity value of holdings 71.14tn - net debt 11.30tn = NAV 59.84tn / 5,699m shares (post 1:4 split of 2026-01-01) = JPY 10,499."
+      "check": "At 2026-09-30 prices the rows rebuild SBG's own figures: equity value of holdings 71.14tn - net debt 11.30tn = NAV 59.84tn / 5,699m shares (post 1:4 split of 2026-01-01) = JPY 10,499.",
+      "discount_measurement": {
+        "method": "1 - SBG share price / SBG-disclosed NAV per share, each quarter end (SBG datasheet sheet 13_NAV&LTV)",
+        "source": "SoftBank Group, Supplemental data FY2026 Q2 (datasheet), sheet '13_NAV&LTV', rows 'NAV per share' and 'SBG share price'; per-share figures are SBG's own on each date's share count (1:4 split 2026-01-01 inside the window)",
+        "frequency": "quarterly",
+        "n": 6,
+        "median": 0.4409,
+        "p25": 0.2475,
+        "p75": 0.5211,
+        "min": 0.1892,
+        "max": 0.5378,
+        "samples": [
+          {
+            "date": "2025-06-30",
+            "nav_per_share": 22748,
+            "price": 10515,
+            "discount": 0.5378
+          },
+          {
+            "date": "2025-09-30",
+            "nav_per_share": 23379,
+            "price": 18685,
+            "discount": 0.2008
+          },
+          {
+            "date": "2025-12-31",
+            "nav_per_share": 5427,
+            "price": 4400,
+            "discount": 0.1892
+          },
+          {
+            "date": "2026-03-31",
+            "nav_per_share": 7029,
+            "price": 3555,
+            "discount": 0.4942
+          },
+          {
+            "date": "2026-06-30",
+            "nav_per_share": 12686,
+            "price": 5963,
+            "discount": 0.53
+          },
+          {
+            "date": "2026-09-30",
+            "nav_per_share": 10499,
+            "price": 6430,
+            "discount": 0.3876
+          }
+        ]
+      }
     }
   }
 }
