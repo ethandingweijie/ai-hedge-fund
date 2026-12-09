@@ -44,8 +44,16 @@ Owner decisions and inputs still needed before charging customers (status 2026-1
 - [x] Item 6: admin secret header-only, API docs off
 - [x] Item 1: legal pages, account deletion, research notice (entity details above still to fill)
 - [ ] Item 3: shared self-tuning Qwen limiter, global admission + fair queue, batch priority, diagnostics, load test
+      (2026-12-09: engineering done, see docs/SCALABILITY.md -- customers ahead of batch in admission and the arq
+      queue, queue position while waiting for a worker, SSE silence + abandoned-job fixes, opt-in shedding /
+      limiter ramp, local end-to-end load test tests/load/run_load.py. Owner: the per-user cap is "starts per 45
+      min" not "at once" (release on completion?); turn on LLM_RATE_GROWTH / ANALYSIS_QUEUE_SHED_AT?; worker
+      replicas vs WORKER_MAX_JOBS)
 - [ ] Item 4: extractor evaluation set
 - [ ] Item 5: pre-launch sweep + profile pin audit (top ~500 US / 100 HK / 50 SG) on the batch queue
+      (2026-12-09: ready, NOT run -- owner runs it, it spends LLM money: docs/prelaunch/BATCH_SWEEP_RUNBOOK.md,
+      scripts/prelaunch_batch_sweep.py plan | run --execute --confirm-usd; planning estimate ~$46-$195 for 650
+      names; owner decides budget, visibility of non-covered system runs, timing)
 
 ## Japan (.T) — licensing questions for counsel (questions only, no conclusions; see docs/markets/JAPAN.md)
 - [ ] Does selling ratings / 12-month price targets on Tokyo-listed shares to subscribers in Japan require
