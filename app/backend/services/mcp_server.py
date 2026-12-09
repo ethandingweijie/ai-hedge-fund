@@ -1785,6 +1785,13 @@ def get_valuation(user, ticker) -> dict:
     used = {x.get("method") for x in weighted}
     # A method that does not apply to a loss-maker carries no value anywhere (no display-only figure).
     _na = {r.get("method") for r in _l(entry.get("methods_not_applicable")) if isinstance(r, dict)}
+    # One valuation is shown once (analyst review 2026-12-09, CRWD): a profile leg that priced the same projection as a
+    # weighted DCF leg, and a row the engine left off its cross-check list because it IS a weighted leg under another
+    # name (core "DCF" beside "DCF (FCF+)", "Forward P/E" beside a forward-priced "P/E"), are not cross-checks.
+    _na |= {r.get("method") for r in _l(base.get("duplicate_legs")) if isinstance(r, dict)}
+    _xc = base.get("cross_check_methods")
+    if isinstance(_xc, list):
+        _na |= {m for m in table if m not in _xc and ("DCF" in str(m) or str(m).startswith("Forward "))}
     cross = [{"method": m, "value": _num(v), **cite.model(*_metric_fields(_d(li.get(m)).get("metric")))}
              for m, v in table.items()
              if m not in used and m not in _na and v is not None and not (m == "DCF" and "DCF (2-stage)" in used)]

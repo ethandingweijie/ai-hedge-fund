@@ -13902,6 +13902,11 @@ def _lm_blend_on() -> bool:
     return _lmk_b.enabled()
 
 
+def _dedupe_dcf_legs_on() -> bool:
+    """One DCF projection votes once in the blend (analyst review 2026-12-09). DEDUPE_DCF_LEGS=off is the rollback."""
+    return _switch_on("DEDUPE_DCF_LEGS")
+
+
 def _blend_methods(
     profile_methods: list[dict],
     method_values: dict[str, Optional[float]],
@@ -13983,6 +13988,18 @@ def _blend_methods(
     surviving_w = 0.0
     uncounted_w = 0.0
     asset_floor_reweight = 0.0
+    #: One valuation counts once (owner rule; analyst review 2026-12-09, CRWD). Every DCF-family name without a
+    #: projection of its own -- "DCF (FCF+)", "NRR-adj DCF", "Rev DCF (ARR)", an unbounded "Backlog DCF" -- runs the
+    #: SAME `_project_dcf` call on the same inputs as the core "DCF", so a profile listing two of them weighted one
+    #: projection twice under two names (Cybersecurity: 0.30 + 0.25 = 55% on one DCF of 11.04; Growth SaaS: 0.35 +
+    #: 0.25 + 0.20 = 80%). The first DCF-family leg with a value keeps its own weight; a later leg whose value is that
+    #: same projection is not a second opinion, so it does not vote and its weight leaves the blend (the survivors
+    #: renormalise pro rata, as for any leg that has no distinct value). Disclosed in `duplicate_legs`, not in
+    #: `legs_dropped`: the leg did not fail, it was already counted -- so it is not a degraded anchor and it does not
+    #: lower `weight_surviving`. Identity is the computed value (bit-identical for one projection), checked only
+    #: between DCF-family legs.
+    seen_dcf: list[tuple[float, str]] = []
+    duplicates: list[dict] = []
 
     for m in profile_methods:
         raw_name = m["name"]
@@ -14002,7 +14019,22 @@ def _blend_methods(
         intended_w += float(w or 0.0)
         if value is not None and not math.isfinite(float(value)) and _lm_blend_on():
             value = None                                   # review F9: a non-finite leg prices nothing
-        _keep_np = bool(value is not None and value <= 0 and raw_name in keep_nonpositive and float(w or 0.0) > 0)
+        if (value is not None and _dedupe_dcf_legs_on()
+                and ((raw_name in _DCF_FAMILY_NAMES) or (effective_name == "DCF"))
+                and math.isfinite(float(value))):
+            _twin = next((n_ for (v_, n_) in seen_dcf
+                          if n_ != raw_name and math.isclose(float(value), v_, rel_tol=1e-12, abs_tol=1e-9)), None)
+            if _twin is not None:
+                intended_w -= float(w or 0.0)
+                duplicates.append({"method": raw_name, "value_key": value_key, "duplicate_of": _twin,
+                                   "weight": round(float(w or 0.0), 6), "value": round(float(value), 4)})
+                _flag = (f"{raw_name} is the same projection as {_twin} ({float(value):,.2f}): one DCF counts once, so its "
+                         f"{float(w or 0.0):.0%} profile weight is not a second vote and the other legs renormalise")
+                if _flag not in forward_flags:
+                    forward_flags.append(_flag)
+                continue
+            seen_dcf.append((float(value), raw_name))
+        _keep_np =bool(value is not None and value <= 0 and raw_name in keep_nonpositive and float(w or 0.0) > 0)
         if _keep_np:
             _flag = (f"{raw_name} is not positive ({float(w or 0.0):.0%} weight): the path-to-profitability DCF "
                      f"votes at its own value, never renormalised away (LOSSMAKER_VALUATION)")
@@ -14221,6 +14253,8 @@ def _blend_methods(
         # DCF bucket that computed and came out non-positive. These keys close
         # that gap without moving a single number.
         "legs_dropped": dropped,
+        # Profile legs that priced the same projection as an earlier DCF-family leg: counted once (see `seen_dcf`).
+        "duplicate_legs": duplicates,
         "anchor_degraded": anchor_degraded,
         # Share of the profile's intended weight that actually voted. `intended_w`
         # sums the raw table weights; `surviving_w` sums the weights of the legs
@@ -14466,13 +14500,46 @@ def _apply_reserve_floor(scenario_results: dict, floor_ps: Optional[float],
     return rec
 
 
+#: A forward-basis row and the trailing-named leg that priced on it (analyst review 2026-12-09).
+_FORWARD_ALIAS_OF: dict[str, frozenset] = {
+    "Forward P/E": frozenset({"P/E", "P/E (ops)"}),
+    "Forward EV/EBITDA": frozenset({"EV/EBITDA", "Backlog-Gated EV/EBITDA"}),
+}
+
+
 def _cross_check_methods(method_iv_table: Optional[dict],
                          effective_weights: Optional[list]) -> list[str]:
-    """Legs computed and published but carrying no weight in the blend."""
+    """Legs computed and published but carrying no weight in the blend.
+
+    A DCF-family row whose value is a weighted DCF-family leg's own value is that leg under another name (the core
+    "DCF" beside a weighted "DCF (FCF+)"), not a cross-check: it is left out, so one projection is shown once
+    (analyst review 2026-12-09, CRWD). DEDUPE_DCF_LEGS=off restores the old list."""
     used: set = set()
     for w in effective_weights or []:
         used.add(w.get("method")); used.add(w.get("value_key"))
-    return sorted(k for k in (method_iv_table or {}) if k not in used)
+    table = method_iv_table or {}
+    weighted: list[tuple[str, float]] = []
+    if _dedupe_dcf_legs_on():
+        for w in effective_weights or []:
+            k = w.get("value_key") or w.get("method")
+            v = table.get(k)
+            if float(w.get("weight") or 0.0) > 0 and isinstance(v, (int, float)) and math.isfinite(float(v)):
+                weighted.append((k, float(v)))
+
+    def _same_projection(k) -> bool:
+        # The forward-basis legs (E23 / TRAILING_TO_FORWARD) price the weighted "P/E" / "EV/EBITDA" leg on the
+        # forward year inside that leg, so the "Forward P/E" / "Forward EV/EBITDA" row of equal value is the same
+        # valuation, not a cross-check.
+        v = table.get(k)
+        if not isinstance(v, (int, float)):
+            return False
+        for wk, wv in weighted:
+            if not math.isclose(float(v), wv, rel_tol=1e-9, abs_tol=1e-9):
+                continue
+            if (k in _DCF_FAMILY_NAMES and wk in _DCF_FAMILY_NAMES) or wk in _FORWARD_ALIAS_OF.get(k, ()):
+                return True
+        return False
+    return sorted(k for k in table if k not in used and not _same_projection(k))
 
 
 #: Horizon of the gate's forward score: the T-1 model and the T-1 market price
@@ -22273,6 +22340,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 # counts legs that voted, including the P/BV asset floor Gate A
                 # adds.
                 "legs_dropped":      blend_breakdown.get("legs_dropped"),
+                # Profile legs that priced the same DCF projection as a weighted leg: counted once, never shown twice.
+                "duplicate_legs":    blend_breakdown.get("duplicate_legs") or None,
                 "anchor_degraded":   blend_breakdown.get("anchor_degraded"),
                 "weight_surviving":  blend_breakdown.get("weight_surviving"),
                 "weight_intended":   blend_breakdown.get("weight_intended"),
