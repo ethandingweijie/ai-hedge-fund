@@ -16,6 +16,9 @@ Owner decisions and inputs still needed before charging customers (status 2026-1
       `APPLE_CLIENT_ID` are set on Railway (ai-hedge-fund). Unset, `auth_service.py` skips the id_token audience check,
       so a token the victim issued to any other site could sign an attacker into their account. Then (engineering):
       refuse to boot without them, and require Google's `email_verified` before linking an account by email.
+- [ ] **Holdco look-through for SoftBank Group and Hanwha** (2026-12-09): add `9984.T` and `000880.KS` to
+      `FEATURE_RESOURCE_HOLDCO_TICKERS` on Railway (ai-hedge-fund). Until then their look-through templates do not
+      price and both names show "Valuation withheld". Hanwha's 40.5% discount is still PROPOSED (owner to accept).
 - [ ] D4 decisions still open: (b) moat ROIC without goodwill, (c) growth-fade base rates
 - [ ] China A-shares (docs/markets/CHINA.md): licensing questions for the lawyer -- questions only, no conclusions:
   - Does publishing ratings / 12-month targets on SSE/SZSE companies to subscribers OUTSIDE mainland China need any
