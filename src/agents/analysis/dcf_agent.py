@@ -9784,6 +9784,18 @@ def _compute_method_value(
             and (forward_consensus.get("analyst_count_revenue") or forward_consensus.get("analyst_count_eps") or 0) >= 3
             and isinstance(peer.get("ev_ebitda_ntm"), (int, float)) and peer["ev_ebitda_ntm"] > 0):
         method_name = "Forward EV/EBITDA"
+    # Owner, 2026-12-09 ("not a simple application of the multiple ... based on management guidance or market growth"):
+    # E23 extended to the other trailing earnings / revenue legs. A trailing P/E prices consensus FY+1 EPS against the
+    # peers' forward P/E, a trailing EV/Revenue prices NTM revenue against the peers' forward EV/revenue, whenever 3+
+    # analysts cover the figure and the peers carry the forward multiple -- the same year on both sides, and the year the
+    # guidance and the street describe. EV/Revenue moves forward inside its own leg (below), on the same peer basket: the
+    # EV/NTM Revenue leg prices tech profiles on the SaaS terminal multiple, which would change the peers, not the year. Normalised (mid-cycle) legs, book and embedded-value legs are not trailing
+    # earnings and are untouched. TRAILING_TO_FORWARD=off restores the trailing legs.
+    if _trailing_to_forward_enabled() and _ntm_forward_enabled() and forward_consensus:
+        if (method_name in ("P/E", "P/E (ops)") and ((forward_consensus.get("eps") or {}).get(scenario) or 0) > 0
+                and (forward_consensus.get("analyst_count_eps") or 0) >= 3
+                and isinstance(peer.get("pe_ntm"), (int, float)) and peer["pe_ntm"] > 0):
+            method_name = "Forward P/E"
 
     # ── Rev DCF (Target Margin) ────────────────────────────────────────────
     # Owner rule 1 (2026-09-23). Revenue on the run's growth path; the EBIT
@@ -10554,6 +10566,28 @@ def _compute_method_value(
 
     # EV/Revenue (trailing TTM) — legacy path for non-growth sectors
     if method_name in {"EV/Revenue"}:
+        _fc_rev = ((forward_consensus or {}).get("revenue") or {}).get(scenario)
+        _p_ntm = peer.get("ev_revenue_ntm")
+        if (_trailing_to_forward_enabled() and _ntm_forward_enabled() and isinstance(_fc_rev, (int, float)) and _fc_rev > 0
+                and ((forward_consensus or {}).get("analyst_count_revenue") or 0) >= 3
+                and isinstance(_p_ntm, (int, float)) and _p_ntm > 0 and shares > 0):
+            _fga, _fga_note = _forward_growth_adjustment(forward_consensus, peer, most_recent.get("_forecast_cagr5"))
+            _gp_f = _fga if _fga is not None else growth_premium
+            mult = float(_p_ntm) * sm * _gp_f
+            if reported_currency == "CNY":
+                mult *= peer.get("cn_adr_haircut", 1.0)
+            ev = float(_fc_rev) * mult
+            _leg_trace(kind="ev_multiple",
+                       metric=_fwd_label(forward_consensus, "revenue", scenario, f"Revenue (NTM, {scenario})"),
+                       consensus_value=_fwd_consensus_value(forward_consensus, "revenue", scenario),
+                       metric_value=float(_fc_rev), multiple=float(mult),
+                       multiple_parts={"peer_multiple": float(_p_ntm),
+                                       "peer_source": "peer median ev_revenue_ntm (forward basis)",
+                                       "scenario_band": sm, "growth_premium": _gp_f,
+                                       **({"growth_basis": _fga_note} if _fga_note else {}),
+                                       "cn_adr_haircut": (peer.get("cn_adr_haircut", 1.0)
+                                                          if reported_currency == "CNY" else 1.0)})
+            return _ev_to_equity_ps(ev, net_debt, most_recent, shares)
         mult = peer.get("ev_revenue", 4.0) * sm * growth_premium
         if reported_currency == "CNY":
             mult *= peer.get("cn_adr_haircut", 1.0)
@@ -12333,6 +12367,11 @@ def _bound_growth_schedule(schedule: list[float],
 #: default: it re-prices every Forward P/E and Forward EV/EBITDA leg in the book,
 #: downward for any growing basket, and ships only once that has been measured.
 NTM_FORWARD_FLAG = "NTM_FORWARD_MULTIPLES_ENABLED"
+
+
+def _trailing_to_forward_enabled() -> bool:
+    """Owner, 2026-12-09: trailing P/E and EV/Revenue legs price on the forward basis when consensus covers them."""
+    return os.getenv("TRAILING_TO_FORWARD", "on").strip().lower() not in ("0", "false", "no", "off")
 
 
 def _ntm_forward_enabled() -> bool:
