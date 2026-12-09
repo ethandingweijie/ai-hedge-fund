@@ -2137,3 +2137,11 @@ This entry supersedes nothing: the 2026-09-18T14:40:47 entry above records the f
 - tolerance: ±5% on numeric leaves
 - reason: 2026-12-09 owner: trailing P/E legs price on the forward basis when 3+ analysts cover EPS (77274cc7); COST base IV 456.44 -> 462.06, bear P/E leg 370.46 -> 411.94
 
+## 2026-12-09T06:35:39+00:00
+
+- regenerated at HEAD: `124f91be`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: Owner-approved 2026-12-09 DCF-leg dedupe: cross_check_methods no longer repeats a weighted leg under another name (display only; every bear/base/bull value unchanged)
+

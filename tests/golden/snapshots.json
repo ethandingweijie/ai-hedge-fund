@@ -1,9 +1,9 @@
 {
  "_meta": {
-  "generated_at": "2026-12-09T02:11:34+00:00",
+  "generated_at": "2026-12-09T06:35:39+00:00",
   "commit": "30b26702d3c786e1835dd8e5cc629191e3d75c95",
-  "regenerated_at_commit": "ce65b8c2",
-  "reason": "2026-12-09 owner: trailing P/E legs price on the forward basis when 3+ analysts cover EPS (77274cc7); COST base IV 456.44 -> 462.06, bear P/E leg 370.46 -> 411.94",
+  "regenerated_at_commit": "124f91be",
+  "reason": "Owner-approved 2026-12-09 DCF-leg dedupe: cross_check_methods no longer repeats a weighted leg under another name (display only; every bear/base/bull value unchanged)",
   "tolerance": 0.05,
   "tickers": 14,
   "note": "Written by --update-snapshots. Do not edit by hand."
@@ -3510,10 +3510,7 @@
    "routing_trace.steps.2.profile": "Membership / Subscription Retail",
    "routing_trace.steps.2.sector": "Consumer",
    "routing_trace.winner": "ticker_override",
-   "scenarios.base.cross_check_methods": [
-    "Forward EV/EBITDA",
-    "Forward P/E"
-   ],
+   "scenarios.base.cross_check_methods": [],
    "scenarios.base.effective_weights.0.bucket": "multi",
    "scenarios.base.effective_weights.0.method": "P/E",
    "scenarios.base.effective_weights.0.value_key": "P/E",
@@ -3577,10 +3574,7 @@
    "scenarios.base.yr1_ebitda_est": 15545248426.0,
    "scenarios.base.yr1_eps_est": 22.4983,
    "scenarios.base.yr1_revenue": 328198637883.0,
-   "scenarios.bear.cross_check_methods": [
-    "Forward EV/EBITDA",
-    "Forward P/E"
-   ],
+   "scenarios.bear.cross_check_methods": [],
    "scenarios.bear.effective_weights.0.bucket": "multi",
    "scenarios.bear.effective_weights.0.method": "P/E",
    "scenarios.bear.effective_weights.0.value_key": "P/E",
@@ -3645,10 +3639,7 @@
    "scenarios.bear.yr1_ebitda_est": 15126445797.0,
    "scenarios.bear.yr1_eps_est": 21.8922,
    "scenarios.bear.yr1_revenue": 319356678686.0,
-   "scenarios.bull.cross_check_methods": [
-    "Forward EV/EBITDA",
-    "Forward P/E"
-   ],
+   "scenarios.bull.cross_check_methods": [],
    "scenarios.bull.effective_weights.0.bucket": "multi",
    "scenarios.bull.effective_weights.0.method": "P/E",
    "scenarios.bull.effective_weights.0.value_key": "P/E",
@@ -4567,7 +4558,6 @@
    "routing_trace.steps.2.sector": "Tech",
    "routing_trace.winner": "ticker_override",
    "scenarios.base.cross_check_methods": [
-    "DCF",
     "Forward EV/EBITDA",
     "Forward P/E",
     "SOTP (segments)",
@@ -4645,7 +4635,6 @@
    "scenarios.base.yr1_eps_est": 56.6794,
    "scenarios.base.yr1_revenue": 41574166975.0,
    "scenarios.bear.cross_check_methods": [
-    "DCF",
     "Forward EV/EBITDA",
     "Forward P/E",
     "SOTP (segments)",
@@ -4723,7 +4712,6 @@
    "scenarios.bear.yr1_eps_est": 55.567,
    "scenarios.bear.yr1_revenue": 40758206780.0,
    "scenarios.bull.cross_check_methods": [
-    "DCF",
     "Forward EV/EBITDA",
     "Forward P/E",
     "SOTP (segments)",
@@ -4947,7 +4935,6 @@
    "routing_trace.steps.2.sector": "Semiconductor",
    "routing_trace.winner": "ticker_override",
    "scenarios.base.cross_check_methods": [
-    "Forward EV/EBITDA",
     "Forward P/E",
     "P/B-ROE (mid-cycle)",
     "SOTP (segments)",
@@ -5025,7 +5012,6 @@
    "scenarios.base.yr1_eps_est": 8.4583,
    "scenarios.base.yr1_revenue": 42152709727.0,
    "scenarios.bear.cross_check_methods": [
-    "Forward EV/EBITDA",
     "Forward P/E",
     "SOTP (segments)",
     "SOTP 12m (probabilistic)"
@@ -5098,7 +5084,6 @@
    "scenarios.bear.yr1_eps_est": 8.0272,
    "scenarios.bear.yr1_revenue": 40004090350.0,
    "scenarios.bull.cross_check_methods": [
-    "Forward EV/EBITDA",
     "Forward P/E",
     "SOTP (segments)",
     "SOTP 12m (probabilistic)"
@@ -5607,7 +5592,6 @@
    "routing_trace.steps.1.sector": "Industrials",
    "routing_trace.winner": "ticker_override",
    "scenarios.base.cross_check_methods": [
-    "Forward EV/EBITDA",
     "Forward P/E"
    ],
    "scenarios.base.effective_weights.0.bucket": "multi",
@@ -5667,7 +5651,6 @@
    "scenarios.base.yr1_eps_est": 0.5744,
    "scenarios.base.yr1_revenue": 6088950000.0,
    "scenarios.bear.cross_check_methods": [
-    "Forward EV/EBITDA",
     "Forward P/E"
    ],
    "scenarios.bear.effective_weights.0.bucket": "multi",
@@ -5733,7 +5716,6 @@
    "scenarios.bear.yr1_eps_est": 0.5879,
    "scenarios.bear.yr1_revenue": 6232078505.0,
    "scenarios.bull.cross_check_methods": [
-    "Forward EV/EBITDA",
     "Forward P/E"
    ],
    "scenarios.bull.effective_weights.0.bucket": "multi",
@@ -6323,7 +6305,6 @@
    "routing_trace.steps.2.sector": "Financials",
    "routing_trace.winner": "ticker_override",
    "scenarios.base.cross_check_methods": [
-    "Forward EV/EBITDA",
     "Forward P/E"
    ],
    "scenarios.base.effective_weights.0.bucket": "multi",
@@ -6424,7 +6405,6 @@
    "scenarios.base.yr1_eps_est": 12.2306,
    "scenarios.base.yr1_revenue": 45854091712.0,
    "scenarios.bear.cross_check_methods": [
-    "Forward EV/EBITDA",
     "Forward P/E"
    ],
    "scenarios.bear.effective_weights.0.bucket": "multi",
@@ -6526,7 +6506,6 @@
    "scenarios.bear.yr1_eps_est": 12.1959,
    "scenarios.bear.yr1_revenue": 45724023374.0,
    "scenarios.bull.cross_check_methods": [
-    "Forward EV/EBITDA",
     "Forward P/E"
    ],
    "scenarios.bull.effective_weights.0.bucket": "multi",
