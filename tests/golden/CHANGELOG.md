@@ -2145,3 +2145,11 @@ This entry supersedes nothing: the 2026-09-18T14:40:47 entry above records the f
 - tolerance: ±5% on numeric leaves
 - reason: Owner-approved 2026-12-09 DCF-leg dedupe: cross_check_methods no longer repeats a weighted leg under another name (display only; every bear/base/bull value unchanged)
 
+## 2026-12-09T09:29:11+00:00
+
+- regenerated at HEAD: `e070ab0c`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: owner 2026-12-09: AAPL Shareholder Yield leg discounts at the firm CAPM cost of equity (10.17%) instead of the WACC (10.14%); base IV 152.99 -> 152.89
+

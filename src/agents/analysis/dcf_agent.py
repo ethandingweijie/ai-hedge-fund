@@ -11471,16 +11471,24 @@ def _compute_method_value(
         # all FCF as the yield AND the per-share growth that the same FCF buys back counted the distribution twice.
         # Net share shrink stays on the trace for the record. (Only the Consumer Technology Ecosystem profile -- AAPL --
         # weights this leg.)
+        # Owner, 2026-12-09: the FCF here is after interest (OCF less capex) -- cash to shareholders -- so it is
+        # discounted at the firm CAPM cost of equity, not the WACC. The WACC is used only when no firm Ke exists, and
+        # the trace says so.
         fcf = most_recent.get("normalized_free_cash_flow") or most_recent.get("free_cash_flow")
         g = float(tgr)
-        ke = float(wacc)
+        _fke = most_recent.get("_firm_cost_of_equity")
+        if isinstance(_fke, (int, float)) and math.isfinite(float(_fke)) and 0.0 < float(_fke) < 0.5:
+            ke, ke_src = float(_fke), "firm CAPM cost of equity"
+        else:
+            ke, ke_src = float(wacc), "WACC (no firm CAPM cost of equity on this run)"
         if not (fcf and fcf > 0 and shares > 0) or ke - g < 0.02:
             return None
         _leg_trace(kind="yield", metric="Normalised FCF (OCF less capex) / (cost of equity - terminal growth)",
                    metric_value=float(fcf), shares=float(shares), per_share_metric=float(fcf) / shares,
-                   cost_of_equity=ke, growth=g, net_share_shrink=float(most_recent.get("_net_share_shrink") or 0.0),
+                   cost_of_equity=ke, cost_of_equity_source=ke_src, wacc=float(wacc), growth=g,
+                   net_share_shrink=float(most_recent.get("_net_share_shrink") or 0.0),
                    target_yield=ke - g,
-                   multiple_parts={"peer_fcf_yield": ke - g, "peer_source": "cost of equity - terminal growth (WACC as cost of equity, net-cash balance sheet)"})
+                   multiple_parts={"peer_fcf_yield": ke - g, "peer_source": f"cost of equity - terminal growth ({ke_src})"})
         return (float(fcf) / shares) / (ke - g)
 
     if method_name == "P/FCF (NTM)":

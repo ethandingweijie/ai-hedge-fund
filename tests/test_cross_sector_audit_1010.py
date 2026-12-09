@@ -547,3 +547,18 @@ def test_workbook_bridge_applies_fx_only_to_source_currency_components():
     import inspect
     from src.utils import valuation_workbook as vw
     assert "abs(float(_cmp[\"result\"]) - float(_v_nd)) <= 0.005" in inspect.getsource(vw)
+
+
+def test_shareholder_yield_discounts_at_the_firm_cost_of_equity(monkeypatch):
+    # Owner, 2026-12-09: FCF after interest is cash to shareholders -> firm CAPM Ke, not WACC.
+    row = {"normalized_free_cash_flow": 100e9, "_net_share_shrink": 0.03, "_firm_cost_of_equity": 0.10168}
+    v, tr = _leg("Shareholder Yield", row, {}, None, monkeypatch, shares=15e9, wacc=0.1014)
+    assert v == pytest.approx((100e9 / 15e9) / (0.10168 - 0.025))
+    assert tr["cost_of_equity"] == 0.10168 and tr["wacc"] == 0.1014
+    assert tr["cost_of_equity_source"] == "firm CAPM cost of equity"
+    assert "firm CAPM cost of equity" in tr["multiple_parts"]["peer_source"]
+    # no firm Ke on the run -> WACC, and the trace says so
+    row2 = {"normalized_free_cash_flow": 100e9}
+    v2, tr2 = _leg("Shareholder Yield", row2, {}, None, monkeypatch, shares=15e9, wacc=0.1014)
+    assert v2 == pytest.approx((100e9 / 15e9) / (0.1014 - 0.025))
+    assert tr2["cost_of_equity_source"].startswith("WACC")

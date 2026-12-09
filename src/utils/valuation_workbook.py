@@ -2955,7 +2955,8 @@ class _Book:
 
     def _required_yield(self, s: str, tr: dict) -> Optional[str]:
         """X7: a Shareholder Yield leg's required yield = cost of equity − terminal growth, linked when the run's
-        rate and growth are the workbook's WACC and the scenario's terminal growth."""
+        rate and growth are the workbook's firm CAPM Ke (or, as the engine's fallback, its WACC) and the scenario's
+        terminal growth."""
         src = str((tr.get("multiple_parts") or {}).get("peer_source") or "")
         if not src.startswith("cost of equity - terminal growth"):
             return None
@@ -2964,9 +2965,16 @@ class _Book:
         tgr = A.get(f"tgr:{s}")
         tgr_v = _num(((self.scen(s).get("leg_inputs") or {}).get("DCF") or {}).get("tgr"))
         w_v = _num(((self.dr.get("wacc_build") or {}).get("firm_capm") or {}).get("wacc")) or _num(self.dr.get("wacc"))
-        if not (A.get("wacc") and tgr and ke is not None and g is not None and tgr_v is not None and w_v is not None):
+        if not (tgr and ke is not None and g is not None and tgr_v is not None and _close(g, tgr_v)):
             return None
-        if not (_close(ke, w_v) and _close(g, tgr_v)):
+        # Owner, 2026-12-09: the leg discounts at the firm CAPM cost of equity (recorded to 5 d.p.); WACC only as the
+        # engine's recorded fallback.
+        if str(tr.get("cost_of_equity_source") or "").startswith("firm CAPM") and A.get("ke_firm"):
+            ke_v = _num(((self.dr.get("wacc_build") or {}).get("firm_capm") or {}).get("cost_of_equity"))
+            if ke_v is not None and _close(ke, ke_v):
+                return f"=ROUND({A['ke_firm']},{A.get('ke_dp') or 5})-{tgr}"
+            return None
+        if not (A.get("wacc") and w_v is not None and _close(ke, w_v)):
             return None
         return f"={A['wacc']}-{tgr}"
 
