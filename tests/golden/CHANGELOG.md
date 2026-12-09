@@ -2129,3 +2129,11 @@ This entry supersedes nothing: the 2026-09-18T14:40:47 entry above records the f
 - tolerance: ±5% on numeric leaves
 - reason: Cap audit 2026-12-08 (owner sign-off): FCF-margin cap and sector floors removed; a negative terminal margin declines the DCF; no fallback onto a refused DCF
 
+## 2026-12-09T02:11:34+00:00
+
+- regenerated at HEAD: `ce65b8c2`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: 2026-12-09 owner: trailing P/E legs price on the forward basis when 3+ analysts cover EPS (77274cc7); COST base IV 456.44 -> 462.06, bear P/E leg 370.46 -> 411.94
+
