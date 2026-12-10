@@ -22062,6 +22062,18 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                                 f"({_pipe_ps:,.2f}/share, {len(_pipe_assets)} unapproved asset(s); {_n_approved} approved asset(s) "
                                 f"left out, their sales being in the operating legs' revenue) is added to each operating leg "
                                 f"({', '.join(_added)}); its weight (w={_rn_rec.get('dropped_weight', 0.0):.2f}) rolls pro rata into them")
+                    elif _rn_rec.get("dropped"):
+                        # 2026-12-10 valuation review (600276.SS): with no accepted pipeline input the leg's weight
+                        # still rolls into the operating legs (same rows, no add-on), which left P/E at 57% with no
+                        # record. Disclosure only -- no value moves.
+                        most_recent.setdefault("_pipeline_addon", {})[scenario] = {
+                            "per_share": None, "legs": [], "rolled": _rn_rec.get("rolled"),
+                            "reason": "no accepted pipeline input"}
+                        if scenario == "base":
+                            forward_flags.append(
+                                f"{_rn}: no accepted pipeline input, so no pipeline value is added; its weight "
+                                f"(w={_rn_rec.get('dropped_weight', 0.0):.2f}) rolls pro rata into the operating legs "
+                                f"({', '.join(sorted((_rn_rec.get('rolled') or {}).keys())) or 'none'})")
             # Owner, 2026-11-24 (cycle peak): the years before the cycle normalises earn above trend. That excess is
             # a finite, one-off cash windfall -- the after-tax operating profit above mid-cycle margin x trend revenue,
             # discounted at WACC -- added once to each normalised leg (the DCF already carries those years).
@@ -22628,7 +22640,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 _m["name"] for _m in _pe_norm_methods
                 if _m.get("name") not in _base_used and _m.get("name") not in ("Excess Capital", "CET1 Capital")
                 and not ((profile_name or "") in _PIPELINE_ADDON_PROFILES and _m.get("name") in ("rNPV (Pipeline)", "rNPV")
-                         and (most_recent.get("_pipeline_addon") or {}).get("base"))
+                         and ((most_recent.get("_pipeline_addon") or {}).get("base") or {}).get("per_share"))
                 # CFA round 2, D6: P/BV computed and is a cross-check under the P/EV anchor, not a failure
                 and not ((profile_name or "") in _LIFE_INSURER_PROFILES and _m.get("name") == "P/BV"
                          and "Embedded Value" in _base_used and _switch_on("INSURER_PEV_ANCHOR"))

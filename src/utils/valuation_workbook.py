@@ -2924,6 +2924,9 @@ class _Book:
         loe = A[f"terminal_loe_multiplier:{s}{sfx}"]
         # owner, 2026-12-08: no terminal value on a negative final-year margin, as in the block above
         _tvon = f"IF(AND(N({A[f'zero_negative_terminal:{s}{sfx}']})=1,${Lc}${mr}<0),0,1)"
+        # 2026-12-10 valuation review: the DCF block shifts the terminal value by (1 + WACC) ^ TV timing (mid-year
+        # convention); the grid left it out, so its centre cell sat ~2% under the DCF (600276.SS 56.87 vs 58.11)
+        _tvmy = A[f"tv_mid_year:{s}{sfx}"]
         for i, k in enumerate((-2, -1, 0, 1, 2)):
             rr = r + 1 + i
             sh.put(rr, 1, f"={center_w}+({self._kx(k)})*{A['sens_w']}", PCT2, bold=True)
@@ -2933,7 +2936,8 @@ class _Book:
                 # the same value-driver terminal value as above, at the flexed WACC and growth (RONIC = WACC + spread)
                 _rf = f"IF({vd}=1,IF({wc}+{rsp}>0,1-{gc}/({wc}+{rsp}),1),1)"
                 f = (f"=IFERROR(IF({wc}<={gc},NA(),((SUMPRODUCT(${F}${fr}:${Lc}${fr}/(1+{wc})^${F}${tpr}:${Lc}${tpr})"
-                     f"+${Lc}${rv}*${Lc}${mr}*$B${K['ratio']}*(1+{gc})*{_rf}/({wc}-{gc})*{loe}/(1+{wc})^{t_end}*{_tvon})"
+                     f"+${Lc}${rv}*${Lc}${mr}*$B${K['ratio']}*(1+{gc})*{_rf}/({wc}-{gc})*{loe}/(1+{wc})^{t_end}"
+                     f"*(1+{wc})^N({_tvmy})*{_tvon})"
                      f"*(1+{wc})^{roll}{bridge})/{shs}),NA())")
                 sh.put(rr, 2 + j, f, NUM)
         return r + 6
