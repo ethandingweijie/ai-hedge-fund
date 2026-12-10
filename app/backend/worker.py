@@ -929,6 +929,14 @@ async def run_covered_build_task(ctx: dict, tickers: Optional[list[str]] = None,
             "skipped": len(res.get("skipped") or []), "error": res.get("error")}
 
 
+async def run_index_weights_task(ctx: dict, force: bool = False) -> dict:
+    """China index constituent weights for the ETF look-through (owner, 2026-12-10): download each CSIndex
+    closeweight file whose stored copy predates the last month end. Blocking HTTP + parse, so off the loop."""
+    from app.backend.services import index_weights
+    res = await asyncio.to_thread(index_weights.refresh, None, force=force)
+    return {"ran": True, "result": res}
+
+
 def _log_publish_outcome(task: asyncio.Task) -> None:
     if not task.cancelled() and task.exception():
         logger.warning("worker: progress publish failed: %s", task.exception())
@@ -1077,6 +1085,8 @@ class WorkerSettings:
         run_filing_watch_task,
         # Covered universe builder (owner, 2026-12-03; scheduler_service: covered_build, 20:00 UTC)
         run_covered_build_task,
+        # China index weights for ETF look-through (owner, 2026-12-10; scheduler_service: index_weights, 02:40 UTC)
+        run_index_weights_task,
     ]
     # R1.e — arq-native daily cron. Railway workers run UTC, so set
     # DRIVE_SYNC_CRON_HOUR to the UTC hour matching local 8am (this knob

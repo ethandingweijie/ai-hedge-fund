@@ -36,6 +36,7 @@ Schedules (all fire times UTC — Railway containers run UTC)
   canary                run_canary_task                daily 22:30 UTC = SGT 06:30 (roadmap #4 part 2)
   prod_health           run_prod_health_task           daily 23:30 UTC = SGT 07:30 (roadmap #4)
   covered_build         run_covered_build_task         daily 20:00 UTC = SGT 04:00 (covered universe, 2026-12-03)
+  index_weights         run_index_weights_task         daily 02:40 UTC; downloads only after a month end (ETF look-through, 2026-12-10)
 
 Next-fire computation is delegated to the existing scheduler modules'
 `_seconds_until_next_*` functions, so their HOUR_UTC / WEEKDAY env
@@ -264,6 +265,8 @@ STEWARD_FIRE_MINUTE_UTC = 45
 #: steward's 23:45 digest reports coverage.
 COVERED_BUILD_FIRE_HOUR_UTC = 20
 COVERED_BUILD_FIRE_MINUTE_UTC = 0
+INDEX_WEIGHTS_FIRE_HOUR_UTC = 2
+INDEX_WEIGHTS_FIRE_MINUTE_UTC = 40
 
 
 def _seconds_until_steward_fire() -> float:
@@ -277,6 +280,14 @@ def _seconds_until_steward_fire() -> float:
 def _seconds_until_covered_build_fire() -> float:
     now = datetime.now(timezone.utc)
     target = now.replace(hour=COVERED_BUILD_FIRE_HOUR_UTC, minute=COVERED_BUILD_FIRE_MINUTE_UTC, second=0, microsecond=0)
+    if target <= now:
+        target += timedelta(days=1)
+    return (target - now).total_seconds()
+
+
+def _seconds_until_index_weights_fire() -> float:
+    now = datetime.now(timezone.utc)
+    target = now.replace(hour=INDEX_WEIGHTS_FIRE_HOUR_UTC, minute=INDEX_WEIGHTS_FIRE_MINUTE_UTC, second=0, microsecond=0)
     if target <= now:
         target += timedelta(days=1)
     return (target - now).total_seconds()
@@ -603,6 +614,16 @@ def build_schedules() -> list[ScheduleSpec]:
             is_disabled=lambda: _env_flag("COVERED_BUILD_DISABLED"),
             # No gate: a pass skips names with a build in flight or a current report, so a repeat enqueues nothing
             # twice. COVERED_UNIVERSE=off (read in the task) stops builds from every trigger.
+        ),
+        ScheduleSpec(
+            name="index_weights",
+            task="run_index_weights_task",
+            next_fire_fn=_seconds_until_index_weights_fire,
+            slot_fn=_daily_slot,
+            lock_ttl_s=_TTL_DAILY_S,
+            is_disabled=lambda: _env_flag("INDEX_WEIGHTS_DISABLED"),
+            # No gate: the task downloads only an index whose stored weights predate the last month end, so a
+            # repeat (or a failed month) simply tries again tomorrow.
         ),
     ]
 

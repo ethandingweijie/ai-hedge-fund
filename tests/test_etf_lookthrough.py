@@ -371,7 +371,63 @@ def test_no_sibling_holdings_stays_unavailable_and_own_holdings_win():
 
 def test_siblings_are_only_declared_between_funds_on_the_same_index():
     for e in lt.load_universe():
-        if e["holdings_from"]:
+        if e["holdings_from"] and e["holdings_from"].get("ticker"):
             sib = lt.fund_entry(e["holdings_from"]["ticker"])
             assert sib and sib["holdings"] == "fmp" and not sib["holdings_from"]
             assert e["holdings_from"]["index"] in e["reason"] and e["holdings_from"]["index"] in sib["reason"]
+
+
+# ── index weights for the A-share funds (owner, 2026-12-10) ─────────────────
+
+def test_a_share_funds_use_the_published_index_weights():
+    from app.backend.services import index_weights as iw
+    want = {"3188.HK": "000300", "510300.SS": "000300", "159919.SZ": "000300", "510050.SS": "000016",
+            "510500.SS": "000905", "588000.SS": "000688"}
+    for t, code in want.items():
+        e = lt.fund_entry(t)
+        assert e["holdings_from"] == {"index_code": code, "index": iw.INDEXES[code]}
+        snap = iw._snapshot(code)
+        assert snap["as_of"] >= "2026-11-30" and abs(sum(c["weightPercentage"] for c in snap["constituents"]) - 100) < 1
+        assert all(lt.holding_market(c["asset"]) == "CN" for c in snap["constituents"])
+    assert len(iw._snapshot("000300")["constituents"]) == 300
+
+
+def test_index_fund_page_values_against_the_index_and_keeps_its_own_fee():
+    own = _detail([], name="Huatai-PineBridge CSI 300 ETF", expenseRatio=0.2, price=4.0)
+    idx = {"index": "CSI 300", "provider": "China Securities Index", "as_of": "2026-11-30",
+           "constituents": [_h("600519.SS", 70), _h("300750.SZ", 30)]}
+    p = lt.build_page("510300.SS", detail_fn=lambda t: own, index_fn=lambda c: idx if c == "000300" else None,
+                      coverage_fn=lambda: [_cov("600519.SS", 120, 100, currency="CNY")],
+                      signals_fn=lambda t: {"fundflow": None, "momentum": None})
+    assert p["scope"]["in_scope"] and p["holdings_count"] == 2
+    assert p["holdings_source"] == {"index": "CSI 300", "index_code": "000300", "provider": "China Securities Index",
+                                    "as_of": "2026-11-30"}
+    assert p["look_through"]["upside"] == pytest.approx(0.7 * 0.2 - 0.002)
+
+
+def test_closeweight_parser_accepts_the_real_layout_and_rejects_bad_files():
+    from app.backend.services import index_weights as iw
+    import xlrd  # noqa: F401
+    raw = (iw.SNAPSHOT_DIR / "000016.json").read_bytes()
+    with pytest.raises(iw.IndexFileError):
+        iw.parse_closeweight(raw, "000016")                 # JSON, not Excel
+    with pytest.raises(iw.IndexFileError):
+        iw.parse_closeweight(b"", "000016")
+    with pytest.raises(iw.IndexFileError):
+        iw.parse_closeweight(b"x", "999999")                # not one of our indexes
+
+
+def test_refresh_skips_current_indexes_and_keeps_older_source_on_a_bad_file(monkeypatch):
+    from datetime import date
+    from app.backend.services import index_weights as iw
+    stored = {}
+    monkeypatch.setattr(iw, "_stored", lambda code: stored.get(code))
+    calls = []
+
+    def bad_fetch(url):
+        calls.append(url)
+        return b"not excel"
+    # Snapshots are as of 2026-11-30: current in December, due in January.
+    assert set(iw.refresh(fetch=bad_fetch, today=date(2026, 12, 20)).values()) == {"current"} and not calls
+    res = iw.refresh(["000016"], fetch=bad_fetch, today=date(2027, 1, 5))
+    assert res["000016"].startswith("error") and iw.get_index("000016")["as_of"] == "2026-11-30"

@@ -362,8 +362,12 @@ export function EtfPage() {
 
             {page.holdings_source && (
               <p className="px-1 text-[13px] text-muted-foreground/80">
-                {t('Holdings from {src}, which tracks the same index ({index}).',
-                   { src: page.holdings_source.ticker, index: page.holdings_source.index })}
+                {page.holdings_source.ticker
+                  ? t('Holdings from {src}, which tracks the same index ({index}).',
+                      { src: page.holdings_source.ticker, index: page.holdings_source.index })
+                  : t('Holdings are the {index} index weights from {provider}, as of {d}; the fund fully replicates the index.',
+                      { index: page.holdings_source.index, provider: page.holdings_source.provider || 'the index provider',
+                        d: page.holdings_source.as_of || '—' })}
               </p>
             )}
 

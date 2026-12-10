@@ -50,6 +50,7 @@ def test_worker_settings_shape():
         "run_steward_task",              # valuation steward (2026-12-02)
         "run_filing_watch_task",         # filing and event watcher (2026-12-02)
         "run_covered_build_task",        # covered universe builder (2026-12-03)
+        "run_index_weights_task",        # China index weights, ETF look-through (2026-12-10)
         # News ingest — two tiers because the sources have different latency:
         # HK/SG are near-real-time, FMP's US feed is ~4.4 h delayed and gains
         # nothing from a shorter interval.

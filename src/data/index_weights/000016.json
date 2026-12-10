@@ -1,0 +1,258 @@
+{
+"index_code": "000016",
+"index": "SSE 50",
+"provider": "China Securities Index",
+"as_of": "2026-11-30",
+"constituents": [
+{
+"asset": "600028.SS",
+"name": "China Petroleum & Chemical Corporation",
+"weightPercentage": 0.889
+},
+{
+"asset": "600030.SS",
+"name": "CITIC Securities Co Ltd",
+"weightPercentage": 2.784
+},
+{
+"asset": "600031.SS",
+"name": "Sany Heavy Industry Co Ltd",
+"weightPercentage": 1.228
+},
+{
+"asset": "600036.SS",
+"name": "China Merchants Bank Co Ltd",
+"weightPercentage": 5.641
+},
+{
+"asset": "600050.SS",
+"name": "China United Network Communications Co Ltd",
+"weightPercentage": 0.747
+},
+{
+"asset": "600089.SS",
+"name": "TBEA Co Ltd",
+"weightPercentage": 1.029
+},
+{
+"asset": "600111.SS",
+"name": "China Northern Rare Earth (Group) High-Tech Co.,Ltd",
+"weightPercentage": 0.895
+},
+{
+"asset": "600150.SS",
+"name": "China CSSC Holdings Limited",
+"weightPercentage": 1.757
+},
+{
+"asset": "600183.SS",
+"name": "Shengyi Technology Co.,Ltd.",
+"weightPercentage": 1.184
+},
+{
+"asset": "600276.SS",
+"name": "Jiangsu Hengrui Medicine Co Ltd",
+"weightPercentage": 2.375
+},
+{
+"asset": "600309.SS",
+"name": "Wanhua Chemical Group Co., Ltd.",
+"weightPercentage": 1.411
+},
+{
+"asset": "600406.SS",
+"name": "NARI Technology Co., Ltd.",
+"weightPercentage": 1.067
+},
+{
+"asset": "600519.SS",
+"name": "Kweichow Moutai Co Ltd",
+"weightPercentage": 9.942
+},
+{
+"asset": "600760.SS",
+"name": "AVIC SHENYANG AIRCRAFT COMPANY LIMITED",
+"weightPercentage": 0.567
+},
+{
+"asset": "600809.SS",
+"name": "Shanxi Xinghuacun Fen Wine Factory Co Ltd",
+"weightPercentage": 0.704
+},
+{
+"asset": "600887.SS",
+"name": "Inner Mongolia Yili Industrial Group Co Ltd",
+"weightPercentage": 2.227
+},
+{
+"asset": "600900.SS",
+"name": "China Yangtze Power Co Ltd",
+"weightPercentage": 4.121
+},
+{
+"asset": "600930.SS",
+"name": "Huadian New Energy Group Corporation Limited",
+"weightPercentage": 0.147
+},
+{
+"asset": "601012.SS",
+"name": "Longi Green Energy Technology Co., Ltd.",
+"weightPercentage": 0.723
+},
+{
+"asset": "601088.SS",
+"name": "China Shenhua Energy Co Ltd",
+"weightPercentage": 1.501
+},
+{
+"asset": "601127.SS",
+"name": "Seres Group Co., Ltd.",
+"weightPercentage": 0.369
+},
+{
+"asset": "601166.SS",
+"name": "Industrial Bank",
+"weightPercentage": 3.598
+},
+{
+"asset": "601211.SS",
+"name": "GUOTAI HAITONG SECURITIES CO., LTD.",
+"weightPercentage": 2.022
+},
+{
+"asset": "601288.SS",
+"name": "Agricultural Bank of China Co Ltd",
+"weightPercentage": 2.398
+},
+{
+"asset": "601318.SS",
+"name": "Ping An Insurance (Group) Company of China Ltd",
+"weightPercentage": 6.456
+},
+{
+"asset": "601328.SS",
+"name": "Bank of Communications Co LTD",
+"weightPercentage": 2.539
+},
+{
+"asset": "601398.SS",
+"name": "Industrial and Commercial Bank of China Ltd",
+"weightPercentage": 3.161
+},
+{
+"asset": "601600.SS",
+"name": "Aluminum Corporation of China Limited",
+"weightPercentage": 0.669
+},
+{
+"asset": "601601.SS",
+"name": "China Pacific Insurance (Group) Co Ltd",
+"weightPercentage": 1.256
+},
+{
+"asset": "601628.SS",
+"name": "China Life Insurance Company Limited",
+"weightPercentage": 0.693
+},
+{
+"asset": "601658.SS",
+"name": "POSTAL SAVINGS BANK OF CHINA CO., LTD.",
+"weightPercentage": 0.692
+},
+{
+"asset": "601668.SS",
+"name": "China State Construction Engineering Co Ltd",
+"weightPercentage": 1.018
+},
+{
+"asset": "601688.SS",
+"name": "Huatai Securities Co Ltd",
+"weightPercentage": 1.121
+},
+{
+"asset": "601728.SS",
+"name": "China Telecom Corporation Limited",
+"weightPercentage": 1.154
+},
+{
+"asset": "601857.SS",
+"name": "PetroChina Co Ltd",
+"weightPercentage": 1.748
+},
+{
+"asset": "601888.SS",
+"name": "China Tourism Group Duty Free Corporation Limited",
+"weightPercentage": 0.529
+},
+{
+"asset": "601899.SS",
+"name": "Zijin Mining Group Co Ltd",
+"weightPercentage": 4.454
+},
+{
+"asset": "601919.SS",
+"name": "COSCO SHIPPING Holdings Co., Ltd.",
+"weightPercentage": 1.194
+},
+{
+"asset": "601988.SS",
+"name": "Bank of China Ltd",
+"weightPercentage": 1.133
+},
+{
+"asset": "603019.SS",
+"name": "Dawning Information Industry Co., Ltd.",
+"weightPercentage": 1.266
+},
+{
+"asset": "603259.SS",
+"name": "WuXi AppTec Co., Ltd.",
+"weightPercentage": 4.121
+},
+{
+"asset": "603501.SS",
+"name": "Omni Vision Integrated Circuits Group, Inc.",
+"weightPercentage": 0.774
+},
+{
+"asset": "603986.SS",
+"name": "GigaDevice Semiconductor (Beijing) Inc.",
+"weightPercentage": 1.733
+},
+{
+"asset": "603993.SS",
+"name": "China Molybdenum Co., Ltd.",
+"weightPercentage": 1.208
+},
+{
+"asset": "688008.SS",
+"name": "Montage Technology Co., Ltd.",
+"weightPercentage": 1.917
+},
+{
+"asset": "688012.SS",
+"name": "Advanced Micro-Fabrication Equipment Inc. China",
+"weightPercentage": 2.327
+},
+{
+"asset": "688041.SS",
+"name": "Hygon Information Technology Co., Ltd.",
+"weightPercentage": 2.015
+},
+{
+"asset": "688111.SS",
+"name": "Beijing Kingsoft Office Software, Inc.",
+"weightPercentage": 0.591
+},
+{
+"asset": "688256.SS",
+"name": "Cambricon Technologies Corporation Limited",
+"weightPercentage": 3.904
+},
+{
+"asset": "688981.SS",
+"name": "Semiconductor Manufacturing International Corporation",
+"weightPercentage": 3.0
+}
+]
+}

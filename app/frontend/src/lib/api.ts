@@ -1355,7 +1355,8 @@ export interface EtfPage {
   market_weights:  Record<string, number>;
   fetched_at:      string | null;
   /** Holdings borrowed from a sibling fund on the same index (owner, 2026-12-10). */
-  holdings_source?: { ticker: string; index: string; name?: string | null } | null;
+  holdings_source?: { ticker?: string; index: string; name?: string | null; provider?: string | null;
+                     as_of?: string | null } | null;
   scope:           { in_scope: boolean; code: string; kind: string | null; sentence: string | null; listed: boolean; reason: string | null };
   coverage_threshold: number;
   look_through:    EtfLookThrough | null;

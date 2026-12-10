@@ -115,7 +115,11 @@ def _sibling(e: dict) -> Optional[dict]:
     replicates the SAME index ({"ticker": "1306.T", "index": "TOPIX"}). Never a merely similar fund; the page says
     whose holdings it shows. Fee, AUM and price stay the fund's own."""
     hf = e.get("holdings_from")
-    if not isinstance(hf, dict) or not hf.get("ticker") or not hf.get("index"):
+    if not isinstance(hf, dict) or not hf.get("index"):
+        return None
+    if hf.get("index_code"):                               # the index's own published weights (index_weights.py)
+        return {"index_code": str(hf["index_code"]), "index": str(hf["index"])}
+    if not hf.get("ticker"):
         return None
     k = fund_key(hf["ticker"])
     if k == fund_key(e.get("ticker")):
@@ -509,10 +513,16 @@ def _headline(lt: dict) -> Optional[str]:
             f"the rest held at market price.")
 
 
+def _index_weights(code: str) -> Optional[dict]:
+    from app.backend.services.index_weights import get_index
+    return get_index(code)
+
+
 def build_page(ticker: str, *, detail_fn: Optional[Callable[[str], dict]] = None,
                coverage_fn: Optional[Callable[[], list[dict]]] = None,
                signals_fn: Optional[Callable[[str], dict]] = None,
-               universe: Optional[list[dict]] = None) -> dict:
+               universe: Optional[list[dict]] = None,
+               index_fn: Optional[Callable[[str], Optional[dict]]] = None) -> dict:
     """Everything the ETF page renders, before billing. Injectable sources for tests."""
     if detail_fn is None:
         from app.backend.services.etf_metadata_service import get_fund_detail as detail_fn
@@ -524,7 +534,15 @@ def build_page(ticker: str, *, detail_fn: Optional[Callable[[str], dict]] = None
     detail = detail_fn(key) or {}
     sibling = (entry or {}).get("holdings_from")
     holdings_source = None
-    if sibling and not (detail.get("holdings") or []):
+    if sibling and sibling.get("index_code") and not (detail.get("holdings") or []):
+        idx = (index_fn or _index_weights)(sibling["index_code"])
+        if idx and idx.get("constituents"):
+            detail = {**detail, "holdings": idx["constituents"], "holdingsCount": len(idx["constituents"])}
+            if not detail.get("name"):
+                detail["name"] = (entry or {}).get("name")
+            holdings_source = {"index": idx.get("index") or sibling["index"], "index_code": sibling["index_code"],
+                               "provider": idx.get("provider"), "as_of": idx.get("as_of")}
+    elif sibling and sibling.get("ticker") and not (detail.get("holdings") or []):
         sib = detail_fn(sibling["ticker"]) or {}
         if sib.get("holdings"):
             detail = {**detail, "holdings": sib["holdings"],

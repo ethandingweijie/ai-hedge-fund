@@ -1,0 +1,258 @@
+{
+"index_code": "000688",
+"index": "STAR 50",
+"provider": "China Securities Index",
+"as_of": "2026-11-30",
+"constituents": [
+{
+"asset": "688002.SS",
+"name": "Raytron Technology Co.,Ltd",
+"weightPercentage": 1.978
+},
+{
+"asset": "688008.SS",
+"name": "Montage Technology Co., Ltd.",
+"weightPercentage": 6.238
+},
+{
+"asset": "688009.SS",
+"name": "China Railway Signal & Communication Corporation Limited",
+"weightPercentage": 0.525
+},
+{
+"asset": "688012.SS",
+"name": "Advanced Micro-Fabrication Equipment Inc. China",
+"weightPercentage": 7.574
+},
+{
+"asset": "688027.SS",
+"name": "QuantumCTek Co., Ltd.",
+"weightPercentage": 0.77
+},
+{
+"asset": "688036.SS",
+"name": "SHENZHEN TRANSSION HOLDINGS CO., LTD.",
+"weightPercentage": 1.385
+},
+{
+"asset": "688041.SS",
+"name": "Hygon Information Technology Co., Ltd.",
+"weightPercentage": 6.559
+},
+{
+"asset": "688047.SS",
+"name": "Loongson Technology Corporation Limited",
+"weightPercentage": 0.776
+},
+{
+"asset": "688072.SS",
+"name": "Piotech Inc.",
+"weightPercentage": 4.691
+},
+{
+"asset": "688082.SS",
+"name": "ACM Research (Shanghai) ,Inc.",
+"weightPercentage": 1.574
+},
+{
+"asset": "688099.SS",
+"name": "Amlogic (Shanghai) Co., Ltd.",
+"weightPercentage": 1.528
+},
+{
+"asset": "688111.SS",
+"name": "Beijing Kingsoft Office Software, Inc.",
+"weightPercentage": 2.131
+},
+{
+"asset": "688120.SS",
+"name": "Hwatsing Technology Co.,Ltd.",
+"weightPercentage": 3.755
+},
+{
+"asset": "688122.SS",
+"name": "Western Superconducting Technologies Co.,Ltd.",
+"weightPercentage": 0.757
+},
+{
+"asset": "688126.SS",
+"name": "National Silicon Industry Group Co.,Ltd.",
+"weightPercentage": 1.518
+},
+{
+"asset": "688169.SS",
+"name": "Beijing Roborock Technology Co., Ltd.",
+"weightPercentage": 1.164
+},
+{
+"asset": "688183.SS",
+"name": "SHENGYI ELECTRONICS CO., LTD.",
+"weightPercentage": 1.28
+},
+{
+"asset": "688187.SS",
+"name": "Zhuzhou CRRC Times Electric Co., Ltd.",
+"weightPercentage": 0.499
+},
+{
+"asset": "688188.SS",
+"name": "SHANGHAI FRIENDESS ELECTRONICS TECHNOLOGY CORPORATION LIMITED",
+"weightPercentage": 0.625
+},
+{
+"asset": "688213.SS",
+"name": "Smartsens Technology (Shanghai) Co., Ltd.",
+"weightPercentage": 1.058
+},
+{
+"asset": "688220.SS",
+"name": "ASR Microelectronics Co., Ltd.",
+"weightPercentage": 0.738
+},
+{
+"asset": "688223.SS",
+"name": "Jinko Solar Co., Ltd.",
+"weightPercentage": 0.611
+},
+{
+"asset": "688249.SS",
+"name": "Nexchip Semiconductor Corporation",
+"weightPercentage": 1.235
+},
+{
+"asset": "688256.SS",
+"name": "Cambricon Technologies Corporation Limited",
+"weightPercentage": 11.888
+},
+{
+"asset": "688271.SS",
+"name": "Shanghai United Imaging Healthcare Co., Ltd.",
+"weightPercentage": 2.232
+},
+{
+"asset": "688303.SS",
+"name": "XinJiang Daqo New Energy Co.,Ltd",
+"weightPercentage": 0.45
+},
+{
+"asset": "688347.SS",
+"name": "Hua Hong Grace Semiconductor Limited",
+"weightPercentage": 3.721
+},
+{
+"asset": "688361.SS",
+"name": "Skyverse Technology Co., Ltd.",
+"weightPercentage": 2.77
+},
+{
+"asset": "688375.SS",
+"name": "Guobo Electronics Co., Ltd.",
+"weightPercentage": 0.388
+},
+{
+"asset": "688396.SS",
+"name": "China Resources Microelectronics Limited",
+"weightPercentage": 1.067
+},
+{
+"asset": "688469.SS",
+"name": "United Nova Technology Co., Ltd.",
+"weightPercentage": 1.47
+},
+{
+"asset": "688472.SS",
+"name": "CSI Solar Co., Ltd.",
+"weightPercentage": 0.426
+},
+{
+"asset": "688498.SS",
+"name": "Yuanjie Semiconductor Technology Co., Ltd",
+"weightPercentage": 3.179
+},
+{
+"asset": "688506.SS",
+"name": "Sichuan Biokin Pharmaceutical Co.,Ltd.",
+"weightPercentage": 0.856
+},
+{
+"asset": "688521.SS",
+"name": "VeriSilicon Microelectronics (Shanghai) Co., Ltd.",
+"weightPercentage": 1.653
+},
+{
+"asset": "688525.SS",
+"name": "Biwin Storage Technology Co., Ltd.",
+"weightPercentage": 2.177
+},
+{
+"asset": "688568.SS",
+"name": "Geovis Technology Co.,Ltd",
+"weightPercentage": 0.492
+},
+{
+"asset": "688578.SS",
+"name": "Shanghai Allist Pharmaceuticals Co., Ltd.",
+"weightPercentage": 0.89
+},
+{
+"asset": "688599.SS",
+"name": "Trina Solar Co., Ltd.",
+"weightPercentage": 0.498
+},
+{
+"asset": "688629.SS",
+"name": "Sichuan Huafeng Technology Co., LTD.",
+"weightPercentage": 0.961
+},
+{
+"asset": "688702.SS",
+"name": "Suzhou Centec Communications Co., Ltd.",
+"weightPercentage": 1.101
+},
+{
+"asset": "688728.SS",
+"name": "GalaxyCore Inc.",
+"weightPercentage": 0.597
+},
+{
+"asset": "688729.SS",
+"name": "Beijing E-Town Semiconductor Technology Co., Ltd.",
+"weightPercentage": 0.224
+},
+{
+"asset": "688775.SS",
+"name": "Arashi Vision Inc.",
+"weightPercentage": 0.17
+},
+{
+"asset": "688777.SS",
+"name": "SUPCON Technology Co., Ltd.",
+"weightPercentage": 1.523
+},
+{
+"asset": "688795.SS",
+"name": "Moore Threads Technology Co., Ltd.",
+"weightPercentage": 0.409
+},
+{
+"asset": "688802.SS",
+"name": "MetaX Integrated Circuits (Shanghai) Co., Ltd.",
+"weightPercentage": 0.318
+},
+{
+"asset": "688820.SS",
+"name": "SJ Semiconductor Corporation",
+"weightPercentage": 1.061
+},
+{
+"asset": "688981.SS",
+"name": "Semiconductor Manufacturing International Corporation",
+"weightPercentage": 9.765
+},
+{
+"asset": "689009.SS",
+"name": "Ninebot Limited",
+"weightPercentage": 0.746
+}
+]
+}

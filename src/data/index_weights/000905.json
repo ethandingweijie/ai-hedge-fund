@@ -1,0 +1,2508 @@
+{
+"index_code": "000905",
+"index": "CSI 500",
+"provider": "China Securities Index",
+"as_of": "2026-11-30",
+"constituents": [
+{
+"asset": "000009.SZ",
+"name": "China Baoan Group Co.,Ltd.",
+"weightPercentage": 0.138
+},
+{
+"asset": "000021.SZ",
+"name": "Shenzhen Kaifa Technology Co., Ltd.",
+"weightPercentage": 0.371
+},
+{
+"asset": "000027.SZ",
+"name": "Shenzhen Energy Group Co Ltd",
+"weightPercentage": 0.108
+},
+{
+"asset": "000032.SZ",
+"name": "Shenzhen SED Industry Co Ltd",
+"weightPercentage": 0.082
+},
+{
+"asset": "000034.SZ",
+"name": "Digital China Group Co., Ltd.",
+"weightPercentage": 0.231
+},
+{
+"asset": "000039.SZ",
+"name": "China International Marine Containers (Group) Co Ltd",
+"weightPercentage": 0.211
+},
+{
+"asset": "000050.SZ",
+"name": "Tianma Microelectronics Co Ltd",
+"weightPercentage": 0.101
+},
+{
+"asset": "000060.SZ",
+"name": "Shenzhen Zhongjin Lingnan Nonfemet Co Ltd",
+"weightPercentage": 0.178
+},
+{
+"asset": "000062.SZ",
+"name": "Shenzhen Huaqiang Industry Co Ltd",
+"weightPercentage": 0.102
+},
+{
+"asset": "000088.SZ",
+"name": "Shenzhen Yan Tian Port Holdings Co Ltd",
+"weightPercentage": 0.113
+},
+{
+"asset": "000155.SZ",
+"name": "SICHUAN NEW ENERGY POWER COMPANY LIMITED",
+"weightPercentage": 0.126
+},
+{
+"asset": "000400.SZ",
+"name": "XJ Electric Co Ltd",
+"weightPercentage": 0.232
+},
+{
+"asset": "000415.SZ",
+"name": "Bohai Leasing Co.,Ltd.",
+"weightPercentage": 0.211
+},
+{
+"asset": "000423.SZ",
+"name": "Shandong Dong-Ee Jiao Co Ltd",
+"weightPercentage": 0.277
+},
+{
+"asset": "000429.SZ",
+"name": "Guangdong Provincial Expressway Development Co Ltd",
+"weightPercentage": 0.086
+},
+{
+"asset": "000513.SZ",
+"name": "Livzon Pharmaceutical Group Inc",
+"weightPercentage": 0.125
+},
+{
+"asset": "000519.SZ",
+"name": "NORTH INDUSTRIES GROUP RED ARROW CO.,LTD",
+"weightPercentage": 0.128
+},
+{
+"asset": "000528.SZ",
+"name": "Guangxi Liugong Machinery Co Ltd",
+"weightPercentage": 0.156
+},
+{
+"asset": "000537.SZ",
+"name": "Green Development Electricity Group of Tianjin Co., Ltd",
+"weightPercentage": 0.065
+},
+{
+"asset": "000539.SZ",
+"name": "Guangdong Electric Power Development Co Ltd",
+"weightPercentage": 0.055
+},
+{
+"asset": "000559.SZ",
+"name": "Wanxiang Qianchao Co Ltd",
+"weightPercentage": 0.182
+},
+{
+"asset": "000582.SZ",
+"name": "Beibuwan Port Co.,Ltd.",
+"weightPercentage": 0.096
+},
+{
+"asset": "000591.SZ",
+"name": "CECEP Solar Energy Co.,Ltd.",
+"weightPercentage": 0.142
+},
+{
+"asset": "000598.SZ",
+"name": "Chengdu Xingrong Environment Co., Ltd.",
+"weightPercentage": 0.132
+},
+{
+"asset": "000623.SZ",
+"name": "Jilin Aodong Pharmaceutical Group Co., Ltd.",
+"weightPercentage": 0.198
+},
+{
+"asset": "000629.SZ",
+"name": "Pangang Group Vanadium Titanium & Resources Co., Ltd.",
+"weightPercentage": 0.143
+},
+{
+"asset": "000661.SZ",
+"name": "Chang Chun High and New Technology Industry (Group) Inc.",
+"weightPercentage": 0.281
+},
+{
+"asset": "000683.SZ",
+"name": "Inner Mongolia Berun Chemical Company Limited",
+"weightPercentage": 0.194
+},
+{
+"asset": "000703.SZ",
+"name": "Hengyi Petrochemical Co Ltd",
+"weightPercentage": 0.288
+},
+{
+"asset": "000709.SZ",
+"name": "HESTEEL COMPANY LIMITED",
+"weightPercentage": 0.094
+},
+{
+"asset": "000723.SZ",
+"name": "Shanxi Meijin Energy Co.,Ltd.",
+"weightPercentage": 0.107
+},
+{
+"asset": "000728.SZ",
+"name": "Guoyuan Securities Company Limited",
+"weightPercentage": 0.208
+},
+{
+"asset": "000729.SZ",
+"name": "Beijing Yanjing Brewery Co Ltd",
+"weightPercentage": 0.192
+},
+{
+"asset": "000733.SZ",
+"name": "China Zhenhua (Group) Science & Technology Co Ltd",
+"weightPercentage": 0.159
+},
+{
+"asset": "000737.SZ",
+"name": "NORTH COPPER (SHANXI) CO., LTD.",
+"weightPercentage": 0.112
+},
+{
+"asset": "000738.SZ",
+"name": "AECC AERO-ENGINE CONTROL CO.,LTD.",
+"weightPercentage": 0.125
+},
+{
+"asset": "000739.SZ",
+"name": "Apeloa Pharmaceutical Co., Ltd.",
+"weightPercentage": 0.139
+},
+{
+"asset": "000750.SZ",
+"name": "Sealand Securities Co., Ltd.",
+"weightPercentage": 0.18
+},
+{
+"asset": "000783.SZ",
+"name": "Changjiang Securities Company Limited",
+"weightPercentage": 0.277
+},
+{
+"asset": "000785.SZ",
+"name": "EASYHOME NEW RETAIL GROUP CO., LTD",
+"weightPercentage": 0.058
+},
+{
+"asset": "000786.SZ",
+"name": "Beijing New Building Materials Public Ltd Co",
+"weightPercentage": 0.184
+},
+{
+"asset": "000800.SZ",
+"name": "FAW Jiefang Group Co., Ltd",
+"weightPercentage": 0.091
+},
+{
+"asset": "000825.SZ",
+"name": "Shanxi Taigang Stainless Steel Co Ltd",
+"weightPercentage": 0.085
+},
+{
+"asset": "000830.SZ",
+"name": "Luxi Chemical Group Co.,Ltd.",
+"weightPercentage": 0.137
+},
+{
+"asset": "000831.SZ",
+"name": "CHINA RARE EARTH RESOURCES AND TECHNOLOGY CO., LTD.",
+"weightPercentage": 0.355
+},
+{
+"asset": "000878.SZ",
+"name": "Yunnan Copper Co Ltd",
+"weightPercentage": 0.222
+},
+{
+"asset": "000883.SZ",
+"name": "Hubei Energy Group Co Ltd",
+"weightPercentage": 0.117
+},
+{
+"asset": "000887.SZ",
+"name": "Anhui Zhongding Sealing Parts Co.,Ltd.",
+"weightPercentage": 0.152
+},
+{
+"asset": "000893.SZ",
+"name": "Asia-Potash International Investment (Guangzhou) Co., Ltd.",
+"weightPercentage": 0.21
+},
+{
+"asset": "000898.SZ",
+"name": "Angang Steel Co Ltd",
+"weightPercentage": 0.054
+},
+{
+"asset": "000921.SZ",
+"name": "HISENSE HOME APPLIANCES GROUP CO.,LTD.",
+"weightPercentage": 0.136
+},
+{
+"asset": "000932.SZ",
+"name": "Hunan Valin Steel Co Ltd",
+"weightPercentage": 0.138
+},
+{
+"asset": "000937.SZ",
+"name": "Jizhong Energy Resources Co Ltd",
+"weightPercentage": 0.057
+},
+{
+"asset": "000951.SZ",
+"name": "CNHTC Jinan Truck Co Ltd",
+"weightPercentage": 0.138
+},
+{
+"asset": "000959.SZ",
+"name": "Beijing Shougang Co Ltd",
+"weightPercentage": 0.053
+},
+{
+"asset": "000960.SZ",
+"name": "Yunnan Tin Co Ltd",
+"weightPercentage": 0.257
+},
+{
+"asset": "000967.SZ",
+"name": "Infore Environment Technology Group Co. Ltd.",
+"weightPercentage": 0.098
+},
+{
+"asset": "000983.SZ",
+"name": "Shanxi Coking Coal Energy Group Co.,Ltd.",
+"weightPercentage": 0.213
+},
+{
+"asset": "000987.SZ",
+"name": "GUANGZHOU YUEXIU CAPITAL HOLDINGS GROUP CO., LTD.",
+"weightPercentage": 0.12
+},
+{
+"asset": "000997.SZ",
+"name": "Newland Digital Technology Co.,Ltd.",
+"weightPercentage": 0.142
+},
+{
+"asset": "001203.SZ",
+"name": "Dazhong Mining Co., Ltd.",
+"weightPercentage": 0.116
+},
+{
+"asset": "001221.SZ",
+"name": "Higold Group Co.,LTD.",
+"weightPercentage": 0.016
+},
+{
+"asset": "001286.SZ",
+"name": "SHAANXI ENERGY INVESTMENT GROUP CO., LTD.",
+"weightPercentage": 0.089
+},
+{
+"asset": "001309.SZ",
+"name": "Shenzhen Techwinsemi Technology Co., Ltd.",
+"weightPercentage": 0.513
+},
+{
+"asset": "001386.SZ",
+"name": "MarcoPolo Holdings Co.,Ltd.",
+"weightPercentage": 0.021
+},
+{
+"asset": "001389.SZ",
+"name": "Delton Technology (Guangzhou) Inc.",
+"weightPercentage": 0.202
+},
+{
+"asset": "001696.SZ",
+"name": "Chongqing Zongshen Power Machinery Co Ltd",
+"weightPercentage": 0.122
+},
+{
+"asset": "002007.SZ",
+"name": "Hualan Biological Engineering INC",
+"weightPercentage": 0.152
+},
+{
+"asset": "002008.SZ",
+"name": "Han's Laser Technology Industry Group Co., Ltd.",
+"weightPercentage": 0.522
+},
+{
+"asset": "002025.SZ",
+"name": "Guizhou Space Appliance Co Ltd",
+"weightPercentage": 0.201
+},
+{
+"asset": "002032.SZ",
+"name": "Zhejiang Supor Co.,Ltd",
+"weightPercentage": 0.096
+},
+{
+"asset": "002044.SZ",
+"name": "Meinian Onehealth Healthcare Holdings Co., Ltd.",
+"weightPercentage": 0.166
+},
+{
+"asset": "002056.SZ",
+"name": "Hengdian Group DMEGC Magnetics Co Ltd",
+"weightPercentage": 0.153
+},
+{
+"asset": "002064.SZ",
+"name": "Huafon Chemical Co., Ltd.",
+"weightPercentage": 0.222
+},
+{
+"asset": "002065.SZ",
+"name": "DHC Software Co.,Ltd.",
+"weightPercentage": 0.17
+},
+{
+"asset": "002078.SZ",
+"name": "Shan Dong Sun Paper Industry Joint Stock Co Ltd",
+"weightPercentage": 0.274
+},
+{
+"asset": "002085.SZ",
+"name": "Zhejiang Wanfeng Auto Wheel Co.,Ltd.",
+"weightPercentage": 0.15
+},
+{
+"asset": "002120.SZ",
+"name": "YUNDA Holding Group CO., Ltd.",
+"weightPercentage": 0.106
+},
+{
+"asset": "002126.SZ",
+"name": "Zhejiang Yinlun Machinery Co Ltd",
+"weightPercentage": 0.279
+},
+{
+"asset": "002130.SZ",
+"name": "Shenzhen Woer Heat-Shrinkable Material Co Ltd",
+"weightPercentage": 0.209
+},
+{
+"asset": "002131.SZ",
+"name": "LEO GROUP CO., LTD.",
+"weightPercentage": 0.334
+},
+{
+"asset": "002138.SZ",
+"name": "Shenzhen Sunlord Electronics Co Ltd",
+"weightPercentage": 0.4
+},
+{
+"asset": "002152.SZ",
+"name": "GRG Banking Equipment Co Ltd",
+"weightPercentage": 0.132
+},
+{
+"asset": "002153.SZ",
+"name": "Beijing Shiji Information Technology Co Ltd",
+"weightPercentage": 0.067
+},
+{
+"asset": "002155.SZ",
+"name": "Hunan Gold Corporation Limited",
+"weightPercentage": 0.237
+},
+{
+"asset": "002157.SZ",
+"name": "Jiangxi Zhengbang Technology Co Ltd",
+"weightPercentage": 0.264
+},
+{
+"asset": "002185.SZ",
+"name": "Tianshui Huatian Technology Co Ltd",
+"weightPercentage": 0.517
+},
+{
+"asset": "002195.SZ",
+"name": "Shanghai Stonehill Technology Co., Ltd.",
+"weightPercentage": 0.36
+},
+{
+"asset": "002203.SZ",
+"name": "Zhejiang Hailiang Co Ltd",
+"weightPercentage": 0.214
+},
+{
+"asset": "002223.SZ",
+"name": "Jiangsu Yuyue Medical Equipment & Supply Co Ltd",
+"weightPercentage": 0.208
+},
+{
+"asset": "002244.SZ",
+"name": "Hangzhou Binjiang Real Estate Group Co Ltd",
+"weightPercentage": 0.129
+},
+{
+"asset": "002252.SZ",
+"name": "Shanghai RAAS Blood Products Co Ltd",
+"weightPercentage": 0.259
+},
+{
+"asset": "002261.SZ",
+"name": "Talkweb Information System Co.,Ltd.",
+"weightPercentage": 0.387
+},
+{
+"asset": "002262.SZ",
+"name": "Jiangsu Nhwa Pharmaceutical Co Ltd",
+"weightPercentage": 0.17
+},
+{
+"asset": "002265.SZ",
+"name": "Jianshe Industry Group (Yunnan) Co., Ltd.",
+"weightPercentage": 0.077
+},
+{
+"asset": "002266.SZ",
+"name": "ZHEFU HOLDING GROUP CO., LTD",
+"weightPercentage": 0.137
+},
+{
+"asset": "002271.SZ",
+"name": "Beijing Oriental Yuhong Waterproof Technology Co Ltd",
+"weightPercentage": 0.216
+},
+{
+"asset": "002273.SZ",
+"name": "Zhejiang Crystal-Optech Co., Ltd",
+"weightPercentage": 0.404
+},
+{
+"asset": "002281.SZ",
+"name": "Accelink Technologies Co Ltd",
+"weightPercentage": 0.561
+},
+{
+"asset": "002299.SZ",
+"name": "Fujian Sunner Development Co Ltd",
+"weightPercentage": 0.122
+},
+{
+"asset": "002312.SZ",
+"name": "Sichuan Development Lomon Co.,Ltd.",
+"weightPercentage": 0.092
+},
+{
+"asset": "002318.SZ",
+"name": "Zhejiang Jiuli Hi-tech Metals Co Ltd",
+"weightPercentage": 0.144
+},
+{
+"asset": "002335.SZ",
+"name": "KEHUA DATA CO., LTD.",
+"weightPercentage": 0.154
+},
+{
+"asset": "002340.SZ",
+"name": "Shenzhen Green Eco-manufacture Hi-tech Co Ltd",
+"weightPercentage": 0.336
+},
+{
+"asset": "002402.SZ",
+"name": "Shenzhen H&T Intelligent Control Co Ltd",
+"weightPercentage": 0.176
+},
+{
+"asset": "002407.SZ",
+"name": "Do-Fluoride Chemicals Co Ltd",
+"weightPercentage": 0.305
+},
+{
+"asset": "002409.SZ",
+"name": "Jiangsu Yoke Technology Co Ltd",
+"weightPercentage": 0.305
+},
+{
+"asset": "002410.SZ",
+"name": "Glodon Software Co Ltd",
+"weightPercentage": 0.156
+},
+{
+"asset": "002414.SZ",
+"name": "Wuhan Guide Infrared Co Ltd",
+"weightPercentage": 0.229
+},
+{
+"asset": "002423.SZ",
+"name": "COFCO CAPITAL HOLDINGS CO.,LTD.",
+"weightPercentage": 0.1
+},
+{
+"asset": "002429.SZ",
+"name": "Shenzhen MTC Co Ltd",
+"weightPercentage": 0.177
+},
+{
+"asset": "002430.SZ",
+"name": "HANGZHOU OXYGEN PLANT GROUP CO., LTD.",
+"weightPercentage": 0.152
+},
+{
+"asset": "002432.SZ",
+"name": "Andon Health Co Ltd",
+"weightPercentage": 0.198
+},
+{
+"asset": "002436.SZ",
+"name": "Shenzhen Fastprint Circuit Tech Co Ltd",
+"weightPercentage": 0.597
+},
+{
+"asset": "002444.SZ",
+"name": "Hangzhou Great Star Industrial Co Ltd",
+"weightPercentage": 0.23
+},
+{
+"asset": "002461.SZ",
+"name": "Guangzhou Zhujiang Brewery Co Ltd",
+"weightPercentage": 0.045
+},
+{
+"asset": "002465.SZ",
+"name": "Guangzhou Haige Communications Group Incorporated Company",
+"weightPercentage": 0.221
+},
+{
+"asset": "002472.SZ",
+"name": "Zhejiang Shuanghuan Driveline Co Ltd",
+"weightPercentage": 0.347
+},
+{
+"asset": "002487.SZ",
+"name": "Dajin Heavy Industry Co Ltd",
+"weightPercentage": 0.127
+},
+{
+"asset": "002500.SZ",
+"name": "Shanxi Securities Co Ltd",
+"weightPercentage": 0.128
+},
+{
+"asset": "002508.SZ",
+"name": "Hangzhou Robam Appliances Co Ltd",
+"weightPercentage": 0.086
+},
+{
+"asset": "002517.SZ",
+"name": "Taiya Shoes Co Ltd",
+"weightPercentage": 0.301
+},
+{
+"asset": "002568.SZ",
+"name": "SHANGHAI BAIRUN INVESTMENT HOLDING GROUP CO.,LTD.",
+"weightPercentage": 0.102
+},
+{
+"asset": "002583.SZ",
+"name": "Hytera Communications Co Ltd",
+"weightPercentage": 0.109
+},
+{
+"asset": "002601.SZ",
+"name": "LB Group Co., Ltd.",
+"weightPercentage": 0.296
+},
+{
+"asset": "002603.SZ",
+"name": "Shijiazhuang Yiling Pharmaceutical Co Ltd",
+"weightPercentage": 0.151
+},
+{
+"asset": "002608.SZ",
+"name": "Sainty Marine Corporation Ltd",
+"weightPercentage": 0.07
+},
+{
+"asset": "002624.SZ",
+"name": "Perfect World Co., Ltd.",
+"weightPercentage": 0.153
+},
+{
+"asset": "002670.SZ",
+"name": "GUOSHENG SECURITIES Inc.",
+"weightPercentage": 0.072
+},
+{
+"asset": "002673.SZ",
+"name": "WESTERN SECURITIES CO., LTD",
+"weightPercentage": 0.194
+},
+{
+"asset": "002683.SZ",
+"name": "Guangdong Hongda Holdings Group Co., Ltd.",
+"weightPercentage": 0.148
+},
+{
+"asset": "002738.SZ",
+"name": "Sinomine Resource Group Co., Ltd.",
+"weightPercentage": 0.286
+},
+{
+"asset": "002739.SZ",
+"name": "Ruyi Film Entertainment Company Limited",
+"weightPercentage": 0.221
+},
+{
+"asset": "002756.SZ",
+"name": "Yongxing Special Materials Technology Co.,Ltd.",
+"weightPercentage": 0.153
+},
+{
+"asset": "002773.SZ",
+"name": "Chengdu Kanghong Pharmaceutical Group Co., Ltd",
+"weightPercentage": 0.09
+},
+{
+"asset": "002797.SZ",
+"name": "First Capital Securities Co., Ltd.",
+"weightPercentage": 0.284
+},
+{
+"asset": "002812.SZ",
+"name": "Yunnan Energy New Material (Group) Co., Ltd.",
+"weightPercentage": 0.301
+},
+{
+"asset": "002821.SZ",
+"name": "Asymchem Laboratories (Tianjin) Co., Ltd.",
+"weightPercentage": 0.372
+},
+{
+"asset": "002831.SZ",
+"name": "ShenZhen YUTO Packaging Technology Co., Ltd.",
+"weightPercentage": 0.163
+},
+{
+"asset": "002841.SZ",
+"name": "Guangzhou Shiyuan Electronic Technology Company Limited",
+"weightPercentage": 0.207
+},
+{
+"asset": "002850.SZ",
+"name": "Shenzhen Kedali Industry Co., Ltd.",
+"weightPercentage": 0.379
+},
+{
+"asset": "002851.SZ",
+"name": "Shenzhen Megmeet Electrical Co., Ltd.",
+"weightPercentage": 0.358
+},
+{
+"asset": "002926.SZ",
+"name": "Huaxi Securities Co., Ltd.",
+"weightPercentage": 0.139
+},
+{
+"asset": "002939.SZ",
+"name": "CHINA GREAT WALL SECURITIES CO., LTD.",
+"weightPercentage": 0.138
+},
+{
+"asset": "002945.SZ",
+"name": "ChinaLin Securities Co., Ltd.",
+"weightPercentage": 0.051
+},
+{
+"asset": "002966.SZ",
+"name": "BANK OF SUZHOU CO., LTD.",
+"weightPercentage": 0.523
+},
+{
+"asset": "002984.SZ",
+"name": "QINGDAO SENTURY TIRE CO., LTD.",
+"weightPercentage": 0.097
+},
+{
+"asset": "003021.SZ",
+"name": "SHENZHEN ZHAOWEI MACHINERY&ELECTRONIC CO.,LTD",
+"weightPercentage": 0.107
+},
+{
+"asset": "003022.SZ",
+"name": "Levima Advanced Materials Corporation",
+"weightPercentage": 0.071
+},
+{
+"asset": "003031.SZ",
+"name": "HEBEI SINOPACK ELECTRONIC TECHNOLOGY CO.,LTD.",
+"weightPercentage": 0.186
+},
+{
+"asset": "003035.SZ",
+"name": "China Southern Power Grid Energy Efficiency&Clean Energy Co.,Ltd.",
+"weightPercentage": 0.065
+},
+{
+"asset": "300001.SZ",
+"name": "Qingdao TGOOD Electric Co Ltd",
+"weightPercentage": 0.258
+},
+{
+"asset": "300002.SZ",
+"name": "Beijing Ultrapower Software Co Ltd",
+"weightPercentage": 0.184
+},
+{
+"asset": "300003.SZ",
+"name": "Lepu Medical Technology (Beijing) Co Ltd",
+"weightPercentage": 0.179
+},
+{
+"asset": "300012.SZ",
+"name": "CENTRE TESTING INTERNATIONAL GROUP CO., LTD.",
+"weightPercentage": 0.326
+},
+{
+"asset": "300017.SZ",
+"name": "Wangsu Science and Technology Co.,Ltd.",
+"weightPercentage": 0.484
+},
+{
+"asset": "300024.SZ",
+"name": "Siasun Robot & Automation Co Ltd",
+"weightPercentage": 0.205
+},
+{
+"asset": "300037.SZ",
+"name": "Shenzhen Capchem Technology Co Ltd",
+"weightPercentage": 0.323
+},
+{
+"asset": "300054.SZ",
+"name": "Hubei Dinglong CO.,Ltd.",
+"weightPercentage": 0.616
+},
+{
+"asset": "300058.SZ",
+"name": "Bluefocus Data Technology Co., Ltd.",
+"weightPercentage": 0.564
+},
+{
+"asset": "300073.SZ",
+"name": "Beijing Easpring Material Technology Co Ltd",
+"weightPercentage": 0.169
+},
+{
+"asset": "300100.SZ",
+"name": "Shuanglin Co.,Ltd.",
+"weightPercentage": 0.09
+},
+{
+"asset": "300115.SZ",
+"name": "Shenzhen Evenwin Precision Technology Co Ltd",
+"weightPercentage": 0.336
+},
+{
+"asset": "300136.SZ",
+"name": "Shenzhen Sunway Communication Co Ltd",
+"weightPercentage": 0.544
+},
+{
+"asset": "300140.SZ",
+"name": "CECEP ENVIRONMENTAL PROTECTION CO.,LTD.",
+"weightPercentage": 0.055
+},
+{
+"asset": "300142.SZ",
+"name": "Walvax Biotechnology Co Ltd",
+"weightPercentage": 0.195
+},
+{
+"asset": "300144.SZ",
+"name": "SONGCHENG PERFORMANCE DEVELOPMENT CO., LTD.",
+"weightPercentage": 0.098
+},
+{
+"asset": "300146.SZ",
+"name": "BY-HEALTH CO., LTD",
+"weightPercentage": 0.121
+},
+{
+"asset": "300207.SZ",
+"name": "Sunwoda Electronic Co Ltd",
+"weightPercentage": 0.286
+},
+{
+"asset": "300223.SZ",
+"name": "Ingenic Semiconductor Co Ltd",
+"weightPercentage": 0.484
+},
+{
+"asset": "300285.SZ",
+"name": "Shandong Sinocera Functional Material Co., Ltd",
+"weightPercentage": 0.396
+},
+{
+"asset": "300339.SZ",
+"name": "Jiangsu Hoperun Software Co., Ltd.",
+"weightPercentage": 0.401
+},
+{
+"asset": "300346.SZ",
+"name": "Jiangsu Nata Opto-electronic Material Co.,Ltd",
+"weightPercentage": 0.39
+},
+{
+"asset": "300373.SZ",
+"name": "Yangzhou Yangjie Electronic Technology Co.,Ltd",
+"weightPercentage": 0.282
+},
+{
+"asset": "300383.SZ",
+"name": "Beijing Sinnet Technology Co., Ltd.",
+"weightPercentage": 0.167
+},
+{
+"asset": "300390.SZ",
+"name": "Canmax Technologies Co., Ltd.",
+"weightPercentage": 0.245
+},
+{
+"asset": "300395.SZ",
+"name": "HUBEI FEILIHUA QUARTZ GLASS CO.LTD",
+"weightPercentage": 0.346
+},
+{
+"asset": "300432.SZ",
+"name": "Mianyang Fulin Precision Co.,Ltd.",
+"weightPercentage": 0.17
+},
+{
+"asset": "300454.SZ",
+"name": "Sangfor Technologies Inc.",
+"weightPercentage": 0.384
+},
+{
+"asset": "300458.SZ",
+"name": "All Winner Technology Co., Ltd.",
+"weightPercentage": 0.236
+},
+{
+"asset": "300474.SZ",
+"name": "Changsha Jingjia Microelectronics Co., Ltd.",
+"weightPercentage": 0.219
+},
+{
+"asset": "300475.SZ",
+"name": "Shannon Semiconductor Technology Co., Ltd.",
+"weightPercentage": 0.378
+},
+{
+"asset": "300487.SZ",
+"name": "SUNRESIN NEW MATERIALS CO.,LTD, XI' AN",
+"weightPercentage": 0.188
+},
+{
+"asset": "300496.SZ",
+"name": "Thunder Software Technology Co., Ltd.",
+"weightPercentage": 0.243
+},
+{
+"asset": "300548.SZ",
+"name": "EverProX Technologies Co., Ltd.",
+"weightPercentage": 0.384
+},
+{
+"asset": "300558.SZ",
+"name": "Betta Pharmaceuticals Co.,Ltd",
+"weightPercentage": 0.137
+},
+{
+"asset": "300567.SZ",
+"name": "Wuhan Jingce Electronic Technology Co., Ltd.",
+"weightPercentage": 0.286
+},
+{
+"asset": "300570.SZ",
+"name": "T&S Communications Co., Ltd.",
+"weightPercentage": 0.232
+},
+{
+"asset": "300604.SZ",
+"name": "Hangzhou Chang Chuan Technology Co.,Ltd.",
+"weightPercentage": 1.282
+},
+{
+"asset": "300620.SZ",
+"name": "ADVANCED FIBER RESOURCES (ZHUHAI)., LTD.",
+"weightPercentage": 0.387
+},
+{
+"asset": "300623.SZ",
+"name": "Jiangsu Jiejie Microelectronics Co., Ltd",
+"weightPercentage": 0.159
+},
+{
+"asset": "300627.SZ",
+"name": "SHANGHAI HUACE NAVIGATION TECHNOLOGY LTD",
+"weightPercentage": 0.137
+},
+{
+"asset": "300666.SZ",
+"name": "Konfoong Materials International Co., Ltd.",
+"weightPercentage": 0.607
+},
+{
+"asset": "300676.SZ",
+"name": "BGI Genomics Co., Ltd",
+"weightPercentage": 0.124
+},
+{
+"asset": "300677.SZ",
+"name": "Intco Medical Technology Co.,Ltd.",
+"weightPercentage": 0.254
+},
+{
+"asset": "300679.SZ",
+"name": "Electric Connector Technology Co., Ltd.",
+"weightPercentage": 0.118
+},
+{
+"asset": "300699.SZ",
+"name": "Weihai Guangwei Composites Co.,Ltd.",
+"weightPercentage": 0.143
+},
+{
+"asset": "300718.SZ",
+"name": "Zhejiang Changsheng Sliding Bearings Co., Ltd.",
+"weightPercentage": 0.094
+},
+{
+"asset": "300724.SZ",
+"name": "Shenzhen S.C New Energy Technology Corporation",
+"weightPercentage": 0.174
+},
+{
+"asset": "300735.SZ",
+"name": "DBG Technology Co., Ltd.",
+"weightPercentage": 0.075
+},
+{
+"asset": "300748.SZ",
+"name": "JL MAG RARE-EARTH CO., LTD.",
+"weightPercentage": 0.189
+},
+{
+"asset": "300751.SZ",
+"name": "Suzhou Maxwell Technologies Co., Ltd.",
+"weightPercentage": 0.28
+},
+{
+"asset": "300757.SZ",
+"name": "RoboTechnik Intelligent Technology Co., LTD",
+"weightPercentage": 0.388
+},
+{
+"asset": "300759.SZ",
+"name": "Pharmaron Beijing Co., Ltd.",
+"weightPercentage": 0.571
+},
+{
+"asset": "300763.SZ",
+"name": "Ginlong Technologies Co., Ltd.",
+"weightPercentage": 0.127
+},
+{
+"asset": "300857.SZ",
+"name": "SHARETRONIC DATA TECHNOLOGY CO.,LTD.",
+"weightPercentage": 0.626
+},
+{
+"asset": "300888.SZ",
+"name": "Winner Medical Co., Ltd.",
+"weightPercentage": 0.08
+},
+{
+"asset": "300919.SZ",
+"name": "CNGR Advanced Material Co.,Ltd.",
+"weightPercentage": 0.171
+},
+{
+"asset": "300953.SZ",
+"name": "Ningbo Zhenyu Technology Co., Ltd.",
+"weightPercentage": 0.19
+},
+{
+"asset": "300957.SZ",
+"name": "Yunnan Botanee Bio-Technology Group Co., Ltd.",
+"weightPercentage": 0.068
+},
+{
+"asset": "300972.SZ",
+"name": "Fujian Wanchen Food Group Co., Ltd.",
+"weightPercentage": 0.179
+},
+{
+"asset": "301200.SZ",
+"name": "Shenzhen Han's CNC Technology Co., Ltd.",
+"weightPercentage": 0.16
+},
+{
+"asset": "301297.SZ",
+"name": "Ferrotec (An Hui) Technology Development Co.,LTD",
+"weightPercentage": 0.08
+},
+{
+"asset": "301301.SZ",
+"name": "Yili Chuanning Biotechnology Co., Ltd.",
+"weightPercentage": 0.069
+},
+{
+"asset": "301358.SZ",
+"name": "Hunan Yuneng New Energy Battery Material Co.,Ltd.",
+"weightPercentage": 0.262
+},
+{
+"asset": "301377.SZ",
+"name": "Guangdong Dtech Technology Co., Ltd.",
+"weightPercentage": 0.218
+},
+{
+"asset": "301498.SZ",
+"name": "Gambol Pet Group Co., Ltd.",
+"weightPercentage": 0.05
+},
+{
+"asset": "301526.SZ",
+"name": "Chongqing Polycomp International Corporation",
+"weightPercentage": 0.274
+},
+{
+"asset": "301536.SZ",
+"name": "SigmaStar Technology Ltd.",
+"weightPercentage": 0.196
+},
+{
+"asset": "301606.SZ",
+"name": "Ugreen Group Limited",
+"weightPercentage": 0.099
+},
+{
+"asset": "301611.SZ",
+"name": "Suzhou Kematek, Inc.",
+"weightPercentage": 0.147
+},
+{
+"asset": "600004.SS",
+"name": "Guangzhou Baiyun International Airport Co Ltd",
+"weightPercentage": 0.099
+},
+{
+"asset": "600008.SS",
+"name": "Beijing Capital Eco-Environment Protection GroupCo.,Ltd.",
+"weightPercentage": 0.145
+},
+{
+"asset": "600021.SS",
+"name": "Shanghai Electric Power Co Ltd",
+"weightPercentage": 0.184
+},
+{
+"asset": "600032.SS",
+"name": "Zhejiang Provincial New Energy Investment Group Co., Ltd.",
+"weightPercentage": 0.056
+},
+{
+"asset": "600038.SS",
+"name": "AVIC Helicopter Co.,Ltd.",
+"weightPercentage": 0.125
+},
+{
+"asset": "600060.SS",
+"name": "Hisense Visual Technology Co., Ltd.",
+"weightPercentage": 0.258
+},
+{
+"asset": "600062.SS",
+"name": "CHINA RESOURCES DOUBLE-CRANE PHARMACEUTICAL CO.,LTD.",
+"weightPercentage": 0.073
+},
+{
+"asset": "600095.SS",
+"name": "XIANGCAI CO.,LTD",
+"weightPercentage": 0.098
+},
+{
+"asset": "600098.SS",
+"name": "Guangzhou Development Group Incorporated",
+"weightPercentage": 0.083
+},
+{
+"asset": "600100.SS",
+"name": "Tsinghua Tongfang Co Ltd",
+"weightPercentage": 0.175
+},
+{
+"asset": "600105.SS",
+"name": "Jiangsu Etern Co.,Ltd",
+"weightPercentage": 0.327
+},
+{
+"asset": "600109.SS",
+"name": "Sinolink Securities Co. Ltd.",
+"weightPercentage": 0.253
+},
+{
+"asset": "600126.SS",
+"name": "Hang Zhou Iron & Steel Co Ltd",
+"weightPercentage": 0.088
+},
+{
+"asset": "600131.SS",
+"name": "State Grid Information&Communication Co.,Ltd.",
+"weightPercentage": 0.094
+},
+{
+"asset": "600132.SS",
+"name": "Chongqing Brewery Co Ltd",
+"weightPercentage": 0.119
+},
+{
+"asset": "600141.SS",
+"name": "Hubei Xingfa Chemicals Group Co Ltd",
+"weightPercentage": 0.219
+},
+{
+"asset": "600143.SS",
+"name": "Kingfa Sci&Tech Co Ltd",
+"weightPercentage": 0.308
+},
+{
+"asset": "600153.SS",
+"name": "Xiamen C&D Inc",
+"weightPercentage": 0.164
+},
+{
+"asset": "600157.SS",
+"name": "WINTIME ENERGY GROUP CO.,LTD.",
+"weightPercentage": 0.351
+},
+{
+"asset": "600161.SS",
+"name": "Beijing Tiantan Biological Products Co Ltd",
+"weightPercentage": 0.135
+},
+{
+"asset": "600166.SS",
+"name": "Beiqi Foton Motor Co Ltd",
+"weightPercentage": 0.132
+},
+{
+"asset": "600170.SS",
+"name": "Shanghai Construction Co Ltd",
+"weightPercentage": 0.135
+},
+{
+"asset": "600171.SS",
+"name": "Shanghai Belling Corp Ltd",
+"weightPercentage": 0.136
+},
+{
+"asset": "600177.SS",
+"name": "Youngor Group Co Ltd",
+"weightPercentage": 0.253
+},
+{
+"asset": "600208.SS",
+"name": "Quzhou Xin'an Development Co.,Ltd.",
+"weightPercentage": 0.118
+},
+{
+"asset": "600256.SS",
+"name": "GUANGHUI ENERGY CO., LTD.",
+"weightPercentage": 0.351
+},
+{
+"asset": "600282.SS",
+"name": "Nanjing Iron & Steel Co Ltd",
+"weightPercentage": 0.134
+},
+{
+"asset": "600292.SS",
+"name": "SPIC Hydropower Co., Ltd.",
+"weightPercentage": 0.059
+},
+{
+"asset": "600295.SS",
+"name": "Inner Mongolia Eerduosi Resources Co.,Ltd.",
+"weightPercentage": 0.104
+},
+{
+"asset": "600298.SS",
+"name": "Angel Yeast Co Ltd",
+"weightPercentage": 0.274
+},
+{
+"asset": "600299.SS",
+"name": "Bluestar Adisseo Company",
+"weightPercentage": 0.038
+},
+{
+"asset": "600312.SS",
+"name": "Henan Pinggao Electric Co Ltd",
+"weightPercentage": 0.222
+},
+{
+"asset": "600316.SS",
+"name": "Jiangxi Hongdu Aviation Industry Co Ltd",
+"weightPercentage": 0.154
+},
+{
+"asset": "600329.SS",
+"name": "Tianjin Pharmaceutical Da Ren Tang Group Corporation Limited",
+"weightPercentage": 0.13
+},
+{
+"asset": "600332.SS",
+"name": "GUANGZHOU BAIYUNSHAN PHARMACEUTICAL HOLDINGS COMPANY LIMITED",
+"weightPercentage": 0.163
+},
+{
+"asset": "600339.SS",
+"name": "China Petroleum Engineering Corporation",
+"weightPercentage": 0.059
+},
+{
+"asset": "600348.SS",
+"name": "Shan Xi Hua Yang Group New Energy Co.,Ltd.",
+"weightPercentage": 0.174
+},
+{
+"asset": "600350.SS",
+"name": "Shandong Hi-speed Company Limited",
+"weightPercentage": 0.091
+},
+{
+"asset": "600352.SS",
+"name": "Zhejiang Longsheng Group Co Ltd",
+"weightPercentage": 0.351
+},
+{
+"asset": "600369.SS",
+"name": "Southwest Securities Co Ltd",
+"weightPercentage": 0.181
+},
+{
+"asset": "600377.SS",
+"name": "Jiangsu Expressway Co Ltd",
+"weightPercentage": 0.084
+},
+{
+"asset": "600378.SS",
+"name": "Haohua Chemical Science & Technology Corp., Ltd.",
+"weightPercentage": 0.201
+},
+{
+"asset": "600380.SS",
+"name": "Joincare Pharmaceutical Group Industry Co Ltd",
+"weightPercentage": 0.135
+},
+{
+"asset": "600390.SS",
+"name": "Minmetals Capital Company Limited",
+"weightPercentage": 0.121
+},
+{
+"asset": "600392.SS",
+"name": "Shenghe Resources Holding Co.,Ltd.",
+"weightPercentage": 0.239
+},
+{
+"asset": "600398.SS",
+"name": "Heilan Home Co.,Ltd",
+"weightPercentage": 0.188
+},
+{
+"asset": "600435.SS",
+"name": "North Navigation Control Technology Co., Ltd.",
+"weightPercentage": 0.124
+},
+{
+"asset": "600483.SS",
+"name": "FUJIAN FUNENG CO., LTD",
+"weightPercentage": 0.164
+},
+{
+"asset": "600486.SS",
+"name": "Jiangsu Yangnong Chemical Co Ltd",
+"weightPercentage": 0.157
+},
+{
+"asset": "600497.SS",
+"name": "Yunnan Chihong Zinc&Germanium Co Ltd",
+"weightPercentage": 0.251
+},
+{
+"asset": "600498.SS",
+"name": "Fiberhome Telecommunication Technologies Co Ltd",
+"weightPercentage": 0.296
+},
+{
+"asset": "600499.SS",
+"name": "Keda Industrial Group Co., Ltd.",
+"weightPercentage": 0.182
+},
+{
+"asset": "600511.SS",
+"name": "China National Medicines Corp Ltd",
+"weightPercentage": 0.13
+},
+{
+"asset": "600516.SS",
+"name": "Fangda Carbon New Material Co.,Ltd",
+"weightPercentage": 0.143
+},
+{
+"asset": "600517.SS",
+"name": "STATE GRID YINGDA CO.,LTD.",
+"weightPercentage": 0.093
+},
+{
+"asset": "600521.SS",
+"name": "Zhejiang Huahai Pharmaceutical Co Ltd",
+"weightPercentage": 0.205
+},
+{
+"asset": "600535.SS",
+"name": "TASLY PHARMACEUTICAL GROUP CO.,LTD",
+"weightPercentage": 0.129
+},
+{
+"asset": "600536.SS",
+"name": "China National Software & Service Co Ltd",
+"weightPercentage": 0.195
+},
+{
+"asset": "600546.SS",
+"name": "Shanxi Coal International Energy Group Co., Ltd",
+"weightPercentage": 0.127
+},
+{
+"asset": "600562.SS",
+"name": "Glarun Technology Co.,Ltd.",
+"weightPercentage": 0.136
+},
+{
+"asset": "600563.SS",
+"name": "Xiamen Faratronic Co.,Ltd.",
+"weightPercentage": 0.19
+},
+{
+"asset": "600566.SS",
+"name": "HUBEI JUMPCAN PHARMACEUTICAL CO., LTD.",
+"weightPercentage": 0.132
+},
+{
+"asset": "600578.SS",
+"name": "BEIJING JINGNENG POWER CO., LTD.",
+"weightPercentage": 0.116
+},
+{
+"asset": "600582.SS",
+"name": "Tiandi Science & Technology Co Ltd",
+"weightPercentage": 0.106
+},
+{
+"asset": "600583.SS",
+"name": "Offshore Oil Engineering Co Ltd",
+"weightPercentage": 0.168
+},
+{
+"asset": "600595.SS",
+"name": "Henan Zhongfu Industry Co Ltd",
+"weightPercentage": 0.158
+},
+{
+"asset": "600598.SS",
+"name": "Heilongjiang Agriculture Co Ltd",
+"weightPercentage": 0.113
+},
+{
+"asset": "600601.SS",
+"name": "Founder Technology Group Corp.",
+"weightPercentage": 0.337
+},
+{
+"asset": "600602.SS",
+"name": "INESA Intelligent Tech Inc.",
+"weightPercentage": 0.115
+},
+{
+"asset": "600606.SS",
+"name": "Greenland Holdings Corporation Limited",
+"weightPercentage": 0.059
+},
+{
+"asset": "600637.SS",
+"name": "Shanghai Oriental Pearl Media Co., Ltd.",
+"weightPercentage": 0.186
+},
+{
+"asset": "600642.SS",
+"name": "Shenergy Co Ltd",
+"weightPercentage": 0.223
+},
+{
+"asset": "600655.SS",
+"name": "SHANGHAI YUYUAN TOURIST MART (GROUP) CO., LTD.",
+"weightPercentage": 0.104
+},
+{
+"asset": "600663.SS",
+"name": "Shanghai Lujiazui Finance and Trade Zone Development Co Ltd",
+"weightPercentage": 0.098
+},
+{
+"asset": "600685.SS",
+"name": "CSSC OFFSHORE & MARINE ENGINEERING (GROUP) COMPANY LIMITED",
+"weightPercentage": 0.12
+},
+{
+"asset": "600688.SS",
+"name": "Sinopec Shanghai Petrochemical Co Ltd",
+"weightPercentage": 0.074
+},
+{
+"asset": "600699.SS",
+"name": "Ningbo Joyson Electronic Corp.",
+"weightPercentage": 0.241
+},
+{
+"asset": "600704.SS",
+"name": "Zhejiang Material Industrial Zhongda Yuantong Group Co Ltd",
+"weightPercentage": 0.185
+},
+{
+"asset": "600707.SS",
+"name": "Irico Display Devices Co Ltd",
+"weightPercentage": 0.119
+},
+{
+"asset": "600711.SS",
+"name": "Chengtun Mining Group Co., Ltd",
+"weightPercentage": 0.291
+},
+{
+"asset": "600737.SS",
+"name": "COFCO SUGAR HOLDING CO.,LTD.",
+"weightPercentage": 0.161
+},
+{
+"asset": "600754.SS",
+"name": "Shanghai Jin Jiang International Hotels Co.,Ltd.",
+"weightPercentage": 0.117
+},
+{
+"asset": "600763.SS",
+"name": "TOPCHOICE MEDICAL CORPORATION",
+"weightPercentage": 0.129
+},
+{
+"asset": "600764.SS",
+"name": "China Shipbuilding Industry Group and Marine Defense Information Against Limited",
+"weightPercentage": 0.057
+},
+{
+"asset": "600765.SS",
+"name": "Avic Heavy Machinery Co Ltd",
+"weightPercentage": 0.144
+},
+{
+"asset": "600801.SS",
+"name": "HUAXIN BUILDING MATERIALS GROUP CO., LTD.",
+"weightPercentage": 0.179
+},
+{
+"asset": "600808.SS",
+"name": "Maanshan Iron and Steel Co Ltd",
+"weightPercentage": 0.06
+},
+{
+"asset": "600816.SS",
+"name": "J-Yuan Trust Co.,Ltd.",
+"weightPercentage": 0.109
+},
+{
+"asset": "600820.SS",
+"name": "Shanghai Tunnel Engineering Co Ltd",
+"weightPercentage": 0.135
+},
+{
+"asset": "600848.SS",
+"name": "Shanghai Lingang Holdings Corporation Limited",
+"weightPercentage": 0.088
+},
+{
+"asset": "600862.SS",
+"name": "Avic Aviation High-Technology Co., Ltd.",
+"weightPercentage": 0.178
+},
+{
+"asset": "600863.SS",
+"name": "Inner Mongolia Mengdian Huaneng Thermal Power Corp Ltd",
+"weightPercentage": 0.207
+},
+{
+"asset": "600871.SS",
+"name": "Sinopec Oilfield Service Corporation",
+"weightPercentage": 0.097
+},
+{
+"asset": "600873.SS",
+"name": "Meihua Holdings Group Co., Ltd",
+"weightPercentage": 0.154
+},
+{
+"asset": "600879.SS",
+"name": "China Aerospace Times Electronics Co.,Ltd.",
+"weightPercentage": 0.393
+},
+{
+"asset": "600884.SS",
+"name": "Ningbo Shanshan Co Ltd",
+"weightPercentage": 0.206
+},
+{
+"asset": "600885.SS",
+"name": "Hongfa Technology Co., Ltd.",
+"weightPercentage": 0.522
+},
+{
+"asset": "600901.SS",
+"name": "Jiangsu Financial Leasing Co.,Ltd.",
+"weightPercentage": 0.218
+},
+{
+"asset": "600906.SS",
+"name": "CAIDA SECURITIES CO., LTD.",
+"weightPercentage": 0.089
+},
+{
+"asset": "600909.SS",
+"name": "HUAAN SECURITIES CO., LTD.",
+"weightPercentage": 0.245
+},
+{
+"asset": "600927.SS",
+"name": "Yongan Futures Co., Ltd.",
+"weightPercentage": 0.044
+},
+{
+"asset": "600967.SS",
+"name": "Inner Mongolia First Machinery Group Co.,Ltd.",
+"weightPercentage": 0.124
+},
+{
+"asset": "600968.SS",
+"name": "CNOOC Energy Technology & Services Limited",
+"weightPercentage": 0.103
+},
+{
+"asset": "600970.SS",
+"name": "Sinoma International Engineering Co Ltd",
+"weightPercentage": 0.113
+},
+{
+"asset": "600977.SS",
+"name": "CHINA FILM CO., LTD.",
+"weightPercentage": 0.152
+},
+{
+"asset": "600985.SS",
+"name": "Huaibei Mining Holdings Co.,Ltd.",
+"weightPercentage": 0.183
+},
+{
+"asset": "600988.SS",
+"name": "Chifeng Jilong Gold Mining Group Limited",
+"weightPercentage": 0.764
+},
+{
+"asset": "600995.SS",
+"name": "China Southern Power Grid Energy Storage Co.,Ltd",
+"weightPercentage": 0.131
+},
+{
+"asset": "600998.SS",
+"name": "Jointown Pharmaceutical Group Co Ltd",
+"weightPercentage": 0.162
+},
+{
+"asset": "601000.SS",
+"name": "Tangshan Port Group Co Ltd",
+"weightPercentage": 0.182
+},
+{
+"asset": "601001.SS",
+"name": "Jinneng Holding Shanxi Coal Industry Co.,Ltd",
+"weightPercentage": 0.145
+},
+{
+"asset": "601016.SS",
+"name": "CECEP Wind-Power Corporation",
+"weightPercentage": 0.138
+},
+{
+"asset": "601019.SS",
+"name": "Shandong Publishing&Media Co.,Ltd",
+"weightPercentage": 0.054
+},
+{
+"asset": "601098.SS",
+"name": "China South Publishing & Media Group Co Ltd",
+"weightPercentage": 0.098
+},
+{
+"asset": "601099.SS",
+"name": "The Pacific Securities Co.Ltd",
+"weightPercentage": 0.267
+},
+{
+"asset": "601106.SS",
+"name": "China First Heavy Industries Co Ltd",
+"weightPercentage": 0.113
+},
+{
+"asset": "601108.SS",
+"name": "CAITONG SECURITIES CO.,LTD.",
+"weightPercentage": 0.277
+},
+{
+"asset": "601112.SS",
+"name": "Zhejiang Zhenshi New Materials Co., Ltd.",
+"weightPercentage": 0.031
+},
+{
+"asset": "601118.SS",
+"name": "China Hainan Rubber Industry Group Co Ltd",
+"weightPercentage": 0.116
+},
+{
+"asset": "601128.SS",
+"name": "Jiangsu Changshu Rural Commercial Bank Co., Ltd.",
+"weightPercentage": 0.276
+},
+{
+"asset": "601139.SS",
+"name": "Shenzhen Gas Co Ltd",
+"weightPercentage": 0.066
+},
+{
+"asset": "601155.SS",
+"name": "Future Land Holdings Co., Ltd.",
+"weightPercentage": 0.118
+},
+{
+"asset": "601156.SS",
+"name": "Eastern Air Logistics Co., Ltd.",
+"weightPercentage": 0.146
+},
+{
+"asset": "601162.SS",
+"name": "TIANFENG SECURITIES CO., LTD.",
+"weightPercentage": 0.267
+},
+{
+"asset": "601179.SS",
+"name": "China XD Electric Co Ltd",
+"weightPercentage": 0.33
+},
+{
+"asset": "601212.SS",
+"name": "Baiyin Nonferrous Group Co., Ltd.",
+"weightPercentage": 0.164
+},
+{
+"asset": "601216.SS",
+"name": "Inner Mongolia Junzheng Energy & Chemical Group Co.,Ltd.",
+"weightPercentage": 0.196
+},
+{
+"asset": "601228.SS",
+"name": "GUANGZHOU PORT COMPANY LIMITED",
+"weightPercentage": 0.057
+},
+{
+"asset": "601233.SS",
+"name": "Tongkun Group Co Ltd",
+"weightPercentage": 0.34
+},
+{
+"asset": "601236.SS",
+"name": "HONGTA SECURITIES CO., LTD.",
+"weightPercentage": 0.111
+},
+{
+"asset": "601298.SS",
+"name": "Qingdao Port International Co., Ltd",
+"weightPercentage": 0.085
+},
+{
+"asset": "601399.SS",
+"name": "Sinomach Heavy Equipment Group Co.,Ltd",
+"weightPercentage": 0.101
+},
+{
+"asset": "601555.SS",
+"name": "Soochow Securities Co Ltd",
+"weightPercentage": 0.348
+},
+{
+"asset": "601567.SS",
+"name": "Ningbo Sanxing Medical Electric Co.,Ltd.",
+"weightPercentage": 0.098
+},
+{
+"asset": "601577.SS",
+"name": "BANK OF CHANGSHA CO., LTD.",
+"weightPercentage": 0.292
+},
+{
+"asset": "601598.SS",
+"name": "Sinotrans Limited",
+"weightPercentage": 0.13
+},
+{
+"asset": "601608.SS",
+"name": "CITIC HEAVY INDUSTRIES CO., LTD.",
+"weightPercentage": 0.097
+},
+{
+"asset": "601611.SS",
+"name": "China Nuclear Engineering Corporation Limited",
+"weightPercentage": 0.126
+},
+{
+"asset": "601615.SS",
+"name": "MingYangSmartEnergyGroupLimited",
+"weightPercentage": 0.159
+},
+{
+"asset": "601665.SS",
+"name": "QILU BANK CO., LTD.",
+"weightPercentage": 0.351
+},
+{
+"asset": "601666.SS",
+"name": "Pingdingshan Tianan Coal Mining Co Ltd",
+"weightPercentage": 0.13
+},
+{
+"asset": "601696.SS",
+"name": "BOC International (China) Co., Ltd.",
+"weightPercentage": 0.201
+},
+{
+"asset": "601699.SS",
+"name": "Shanxi Lu'an Environmental Energy Development Co Ltd",
+"weightPercentage": 0.186
+},
+{
+"asset": "601717.SS",
+"name": "ZMJ Group Company Limited",
+"weightPercentage": 0.206
+},
+{
+"asset": "601799.SS",
+"name": "Changzhou Xingyu Automotive Lighting Systems Co Ltd",
+"weightPercentage": 0.106
+},
+{
+"asset": "601808.SS",
+"name": "China Oilfield Services Limited",
+"weightPercentage": 0.087
+},
+{
+"asset": "601865.SS",
+"name": "Flat Glass Group CO.,LTD.",
+"weightPercentage": 0.087
+},
+{
+"asset": "601866.SS",
+"name": "COSCO SHIPPING Development Co.,Ltd.",
+"weightPercentage": 0.11
+},
+{
+"asset": "601869.SS",
+"name": "Yangtze Optical Fibre and Cable Joint Stock Limited Company",
+"weightPercentage": 0.359
+},
+{
+"asset": "601880.SS",
+"name": "Liaoning Port Co., Ltd.",
+"weightPercentage": 0.129
+},
+{
+"asset": "601928.SS",
+"name": "Jiangsu Phoenix Publishing & Media Co Ltd",
+"weightPercentage": 0.082
+},
+{
+"asset": "601958.SS",
+"name": "Jinduicheng Molybdenum Co Ltd",
+"weightPercentage": 0.188
+},
+{
+"asset": "601966.SS",
+"name": "Shandong Linglong Tyre Co., Ltd.",
+"weightPercentage": 0.09
+},
+{
+"asset": "601990.SS",
+"name": "Nanjing Securities Co., Ltd.",
+"weightPercentage": 0.165
+},
+{
+"asset": "601991.SS",
+"name": "Datang International Power Generation Co.,Ltd.",
+"weightPercentage": 0.204
+},
+{
+"asset": "601997.SS",
+"name": "Bank of Guiyang Co.,Ltd.",
+"weightPercentage": 0.206
+},
+{
+"asset": "603000.SS",
+"name": "People.cn CO.,LTD",
+"weightPercentage": 0.101
+},
+{
+"asset": "603049.SS",
+"name": "Zhongce Rubber Group Co., Ltd.",
+"weightPercentage": 0.044
+},
+{
+"asset": "603077.SS",
+"name": "Sichuan Hebang Biotechnology Co.,Ltd.",
+"weightPercentage": 0.143
+},
+{
+"asset": "603083.SS",
+"name": "CIG ShangHai CO., LTD.",
+"weightPercentage": 0.384
+},
+{
+"asset": "603087.SS",
+"name": "Gan & Lee Pharmaceuticals",
+"weightPercentage": 0.284
+},
+{
+"asset": "603092.SS",
+"name": "Delijia Transmission Technology (Jiangsu) Co.,Ltd.",
+"weightPercentage": 0.015
+},
+{
+"asset": "603119.SS",
+"name": "Zhejiang Rongtai Electric Material Co.,Ltd.",
+"weightPercentage": 0.2
+},
+{
+"asset": "603129.SS",
+"name": "ZHEJIANGCFMOTOPOWERCO.,LTD.",
+"weightPercentage": 0.424
+},
+{
+"asset": "603156.SS",
+"name": "Hebei Yangyuan ZhiHui Beverage Co., Ltd.",
+"weightPercentage": 0.192
+},
+{
+"asset": "603160.SS",
+"name": "Shenzhen Huiding Technology Co., Ltd.",
+"weightPercentage": 0.186
+},
+{
+"asset": "603175.SS",
+"name": "Dynamic Electronics Co., Ltd.",
+"weightPercentage": 0.064
+},
+{
+"asset": "603179.SS",
+"name": "Jiangsu Xinquan Automotive Trim Co.,Ltd",
+"weightPercentage": 0.288
+},
+{
+"asset": "603225.SS",
+"name": "Xinfengming Group Co.,Ltd.",
+"weightPercentage": 0.171
+},
+{
+"asset": "603233.SS",
+"name": "DaShenLin Pharmaceutical Group Co., Ltd.",
+"weightPercentage": 0.116
+},
+{
+"asset": "603256.SS",
+"name": "GRACE FABRIC TECHNOLOGY CO.,LTD",
+"weightPercentage": 0.17
+},
+{
+"asset": "603290.SS",
+"name": "StarPower Semiconductor Ltd.",
+"weightPercentage": 0.098
+},
+{
+"asset": "603298.SS",
+"name": "Hangcha Group Co.,Ltd.",
+"weightPercentage": 0.147
+},
+{
+"asset": "603308.SS",
+"name": "ANHUI YINGLIU ELECTROMECHANICAL CO., LTD",
+"weightPercentage": 0.182
+},
+{
+"asset": "603338.SS",
+"name": "Zhejiang Dingli Machinery Co.,Ltd.",
+"weightPercentage": 0.184
+},
+{
+"asset": "603341.SS",
+"name": "Shanghai Longcheer Technology Co.,Ltd",
+"weightPercentage": 0.12
+},
+{
+"asset": "603345.SS",
+"name": "FU JIAN ANJOY FOODS CO., LTD.",
+"weightPercentage": 0.221
+},
+{
+"asset": "603379.SS",
+"name": "Zhejiang Sanmei Chemical Industry Co., Ltd.",
+"weightPercentage": 0.165
+},
+{
+"asset": "603444.SS",
+"name": "G-bits Network Technology(Xiamen)Co., Ltd.",
+"weightPercentage": 0.17
+},
+{
+"asset": "603486.SS",
+"name": "Ecovacs Robotics Co., Ltd.",
+"weightPercentage": 0.14
+},
+{
+"asset": "603529.SS",
+"name": "AIMA TECHNOLOGY GROUP CO.,LTD.",
+"weightPercentage": 0.068
+},
+{
+"asset": "603565.SS",
+"name": "Shanghai Zhonggu Logistics Co., Ltd.",
+"weightPercentage": 0.159
+},
+{
+"asset": "603568.SS",
+"name": "ZHEJIANG WEIMING ENVIRONMENT PROTECTION CO., LTD.",
+"weightPercentage": 0.126
+},
+{
+"asset": "603589.SS",
+"name": "Anhui Kouzi Distillery Co., Ltd.",
+"weightPercentage": 0.084
+},
+{
+"asset": "603596.SS",
+"name": "Bethel Automotive Safety Systems Co., Ltd",
+"weightPercentage": 0.203
+},
+{
+"asset": "603605.SS",
+"name": "Proya Cosmetics Co., Ltd.",
+"weightPercentage": 0.136
+},
+{
+"asset": "603606.SS",
+"name": "Ningbo Orient Wires & Cables Co., Ltd.",
+"weightPercentage": 0.217
+},
+{
+"asset": "603650.SS",
+"name": "Red Avenue New Materials Group Co., Ltd.",
+"weightPercentage": 0.157
+},
+{
+"asset": "603658.SS",
+"name": "Autobio Diagnostics Co., Ltd.",
+"weightPercentage": 0.079
+},
+{
+"asset": "603659.SS",
+"name": "Shanghai Putailai New Energy Technology Co., Ltd.",
+"weightPercentage": 0.235
+},
+{
+"asset": "603688.SS",
+"name": "JIANGSU PACIFIC QUARTZ CO., LTD",
+"weightPercentage": 0.109
+},
+{
+"asset": "603699.SS",
+"name": "Neway Valve (Suzhou) Co., Ltd.",
+"weightPercentage": 0.144
+},
+{
+"asset": "603728.SS",
+"name": "Shanghai Moons' Electric Co., Ltd.",
+"weightPercentage": 0.143
+},
+{
+"asset": "603737.SS",
+"name": "SKSHU Paint Co., Ltd.",
+"weightPercentage": 0.092
+},
+{
+"asset": "603766.SS",
+"name": "Loncin Motor Co., Ltd.",
+"weightPercentage": 0.245
+},
+{
+"asset": "603786.SS",
+"name": "KEBODA TECHNOLOGY Co., Ltd.",
+"weightPercentage": 0.052
+},
+{
+"asset": "603806.SS",
+"name": "HANGZHOU FIRST PV MATERIAL Co., LTD.",
+"weightPercentage": 0.14
+},
+{
+"asset": "603816.SS",
+"name": "Jason Furniture (Hangzhou) Co.,Ltd.",
+"weightPercentage": 0.141
+},
+{
+"asset": "603833.SS",
+"name": "Oppein Home Group Inc.",
+"weightPercentage": 0.062
+},
+{
+"asset": "603858.SS",
+"name": "SHANDONG BUCHANG PHARMACEUTICALS CO., LTD.",
+"weightPercentage": 0.093
+},
+{
+"asset": "603885.SS",
+"name": "JUNEYAO AIRLINES Co., Ltd",
+"weightPercentage": 0.137
+},
+{
+"asset": "603899.SS",
+"name": "SHANGHAI M&G STATIONERY INC.",
+"weightPercentage": 0.1
+},
+{
+"asset": "603920.SS",
+"name": "Olympic Circuit Technology Co., Ltd.",
+"weightPercentage": 0.21
+},
+{
+"asset": "603939.SS",
+"name": "Yifeng Pharmacy Chain Co., Ltd.",
+"weightPercentage": 0.192
+},
+{
+"asset": "603979.SS",
+"name": "JCHX MINING MANAGEMENT CO.,LTD.",
+"weightPercentage": 0.223
+},
+{
+"asset": "605358.SS",
+"name": "Hangzhou Lion Electronics Co.,Ltd",
+"weightPercentage": 0.213
+},
+{
+"asset": "605589.SS",
+"name": "Jinan Shengquan Group Share Holding Co.,Ltd.",
+"weightPercentage": 0.236
+},
+{
+"asset": "688002.SS",
+"name": "Raytron Technology Co.,Ltd",
+"weightPercentage": 0.612
+},
+{
+"asset": "688017.SS",
+"name": "Leader Harmonious Drive Systems Co., Ltd.",
+"weightPercentage": 0.481
+},
+{
+"asset": "688018.SS",
+"name": "Espressif Systems (Shanghai) Co., Ltd.",
+"weightPercentage": 0.3
+},
+{
+"asset": "688019.SS",
+"name": "Anji Microelectronics Technology (Shanghai) Co., Ltd.",
+"weightPercentage": 0.542
+},
+{
+"asset": "688027.SS",
+"name": "QuantumCTek Co., Ltd.",
+"weightPercentage": 0.238
+},
+{
+"asset": "688037.SS",
+"name": "KINGSEMI Co., Ltd.",
+"weightPercentage": 0.614
+},
+{
+"asset": "688052.SS",
+"name": "Suzhou Novosense Microelectronics Co., Ltd.",
+"weightPercentage": 0.229
+},
+{
+"asset": "688065.SS",
+"name": "Cathay Biotech Inc.",
+"weightPercentage": 0.163
+},
+{
+"asset": "688099.SS",
+"name": "Amlogic (Shanghai) Co., Ltd.",
+"weightPercentage": 0.473
+},
+{
+"asset": "688114.SS",
+"name": "MGI Tech Co., Ltd.",
+"weightPercentage": 0.162
+},
+{
+"asset": "688120.SS",
+"name": "Hwatsing Technology Co.,Ltd.",
+"weightPercentage": 1.161
+},
+{
+"asset": "688122.SS",
+"name": "Western Superconducting Technologies Co.,Ltd.",
+"weightPercentage": 0.234
+},
+{
+"asset": "688166.SS",
+"name": "BrightGene Bio-Medical Technology Co., Ltd.",
+"weightPercentage": 0.1
+},
+{
+"asset": "688169.SS",
+"name": "Beijing Roborock Technology Co., Ltd.",
+"weightPercentage": 0.36
+},
+{
+"asset": "688172.SS",
+"name": "Beijing YanDong MicroElectronic Co., Ltd.",
+"weightPercentage": 0.309
+},
+{
+"asset": "688180.SS",
+"name": "Shanghai Junshi Biosciences Co., Ltd.",
+"weightPercentage": 0.175
+},
+{
+"asset": "688187.SS",
+"name": "Zhuzhou CRRC Times Electric Co., Ltd.",
+"weightPercentage": 0.154
+},
+{
+"asset": "688188.SS",
+"name": "SHANGHAI FRIENDESS ELECTRONICS TECHNOLOGY CORPORATION LIMITED",
+"weightPercentage": 0.193
+},
+{
+"asset": "688192.SS",
+"name": "Dizal (Jiangsu) Pharmaceutical Co., Ltd.",
+"weightPercentage": 0.147
+},
+{
+"asset": "688200.SS",
+"name": "Beijing Huafeng Test & Control Technology Co., Ltd.",
+"weightPercentage": 0.431
+},
+{
+"asset": "688213.SS",
+"name": "Smartsens Technology (Shanghai) Co., Ltd.",
+"weightPercentage": 0.327
+},
+{
+"asset": "688220.SS",
+"name": "ASR Microelectronics Co., Ltd.",
+"weightPercentage": 0.228
+},
+{
+"asset": "688234.SS",
+"name": "SICC CO., LTD.",
+"weightPercentage": 0.211
+},
+{
+"asset": "688235.SS",
+"name": "BeiGene, Ltd.",
+"weightPercentage": 0.414
+},
+{
+"asset": "688248.SS",
+"name": "ChinaSouthernPowerGridTechnologyCo.,Ltd.",
+"weightPercentage": 0.083
+},
+{
+"asset": "688266.SS",
+"name": "Suzhou Zelgen Biopharmaceuticals Co., Ltd.",
+"weightPercentage": 0.186
+},
+{
+"asset": "688278.SS",
+"name": "Xiamen Amoytop Biotech Co., LTD.",
+"weightPercentage": 0.087
+},
+{
+"asset": "688281.SS",
+"name": "Shaanxi Huaqin Technology Industry Co., Ltd.",
+"weightPercentage": 0.095
+},
+{
+"asset": "688295.SS",
+"name": "Zhongfu Shenying Carbon Fiber Co.,Ltd.",
+"weightPercentage": 0.064
+},
+{
+"asset": "688297.SS",
+"name": "AVIC (CHENGDU) UAS CO., LTD.",
+"weightPercentage": 0.144
+},
+{
+"asset": "688301.SS",
+"name": "iRay Group",
+"weightPercentage": 0.208
+},
+{
+"asset": "688313.SS",
+"name": "Henan Shijia Photons Technology Co., Ltd.",
+"weightPercentage": 0.379
+},
+{
+"asset": "688318.SS",
+"name": "Shenzhen Fortune Trend Technology Co., Ltd",
+"weightPercentage": 0.11
+},
+{
+"asset": "688322.SS",
+"name": "Orbbec Inc.",
+"weightPercentage": 0.274
+},
+{
+"asset": "688331.SS",
+"name": "RemeGen Co., Ltd.",
+"weightPercentage": 0.2
+},
+{
+"asset": "688336.SS",
+"name": "Sunshine Guojian Pharmaceutical (Shanghai) Co., Ltd.",
+"weightPercentage": 0.065
+},
+{
+"asset": "688343.SS",
+"name": "Shenzhen Intellifusion Technologies Co., Ltd.",
+"weightPercentage": 0.173
+},
+{
+"asset": "688347.SS",
+"name": "Hua Hong Grace Semiconductor Limited",
+"weightPercentage": 1.151
+},
+{
+"asset": "688349.SS",
+"name": "Sany Heavy Energy Co., Ltd.",
+"weightPercentage": 0.079
+},
+{
+"asset": "688361.SS",
+"name": "Skyverse Technology Co., Ltd.",
+"weightPercentage": 0.857
+},
+{
+"asset": "688363.SS",
+"name": "Bloomage Biotechnology Corporation Limited",
+"weightPercentage": 0.094
+},
+{
+"asset": "688375.SS",
+"name": "Guobo Electronics Co., Ltd.",
+"weightPercentage": 0.12
+},
+{
+"asset": "688385.SS",
+"name": "Shanghai Fudan Microelectronics Group CO.,LTD.",
+"weightPercentage": 0.225
+},
+{
+"asset": "688387.SS",
+"name": "CICT Mobile Communication Technology Co., Ltd.",
+"weightPercentage": 0.177
+},
+{
+"asset": "688411.SS",
+"name": "Beijing HyperStrong Technology Co.,Ltd.",
+"weightPercentage": 0.212
+},
+{
+"asset": "688425.SS",
+"name": "China Railway Construction Heavy Industry Corporation Limited",
+"weightPercentage": 0.076
+},
+{
+"asset": "688469.SS",
+"name": "United Nova Technology Co., Ltd.",
+"weightPercentage": 0.455
+},
+{
+"asset": "688475.SS",
+"name": "Hangzhou EZVIZ Network Co.,Ltd.",
+"weightPercentage": 0.059
+},
+{
+"asset": "688498.SS",
+"name": "Yuanjie Semiconductor Technology Co., Ltd",
+"weightPercentage": 0.983
+},
+{
+"asset": "688520.SS",
+"name": "Sinocelltech Group Limited",
+"weightPercentage": 0.047
+},
+{
+"asset": "688538.SS",
+"name": "Everdisplay Optronics (Shanghai) Co., Ltd.",
+"weightPercentage": 0.132
+},
+{
+"asset": "688561.SS",
+"name": "Qi An Xin Technology Group Inc.",
+"weightPercentage": 0.081
+},
+{
+"asset": "688563.SS",
+"name": "Baimtec Material Co.,Ltd.",
+"weightPercentage": 0.073
+},
+{
+"asset": "688568.SS",
+"name": "Geovis Technology Co.,Ltd",
+"weightPercentage": 0.152
+},
+{
+"asset": "688578.SS",
+"name": "Shanghai Allist Pharmaceuticals Co., Ltd.",
+"weightPercentage": 0.275
+},
+{
+"asset": "688582.SS",
+"name": "Anhui XDLK Microsystem Corporation Limited",
+"weightPercentage": 0.072
+},
+{
+"asset": "688599.SS",
+"name": "Trina Solar Co., Ltd.",
+"weightPercentage": 0.154
+},
+{
+"asset": "688608.SS",
+"name": "Bestechnic (Shanghai) Co., Ltd.",
+"weightPercentage": 0.256
+},
+{
+"asset": "688615.SS",
+"name": "Intsig Information Co., Ltd.",
+"weightPercentage": 0.131
+},
+{
+"asset": "688617.SS",
+"name": "APT Medical Inc.",
+"weightPercentage": 0.299
+},
+{
+"asset": "688629.SS",
+"name": "Sichuan Huafeng Technology Co., LTD.",
+"weightPercentage": 0.297
+},
+{
+"asset": "688676.SS",
+"name": "HAINAN JINPAN SMART TECHNOLOGY CO., LTD.",
+"weightPercentage": 0.174
+},
+{
+"asset": "688692.SS",
+"name": "WUHAN DAMENG DATABASE COMPANY LIMITED",
+"weightPercentage": 0.12
+},
+{
+"asset": "688702.SS",
+"name": "Suzhou Centec Communications Co., Ltd.",
+"weightPercentage": 0.341
+},
+{
+"asset": "688708.SS",
+"name": "Chengdu Jiachi Electronic Technology Co., Ltd.",
+"weightPercentage": 0.048
+},
+{
+"asset": "688709.SS",
+"name": "Chengdu Sino-Microelectronics Tech. Co., Ltd.",
+"weightPercentage": 0.047
+},
+{
+"asset": "688728.SS",
+"name": "GalaxyCore Inc.",
+"weightPercentage": 0.185
+},
+{
+"asset": "688772.SS",
+"name": "Zhuhai CosMX Battery Co., Ltd.",
+"weightPercentage": 0.142
+},
+{
+"asset": "688777.SS",
+"name": "SUPCON Technology Co., Ltd.",
+"weightPercentage": 0.471
+},
+{
+"asset": "688778.SS",
+"name": "XTC New Energy Materials (Xiamen) Co.,Ltd.",
+"weightPercentage": 0.085
+},
+{
+"asset": "688819.SS",
+"name": "Tianneng Battery Group Co.,Ltd.",
+"weightPercentage": 0.029
+},
+{
+"asset": "689009.SS",
+"name": "Ninebot Limited",
+"weightPercentage": 0.231
+}
+]
+}
