@@ -9,6 +9,7 @@
  *
  * Monochrome (Uber Base): green / red only on the upside figures, as the Coverage page shows report upside.
  */
+import { RESEARCH_NOTICE } from '@/lib/legal';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
@@ -359,6 +360,9 @@ export function EtfPage() {
                 <p className="px-1 text-[13px] text-muted-foreground/80">{t('The latest stored readings from these screens; opening this page does not run them.')}</p>
               </Section>
             )}
+
+            {/* Compliance (launch review 2026-12-10): the look-through upside is research, not advice. */}
+            <p className="px-1 text-[12px] leading-5 text-muted-foreground/70">{RESEARCH_NOTICE}</p>
 
             {page.holdings_source && (
               <p className="px-1 text-[13px] text-muted-foreground/80">

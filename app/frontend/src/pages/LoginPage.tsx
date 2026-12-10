@@ -6,6 +6,7 @@
  * OAuth flows from auth-context into the new button shells.
  */
 
+import { RESEARCH_NOTICE } from '@/lib/legal';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/auth-context';
@@ -372,6 +373,7 @@ export function LoginPage() {
             <a href="#/legal/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</a>.
             Your searches are private to your account.
           </p>
+          <p className="text-[11px] text-muted-foreground/60 text-center mt-3 leading-relaxed">{RESEARCH_NOTICE}</p>
         </div>
       </div>
 

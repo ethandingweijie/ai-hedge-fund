@@ -58,6 +58,10 @@ async def verify_google_token(id_token: str) -> dict:
     import json, base64
 
     client_id = os.environ.get("GOOGLE_CLIENT_ID", "")
+    if not client_id:
+        # Security review B5 (2026-12-09/10): without the audience check a token the user gave ANY other site would
+        # sign in here. Refuse instead of skipping the check.
+        raise ValueError("Google sign-in is not configured (GOOGLE_CLIENT_ID unset)")
     certs = await _get_google_certs()
 
     # Decode header to find kid
@@ -79,8 +83,7 @@ async def verify_google_token(id_token: str) -> dict:
 
     public_key = jwk.construct(matching_key)
 
-    options = {"verify_aud": bool(client_id)}
-    audience = client_id if client_id else None
+    audience = client_id
 
     payload = jose_jwt.decode(
         id_token,
@@ -92,6 +95,9 @@ async def verify_google_token(id_token: str) -> dict:
 
     if payload.get("iss") not in ("https://accounts.google.com", "accounts.google.com"):
         raise ValueError("Invalid Google token issuer")
+    # B5: an account is found by email, so only an address Google has verified may sign in to it.
+    if str(payload.get("email_verified")).lower() != "true":
+        raise ValueError("Google account email is not verified")
 
     return payload
 
@@ -122,6 +128,8 @@ async def verify_apple_token(id_token: str) -> dict:
     import json, base64
 
     client_id = os.environ.get("APPLE_CLIENT_ID", "")
+    if not client_id:
+        raise ValueError("Apple sign-in is not configured (APPLE_CLIENT_ID unset)")   # B5, as for Google
     keys_data = await _get_apple_keys()
 
     header_segment = id_token.split(".")[0]
@@ -145,12 +153,15 @@ async def verify_apple_token(id_token: str) -> dict:
         id_token,
         public_key,
         algorithms=["RS256"],
-        audience=client_id if client_id else None,
-        options={"verify_aud": bool(client_id)},
+        audience=client_id,
+        options={"verify_aud": True},
     )
 
     if payload.get("iss") != "https://appleid.apple.com":
         raise ValueError("Invalid Apple token issuer")
+    # B5: Apple sends email_verified as true / "true"; a token carrying an unverified email may not link by email.
+    if payload.get("email") and str(payload.get("email_verified")).lower() != "true":
+        raise ValueError("Apple account email is not verified")
 
     return payload
 

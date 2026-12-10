@@ -10,6 +10,7 @@
  * Public (readable before sign-in); opening a report needs a sign-in (reading is free), and the sign-in returns the
  * user to that report.
  */
+import { RESEARCH_NOTICE } from '@/lib/legal';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
@@ -193,6 +194,8 @@ export function CoveragePage() {
             {t('Each report is kept current by Equitable: a material filing triggers a new analysis. Upside is the 12-month target against the price on the report date. Opening a report is free; running your own analysis uses credits.')}
           </p>
         )}
+        {/* Compliance (launch review 2026-12-10): ratings and targets on this page carry the research notice. */}
+        <p className="px-1 text-[12px] leading-5 text-muted-foreground/70">{RESEARCH_NOTICE}</p>
       </div>
     </div>
   );
