@@ -415,24 +415,24 @@ def test_owner_all_rebuilds_every_name_current_or_not(temp_db):
 
 # ── A-share batches (owner, 2026-12-10) ─────────────────────────────────────
 
-def test_a_shares_join_ten_a_night_from_the_tenth():
+def test_a_shares_join_ten_a_night_from_the_eleventh():
     from datetime import date
     from src.data.covered_universe import load, entry
     from src.tools.ticker_canonical import canonical_ticker
-    counts = [len([e for e in load(today=date(2026, 12, d)) if e["market"] == "CN"]) for d in range(9, 17)]
+    counts = [len([e for e in load(today=date(2026, 12, d)) if e["market"] == "CN"]) for d in range(10, 18)]
     assert counts == [0, 10, 20, 30, 40, 50, 60, 60]
-    full = load(today=date(2026, 12, 15))
+    full = load(today=date(2026, 12, 16))
     cn = [e for e in full if e["market"] == "CN"]
     assert all(e["currency"] == "CNY" and canonical_ticker(e["ticker"]) == e["ticker"] for e in cn)
     assert [e["ticker"] for e in cn[:2]] == ["600519.SS", "601318.SS"]     # heaviest CSI 300 weights first
     assert "active_from" not in cn[0]
-    assert entry("600519.SS") is None                                      # not yet live on the 9th (fixture)
+    assert entry("600519.SS") is None                                      # not yet live before the 11th (fixture: the 9th)
 
 
 def test_a_share_batch_is_built_by_the_nightly_pass_on_its_date(monkeypatch):
     from datetime import date
     from src.data import covered_universe as cu_file
-    monkeypatch.setattr(cu_file, "_today", lambda: date(2026, 12, 10))
+    monkeypatch.setattr(cu_file, "_today", lambda: date(2026, 12, 11))
     names = cu_file.tickers()
     assert len(names) == 54 and "600519.SS" in names and "601166.SS" not in names
 
@@ -442,6 +442,6 @@ def test_topix_names_queue_after_the_a_shares():
     from src.data.covered_universe import load
     from src.tools.ticker_canonical import canonical_ticker
     jp = lambda d: [e for e in load(today=date(2026, 12, d)) if e["market"] == "JP"]
-    assert [len(jp(d)) for d in (15, 16, 17, 23, 24)] == [0, 10, 20, 80, 80]
-    assert all(e["currency"] == "JPY" and canonical_ticker(e["ticker"]) == e["ticker"] for e in jp(23))
-    assert [e["ticker"] for e in jp(16)[:2]] == ["8306.T", "7203.T"]
+    assert [len(jp(d)) for d in (16, 17, 18, 24, 25)] == [0, 10, 20, 80, 80]
+    assert all(e["currency"] == "JPY" and canonical_ticker(e["ticker"]) == e["ticker"] for e in jp(24))
+    assert [e["ticker"] for e in jp(17)[:2]] == ["8306.T", "7203.T"]
