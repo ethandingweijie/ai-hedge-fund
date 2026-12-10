@@ -358,9 +358,10 @@ NO_PIN_PROPOSED: dict[str, str] = {
 # ── constants: ACCEPTED by the owner 2026-11-28. The engine reads valuation_constants.json; this records the
 #    derivation next to the values. ─────────────────────────────────────────
 
-#: Owner, 2026-11-28 (D-CN-3/4): A-shares carry the market registry's country risk premium (SHH/SHZ 1.5%) in the
-#: WACC, the market cost of equity and the rating benchmark alike -- not the CNY-currency 0% that HK-listed CNY
-#: reporters keep. Read through sector_profiles.market_crp so the two cannot drift.
+#: Owner, 2026-11-28 (D-CN-3/4): A-shares carry the market registry's country risk premium in the WACC, the market
+#: cost of equity and the rating benchmark alike. Owner, 2026-12-10: that premium is 0 (no country premium for China
+#: or Hong Kong); the 1.5% it used to be moved into the CN ERP. Read through sector_profiles.market_crp so the two
+#: cannot drift.
 def a_share_crp(ticker: str) -> Optional[float]:
     """The country risk premium for an A-share listing, or None when the ticker is not one."""
     t = normalize(ticker)
@@ -440,8 +441,8 @@ ACCEPTED_CONSTANTS: dict = {
     },
     "rating_benchmark.CN": {
         "index": "CSI 300 (already in ratings._BENCHMARKS for SHH/SHZ)",
-        "expected_return": "rf + ERP + CRP on the valuation's own CAPM inputs (D1): 1.59% + 4.41% + 1.50% = 7.50%",
-        "derivation": ("No new constant: the benchmark follows the CAPM inputs (CGB rf, US ERP, registry CRP 1.5%). "
+        "expected_return": "rf + ERP + CRP on the valuation's own CAPM inputs (D1): 1.59% + 5.82% + 0.00% = 7.41% (owner 2026-12-10)",
+        "derivation": ("No new constant: the benchmark follows the CAPM inputs (CGB rf, CN ERP, registry CRP 0). "
                        "Tech names: no STAR 50 / ChiNext tech benchmark -- FMP carries neither index."),
     },
 }

@@ -106,14 +106,15 @@ def test_resolve_market_and_benchmark():
     capm = {"rf": 0.0159, "erp": 0.0441, "crp": 0.015}
     b = resolve_benchmark("300750.SZ", "Industrials", capm=capm)
     assert b["code"] == "CSI300" and b["expected_return"] == pytest.approx(0.075)
-    # The fallback (no CAPM on the run) carries the same registry 1.5% (owner, 2026-11-28, D-CN-3/4).
-    assert resolve_benchmark("600519.SS", "Consumer")["country_risk_premium"] == pytest.approx(0.015)
+    # The fallback (no CAPM on the run) carries the registry premium: 0 since the owner's 2026-12-10 call.
+    assert resolve_benchmark("600519.SS", "Consumer")["country_risk_premium"] == pytest.approx(0.0)
 
 
 def test_a_share_crp_is_the_registry_premium():
     from src.data.sector_profiles import market_crp
-    assert china.a_share_crp("600519.SS") == market_crp("SHH") == pytest.approx(0.015)
-    assert china.a_share_crp("SZ300750") == market_crp("SHZ") == pytest.approx(0.015)
+    # Owner 2026-12-10: no country premium for China or Hong Kong (was 1.5%, D-CN-3/4).
+    assert china.a_share_crp("600519.SS") == market_crp("SHH") == pytest.approx(0.0)
+    assert china.a_share_crp("SZ300750") == market_crp("SHZ") == pytest.approx(0.0)
     assert china.a_share_crp("00700.HK") is None and china.a_share_crp("600519") is None
 
 
@@ -429,7 +430,8 @@ def test_cjk_cid_fallback_when_no_ttf_on_host(monkeypatch):
 def test_china_erp_is_the_implied_premium_net_of_crp():
     from src.data import capm, valuation_constants as vc
     cn = vc.load()["equity_risk_premium_by_market"]["markets"]["CN"]
-    assert cn["reviewer"] == "owner" and cn["accepted"] == "2026-11-28"
+    # Owner 2026-12-10: CRP 0, so the 1.5% netted on 2026-11-28 moved back into the ERP (gross 5.82%).
+    assert cn["reviewer"] == "owner" and cn["accepted"] == "2026-12-10"
     inp = cn["inputs"]
     import statistics
     med = statistics.median(inp["sector_pe_ntm"].values())
@@ -439,7 +441,7 @@ def test_china_erp_is_the_implied_premium_net_of_crp():
     assert cn["value"] == pytest.approx(cn["gross_implied_premium"] - cn["crp_netted"], abs=1e-9)   # no double count
     from src.data.sector_profiles import market_crp
     assert cn["crp_netted"] == market_crp("SHH") == market_crp("SHZ")
-    assert capm.equity_risk_premium("CN")[0] == pytest.approx(0.0432)
+    assert capm.equity_risk_premium("CN")[0] == pytest.approx(0.0582)
     assert capm.equity_risk_premium("US")[0] == capm.ERP == capm.equity_risk_premium("SG")[0]
 
 
@@ -447,16 +449,17 @@ def test_china_erp_in_firm_capm_and_benchmark():
     from src.data import capm
     from src.decisions.ratings import resolve_benchmark
     w = capm.firm_wacc(profile="Food & Beverage", net_debt=0.0, market_cap=1e12, cost_of_debt=None, market="CN",
-                       own_beta=1.5, crp=0.015)
-    assert w["erp"] == pytest.approx(0.0432) and "CN ERP" in w["erp_source"]
-    assert w["cost_of_equity"] == pytest.approx(0.0159 + w["beta_levered"] * 0.0432 + 0.015, abs=1e-5)
+                       own_beta=1.5, crp=0.0)
+    assert w["erp"] == pytest.approx(0.0582) and "CN ERP" in w["erp_source"]
+    assert w["cost_of_equity"] == pytest.approx(0.0159 + w["beta_levered"] * 0.0582, abs=1e-5)
     us = capm.firm_wacc(profile="Food & Beverage", net_debt=0.0, market_cap=1e12, cost_of_debt=None, market="US",
                         own_beta=1.5)
     assert us["erp"] == capm.ERP
-    # Fallback benchmark (no CAPM on the run) uses the CGB rf, China ERP and registry CRP: 1.59 + 4.32 + 1.50.
+    # Fallback benchmark (no CAPM on the run) uses the CGB rf, China ERP and registry CRP: 1.59 + 5.82 + 0
+    # (owner 2026-12-10; the same 7.41% as the old 1.59 + 4.32 + 1.50 at beta 1).
     assert resolve_benchmark("600519.SS", "Consumer")["expected_return"] == pytest.approx(0.0741)
     # With the run's CAPM inputs the benchmark follows them.
-    b = resolve_benchmark("300750.SZ", "Industrials", capm={"rf": 0.0159, "erp": 0.0432, "crp": 0.015})
+    b = resolve_benchmark("300750.SZ", "Industrials", capm={"rf": 0.0159, "erp": 0.0582, "crp": 0.0})
     assert b["expected_return"] == pytest.approx(0.0741)
 
 

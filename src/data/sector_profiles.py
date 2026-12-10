@@ -6906,8 +6906,10 @@ SG_SECTOR_WACC: dict[str, float] = {
 #   SG    AAA   0.50%   already in use
 #   KR    AA    0.50%   comparable sovereign standing to Singapore
 #   JP    A+    0.60%   mature market, weaker sovereign rating
-#   CN    A+    1.50%   mainland; same China risk the HK constant carries
-#   HK    -     1.50%   HK-listed China exposure (existing constant)
+#   CN    A+    0.00%   owner 2026-12-10: no country premium for China (was 1.50%;
+#                         the 1.5% moved into the CN ERP, valuation_constants)
+#   HK    -     0.00%   owner 2026-09-26 / 2026-12-10: none for Hong Kong. The HK sector
+#                         WACC table still embeds _HK_CHINA_CRP; the DCF takes it back out
 #
 # `peer_multiples: None` is deliberate and load-bearing. Singapore has no
 # static table, and the correct behaviour is to fall through to "no static
@@ -6915,7 +6917,7 @@ SG_SECTOR_WACC: dict[str, float] = {
 # {} keeps its own default and can tell that it did.
 _JP_CRP = 0.006
 _KR_CRP = 0.005
-_CN_CRP = 0.015
+_CN_CRP = 0.0     # owner 2026-12-10 (was 0.015)
 
 MARKET_REGISTRY: dict[str, dict] = {
     "US": {
@@ -6928,7 +6930,7 @@ MARKET_REGISTRY: dict[str, dict] = {
     "HKSE": {
         "label":          "Hong Kong",
         "exchanges":      ("HKSE",),
-        "crp":            _HK_CHINA_CRP,
+        "crp":            0.0,             # owner 2026-09-26 / 2026-12-10; table embeds _HK_CHINA_CRP
         "peer_multiples": "HK_SECTOR_PEER_MULTIPLES",
         "sector_wacc":    "HK_SECTOR_WACC",
     },

@@ -18754,7 +18754,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         except Exception:                                  # noqa: BLE001
             _crp = 0.0
         # Owner, 2026-11-28 (China A-shares, D-CN-3/4): an SSE/SZSE listing carries the market registry's country
-        # premium (SHH/SHZ 1.5%), here and therefore in the firm CAPM, the market CAPM and the CSI 300 benchmark.
+        # premium, here and therefore in the firm CAPM, the market CAPM and the CSI 300 benchmark. Owner 2026-12-10:
+        # that premium is 0 for SHH/SHZ (the 1.5% moved into the CN ERP), as for HK and CNY reporters.
         # HK-listed CNY reporters keep the currency row (CNY 0%, owner 2026-09-26).
         try:
             from src.markets.china import a_share_crp as _cn_crp

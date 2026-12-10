@@ -102,17 +102,26 @@ def test_the_us_base_carries_no_premium():
     assert market_crp("US") == 0.0
 
 
-@pytest.mark.parametrize("market", sorted(EXPECTED - {"US"}))
+#: Owner 2026-09-26 / 2026-12-10: China and Hong Kong carry no country premium.
+_ZERO_CRP = {"HKSE", "SHH", "SHZ"}
+
+
+@pytest.mark.parametrize("market", sorted(EXPECTED - {"US"} - _ZERO_CRP))
 def test_every_other_market_carries_a_positive_premium(market):
     assert market_crp(market) > 0
 
 
+@pytest.mark.parametrize("market", sorted(_ZERO_CRP))
+def test_china_and_hong_kong_carry_no_premium(market):
+    assert market_crp(market) == 0.0
+
+
 def test_premia_are_ordered_by_sovereign_standing():
-    """SG (AAA) and KR (AA) below JP (A+), all well below mainland China —
-    the same ordering the existing SECTOR_WACC tables already express."""
-    assert market_crp("SES") <= market_crp("JPX") < market_crp("SHH")
+    """SG (AAA) and KR (AA) at or below JP (A+). China and Hong Kong are 0 by owner decision (2026-12-10), not
+    by rating."""
+    assert market_crp("SES") <= market_crp("JPX")
     assert market_crp("KSC") <= market_crp("JPX")
-    assert market_crp("SHH") == market_crp("SHZ") == market_crp("HKSE")
+    assert market_crp("SHH") == market_crp("SHZ") == market_crp("HKSE") == 0.0
 
 
 def test_an_unknown_market_is_premium_free_rather_than_a_crash():
