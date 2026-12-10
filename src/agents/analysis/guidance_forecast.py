@@ -506,7 +506,14 @@ _MARGIN_TARGETS = ("ebitda_margin", "operating_margin", "ebit_margin")
 #: back-solved a -97.5% CAGR and the DCF projected margins in the millions of percent behind the 60% cap).
 _UNIT_SCALE = (("trillion", 1e12), ("tn", 1e12), ("billion", 1e9), ("bn", 1e9), ("bln", 1e9), ("million", 1e6),
                ("mn", 1e6), ("mln", 1e6), ("m", 1e6), ("thousand", 1e3), ("k", 1e3), ("crore", 1e7), ("lakh", 1e5),
-               ("亿", 1e8), ("万", 1e4), ("兆", 1e12), ("億", 1e8))
+               # CJK: compound magnitudes first, longest match wins (2026-12-10 review: 百万円 read as 万 = 1e4, 100x
+               # too small; 万亿 read as 亿; 千元 unscaled)
+               ("万亿", 1e12), ("萬億", 1e12), ("千亿", 1e11), ("百亿", 1e10), ("十亿", 1e9), ("千万", 1e7), ("千萬", 1e7),
+               ("百万", 1e6), ("百萬", 1e6), ("十万", 1e5), ("亿", 1e8), ("億", 1e8), ("兆", 1e12), ("万", 1e4),
+               ("萬", 1e4), ("千", 1e3))
+#: "CNY 100m", "RMB 100 million", "hundred million": the Chinese 亿 written in English (2026-12-10 review).
+_HUNDRED_MILLION_RE = __import__("re").compile(
+    r"(?<![\d.])(?:100\s*(?:million|mn|mln|m)|hundred\s+million)(?![a-z])", __import__("re").I)
 _CCY_RE = __import__("re").compile(r"(?<![A-Za-z])(USD|HKD|CNY|RMB|SGD|JPY|KRW|EUR|GBP|TWD|INR|AUD|CAD|CHF)(?![A-Za-z])", __import__("re").I)
 
 
@@ -519,6 +526,8 @@ def target_unit_scale(unit: Optional[str]) -> tuple[Optional[float], Optional[st
     m = _CCY_RE.search(u)
     ccy = ("CNY" if m.group(1).upper() == "RMB" else m.group(1).upper()) if m else None
     rest = _CCY_RE.sub(" ", u).lower()
+    if _HUNDRED_MILLION_RE.search(rest):
+        return 1e8, ccy
     for word, mult in _UNIT_SCALE:
         if (re.search(r"(?<![a-z])" + re.escape(word) + r"(?![a-z])", rest) if word.isascii() else word in rest):
             return mult, ccy

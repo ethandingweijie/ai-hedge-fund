@@ -160,7 +160,7 @@ def test_accepted_pins_make_a_shares_tuned():
     from src.data import coverage
     from src.data.sector_profiles import get_wacc_profile_for_ticker
     from app.backend.services import billing
-    assert len(china.CN_TICKER_SECTOR_LOOKUP) == len(china.CN_PROFILE_PINS) == 46   # owner-accepted 2026-11-28
+    assert len(china.CN_TICKER_SECTOR_LOOKUP) == len(china.CN_PROFILE_PINS) == 49   # owner-accepted 2026-11-28; +3 banks 2026-12-10 review
     assert coverage.coverage("600519.SS")["level"] == "tuned"
     assert coverage.is_tuned("SH600519") is True
     assert billing.run_type("600519.SS", covered=False) == "new"

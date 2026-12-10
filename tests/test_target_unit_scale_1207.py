@@ -18,6 +18,16 @@ def test_target_unit_scale(unit, mult, ccy):
     assert G.target_unit_scale(unit) == (mult, ccy)
 
 
+@pytest.mark.parametrize("unit,mult,ccy", [
+    ("百万円", 1e6, None), ("JPY 百万円", 1e6, "JPY"), ("百万元", 1e6, None), ("千元", 1e3, None), ("千円", 1e3, None),
+    ("万亿", 1e12, None), ("RMB 万亿元", 1e12, "CNY"), ("亿元", 1e8, None), ("億円", 1e8, None), ("兆円", 1e12, None),
+    ("万元", 1e4, None), ("千万元", 1e7, None), ("CNY 100m", 1e8, "CNY"), ("RMB 100 million", 1e8, "CNY"),
+    ("hundred million yuan", 1e8, None), ("USD 100m", 1e8, "USD"), ("USD 1000m", 1e6, "USD"), ("USD m", 1e6, "USD")])
+def test_target_unit_scale_cjk_and_hundred_million(unit, mult, ccy):
+    """2026-12-10 valuation review: 百万 (1e6) was read as 万 (1e4), 万亿 as 亿, 千 not at all, "100m" as 1e6."""
+    assert G.target_unit_scale(unit) == (mult, ccy)
+
+
 def _block(unit="USD bn", ccy_eps=None):
     return {"fiscal_year_1": "FY2027", "fiscal_year_2": "FY2028",
             "estimates": {s: {"revenue_growth_fy1": 0.489, "revenue_growth_fy2": 0.803} for s in ("bear", "base", "bull")},
