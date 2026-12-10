@@ -15,6 +15,14 @@ from src.data import db
 NOW = datetime(2026, 12, 3, 20, 0, 0)
 
 
+@pytest.fixture(autouse=True)
+def _before_a_share_batches(monkeypatch):
+    """The counts below are the 44 names live before the A-share batches (active_from 2026-12-10..15) join."""
+    from datetime import date
+    from src.data import covered_universe as cu_file
+    monkeypatch.setattr(cu_file, "_today", lambda: date(2026, 12, 9))
+
+
 @pytest.fixture()
 def temp_db(monkeypatch, tmp_path):
     from app.backend.services import covered_universe as cu
@@ -403,3 +411,37 @@ def test_owner_all_rebuilds_every_name_current_or_not(temp_db):
     assert len(res["enqueued"]) == 44 and len(q.jobs) == 44
     reasons = {e["ticker"]: e["reason"] for e in res["enqueued"]}
     assert reasons["NVDA"] == "owner" and reasons["MU"] == "missing"
+
+
+# ── A-share batches (owner, 2026-12-10) ─────────────────────────────────────
+
+def test_a_shares_join_ten_a_night_from_the_tenth():
+    from datetime import date
+    from src.data.covered_universe import load, entry
+    from src.tools.ticker_canonical import canonical_ticker
+    counts = [len([e for e in load(today=date(2026, 12, d)) if e["market"] == "CN"]) for d in range(9, 17)]
+    assert counts == [0, 10, 20, 30, 40, 50, 60, 60]
+    full = load(today=date(2026, 12, 15))
+    cn = [e for e in full if e["market"] == "CN"]
+    assert all(e["currency"] == "CNY" and canonical_ticker(e["ticker"]) == e["ticker"] for e in cn)
+    assert [e["ticker"] for e in cn[:2]] == ["600519.SS", "601318.SS"]     # heaviest CSI 300 weights first
+    assert "active_from" not in cn[0]
+    assert entry("600519.SS") is None                                      # not yet live on the 9th (fixture)
+
+
+def test_a_share_batch_is_built_by_the_nightly_pass_on_its_date(monkeypatch):
+    from datetime import date
+    from src.data import covered_universe as cu_file
+    monkeypatch.setattr(cu_file, "_today", lambda: date(2026, 12, 10))
+    names = cu_file.tickers()
+    assert len(names) == 54 and "600519.SS" in names and "601166.SS" not in names
+
+
+def test_topix_names_queue_after_the_a_shares():
+    from datetime import date
+    from src.data.covered_universe import load
+    from src.tools.ticker_canonical import canonical_ticker
+    jp = lambda d: [e for e in load(today=date(2026, 12, d)) if e["market"] == "JP"]
+    assert [len(jp(d)) for d in (15, 16, 17, 23, 24)] == [0, 10, 20, 80, 80]
+    assert all(e["currency"] == "JPY" and canonical_ticker(e["ticker"]) == e["ticker"] for e in jp(23))
+    assert [e["ticker"] for e in jp(16)[:2]] == ["8306.T", "7203.T"]

@@ -28,6 +28,8 @@ const GROUPS: { market: string; label: string }[] = [
   { market: 'US', label: 'United States' },
   { market: 'HK', label: 'Hong Kong' },
   { market: 'US-China', label: 'China ADRs' },
+  { market: 'CN', label: 'China A-shares' },
+  { market: 'JP', label: 'Japan' },
 ];
 
 function target(v: number | null, ccy: string): string | null {

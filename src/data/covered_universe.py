@@ -7,7 +7,9 @@ this module only reads the file, so the filing watcher and the steward can impor
 from __future__ import annotations
 
 import json
+import re
 import threading
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -16,14 +18,23 @@ _LOCK = threading.Lock()
 _CACHE: dict = {"v": None}
 
 
-def load(path: Optional[Path] = None) -> list[dict]:
-    """Every entry, in file order: {ticker, name, market, currency}. Tickers are upper-case and canonical."""
+def _today() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def load(path: Optional[Path] = None, today: Optional[date] = None) -> list[dict]:
+    """Every ACTIVE entry, in file order: {ticker, name, market, currency}. Tickers are upper-case and canonical.
+    An entry with active_from later than today (UTC) is left out everywhere -- not built, listed or watched -- so a
+    batch joins on its date (owner, 2026-12-10)."""
     if path is not None:
-        return _read(path)
-    with _LOCK:
-        if _CACHE["v"] is None:
-            _CACHE["v"] = _read(PATH)
-        return [dict(e) for e in _CACHE["v"]]
+        rows = _read(path)
+    else:
+        with _LOCK:
+            if _CACHE["v"] is None:
+                _CACHE["v"] = _read(PATH)
+            rows = _CACHE["v"]
+    day = (today or _today()).isoformat()
+    return [{k: v for k, v in e.items() if k != "active_from"} for e in rows if (e.get("active_from") or "") <= day]
 
 
 def _read(path: Path) -> list[dict]:
@@ -35,8 +46,10 @@ def _read(path: Path) -> list[dict]:
         if not t or t in seen:
             continue
         seen.add(t)
+        af = str(e.get("active_from") or "")
         out.append({"ticker": t, "name": str(e.get("name") or t), "market": str(e.get("market") or ""),
-                    "currency": str(e.get("currency") or "USD").upper()})
+                    "currency": str(e.get("currency") or "USD").upper(),
+                    "active_from": af if re.fullmatch(r"\d{4}-\d{2}-\d{2}", af) else ""})
     return out
 
 

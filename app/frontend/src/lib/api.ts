@@ -1266,7 +1266,7 @@ export function searchCompanies(q: string, limit = 8): Promise<CompanySearchResu
 export interface CoveredName {
   ticker:       string;
   name:         string;
-  market:       string;            // 'US' | 'HK' | 'US-China'
+  market:       string;            // 'US' | 'HK' | 'US-China' | 'CN' | 'JP'
   currency:     string;            // listing currency of target / spot
   run_id:       string | null;
   run_at:       string | null;     // naive server timestamp (parseBackendIso)
