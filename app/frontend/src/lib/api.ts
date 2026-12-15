@@ -3708,10 +3708,16 @@ export interface CaptiveDiff {
   source?: string | null; source_url?: string | null; where?: string | null; fx_source?: string | null;
   checks?: string[]; version_before?: number | string | null;
 }
+/** A route the routing review proposes (kind "routing_update", 2026-12-15): which lessons fired, now vs suggested. */
+export interface RoutingSuggestion {
+  sector?: string | null; profile?: string | null; subcohort?: string | null; basis?: string | null;
+}
 export interface StewardProposal {
   id: string; created_at: string; ticker: string; kind: string; status: string;
   causes: { code: string; why: string; template_version?: number; diff?: TemplateDiff;
-    captive_version?: number; captive?: CaptiveDiff }[] | null;
+    captive_version?: number; captive?: CaptiveDiff;
+    routing_version?: number; signals?: { lesson: string; detail: string }[];
+    current?: RoutingSuggestion & { label?: string | null }; suggested?: RoutingSuggestion }[] | null;
   before: { iv?: number | null; target?: number | null; spot?: number | null; currency?: string | null; profile?: string | null; run_at?: string | null;
     template_version?: number | string | null; built_as_of?: string | null;
     as_of?: string | null; tangible_equity?: number | null; net_debt?: number | null; input_version?: number | string | null } | null;

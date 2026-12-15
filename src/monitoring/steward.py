@@ -741,10 +741,12 @@ def reject(pid: str, note: str, by: str = "owner") -> bool:
     p = get_proposal(pid)
     ok = bool(db.execute("UPDATE steward_proposals SET status = 'rejected', decided_at = ?, decided_by = ?, note = ? "
                          "WHERE id = ? AND status = 'pending'", [_iso(), by, note, pid]))
-    if ok and p and p.get("kind") in ("template_update", "captive_input_update"):
+    if ok and p and p.get("kind") in ("template_update", "captive_input_update", "routing_update"):
         try:
             if p["kind"] == "template_update":
                 from src.data import holdco_template_store as store
+            elif p["kind"] == "routing_update":
+                from src.data import routing_overlay_store as store
             else:
                 from src.data import captive_input_store as store
             v = store.version_for_proposal(pid)
@@ -814,7 +816,8 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
                 filings_fn: Callable[[str, Optional[str]], list] = material_filings_after,
                 holdco: Optional[bool] = None, holdco_fn: Optional[Callable[..., dict]] = None,
                 captive: Optional[bool] = None, captive_fn: Optional[Callable[..., dict]] = None,
-                coverage_fn: Optional[Callable[[], Optional[dict]]] = None) -> dict:
+                coverage_fn: Optional[Callable[[], Optional[dict]]] = None,
+                routing_fn: Optional[Callable[..., dict]] = None) -> dict:
     """One pass: hygiene, then detectors, ledger, proposals, digest. Never raises.
 
     holdco (default: same as hygiene, i.e. the nightly pass) runs the holdco template refresh
@@ -887,6 +890,18 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
     cr_ran = bool(cr) and not cr.get("disabled")
     cr_checked = set(cr.get("checked") or [])
     cr_stale_checked = set(cr.get("stale_checked") or [])
+    # Routing learning loop (owner, 2026-12-15): unpinned names users valued, checked against the routing lessons.
+    rr: dict = {}
+    try:
+        if routing_fn is None:
+            from src.monitoring.routing_review import run as routing_fn
+        rr = routing_fn(views, payload_fn, propose_on=proposals_enabled()) or {}
+        findings += rr.get("findings") or []
+        errors += [f"routing: {e}" for e in (rr.get("errors") or [])][:10]
+    except Exception as exc:                               # noqa: BLE001
+        errors.append(f"routing review: {type(exc).__name__}: {exc}")
+    rr_ran = bool(rr) and not rr.get("disabled")
+    rr_checked = set(rr.get("checked") or [])
     hr = health if health is not None else latest_health_report()
     findings += health_findings(hr)
     findings += hygiene_findings(hyg)
@@ -909,6 +924,8 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
             return (issue.get("ticker") or "") in cr_stale_checked
         if k.startswith("captive_"):
             return cr_ran and (issue.get("ticker") or "") in cr_checked
+        if k == "routing_suspect":                          # resolved by a re-run that no longer fires, or a pin
+            return rr_ran and ((issue.get("ticker") or "") in rr_checked or (issue.get("ticker") or "") in viewed)
         return True
 
     ledger = reconcile_ledger(findings, covered=covered)
@@ -948,6 +965,8 @@ def run_steward(*, hygiene: bool = True, health: Optional[dict] = None,
                      "candidates": {t: {k: c.get(k) for k in ("status", "why")}
                                     for t, c in (cr.get("candidates") or {}).items()},
                      "hygiene": (cr.get("hygiene") or [])[:40]} if cr_ran else None),
+        "routing": ({"checked": len(rr_checked), "proposals": rr.get("proposals") or [],
+                     "promote": rr.get("promote") or []} if rr_ran else None),
         "coverage": coverage,
         "errors": errors[:20],
     }

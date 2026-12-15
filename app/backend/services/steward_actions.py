@@ -9,6 +9,9 @@ approve() dispatches on the proposal's kind:
   template_update  accept the proposed holdco template version (src/data/holdco_template_store.py): from then on
                    holdco_sotp.template_for() reads it instead of the repo file. With revalue=True a re-valuation of
                    the ticker is queued as well (the same path, and the same daily cap, as a revalue proposal).
+  routing_update   accept the proposed route (src/data/routing_overlay_store.py) for a name with no code pin: from then
+                   on get_wacc_profile_for_ticker (and the sub-cohort lookup) read it; it also becomes an exemplar for
+                   the next name like it. revalue=True queues a re-valuation, as for a template.
   captive_input_update
                    accept the proposed captive-finance input version (src/data/captive_input_store.py): from then on
                    segment_earnings_sotp.captive_input() reads it instead of src/data/captive_finance_inputs.json.
@@ -64,7 +67,7 @@ async def approve(pid: str, by: str = "owner", note: Optional[str] = None, *, re
         raise StewardActionError(404, f"no proposal {pid}")
     if p["status"] != "pending":
         raise StewardActionError(409, f"proposal {pid} is {p['status']}, not pending")
-    if p.get("kind") in ("template_update", "captive_input_update"):
+    if p.get("kind") in ("template_update", "captive_input_update", "routing_update"):
         return await _approve_template(p, by, note, revalue=revalue, enqueue=enqueue, claim=claim, release=release)
     ticker = p["ticker"]
     run_id = await _enqueue_revaluation(pid, ticker, enqueue=enqueue, claim=claim, release=release)
@@ -79,6 +82,8 @@ async def _approve_template(p: dict, by: str, note: Optional[str], *, revalue: b
     queue a re-valuation on it."""
     if p.get("kind") == "captive_input_update":
         from src.data import captive_input_store as store
+    elif p.get("kind") == "routing_update":
+        from src.data import routing_overlay_store as store
     else:
         from src.data import holdco_template_store as store
     from src.monitoring import steward

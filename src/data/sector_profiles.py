@@ -4712,6 +4712,10 @@ def get_sector_peer_multiples(
                 if _lr:
                     regional = {**(regional or {}), **_lr}
             _sc9 = SUBCOHORT_OF.get((ticker or "").upper())
+            if not _sc9:
+                # an owner-accepted route can carry a sub-cohort (routing learning loop, 2026-12-15)
+                from src.data.routing_overlay_store import subcohort_for as _overlay_sc
+                _sc9 = _overlay_sc(ticker)
             if _sc9:
                 _scb = basket_multiples(_market or "US", tuple(SUBCOHORT_BASKETS[_sc9]), _sc9, exclude=ticker or None)
                 if _scb:
@@ -6862,6 +6866,16 @@ def get_wacc_profile_for_ticker(ticker: str) -> tuple[str, str]:
         cn = CN_TICKER_SECTOR_LOOKUP.get(ticker.upper())
         if cn:
             return cn[0], cn[1]
+    # Routing learning loop (owner, 2026-12-15): an owner-ACCEPTED route for a name with no code pin
+    # (src/data/routing_overlay_store.py). Code pins above always win; SGX names keep their lookup below.
+    if ticker.upper() not in SGX_TICKER_SECTOR_LOOKUP:
+        try:
+            from src.data.routing_overlay_store import route_for as _overlay_route
+            _ov = _overlay_route(ticker)
+            if _ov:
+                return _ov
+        except Exception:                                  # noqa: BLE001
+            pass
 
     # SGX fallback. SGX_TICKER_SECTOR_LOOKUP's field [1] is primarily
     # screener-display metadata and many hints ("Airline", "AssetMgmt",

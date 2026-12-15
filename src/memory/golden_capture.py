@@ -702,6 +702,9 @@ PINNED_ENV = {
     # Owner, 2026-12-02: accepted captive-finance input versions live in the database (captive_input_versions); a
     # replay reads the repo input file only.
     "CAPTIVE_INPUT_OVERLAY": "off",
+    # Owner, 2026-12-15 (routing learning loop): accepted routes live in the database (routing_overlay_versions); a
+    # replay routes on code pins only.
+    "ROUTING_OVERLAY": "off",
     # 2026-12-02 (Japan recommendation 1): the profit-based segment SOTP cross-check reads the segment note and the
     # cross-market comps store; no golden name is in its table, and a replay must not depend on either.
     "SEGMENT_EARNINGS_SOTP": "off",
