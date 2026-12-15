@@ -441,7 +441,30 @@ def test_topix_names_queue_after_the_a_shares():
     from datetime import date
     from src.data.covered_universe import load
     from src.tools.ticker_canonical import canonical_ticker
+    import json
+    from src.data import covered_universe as cu
+    # Owner, 2026-12-15: TOPIX is held -- no Japanese name is built, listed or watched on any date.
     jp = lambda d: [e for e in load(today=date(2026, 12, d)) if e["market"] == "JP"]
-    assert [len(jp(d)) for d in (16, 17, 18, 24, 25)] == [0, 10, 20, 80, 80]
-    assert all(e["currency"] == "JPY" and canonical_ticker(e["ticker"]) == e["ticker"] for e in jp(24))
-    assert [e["ticker"] for e in jp(17)[:2]] == ["8306.T", "7203.T"]
+    assert [len(jp(d)) for d in (16, 17, 18, 24, 25)] == [0, 0, 0, 0, 0]
+    raw = [e for e in json.loads(cu.PATH.read_text(encoding="utf-8"))["names"] if e.get("market") == "JP"]
+    assert len(raw) == 80 and all(e.get("held") is True for e in raw)
+    # With the hold lifted, the batches resume on their dates.
+    unheld = [{**e, "held": False} for e in cu._read(cu.PATH)]
+    days = lambda d: [e for e in unheld if e["market"] == "JP" and e["active_from"] <= f"2026-12-{d:02d}"]
+    assert [len(days(d)) for d in (16, 17, 18, 24, 25)] == [0, 10, 20, 80, 80]
+    assert all(e["currency"] == "JPY" and canonical_ticker(e["ticker"]) == e["ticker"] for e in days(24))
+    assert [e["ticker"] for e in days(17)[:2]] == ["8306.T", "7203.T"]
+
+
+def test_held_entry_is_out_everywhere(tmp_path):
+    import json
+    from datetime import date
+    from src.data.covered_universe import load
+    p = tmp_path / "u.json"
+    p.write_text(json.dumps({"names": [
+        {"ticker": "AAPL", "name": "Apple", "market": "US", "currency": "USD"},
+        {"ticker": "7203.T", "name": "Toyota", "market": "JP", "currency": "JPY", "held": True},
+        {"ticker": "8306.T", "name": "MUFG", "market": "JP", "currency": "JPY", "held": True, "active_from": "2026-12-01"},
+    ]}), encoding="utf-8")
+    rows = load(path=p, today=date(2027, 1, 1))
+    assert [e["ticker"] for e in rows] == ["AAPL"] and "held" not in rows[0]

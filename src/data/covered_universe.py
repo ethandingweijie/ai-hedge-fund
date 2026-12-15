@@ -34,7 +34,9 @@ def load(path: Optional[Path] = None, today: Optional[date] = None) -> list[dict
                 _CACHE["v"] = _read(PATH)
             rows = _CACHE["v"]
     day = (today or _today()).isoformat()
-    return [{k: v for k, v in e.items() if k != "active_from"} for e in rows if (e.get("active_from") or "") <= day]
+    # Owner, 2026-12-15: a held entry is out everywhere until the hold is lifted, whatever its active_from says.
+    return [{k: v for k, v in e.items() if k not in ("active_from", "held")} for e in rows
+            if not e.get("held") and (e.get("active_from") or "") <= day]
 
 
 def _read(path: Path) -> list[dict]:
@@ -49,7 +51,8 @@ def _read(path: Path) -> list[dict]:
         af = str(e.get("active_from") or "")
         out.append({"ticker": t, "name": str(e.get("name") or t), "market": str(e.get("market") or ""),
                     "currency": str(e.get("currency") or "USD").upper(),
-                    "active_from": af if re.fullmatch(r"\d{4}-\d{2}-\d{2}", af) else ""})
+                    "active_from": af if re.fullmatch(r"\d{4}-\d{2}-\d{2}", af) else "",
+                    "held": e.get("held") is True})
     return out
 
 
