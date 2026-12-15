@@ -1,0 +1,350 @@
+{
+ "_comment": "Owner routing decisions of 2026-12-15 (A-share review), the seed precedent for the semantic routing suggester (src/monitoring/routing_review.py). Descriptions are short FMP profile excerpts. Accepted overlays and rejections recorded in routing_overlay_versions are added at run time.",
+ "decisions": [
+  {
+   "ticker": "002371.SZ",
+   "name": "NAURA Technology Group Co., Ltd.",
+   "label": "Semiconductors",
+   "description": "NAURA Technology Group Co., Ltd. engages in the research and development, production, sale, and technical services of semiconductors in the People's Republic of China. It operates through Semiconductor Equipment, Vacuum New Energy Equipment, and Precision Component segments. The…",
+   "decision": "accepted",
+   "sector": "Semiconductor",
+   "profile": "Equipment / EDA",
+   "subcohort": "CN SEMI EQUIPMENT"
+  },
+  {
+   "ticker": "688012.SS",
+   "name": "Advanced Micro-Fabrication Equipment Inc. China",
+   "label": "Semiconductors",
+   "description": "Advanced Micro-Fabrication Equipment Inc. China engages in the research and development, manufacture, and sale of high-end semiconductor equipment and related semiconductor equipment in China, Taiwan, and internationally. The company offers etch products, including Primo D-RIE,…",
+   "decision": "accepted",
+   "sector": "Semiconductor",
+   "profile": "Equipment / EDA",
+   "subcohort": "CN SEMI EQUIPMENT"
+  },
+  {
+   "ticker": "688072.SS",
+   "name": "Piotech Inc",
+   "label": "Semiconductors",
+   "description": "Piotech Inc. engages in the research and development, production, sales, and technical services of semiconductor equipment in China. The company offers thin film equipment, such as plasma-enhanced chemical vapor deposition equipment, atomic layer deposition equipment,…",
+   "decision": "accepted",
+   "sector": "Semiconductor",
+   "profile": "Equipment / EDA",
+   "subcohort": "CN SEMI EQUIPMENT"
+  },
+  {
+   "ticker": "603986.SS",
+   "name": "GigaDevice Semiconductor (Beijing) Inc.",
+   "label": "Semiconductors",
+   "description": "GigaDevice Semiconductor (Beijing) Inc. operates as a fabless semiconductor company, specializing in integrated circuit (IC) solutions and advanced memory technologies. Its diverse product portfolio encompasses a wide range of flash memory components, including Serial Peripheral…",
+   "decision": "accepted",
+   "sector": "Semiconductor",
+   "profile": "Fabless",
+   "subcohort": "CN FABLESS"
+  },
+  {
+   "ticker": "688008.SS",
+   "name": "Montage Technology Co., Ltd.",
+   "label": "Semiconductors",
+   "description": "Montage Technology Co., Ltd. is a firm dedicated to the design of integrated circuits, supplying specialized IC solutions to the cloud computing and data center sectors in the People's Republic of China. This Shanghai-based company was established in 2004 and operates as a…",
+   "decision": "accepted",
+   "sector": "Semiconductor",
+   "profile": "Fabless",
+   "subcohort": "CN FABLESS"
+  },
+  {
+   "ticker": "688256.SS",
+   "name": "Cambricon Technologies Corporation Limited",
+   "label": "Semiconductors",
+   "description": "Cambricon Technologies Corporation Limited specializes in designing fundamental processor chips engineered for diverse intelligent systems, including cloud-based servers, edge computing devices, and smart terminals. Their product lineup features intelligent processor…",
+   "decision": "accepted",
+   "sector": "Semiconductor",
+   "profile": "Fabless",
+   "subcohort": "CN FABLESS"
+  },
+  {
+   "ticker": "688041.SS",
+   "name": "Hygon Information Technology Co., Ltd.",
+   "label": "Computer Hardware",
+   "description": "Hygon Information Technology Co., Ltd. is a Chinese enterprise dedicated to the research and development of advanced computing components, including microprocessors and specialized accelerators. The company's product line features high-performance processors specifically…",
+   "decision": "accepted",
+   "sector": "Semiconductor",
+   "profile": "Fabless",
+   "subcohort": "CN FABLESS"
+  },
+  {
+   "ticker": "000725.SZ",
+   "name": "BOE Technology Group Company Limited",
+   "label": "Hardware, Equipment & Parts",
+   "description": "BOE Technology Group Company Limited, established in Beijing, China in 1993, operates as a global Internet of Things (IoT) company. It is dedicated to delivering advanced intelligent interface products and expert services that facilitate information interaction and promote human…",
+   "decision": "accepted",
+   "sector": "Semiconductor",
+   "profile": "IDM / Foundry",
+   "subcohort": "CN DISPLAY PANELS"
+  },
+  {
+   "ticker": "000100.SZ",
+   "name": "TCL Technology Group Corporation",
+   "label": "Semiconductors",
+   "description": "TCL Technology Group Corporation, operating globally with its numerous subsidiaries, is fundamentally engaged in the semiconductor sector. The company organizes its extensive activities across four principal divisions: the Semiconductor Display segment, the New Energy…",
+   "decision": "accepted",
+   "sector": "Semiconductor",
+   "profile": "IDM / Foundry",
+   "subcohort": "CN DISPLAY PANELS"
+  },
+  {
+   "ticker": "002475.SZ",
+   "name": "Luxshare Precision Industry Co., Ltd.",
+   "label": "Hardware, Equipment & Parts",
+   "description": "Globally, Luxshare Precision Industry Co., Ltd. and its subsidiaries are instrumental in the design, manufacturing, and distribution of comprehensive cable assembly and connector system solutions. The company's extensive product portfolio encompasses a wide array of components…",
+   "decision": "accepted",
+   "sector": "Tech",
+   "profile": "Networking & Communication Equipment",
+   "subcohort": "CN EMS & ASSEMBLY"
+  },
+  {
+   "ticker": "601138.SS",
+   "name": "Foxconn Industrial Internet Co., Ltd.",
+   "label": "Communication Equipment",
+   "description": "Foxconn Industrial Internet Co., Ltd. specializes in the research, development, manufacturing, and sales of advanced technological solutions. The company's primary focus areas include sophisticated communication network equipment, robust cloud computing infrastructure,…",
+   "decision": "accepted",
+   "sector": "Tech",
+   "profile": "Networking & Communication Equipment",
+   "subcohort": "CN EMS & ASSEMBLY"
+  },
+  {
+   "ticker": "002463.SZ",
+   "name": "Wus Printed Circuit (Kunshan) Co., Ltd.",
+   "label": "Hardware, Equipment & Parts",
+   "description": "Wus Printed Circuit (Kunshan) Co., Ltd. focuses on the entire lifecycle of printed circuit board solutions, from initial research and development to design, production, and sales within China. Its diverse portfolio encompasses backplanes, line cards, hybrid boards, high-density…",
+   "decision": "accepted",
+   "sector": "Tech",
+   "profile": "Networking & Communication Equipment",
+   "subcohort": "CN PCB & LAMINATES"
+  },
+  {
+   "ticker": "002384.SZ",
+   "name": "Suzhou Dongshan Precision Manufacturing Co., Ltd Class A",
+   "label": "Hardware, Equipment & Parts",
+   "description": "Suzhou Dongshan Precision Manufacturing Co., Ltd. engages in the research, development, production, and sale of electronic circuit products, precision components, touch display modules, and LED display devices in China and internationally. The company offers electronic circuit…",
+   "decision": "accepted",
+   "sector": "Tech",
+   "profile": "Networking & Communication Equipment",
+   "subcohort": "CN PCB & LAMINATES"
+  },
+  {
+   "ticker": "600183.SS",
+   "name": "Shengyi Technology Co.,Ltd.",
+   "label": "Electrical Equipment & Parts",
+   "description": "Shengyi Technology Co., Ltd., established in 1985 in Dongguan, China, and formerly known as Guangdong Shengyi Sci. Tech Co., Ltd., is a leading enterprise specializing in the development, production, and sale of laminates and advanced electronic base materials. The company's…",
+   "decision": "accepted",
+   "sector": "Tech",
+   "profile": "Networking & Communication Equipment",
+   "subcohort": "CN PCB & LAMINATES"
+  },
+  {
+   "ticker": "603259.SS",
+   "name": "WuXi AppTec Co., Ltd.",
+   "label": "Medical - Diagnostics & Research",
+   "description": "WuXi AppTec Co., Ltd., an investment holding company, provides research and manufacturing services to discover, develop, and manufacture spectrum for small molecule drugs in the People’s Republic of China, the United States, Europe, and internationally. The company operates…",
+   "decision": "accepted",
+   "sector": "Biopharma",
+   "profile": "CDMO / Life Science Tools",
+   "subcohort": "CN CRO & CDMO"
+  },
+  {
+   "ticker": "600276.SS",
+   "name": "Jiangsu Hengrui Medicine Co., Ltd.",
+   "label": "Drug Manufacturers - Specialty & Generic",
+   "description": "Jiangsu Hengrui Medicine Co., Ltd. is a global biopharmaceutical firm engaged in the full spectrum of pharmaceutical operations, from the initial discovery and development of medications to their manufacturing and worldwide distribution. The company is actively advancing a…",
+   "decision": "accepted",
+   "sector": "Biopharma",
+   "profile": "Large Cap Pharma",
+   "subcohort": "CN INNOVATIVE PHARMA"
+  },
+  {
+   "ticker": "600150.SS",
+   "name": "China CSSC Holdings Limited",
+   "label": "Aerospace & Defense",
+   "description": "Headquartered in Shanghai, China CSSC Holdings Limited is primarily engaged in the construction and maintenance of ships throughout China. Additionally, the company manufactures and sells high-power diesel engines specifically for marine use, alongside providing marine…",
+   "decision": "accepted",
+   "sector": "Industrials",
+   "profile": "Capital Goods",
+   "subcohort": "CN SHIPBUILDING"
+  },
+  {
+   "ticker": "601816.SS",
+   "name": "Beijing-Shanghai High-Speed Railway Co.,Ltd.",
+   "label": "Railroads",
+   "description": "Beijing-Shanghai High-Speed Railway Co.,Ltd. is responsible for both developing and managing passenger high-speed rail services. The rail line it operates spans a significant corridor, connecting the major regions of Beijing, Tianjin, Hebei, Shandong, Anhui, Jiangsu, and…",
+   "decision": "accepted",
+   "sector": "Transportation",
+   "profile": "Rail / Logistics",
+   "subcohort": "CN RAIL & TOLL ROADS"
+  },
+  {
+   "ticker": "601211.SS",
+   "name": "Guotai Junan Securities Co., Ltd.",
+   "label": "Financial - Capital Markets",
+   "description": "Guotai Junan Securities Co., Ltd., established in Shanghai, China in 1992, is a prominent financial services provider catering to both individual and institutional clients across Mainland China, Hong Kong, and international markets. The company operates through distinct…",
+   "decision": "accepted",
+   "sector": "Financials",
+   "profile": "Investment Bank",
+   "subcohort": null
+  },
+  {
+   "ticker": "600031.SS",
+   "name": "Sany Heavy Industry Co., Ltd",
+   "label": "Industrial - Machinery",
+   "description": "Sany Heavy Industry Co., Ltd. is a global enterprise dedicated to the research, development, manufacturing, and distribution of construction equipment. Its extensive product portfolio encompasses heavy machinery for concrete applications, excavation, hoisting, pile driving, and…",
+   "decision": "accepted",
+   "sector": "Industrials",
+   "profile": "Capital Goods",
+   "subcohort": null
+  },
+  {
+   "ticker": "000338.SZ",
+   "name": "Weichai Power Co., Ltd.",
+   "label": "Auto - Parts",
+   "description": "Weichai Power Co., Ltd. is a Chinese industrial group with business segments in powertrain (engines, transmissions, axles), commercial vehicles, agricultural equipment, and intelligent logistics. The company's products are used in heavy-duty vehicles, construction machinery,…",
+   "decision": "accepted",
+   "sector": "Industrials",
+   "profile": "Capital Goods",
+   "subcohort": null
+  },
+  {
+   "ticker": "300124.SZ",
+   "name": "Shenzhen Inovance Technology Co.,Ltd",
+   "label": "Electrical Equipment & Parts",
+   "description": "Shenzhen Inovance Technology Co., Ltd. is a Chinese enterprise specializing in the production and distribution of industrial automation and control solutions. The company boasts an extensive product portfolio that encompasses various advanced technologies. This includes…",
+   "decision": "accepted",
+   "sector": "Industrials",
+   "profile": "Capital Goods",
+   "subcohort": null
+  },
+  {
+   "ticker": "300274.SZ",
+   "name": "Sungrow Power Supply Co., Ltd.",
+   "label": "Electrical Equipment & Parts",
+   "description": "Sungrow Power Supply Co., Ltd. engages in the manufacture, sale, research and development of solar photovoltaic (PV) inverters. Its products include PV grid-connected inverters, string inverters, central inverters, energy storage systems, monitoring systems and optional parts.…",
+   "decision": "accepted",
+   "sector": "Energy",
+   "profile": "Clean Tech / Power Equipment OEM",
+   "subcohort": null
+  },
+  {
+   "ticker": "601919.SS",
+   "name": "COSCO SHIPPING Holdings Co., Ltd.",
+   "label": "Marine Shipping",
+   "description": "COSCO SHIPPING Holdings Co., Ltd. operates as a prominent investment holding company, orchestrating a global network focused on containerized cargo transportation, the operation of container terminals, and various associated port-related services. Its comprehensive presence…",
+   "decision": "accepted",
+   "sector": "Transportation",
+   "profile": "Container & Bulk Shipping",
+   "subcohort": null
+  },
+  {
+   "ticker": "603993.SS",
+   "name": "CMOC Group Limited",
+   "label": "Industrial Materials",
+   "description": "CMOC Group Limited focuses on the discovery, extraction, and commercialization of copper resources. The firm structures its extensive operations across several distinct divisions, specifically managing products related to Copper and Gold, Niobium and Phosphorus, and Copper and…",
+   "decision": "accepted",
+   "sector": "Resources",
+   "profile": "Diversified Miners",
+   "subcohort": null
+  },
+  {
+   "ticker": "601225.SS",
+   "name": "Shaanxi Coal Industry Company Limited",
+   "label": "Coal",
+   "description": "Shaanxi Coal Industry Company Limited, along with its affiliated enterprises, operates a comprehensive coal business. This involves the end-to-end process of mining, producing, washing, and selling coal, serving both domestic Chinese markets and international clients. The…",
+   "decision": "accepted",
+   "sector": "Resources",
+   "profile": "Coal",
+   "subcohort": null
+  },
+  {
+   "ticker": "002714.SZ",
+   "name": "Muyuan Foods Co., Ltd.",
+   "label": "Agricultural Farm Products",
+   "description": "Muyuan Foods Co., Ltd., encompassing its various affiliates, is a significant entity within China's swine farming industry. The company's comprehensive activities cover the full spectrum of pork production, from manufacturing animal feed and rearing different categories of pigs…",
+   "decision": "accepted",
+   "sector": "Consumer",
+   "profile": "Agribusiness & Food Processing",
+   "subcohort": null
+  },
+  {
+   "ticker": "300502.SZ",
+   "name": "Eoptolink Technology Inc., Ltd.",
+   "label": "Communication Equipment",
+   "description": "Eoptolink Technology Inc., Ltd. engages in the research and development, production, and sale of optical modules for optical communication applications in China and internationally. Its company’s products include point-to-point optical modules; and high-speed optical modules,…",
+   "decision": "accepted",
+   "sector": "Tech",
+   "profile": "Networking & Communication Equipment",
+   "subcohort": null
+  },
+  {
+   "ticker": "300394.SZ",
+   "name": "Suzhou TFC Optical Communication Co., Ltd.",
+   "label": "Communication Equipment",
+   "description": "Suzhou TFC Optical Communication Co., Ltd. is dedicated to the entire process of fiber optic network connectivity solutions, encompassing their design, development, manufacturing, and commercialization. Their extensive product line includes specialized Zirconia ceramic sleeves…",
+   "decision": "accepted",
+   "sector": "Tech",
+   "profile": "Networking & Communication Equipment",
+   "subcohort": null
+  },
+  {
+   "ticker": "688981.SS",
+   "name": "Semiconductor Manufacturing International Corporation",
+   "label": "Semiconductors",
+   "description": "Semiconductor Manufacturing International Corporation operates as an investment holding entity, primarily focusing on the computer-aided design, fabrication, testing, packaging, and commercial distribution of integrated circuits (ICs). Its market reach spans North America,…",
+   "decision": "accepted",
+   "sector": "Semiconductor",
+   "profile": "IDM / Foundry",
+   "subcohort": null
+  },
+  {
+   "ticker": "300059.SZ",
+   "name": "East Money Information Co.,Ltd.",
+   "label": "Financial - Capital Markets",
+   "description": "East Money Information Co., Ltd. runs a leading online financial services platform throughout China. The company's core business involves offering various services such as investment management, asset administration, and securities trading. Established in 2004, it is…",
+   "decision": "accepted",
+   "sector": "Financials",
+   "profile": "Brokerage",
+   "subcohort": null
+  },
+  {
+   "ticker": "002415.SZ",
+   "name": "Hangzhou Hikvision Digital Technology Co., Ltd.",
+   "label": "Computer Hardware",
+   "description": "Hangzhou Hikvision Digital Technology Co., Ltd., established in 2001 and headquartered in Hangzhou, People's Republic of China, is a global provider of cutting-edge video intelligence and Internet of Things (IoT) solutions. Its comprehensive product portfolio encompasses a wide…",
+   "decision": "unpinned",
+   "note": "owner left on the default route: no profile is a better fit"
+  },
+  {
+   "ticker": "603019.SS",
+   "name": "Dawning Information Industry Co., Ltd.",
+   "label": "Computer Hardware",
+   "description": "Dawning Information Industry Co., Ltd. engages in research, development, and manufacturing of computers, storage, security, and data center products. It offers high-end computer products that include rack servers, high-density servers, blade servers, and hyper-converged…",
+   "decision": "unpinned",
+   "note": "owner left on the default route: no profile is a better fit"
+  },
+  {
+   "ticker": "688981.SS",
+   "decision": "rejected",
+   "sector": "Semiconductor",
+   "profile": "IDM / Foundry",
+   "subcohort": "CN FOUNDRY & PACKAGING",
+   "name": "Semiconductor Manufacturing International Corporation",
+   "label": "Semiconductors",
+   "note": "packagers (JCET, Tongfu, Huatian) are a different business; a basket must hold the same business"
+  },
+  {
+   "ticker": "300059.SZ",
+   "decision": "rejected",
+   "sector": "Financials",
+   "profile": "Investment Bank",
+   "name": "East Money Information Co.,Ltd.",
+   "label": "Financial - Capital Markets",
+   "note": "an internet brokerage and fund-distribution platform, not a full-service securities firm"
+  }
+ ]
+}

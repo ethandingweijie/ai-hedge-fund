@@ -6,9 +6,15 @@ market calibration row. This module turns the same checks into a nightly loop ov
 
   1. detect   for each latest report of a name with NO code pin and NO accepted overlay, test lessons L1-L6 against
               the report itself (routing trace, leg weights and values, leg inputs).
-  2. suggest  when one fires, read the company description (FMP profile) and suggest a route: first from the owner's
-              own accepted decisions (exemplars, nearest by description words within the same FMP label), then from
-              the keyword rules. A sub-cohort is suggested only for a market that has one (A-shares today).
+  2. suggest  when one fires, read the company description (FMP profile) and suggest a route SEMANTICALLY (owner,
+              2026-12-15): a language model reads what the company does against the lessons, the profile catalogue
+              (with each profile's methods), the market's sub-cohorts (with their members) and the owner's own
+              decisions as precedent -- accepted routes, rejected suggestions with the owner's reason, and the seed
+              decisions of the A-share review (src/data/routing_precedent.json). Its answer is used only if the
+              profile and sub-cohort exist in code and it is confident; otherwise (or with the model unavailable,
+              ROUTING_SEMANTIC=off) the deterministic suggester runs: owner exemplars by description words, then
+              the keyword rules. Tested on the 33 decisions of 2026-12-15: semantic with precedent 28/33 routes and
+              31/33 baskets, keyword rules 21 and 22.
   3. propose  a ``routing_update`` proposal in the Owner Console carrying a PROPOSED overlay version
               (src/data/routing_overlay_store.py): the signals, the current route, the suggestion and why.
   4. learn    accepting it makes the route live for that ticker (code pins still win) and records its description
@@ -49,6 +55,12 @@ DCF_VS_MULTIPLES = 0.5
 LEG_PRICE_BAND = 3.0
 #: exemplar match: minimum Jaccard overlap of description words within the same FMP label
 EXEMPLAR_MIN_OVERLAP = 0.2
+SEMANTIC_ENV = "ROUTING_SEMANTIC"
+PRECEDENT_PATH = Path(__file__).resolve().parents[2] / "src" / "data" / "routing_precedent.json"
+#: a semantic answer below this confidence (or flagged no_fit) is not proposed: the name stays an open issue
+SEMANTIC_MIN_CONFIDENCE = 0.55
+#: precedent lines sent with each call (same FMP label first, then nearest by description words)
+PRECEDENT_MAX = 30
 _MAP_WINNERS = ("industry_map", "router_industry_map")
 #: L6: the markets each bank-calibration row was built on (dcf_agent._BANK_PROFILE_CALIBRATION comments); a row not
 #: listed is US-built. A market row in dcf_agent._BANK_CALIBRATION_MARKET also counts as home.
@@ -229,6 +241,147 @@ def suggest(ticker: str, *, label: str, description: Optional[str], lessons: Opt
     return None
 
 
+# ── 2b. semantic suggestion ──────────────────────────────────────────────────
+
+def semantic_enabled() -> bool:
+    return os.environ.get(SEMANTIC_ENV, "on").strip().lower() not in ("0", "off", "false", "no")
+
+
+def precedent(label: str, description: Optional[str], *, ticker: str = "") -> list[str]:
+    """The owner's decisions as lines for the prompt: accepted (overlays + the seed file), rejected with the reason,
+    left-unpinned. Same FMP label first, then nearest by description words; at most PRECEDENT_MAX."""
+    from src.data import routing_overlay_store as store
+    rows: list[dict] = []
+    try:
+        rows += [{**d} for d in json.loads(PRECEDENT_PATH.read_text(encoding="utf-8")).get("decisions") or []]
+    except Exception:                                      # noqa: BLE001
+        pass
+    rows += [{**e, "decision": "accepted"} for e in store.exemplars()]
+    rows += [{**e, "decision": "rejected"} for e in store.rejections()]
+    toks = set(tokens(description))
+    seen, ranked = set(), []
+    for r in rows:
+        k = (r.get("ticker"), r.get("decision"), r.get("profile"), r.get("subcohort"))
+        if r.get("ticker") == (ticker or "").upper() or k in seen:
+            continue
+        seen.add(k)
+        rt = set(r.get("tokens") or tokens(r.get("description")))
+        j = len(toks & rt) / len(toks | rt) if toks and rt else 0.0
+        ranked.append(((r.get("label") or "") == (label or ""), j, r))
+    ranked.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    out = []
+    for _, _, r in ranked[:PRECEDENT_MAX]:
+        who = f"{r.get('name') or r.get('ticker')} ({r.get('ticker')}, label '{r.get('label') or ''}')"
+        desc = (r.get("description") or "")[:200]
+        if r.get("decision") == "accepted":
+            out.append(f"- {who}: ACCEPTED {r.get('sector')} | {r.get('profile')}, sub-cohort {r.get('subcohort')}. {desc}")
+        elif r.get("decision") == "rejected":
+            out.append(f"- {who}: REJECTED {r.get('sector')} | {r.get('profile')}"
+                       f"{', sub-cohort ' + r['subcohort'] if r.get('subcohort') else ''} -- owner: {r.get('note') or 'no reason'}")
+        else:
+            out.append(f"- {who}: left UNPINNED ({r.get('note') or 'default route kept'}). {desc}")
+    return out
+
+
+def _catalogue(market: str) -> str:
+    from src.data.sector_profiles import INDUSTRY_VALUATION_PROFILES
+    cn = market in ("SHH", "SHZ")
+    rows = []
+    for s, profs in INDUSTRY_VALUATION_PROFILES.items():
+        for p, d in profs.items():
+            suf = p[p.rfind("(") + 1:-1] if p.endswith(")") else ""
+            if suf in ("SG", "HK", "JP", "EU", "US") and not (suf == "HK" and cn) and not (
+                    {"SG": "SES", "HK": "HKSE", "JP": "JPX"}.get(suf) == market):
+                continue
+            meth = ", ".join(m.get("name", "") for m in (d.get("methods") or []) if isinstance(m, dict))
+            rows.append(f"- {s} | {p}: {str(d.get('rationale') or '')[:170]} [methods: {meth}]")
+    return "\n".join(rows)
+
+
+def _subcohorts(market: str) -> str:
+    from src.data.sector_profiles import SUBCOHORT_BASKETS
+    if market not in ("SHH", "SHZ"):
+        return "(none for this market)"
+    return "\n".join(f"- {k}: {', '.join(v)}" for k, v in SUBCOHORT_BASKETS.items() if k.startswith("CN "))
+
+
+_SEM_SYSTEM = """You route a listed company to the valuation profile and peer basket an equity analyst would use.
+Lessons from past routing errors (do not repeat them):
+{lessons}
+Rules:
+1. Decide from what the company actually does and how it earns money, not from its data-vendor industry label.
+2. Pick exactly one (sector, profile) pair from the catalogue, copied verbatim (sector and profile as separate keys).
+   A profile describes HOW the business is valued (its methods): choose the one whose methods fit its economics.
+3. A sub-cohort is a hand-picked basket of the same business. Pick one only if its members do the SAME thing as this
+   company; if the closest basket is a different business, return null. Never force a basket.
+4. If no profile genuinely fits better than the current route, set no_fit true and confidence below 0.5.
+5. The owner's decisions below are precedent: follow them for companies like them; rejections show what NOT to do.
+Answer in json with keys: sector, profile, subcohort, no_fit, confidence (0-1), reasoning (two sentences)."""
+
+
+def _llm_route(system: str, human: str) -> Optional[dict]:
+    """One strict-json call on the pipeline's fast Qwen model (thinking off). None on any failure."""
+    from pydantic import BaseModel, Field
+
+    class _Route(BaseModel):
+        sector: str = ""
+        profile: str = ""
+        subcohort: Optional[str] = None
+        no_fit: bool = False
+        confidence: float = Field(0.5, ge=0, le=1)
+        reasoning: str = ""
+    try:
+        from src.memory.assumption_extract import _get_bundle_client, _structured_call
+        client, _ = _get_bundle_client()
+        if client is None:
+            return None
+        out = _structured_call(client, _Route, system, human)
+        return out.model_dump() if out is not None else None
+    except Exception as exc:                               # noqa: BLE001
+        logger.warning("routing_review semantic call failed: %s", exc)
+        return None
+
+
+def semantic_suggest(ticker: str, *, label: str, info: dict, current: dict, fired: list[dict],
+                     lessons: Optional[dict] = None,
+                     llm_fn: Optional[Callable[[str, str], Optional[dict]]] = None) -> Optional[dict]:
+    """{sector, profile, subcohort?, basis, source='semantic', confidence} or None (off, no description, model down,
+    an answer that does not exist in code, or one it is not confident in)."""
+    if not semantic_enabled() or not (info or {}).get("description"):
+        return None
+    from src.monitoring.steward import _exchange_of
+    from src.data.sector_profiles import INDUSTRY_VALUATION_PROFILES, SUBCOHORT_BASKETS
+    lessons = lessons or load_lessons()
+    t = (ticker or "").upper()
+    ex = _exchange_of(t)
+    les = "\n".join(f"{k}. {v.get('title')}: {v.get('why')}" for k, v in (lessons.get("lessons") or {}).items())
+    human = (f"Company: {info.get('name') or t} ({t}), market {ex}, data-vendor label '{label}'.\n"
+             f"Description: {(info.get('description') or '')[:1800]}\n"
+             f"Current route: {current.get('sector')} | {current.get('profile')}. Checks that fired on its report: "
+             f"{'; '.join(s['lesson'] + ' ' + s['detail'] for s in fired) or 'none'}.\n\n"
+             f"Catalogue (sector | profile: rationale [methods]):\n{_catalogue(ex)}\n\n"
+             f"Sub-cohorts available in this market:\n{_subcohorts(ex)}\n\n"
+             f"Owner decisions (precedent):\n{chr(10).join(precedent(label, info.get('description'), ticker=t)) or '(none yet)'}"
+             f"\n\nReturn the json.")
+    ans = (llm_fn or _llm_route)(_SEM_SYSTEM.format(lessons=les), human)
+    if not isinstance(ans, dict):
+        return None
+    sector, profile = str(ans.get("sector") or "").strip(), str(ans.get("profile") or "").strip()
+    if "|" in profile:                                     # "Tech | Networking ..." -> the profile alone
+        sector, profile = [x.strip() for x in profile.split("|", 1)]
+    if not INDUSTRY_VALUATION_PROFILES.get(sector, {}).get(profile):
+        logger.info("routing_review %s: semantic answer %s | %s is not a profile in code", t, sector, profile)
+        return None
+    conf = float(ans.get("confidence") or 0.0)
+    if ans.get("no_fit") or conf < SEMANTIC_MIN_CONFIDENCE:
+        return None
+    sc = ans.get("subcohort")
+    sc = sc if (sc in SUBCOHORT_BASKETS and ex in ("SHH", "SHZ") and str(sc).startswith("CN ")) else None
+    return {"sector": sector, "profile": profile, **({"subcohort": sc} if sc else {}),
+            "basis": f"{str(ans.get('reasoning') or '').strip()} (semantic, confidence {conf:.0%})",
+            "source": "semantic", "confidence": conf}
+
+
 def describe(ticker: str) -> dict:
     """{description, industry, name} from the FMP profile; {} on any failure. The module's one network read."""
     try:
@@ -257,7 +410,7 @@ def _pending_proposal(ticker: str) -> Optional[str]:
 
 
 def propose(ticker: str, route: dict, *, current: dict, fired: list[dict], label: str, desc_tokens: list[str],
-            run_id: Optional[str]) -> dict:
+            run_id: Optional[str], description: Optional[str] = None, name: Optional[str] = None) -> dict:
     """A routing_update proposal carrying a PROPOSED overlay version (the entry keeps the description words, so an
     acceptance becomes an exemplar)."""
     from src.data import db
@@ -266,12 +419,14 @@ def propose(ticker: str, route: dict, *, current: dict, fired: list[dict], label
     t = ticker.upper()
     pid = uuid.uuid4().hex[:12]
     entry = {"sector": route["sector"], "profile": route["profile"], "subcohort": route.get("subcohort"),
-             "basis": route.get("basis"), "label": label, "market": sw._exchange_of(t), "tokens": desc_tokens}
+             "basis": route.get("basis"), "label": label, "market": sw._exchange_of(t), "tokens": desc_tokens,
+             "description": (description or "")[:300], "name": name, "source": route.get("source"),
+             "confidence": route.get("confidence")}
     version = store.propose(t, entry, source=f"routing_review:{route.get('source')}", proposal_id=pid,
                             diff={"before": current, "after": {k: entry[k] for k in ("sector", "profile", "subcohort")},
                                   "signals": fired})
     cause = {"code": "routing_review", "routing_version": version, "signals": fired, "current": current,
-             "suggested": {k: entry[k] for k in ("sector", "profile", "subcohort", "basis")},
+             "suggested": {k: entry[k] for k in ("sector", "profile", "subcohort", "basis", "source", "confidence")},
              "why": (f"{'; '.join(s['lesson'] + ': ' + s['detail'] for s in fired)}. Suggested "
                      f"{route['profile']}{' + ' + route['subcohort'] if route.get('subcohort') else ''}: "
                      f"{route.get('basis')}.")}
@@ -310,7 +465,8 @@ def promotion_due(now: Optional[datetime] = None) -> list[dict]:
 # ── the pass ─────────────────────────────────────────────────────────────────
 
 def run(views: list[dict], payload_fn: Callable[[str], dict], *, propose_on: bool = True,
-        describe_fn: Callable[[str], dict] = describe) -> dict:
+        describe_fn: Callable[[str], dict] = describe,
+        llm_fn: Optional[Callable[[str, str], Optional[dict]]] = None) -> dict:
     """One pass over the latest reports. Returns {findings, proposals, checked, promote, errors}. Never raises."""
     if not enabled():
         return {"disabled": True, "findings": [], "proposals": [], "checked": [], "promote": [], "errors": []}
@@ -342,14 +498,17 @@ def run(views: list[dict], payload_fn: Callable[[str], dict], *, propose_on: boo
             if not propose_on or len(proposals) >= MAX_PROPOSALS_PER_PASS or _pending_proposal(t):
                 continue
             info = describe_fn(t) or {}
-            route = suggest(t, label=label or info.get("industry") or "", description=info.get("description"),
-                            lessons=lessons)
+            lbl = label or info.get("industry") or ""
+            route = semantic_suggest(t, label=lbl, info=info, current=current, fired=fired, lessons=lessons,
+                                     llm_fn=llm_fn) \
+                or suggest(t, label=lbl, description=info.get("description"), lessons=lessons)
             if not route or (route["profile"] == current["profile"] and not route.get("subcohort")):
                 continue
             if store.decided_candidate(t, store.candidate_key(route)):
                 continue                                   # proposed, accepted or rejected before: never again
             proposals.append(propose(t, route, current=current, fired=fired, label=label,
-                                     desc_tokens=tokens(info.get("description")), run_id=v.get("run_id")))
+                                     desc_tokens=tokens(info.get("description")), run_id=v.get("run_id"),
+                                     description=info.get("description"), name=info.get("name")))
         except Exception as exc:                           # noqa: BLE001
             errors.append(f"{t}: {type(exc).__name__}: {exc}")
     return {"findings": findings, "proposals": proposals, "checked": checked, "promote": promotion_due(),

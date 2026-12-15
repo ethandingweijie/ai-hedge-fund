@@ -62,7 +62,7 @@ def test_hygon_like_report_fires_mixed_label_foreign_map_and_dcf_misfit():
 
 
 def test_basket_far_from_price_trailing_fallback_and_foreign_calibration():
-    p = _payload("688998.SS", profile="Brokerage", label="Financial - Capital Markets", winner="lookup",
+    p = _payload("688998.SS", profile="Insurance (P&C)", label="Insurance - Property & Casualty", winner="lookup",
                  legs={"EV/Revenue": (0.5, 22.9), "P/E (norm)": (0.5, 100.0)},
                  leg_inputs={"EV/Revenue": {"multiple_parts": {"peer_source": "peer median ev_revenue_ntm"}},
                              "P/E (norm)": {"metric": "EPS (TTM; relabelled trailing -- no forward peer P/E)",
@@ -184,3 +184,79 @@ def test_steward_pass_carries_the_routing_review(temp_db):
     assert seen["views"] == [t]
     assert d["routing"]["checked"] == 1 and len(d["routing"]["proposals"]) == 1
     assert any("routing lessons" in json.dumps(n) for n in d["new"])
+
+
+# ── semantic suggestion (owner, 2026-12-15: semantic with owner precedent as the guide) ─────────────────────────
+
+def _llm(answer):
+    seen = {}
+
+    def fn(system, human):
+        seen["system"], seen["human"] = system, human
+        return answer
+    return fn, seen
+
+
+_CUR = {"sector": "Semiconductor", "profile": "IDM / Foundry", "label": "Semiconductors"}
+_FIRED = [{"lesson": "L1", "detail": "mixed label"}]
+
+
+def test_semantic_answer_is_used_when_it_exists_in_code(monkeypatch):
+    monkeypatch.setenv("ROUTING_SEMANTIC", "on")
+    fn, seen = _llm({"sector": "Semiconductor", "profile": "Equipment / EDA", "subcohort": "CN SEMI EQUIPMENT",
+                     "no_fit": False, "confidence": 0.8, "reasoning": "Sells etch tools."})
+    r = rr.semantic_suggest("300999.SZ", label="Semiconductors", info={"description": EQUIP}, current=_CUR,
+                            fired=_FIRED, llm_fn=fn)
+    assert (r["profile"], r["subcohort"], r["source"]) == ("Equipment / EDA", "CN SEMI EQUIPMENT", "semantic")
+    # the prompt carries the lessons, the catalogue, the market's baskets and the owner's seed precedent
+    assert "L4" in seen["system"] and "Equipment / EDA" in seen["human"] and "CN SEMI EQUIPMENT" in seen["human"]
+    assert "ACCEPTED" in seen["human"] and "REJECTED" in seen["human"]
+
+
+def test_semantic_answer_not_in_code_or_unsure_falls_back(monkeypatch):
+    monkeypatch.setenv("ROUTING_SEMANTIC", "on")
+    for ans in ({"sector": "Semiconductor", "profile": "Quantum Foundry", "confidence": 0.9},
+                {"sector": "Semiconductor", "profile": "Equipment / EDA", "confidence": 0.3},
+                {"sector": "Semiconductor", "profile": "Equipment / EDA", "confidence": 0.9, "no_fit": True},
+                None):
+        fn, _ = _llm(ans)
+        assert rr.semantic_suggest("300999.SZ", label="Semiconductors", info={"description": EQUIP},
+                                   current=_CUR, fired=_FIRED, llm_fn=fn) is None
+
+
+def test_semantic_repairs_a_sector_prefixed_profile_and_drops_foreign_baskets(monkeypatch):
+    monkeypatch.setenv("ROUTING_SEMANTIC", "on")
+    fn, _ = _llm({"sector": "Tech", "profile": "Tech | Networking & Communication Equipment",
+                  "subcohort": "CN PCB & LAMINATES", "confidence": 0.8})
+    r = rr.semantic_suggest("ZZZQ", label="Communication Equipment", info={"description": "Makes optical parts."},
+                            current=_CUR, fired=_FIRED, llm_fn=fn)
+    assert r["profile"] == "Networking & Communication Equipment" and "subcohort" not in r   # US name: no CN basket
+
+
+def test_semantic_off_never_calls_the_model(monkeypatch):
+    monkeypatch.setenv("ROUTING_SEMANTIC", "off")
+    called = []
+    assert rr.semantic_suggest("300999.SZ", label="Semiconductors", info={"description": EQUIP}, current=_CUR,
+                               fired=_FIRED, llm_fn=lambda s, h: called.append(1)) is None and not called
+
+
+def test_rejection_with_reason_becomes_precedent(temp_db):
+    t = "300992.SZ"
+    pay = _payload(t, label="Semiconductors", profile="IDM / Foundry",
+                   legs={"DCF": (0.5, 10.0), "EV/EBITDA": (0.5, 100.0)})
+    pid = rr.run([_view(t)], lambda rid: pay, describe_fn=lambda x: {"description": EQUIP})["proposals"][0]["id"]
+    assert sw.reject(pid, "a materials supplier, not an equipment maker")
+    lines = rr.precedent("Semiconductors", EQUIP)
+    assert any("300992.SZ" in l and "REJECTED" in l and "materials supplier" in l for l in lines)
+
+
+def test_loop_prefers_semantic_and_records_its_reasoning(temp_db, monkeypatch):
+    monkeypatch.setenv("ROUTING_SEMANTIC", "on")
+    t = "300991.SZ"
+    pay = _payload(t, label="Semiconductors", profile="IDM / Foundry",
+                   legs={"DCF": (0.5, 10.0), "EV/EBITDA": (0.5, 100.0)})
+    fn, _ = _llm({"sector": "Semiconductor", "profile": "Fabless", "subcohort": "CN FABLESS", "confidence": 0.7,
+                  "reasoning": "Designs chips and outsources fabrication."})
+    out = rr.run([_view(t)], lambda rid: pay, describe_fn=lambda x: {"description": EQUIP, "name": "X"}, llm_fn=fn)
+    sug = sw.get_proposal(out["proposals"][0]["id"])["causes"][0]["suggested"]
+    assert (sug["profile"], sug["source"]) == ("Fabless", "semantic") and "outsources" in sug["basis"]

@@ -35,8 +35,12 @@ user values an unpinned stock ──► nightly steward pass (src/monitoring/ste
                                      │
        1 detect   lessons L1–L6 against the report itself ──── none fire ──► nothing
                                      │ fire
-       2 suggest  FMP description ──► owner's past decisions (same label, nearest description)
-                                  └─► keyword rules (src/data/routing_lessons.json)
+       2 suggest  SEMANTIC first: a language model reads the description against the lessons, the profile catalogue
+                  (with each profile's methods), the market's sub-cohorts (with members) and the owner's decisions as
+                  precedent: accepted routes, rejections with the owner's reason, the 2026-12-15 seed
+                  (src/data/routing_precedent.json). Used only if the profile/basket exist in code and confidence ≥ 55%.
+                  Fallback (model down, unsure, ROUTING_SEMANTIC=off): owner exemplars by description words, then
+                  keyword rules (src/data/routing_lessons.json)
                                      │
        3 propose  routing_update in the Owner Console: signals, route now vs suggested, why
                   (no suggestion → still an open "routing_suspect" issue in the ledger)
@@ -65,6 +69,17 @@ user values an unpinned stock ──► nightly steward pass (src/monitoring/ste
 - The four quiet names are Wuliangye, Yili, Hengrui and CITIC:
   - Hengrui's problem was its basket's business (generics vs innovative), which the price-gap test cannot see.
   - CITIC's problem was a calibration row, which L6 now covers.
+
+**Semantic vs keyword suggestion**, scored on the 33 routing decisions of 2026-12-15:
+
+| Suggester | Profile right | Basket right |
+|---|---|---|
+| Keyword rules | 21 | 22 |
+| Semantic, no precedent | 21 | 31 |
+| Semantic with owner precedent (live) | 28 | 31 |
+
+Detection (L1-L6) stays deterministic: it reads numbers and must give the same answer every night. Meaning decides
+the route; every rejection's reason is fed back as precedent, so the suggester learns what not to do.
 
 ## Adding a lesson
 

@@ -232,8 +232,28 @@ def subcohort_for(ticker: str) -> Optional[str]:
         return None
 
 
+def rejections(limit: int = 40) -> list[dict]:
+    """Rejected candidates with the owner's note, newest first: counter-examples for the semantic suggester."""
+    from src.data import db
+    try:
+        rows = db.query("SELECT ticker, entry_json, note FROM routing_overlay_versions WHERE status = 'rejected' "
+                        "ORDER BY decided_at DESC LIMIT ?", [int(limit)]) or []
+    except Exception:                                      # noqa: BLE001
+        return []
+    out = []
+    for r in rows:
+        try:
+            e = json.loads(_row(r, "entry_json", 1) or "{}")
+        except (TypeError, ValueError):
+            e = {}
+        out.append({"ticker": _row(r, "ticker", 0), "note": _row(r, "note", 2),
+                    **{k: e.get(k) for k in ("sector", "profile", "subcohort", "label", "description")}})
+    return out
+
+
 def exemplars() -> list[dict]:
     """Every accepted route with the description tokens it was decided on: the owner's own decisions, which the
     routing review matches the next unpinned name against."""
-    return [{"ticker": t, **{k: e.get(k) for k in ("sector", "profile", "subcohort", "label", "market", "tokens")}}
+    return [{"ticker": t, **{k: e.get(k) for k in ("sector", "profile", "subcohort", "label", "market", "tokens",
+                                                   "description")}}
             for t, e in accepted_overlays().items() if e.get("tokens")]
