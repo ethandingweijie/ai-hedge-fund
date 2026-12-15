@@ -8139,9 +8139,27 @@ _BANK_PROFILE_CALIBRATION: dict[str, dict] = {
 }
 
 
+#: A-share run review 2026-12-15 (A3): a market's own cohort multiples for a calibration row built on another market.
+#: The Investment Bank row is GS / MS (2.4x TBV, 15.3x); A-share full-service brokers trade at a fraction of that.
+#: Pooled SHH + SHZ "Financial - Capital Markets" members on the 2026-12-12 refresh (n=33 P/B, 32 P/E): median
+#: P/B 0.91x, P/E 12.6x. Book is used for TBV (broker goodwill is small). Only the multiples move; ROE, CoE and
+#: fade stay on the profile row until the bank review settles them.
+_BANK_CALIBRATION_MARKET: dict[tuple[str, str], dict] = {
+    ("CN", "Investment Bank"): {"p_tbv": 0.91, "pe": 12.6},
+}
+_CALIBRATION_MARKET: "_contextvars.ContextVar[Optional[str]]" = _contextvars.ContextVar("_CALIBRATION_MARKET",
+                                                                                         default=None)
+
+
+def _calibration_market(ticker: Optional[str]) -> Optional[str]:
+    return "CN" if str(ticker or "").upper().endswith((".SS", ".SZ")) else None
+
+
 def _bank_profile_calibration(profile_name: str) -> dict:
-    """Lookup bank calibration with default fallback."""
-    return _BANK_PROFILE_CALIBRATION.get(profile_name, _BANK_PROFILE_CALIBRATION["default"])
+    """Lookup bank calibration with default fallback; the listing market's own multiples where it has a row."""
+    cfg = _BANK_PROFILE_CALIBRATION.get(profile_name, _BANK_PROFILE_CALIBRATION["default"])
+    ov = _BANK_CALIBRATION_MARKET.get((_CALIBRATION_MARKET.get(), profile_name))
+    return {**cfg, **ov} if ov else cfg
 
 
 #: Profiles whose liabilities ARE the product, so enterprise value has no
@@ -15210,6 +15228,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         _BRIDGE_NON_OPERATING_ASSETS.set(0.0)
         _CONSOLIDATED_FWD.set(None)
         _PEER_EV_BASIS.set(None)
+        _CALIBRATION_MARKET.set(_calibration_market(ticker))
         _bridge_stakes: Optional[dict] = None
         # Resolve per-ticker sector so WACC, TGR, and FCF floor reflect the correct industry
         sector = sectors_map.get(ticker, _primary_sector)
@@ -24440,5 +24459,6 @@ def run_dcf_agent(state: AgentState) -> AgentState:
     # D2: the last ticker's stakes never outlive the run (a reused worker thread keeps its context).
     _BRIDGE_NON_OPERATING_ASSETS.set(0.0)
     _PEER_EV_BASIS.set(None)
+    _CALIBRATION_MARKET.set(None)
     state["data"]["dcf_range"] = dcf_range
     return state

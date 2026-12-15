@@ -4291,6 +4291,27 @@ SUBCOHORT_BASKETS: dict[str, list[str]] = {
     "OFF-PRICE RETAIL":         ["TJX", "ROST", "BURL", "OLLI", "FIVE"],
     "AUTO AFTERMARKET":         ["ORLY", "AZO", "GPC", "LKQ", "VVV", "DRVN"],
     "US RENEWABLE OWNERS":      ["BEPC", "CWEN", "XIFR", "ORA", "ENLT"],
+    # A-share run review 2026-12-15 (A2): FMP's SHH / SHZ labels put a foundry, its equipment suppliers and the chip
+    # designers in one "Semiconductors" basket, rolling-stock makers in "Railroads", a shipbuilder among aircraft
+    # makers. These are the same businesses side by side, drawn from both exchanges (regional_comps pools SHH and
+    # SHZ for a curated basket). Every member is in the comps store; a member is its own peer never.
+    "CN SEMI EQUIPMENT":        ["002371.SZ", "688012.SS", "688072.SS", "688082.SS", "688120.SS", "688361.SS",
+                                 "300316.SZ", "688037.SS"],
+    "CN FABLESS":               ["688256.SS", "688008.SS", "603986.SS", "603501.SS", "603893.SS", "300223.SZ",
+                                 "300661.SZ", "300782.SZ", "002049.SZ", "688041.SS"],
+    # No foundry basket: Hua Hong is SMIC's only A-share foundry peer; the packagers (JCET, Tongfu, Huatian) trade at
+    # 2.7x revenue with no forward estimates, which priced SMIC as a packager. SMIC keeps the label basket (owner item).
+    "CN DISPLAY PANELS":        ["000725.SZ", "000100.SZ", "000050.SZ", "688538.SS", "600707.SS"],
+    "CN EMS & ASSEMBLY":        ["002475.SZ", "601138.SS", "300433.SZ", "002600.SZ", "002241.SZ", "603296.SS",
+                                 "601231.SS", "603341.SS"],
+    "CN PCB & LAMINATES":       ["002463.SZ", "002916.SZ", "002384.SZ", "002938.SZ", "300476.SZ", "600183.SS",
+                                 "688183.SS", "603228.SS", "603920.SS", "002436.SZ"],
+    "CN CRO & CDMO":            ["603259.SS", "300759.SZ", "002821.SZ", "300347.SZ", "603127.SS", "300363.SZ"],
+    "CN INNOVATIVE PHARMA":     ["600276.SS", "002422.SZ", "002653.SZ", "000963.SZ", "600196.SS", "300558.SZ",
+                                 "000513.SZ", "002294.SZ"],
+    "CN RAIL & TOLL ROADS":     ["601816.SS", "601006.SS", "601333.SS", "600377.SS", "600548.SS", "600350.SS",
+                                 "001965.SZ", "600012.SS"],
+    "CN SHIPBUILDING":          ["600150.SS", "600685.SS", "600482.SS", "300589.SZ"],
 }
 SUBCOHORT_OF: dict[str, str] = {t: k for k, ts in SUBCOHORT_BASKETS.items() for t in ts}
 

@@ -109,6 +109,11 @@ MARKETS: dict[str, tuple[str, ...]] = {
 
 EXCHANGES = tuple(MARKETS)
 
+#: A-share run review 2026-12-15: a curated basket (named members) reads Shanghai and Shenzhen together -- one market,
+#: one currency, the same names on either board (NAURA is SHZ, its equipment peers AMEC and Piotech SHH). The label
+#: medians stay per exchange.
+POOLED_BASKET_EXCHANGES: dict[str, tuple[str, ...]] = {"SHH": ("SHH", "SHZ"), "SHZ": ("SHH", "SHZ")}
+
 #: Exchanges READ under another market's key without being part of its refresh universe. Empty since KOSDAQ (KOE)
 #: joined the KSC universe (owner, 2026-11-28); kept so a future read-only alias has one place to go.
 LOOKUP_ALIASES: dict[str, str] = {}
@@ -409,7 +414,8 @@ BASKET_FLOORS: dict[str, int] = {
     "Consumer Technology Ecosystem: Services": 4,   # MSFT, GOOGL, META, V, MA, SPGI (owner, 2026-11-25)
     "Memory / DRAM-NAND": 3,                        # MU, Kioxia, Nanya + the other Korean maker (owner, 2026-11-28)
     "Korean Tech Hardware": 4,
-    "Hotel Owner-Operator (SG)": 3,                 # H18, B28, H07, O10 -- the SG hotel owners (owner, 2026-12-05)                      # Samsung's non-memory peers (owner, 2026-11-28)
+    "Hotel Owner-Operator (SG)": 3,
+    "CN SHIPBUILDING": 3,                           # CSSC's peers are three listed yards / engine makers (2026-12-15)                 # H18, B28, H07, O10 -- the SG hotel owners (owner, 2026-12-05)                      # Samsung's non-memory peers (owner, 2026-11-28)
 }
 
 
@@ -986,9 +992,10 @@ def basket_multiples(exchange: str, syms: tuple, key: str, *, max_age_days: floa
     syms = tuple(_canon)
     try:
         marks = ",".join("?" for _ in syms)
+        _exs = POOLED_BASKET_EXCHANGES.get(exchange, (exchange,))
         rows = _db.query(
             f"SELECT symbol, name, market_cap, metrics_json, computed_at FROM regional_comps_members "
-            f"WHERE exchange = ? AND symbol IN ({marks})", [exchange, *syms]) or []
+            f"WHERE exchange IN ({','.join('?' for _ in _exs)}) AND symbol IN ({marks})", [*_exs, *syms]) or []
     except Exception as exc:                                   # noqa: BLE001
         logger.warning("regional_comps profile basket %r failed: %s", key, exc)   # was `profile`: a NameError
         return {}

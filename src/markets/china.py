@@ -343,6 +343,37 @@ CN_PROFILE_PINS: dict[str, tuple[str, str, str]] = {
     "601390.SS": ("Industrials", "Long-Cycle E&C", "H pin 00390.HK"),
     "601186.SS": ("Industrials", "Long-Cycle E&C", "H pin 01186.HK"),
     "601668.SS": ("Industrials", "Long-Cycle E&C", "map (Engineering & Construction)"),
+    # A-share run review 2026-12-15 (A1): the names added to coverage after 2026-11-28 routed on the US FMP-industry
+    # map -- equipment makers and chip designers as IDM / Foundry, panel and PCB makers as Mature Platform (DCF + EPV +
+    # LBO legs). Each row names its business; the peer set is the matching CN sub-cohort (sector_profiles).
+    "002371.SZ": ("Semiconductor", "Equipment / EDA", "judgement: etch/deposition equipment maker (FMP: Semiconductors -> IDM / Foundry)"),
+    "688012.SS": ("Semiconductor", "Equipment / EDA", "judgement: etch/MOCVD equipment maker (FMP: Semiconductors)"),
+    "688072.SS": ("Semiconductor", "Equipment / EDA", "judgement: thin-film deposition equipment maker (FMP: Semiconductors)"),
+    "603986.SS": ("Semiconductor", "Fabless", "judgement: NOR flash / MCU designer, no fab (FMP: Semiconductors)"),
+    "688008.SS": ("Semiconductor", "Fabless", "judgement: memory-interface chip designer (FMP: Semiconductors)"),
+    "688256.SS": ("Semiconductor", "Fabless", "judgement: AI accelerator designer (FMP: Semiconductors)"),
+    "688041.SS": ("Semiconductor", "Fabless", "judgement: x86 CPU / DCU designer (FMP: Computer Hardware -> Mature Platform)"),
+    "000725.SZ": ("Semiconductor", "IDM / Foundry", "judgement: display-panel fabs, capex-heavy and cyclical (FMP: Hardware, Equipment & Parts -> Mature Platform)"),
+    "000100.SZ": ("Semiconductor", "IDM / Foundry", "judgement: display-panel fabs (CSOT) and silicon wafers (FMP: Semiconductors)"),
+    "002475.SZ": ("Tech", "Networking & Communication Equipment", "judgement: contract manufacturer (EMS); forward P/E + EV/EBITDA + DCF; no CN EMS profile, the SG one is a calibration"),
+    "601138.SS": ("Tech", "Networking & Communication Equipment", "judgement: as 002475.SZ (FMP: Communication Equipment)"),
+    "002463.SZ": ("Tech", "Networking & Communication Equipment", "judgement: PCB maker for switches / AI servers (FMP: Hardware, Equipment & Parts -> Mature Platform)"),
+    "002384.SZ": ("Tech", "Networking & Communication Equipment", "judgement: PCB / precision components (FMP: Hardware, Equipment & Parts)"),
+    "600183.SS": ("Tech", "Networking & Communication Equipment", "judgement: copper-clad laminate and PCB (FMP: Electrical Equipment & Parts)"),
+    "300502.SZ": ("Tech", "Networking & Communication Equipment", "map (Communication Equipment); as 300308.SZ"),
+    "300394.SZ": ("Tech", "Networking & Communication Equipment", "map (Communication Equipment); optical components, as 300308.SZ"),
+    "603259.SS": ("Biopharma", "CDMO / Life Science Tools", "judgement: CRO / CDMO (FMP: Medical - Diagnostics & Research)"),
+    "600150.SS": ("Industrials", "Capital Goods", "judgement: shipbuilder (FMP: Aerospace & Defense -> Defense Primes, a DoD-programme profile)"),
+    "601816.SS": ("Transportation", "Rail / Logistics", "map (Railroads); peers are the rail operators and toll roads, not the rolling-stock makers"),
+    "601211.SS": ("Financials", "Investment Bank", "judgement: full-service broker, as 600030.SS (FMP: Financial - Capital Markets -> Brokerage)"),
+    "600031.SS": ("Industrials", "Capital Goods", "judgement: construction machinery (FMP: Industrial - Machinery)"),
+    "000338.SZ": ("Industrials", "Capital Goods", "judgement: engines, trucks and forklifts (FMP: Auto - Parts)"),
+    "300124.SZ": ("Industrials", "Capital Goods", "judgement: industrial automation / drives (FMP: Electrical Equipment & Parts)"),
+    "300274.SZ": ("Energy", "Clean Tech / Power Equipment OEM", "judgement: PV inverters and storage systems, as 600438.SS"),
+    "601919.SS": ("Transportation", "Container & Bulk Shipping", "map (Marine Shipping); container line"),
+    "603993.SS": ("Resources", "Diversified Miners", "judgement: copper / cobalt / molybdenum miner (the profile names CMOC)"),
+    "601225.SS": ("Resources", "Coal", "judgement: as 601088.SS (FMP: Coal, unmapped)"),
+    "002714.SZ": ("Consumer", "Agribusiness & Food Processing", "judgement: hog producer on the hog cycle (FMP: Agricultural Farm Products)"),
 }
 CN_TICKER_SECTOR_LOOKUP: dict[str, tuple[str, str, str, str]] = {
     t: (s, p, "", f"owner-accepted 2026-11-28; basis: {b}") for t, (s, p, b) in CN_PROFILE_PINS.items()}
@@ -350,8 +381,6 @@ CN_TICKER_SECTOR_LOOKUP: dict[str, tuple[str, str, str, str]] = {
 #: Large caps with NO pin: the only rows that fit are archetypes built for something else (limited coverage).
 NO_PIN_PROPOSED: dict[str, str] = {
     "002415.SZ": "FMP 'Computer Hardware' -> Mature Platform; Hikvision is security/video equipment -- no archetype fits",
-    "601138.SS": "Contract manufacturing (EMS); the only EMS profile is SG-calibrated ('Tech Manufacturing / EMS (SG)')",
-    "002475.SZ": "As 601138.SS",
 }
 
 

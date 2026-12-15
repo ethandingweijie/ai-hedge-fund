@@ -207,7 +207,9 @@ def test_the_sub_cohorts_split_ltl_truckload_parcel_minimills_integrated_and_agg
     assert sp.SUBCOHORT_OF["NUE"] == "STEEL - MINIMILL (EAF)" and sp.SUBCOHORT_OF["MT"] == "STEEL - INTEGRATED"
     assert sp.SUBCOHORT_OF["VMC"] == "AGGREGATES"
     for k, members in sp.SUBCOHORT_BASKETS.items():
-        assert len(members) >= 5, k                                   # the floor a median needs
+        from src.data.regional_comps import BASKET_FLOORS
+        # the floor a median needs, or an owner-approved thin basket's own floor plus the subject's seat
+        assert len(members) >= (BASKET_FLOORS[k] + 1 if k in BASKET_FLOORS else 5), k
 
 
 # ── Gate 2: mid-cycle and backlog gates ──────────────────────────────────────
