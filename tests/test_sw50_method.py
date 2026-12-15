@@ -244,7 +244,8 @@ def test_tier_table_follows_definitions_and_keeps_the_published_tier():
                "JD": "Castle", "MELI": "Castle", "MS": "Castle",
                "TPW": "Stone", "U": "Chapel", "GPN": "Stone", "FOUR": "Stone",
                # 2026-12-15: the seven names of the 2026-12-12 set, by the same definitions
-               "JDL": "Fortress", "SLM": "Fortress", "BYD": "Stone", "NKE": "Stone"}
+               # owner 2026-12-15: these four follow his published tier
+               "JDL": "Castle", "SLM": "Castle", "BYD": "Castle", "NKE": "Chapel"}
     for row in load_universe():
         t = row["ticker"]
         assert t in table, t
@@ -430,3 +431,28 @@ def test_alert_loader_quotes_the_listing_symbol(monkeypatch):
     assert cands["LVMH"].quote_symbol == "MC.PA" and cands["LVMH"].currency == "EUR"
     assert cands["ADBE"].quote_symbol == "ADBE" and cands["ADBE"].currency == "USD"
     assert "ORCL" not in cands                      # negative IV15 is never an alert level
+
+
+# ── Forward basis (owner 2026-12-15) ─────────────────────────────────────────
+
+def test_stage_one_growth_uses_the_three_year_consensus_cagr():
+    """One dip year in FY+1 (Xiaomi) no longer sets five years of growth."""
+    from src.research_ideas.sw46.iv15 import _forward_growth
+    b = _bundle([_year(2025, 100, 0)], forward_revenue_growth=-0.05,
+                forward_path=[("2026-12-31", 950.0, 90.0), ("2027-12-31", 1100.0, 110.0), ("2028-12-31", 1260.0, 130.0)])
+    assert _forward_growth(b) == pytest.approx((1260.0 / 1000.0) ** (1 / 3) - 1)
+    # only FY+1 available -> the original FY+1 rule
+    b1 = _bundle([_year(2025, 100, 0)], forward_revenue_growth=-0.05, forward_path=[("2026-12-31", 950.0, 90.0)])
+    assert _forward_growth(b1) == -0.05
+
+
+def test_trough_year_is_replaced_by_next_year_discounted():
+    """FY+1 NI below half of FY+2 (Meituan price war) -> base on FY+2 / 1.15."""
+    from src.research_ideas.sw46.iv15 import _forward_net_income
+    b = _bundle([_year(2025, 100, 0)], forward_net_income=0.55,
+                forward_path=[("2026-12-31", 4210.0, 0.55), ("2027-12-31", 4819.0, 21.57)])
+    ni, src = _forward_net_income(b)
+    assert ni == pytest.approx(21.57 / 1.15) and "trough" in src
+    normal = _bundle([_year(2025, 100, 0)], forward_net_income=15.0,
+                     forward_path=[("2026-12-31", 4210.0, 15.0), ("2027-12-31", 4819.0, 21.57)])
+    assert _forward_net_income(normal) == (15.0, "consensus")

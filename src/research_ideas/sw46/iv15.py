@@ -87,8 +87,7 @@ def _resolve_base_oe(
     recurring other expense. Forward NI is consensus Y+1; the latest reported
     GAAP NI is used when no consensus exists. None when dE is N/A."""
     retention, ret_src = _owner_retention(ta, aict)
-    fwd_ni = bundle.forward_net_income
-    ni_src = "consensus"
+    fwd_ni, ni_src = _forward_net_income(bundle)
     if fwd_ni is None:
         fwd_ni = next((y.net_income for y in reversed(bundle.years) if y.net_income is not None), None)
         ni_src = "latest_reported"
@@ -109,6 +108,33 @@ def _resolve_base_oe(
     return base, "pooled_de_forward", detail
 
 
+def _forward_growth(bundle: TickerBundle) -> Optional[float]:
+    """Consensus revenue growth for stage 1. `forward_growth_years` = 1: FY+1 over the last reported year (the
+    original rule). N > 1 (owner-accepted 2026-12-15, N = 3): the compound annual growth to FY+N (the furthest available up to N),
+    so one dip year (Xiaomi FY+1 below FY0, then +16%/yr) does not set five years of growth."""
+    n = int(constant("forward_growth_years", 1))
+    path = [r for r in (bundle.forward_path or []) if r[1]]
+    last = bundle.years[-1].revenue if bundle.years else None
+    if n > 1 and len(path) >= 2 and last and last > 0:
+        k = min(n, len(path))
+        end = path[k - 1][1]
+        if end and end > 0:
+            return (end / last) ** (1.0 / k) - 1.0
+    return bundle.forward_revenue_growth
+
+
+def _forward_net_income(bundle: TickerBundle) -> tuple[Optional[float], str]:
+    """Forward NI for the base. FY+1 consensus; with `forward_trough_ratio` > 0 (owner-accepted 2026-12-15, 0.5) a FY+1 below
+    that share of FY+2 is a trough year (Meituan FY26 0.55bn vs FY27 21.6bn) and the base is FY+2 discounted one year
+    at the required return."""
+    fwd = bundle.forward_net_income
+    tr = float(constant("forward_trough_ratio", 0.0))
+    path = bundle.forward_path or []
+    if tr > 0 and fwd is not None and len(path) >= 2 and path[1][2] and path[1][2] > 0 and fwd < tr * path[1][2]:
+        return path[1][2] / (1.0 + _DEFAULT_REQUIRED_RETURN), "consensus FY+2 (FY+1 trough), discounted one year"
+    return fwd, "consensus"
+
+
 def _stage_growth(
     bundle: TickerBundle,
     roic: ROICResult,
@@ -121,7 +147,7 @@ def _stage_growth(
     <= 0, not computable, or implausible (above `roic_implausible_max`, a
     near-zero or negative capital base) — stage-1 growth is held at the
     terminal rate instead of running on consensus revenue growth alone."""
-    fwd = bundle.forward_revenue_growth
+    fwd = _forward_growth(bundle)
     r = roic.roic
     if r is None or r <= 0 or r > constant("roic_implausible_max", 2.0):
         g1_5 = _TERMINAL_G_BASE

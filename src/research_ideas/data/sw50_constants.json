@@ -1,6 +1,6 @@
 {
  "_comment": "SW50 / HK50 screen constants that are OURS (not published by the investor). Same discipline as the valuation constants: PROPOSED with a rationale until the owner accepts (status ACCEPTED with accepted_on); OWNER = set by the owner directly. Never fitted per ticker and never fitted to the published IV15. All accepted by the owner 2026-12-05.",
- "version": "2026-12-05b",
+ "version": "2026-12-15",
  "constants": {
   "server_life_cap_years": {
    "value": 4.0, "status": "OWNER", "proposed_on": "2026-12-05",
@@ -49,6 +49,14 @@
   "roic_implausible_max": {
    "value": 2.0, "status": "ACCEPTED", "proposed_on": "2026-12-05", "accepted_on": "2026-12-05", "accepted_by": "owner",
    "rationale": "Growth guard: ROIC above 200% (or <= 0, or not computable) means the capital base is near zero or negative and ROIC cannot cap growth; stage-1 growth is then held at the terminal rate (owner, 2026-12-05: Swire Properties, Hua Hong, CATL, Sino Biopharm)."
+  },
+  "forward_growth_years": {
+   "value": 3, "status": "ACCEPTED", "proposed_on": "2026-12-15", "accepted_on": "2026-12-15", "accepted_by": "owner",
+   "rationale": "Stage-1 growth runs five years; FY+1 consensus alone lets a single dip year set it (Xiaomi FY26 revenue below FY25, then ~16%/yr to FY28). Proposed: the consensus revenue CAGR to FY+3 (furthest available). Value 1 restores the original rule."
+  },
+  "forward_trough_ratio": {
+   "value": 0.5, "status": "ACCEPTED", "proposed_on": "2026-12-15", "accepted_on": "2026-12-15", "accepted_by": "owner",
+   "rationale": "Base OE uses FY+1 consensus NI; a trough year (Meituan FY26 0.55bn against FY27 21.6bn, a price war) then sets fifteen years of value. Proposed: when FY+1 NI is below half of FY+2, base on FY+2 discounted one year at the 15% required return. 0 restores the original rule."
   }
  }
 }

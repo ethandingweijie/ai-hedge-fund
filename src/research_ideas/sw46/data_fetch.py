@@ -113,6 +113,9 @@ class TickerBundle:
     # "reporting" | "listing" | "ambiguous" (treated as reporting) | "n/a".
     estimates_currency: str = "n/a"
     estimates_ratio: Optional[float] = None    # last-FY consensus revenue / reported revenue
+    # Consensus FY+1..FY+3 in the listing currency, [(period_end, revenue, net_income)] (2026-12-15): read by the
+    # forward-basis constants (forward_growth_years, forward_trough_ratio). Empty when FMP has none.
+    forward_path: Optional[list] = None
 
 
 # ─── FMP fetchers ──────────────────────────────────────────────────────────
@@ -1018,6 +1021,7 @@ def fetch_ticker_bundle(
     # consensus is in the reporting currency and ~fx when it is in the
     # listing currency. Converted below once the FX rate is known.
     fwd_rev_raw = None      # Y+1 consensus revenue, consensus currency
+    fwd_rows_raw: list = []  # Y+1..Y+3 consensus rows, consensus currency
     fwd_ni_raw = None
     last_fy_est_rev = None  # consensus revenue for the last reported FY
     last_fy_est_ni = None
@@ -1041,6 +1045,7 @@ def fetch_ticker_bundle(
                 last_fy_est_rev, last_fy_est_ni = cur[0][1], cur[0][2]
             if fwd:
                 fwd_rev_raw, fwd_ni_raw = fwd[0][1], fwd[0][2]   # nearest forward year
+                fwd_rows_raw = fwd[:3]
     except Exception:
         pass
 
@@ -1083,6 +1088,8 @@ def fetch_ticker_bundle(
     last_rev = years[-1].revenue if years else None
     if fwd_rev_raw and last_rev and last_rev > 0:
         fwd_rev = (fwd_rev_raw * est_fx) / last_rev - 1.0
+    fwd_path = [(d_, (r_ * est_fx if r_ is not None else None), (n_ * ni_fx if n_ is not None else None))
+                for d_, r_, n_ in fwd_rows_raw]
     if ni_ccy != est_ccy:
         est_ccy = f"revenue {est_ccy}, net income {ni_ccy}"
 
@@ -1106,6 +1113,7 @@ def fetch_ticker_bundle(
         shares_outstanding=shares_now,
         forward_revenue_growth=fwd_rev,
         forward_net_income=fwd_ni,
+        forward_path=fwd_path,
         reported_currency=reported_currency,
         quote_currency=quote_ccy,
         fmp_symbol=symbol,
