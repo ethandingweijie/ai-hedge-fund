@@ -87,7 +87,9 @@ def target_methodology(dcf_t: dict, scen: dict, sym: str) -> dict:
         parts.append(f"12-month target = price + {_cap_pct(cap)} × (intrinsic value − price)")
         if reason:
             _why = re.sub(r"^[0-9]+(?:\.[0-9]+)?%:\s*", "", reason)
-            parts[-1] += f"; the share is {_cap_pct(cap)} because {_why}"
+            # "the share is 35%: the standard rule" -- the reason is a clause or a noun phrase, so no "because"
+            # (A-share review 2026-12-15: "the share is 35% because the standard rule").
+            parts[-1] += f"; the share is {_cap_pct(cap)}: {_why}"
         # Owner, 2026-11-27 (D1): the target carries the year's price path at the cost of equity less the yield.
         _cy = pb.get("carry") or {}
         if isinstance(_num(_cy.get("factor")), float) and abs(_num(_cy.get("factor")) - 1.0) > 1e-9:
@@ -108,6 +110,14 @@ def target_methodology(dcf_t: dict, scen: dict, sym: str) -> dict:
 
 # ── what the price requires ──────────────────────────────────────────────────
 
+def has_dcf_leg(dcf_t: dict) -> bool:
+    """True when a standard DCF leg carries weight in any scenario, or when the run records no weights (older runs
+    keep their DCF text)."""
+    legs = [e.get("value_key") or e.get("method") for s in ("bear", "base", "bull")
+            for e in (((dcf_t or {}).get(s) or {}).get("effective_weights") or []) if (e.get("weight") or 0) > 0]
+    return (not legs) or any(k == "DCF" or str(k).startswith("DCF ") for k in legs)
+
+
 def priced_in(dcf_t: dict, sym: str) -> dict:
     """Owner, 2026-11-25 (premium-franchise review): the reverse DCF beside the target -- the revenue growth
     today's price needs, against the model's and the company's own ten-year record. Read from the run."""
@@ -119,6 +129,10 @@ def priced_in(dcf_t: dict, sym: str) -> dict:
     out = {"applies": False, "text": None, "spot": spot, "implied_cagr10": imp, "model_cagr10": mod,
            "own_cagr": own if own_n >= 6 else None, "own_years": own_n if own_n >= 6 else None}
     if not (rd.get("solved") and imp is not None and mod is not None and spot is not None):
+        return out
+    # A-share review 2026-12-15: the reverse DCF printed on banks and brokers ("revenue growth of about -20.7% a year"
+    # for ICBC), whose blend carries no DCF leg. It explains a DCF the target uses, so it applies only then.
+    if not has_dcf_leg(dcf_t):
         return out
     text = (f"At {_money(spot, sym)} the shares need revenue growth of about {imp:.1%} a year for ten years, "
             f"with margins and the discount rate held at ours, against {mod:.1%} in our model")
@@ -263,6 +277,14 @@ def tidy_on_read(payload: dict) -> None:
                 disc["data_limitations"] = [x for x in lim if x not in drop and not _redundant(x, unrated)]
             if "method_notes" not in disc:
                 disc["method_notes"] = method_notes(dcf_t)
+            # A-share review 2026-12-15: the reverse DCF only explains a DCF the target uses (not banks / brokers /
+            # multiples-only names), and "the share is 35% because the standard rule" reads "35%: the standard rule".
+            pi = disc.get("priced_in")
+            if isinstance(pi, dict) and pi.get("applies") and not has_dcf_leg(dcf_t):
+                disc["priced_in"] = {**pi, "applies": False, "text": None}
+            tm = disc.get("target_methodology")
+            if isinstance(tm, dict) and isinstance(tm.get("text"), str):
+                tm["text"] = re.sub(r"(the share is [0-9.]+%) because ", r"\1: ", tm["text"])
         try:
             from src.agents.audit.meta_check import clear_routed_drug_flag
             for t, audit in (data.get("card_qa_audit") or {}).items():

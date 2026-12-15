@@ -11,6 +11,7 @@ Usage:
     path = generate_pdf_report(result, "out.pdf")
 """
 
+from typing import Optional
 import html
 import os
 import re
@@ -111,6 +112,10 @@ class Paragraph(_RLParagraph):
         if _CJK_HINT == "ja":                 # a Tokyo report: a bare "¥3,384" in the narrative is yen -> "JP¥3,384"
             from src.markets.japan import normalize_yen
             text = normalize_yen(text)
+        elif _PX_CODE in ("CNY", "CNH") and isinstance(text, str) and "¥" in text:
+            # An RMB report: the narrative's "¥368.56B" is renminbi, written the way the report writes it
+            # (A-share review 2026-12-15: ICBC printed 15 "¥" amounts beside RMB figures).
+            text = re.sub(r"(?<![A-Z])¥\s?(?=[0-9])", "RMB ", text)
         super().__init__(_cjk_markup(text), *args, **kwargs)
 
 # ── Company name lookup (FMP /stable/profile, cached) ──────────────────────────
@@ -176,10 +181,13 @@ def _unresolved_brief_markers(text: str, reg: "dict | None") -> str:
 
 # ── Colour palette ─────────────────────────────────────────────────────────────
 C_NAVY  = colors.HexColor("#0d1b2a")
-C_BLUE  = colors.HexColor("#1565c0")
-C_GREEN = colors.HexColor("#1b5e20")
-C_RED   = colors.HexColor("#b71c1c")
-C_AMBER = colors.HexColor("#e65100")
+# Monochrome (Uber Base design system): green and red are reserved for price change, and the report prints none,
+# so ratings, flags, pass/miss and headings are black and greys (A-share review 2026-12-15). The names are kept so
+# callers read the same; severity is carried by the bold label text, not by colour.
+C_BLUE  = colors.HexColor("#0d1b2a")
+C_GREEN = colors.HexColor("#0d1b2a")
+C_RED   = colors.HexColor("#0d1b2a")
+C_AMBER = colors.HexColor("#424242")
 C_GREY  = colors.HexColor("#424242")
 C_LGREY = colors.HexColor("#e0e0e0")
 C_PALE  = colors.HexColor("#f5f5f5")
@@ -196,6 +204,7 @@ _PX_SYM = "$"
 #: Currencies with no minor unit in practice: a KRW 1,110,000 share price is not printed as "1110000.00".
 _ZERO_DP_CCY = frozenset({"KRW", "JPY", "IDR", "VND"})
 _PX_DP: "int | None" = None
+_PX_CODE = "USD"
 
 
 def _cs() -> str:
@@ -203,8 +212,9 @@ def _cs() -> str:
 
 
 def _set_price_currency(ccy) -> None:
-    global _PX_SYM, _PX_DP, _CJK_HINT
+    global _PX_SYM, _PX_DP, _CJK_HINT, _PX_CODE
     code = str(ccy or "USD").upper()
+    _PX_CODE = code
     _PX_SYM = _CCY_SYMBOLS.get(code, f"{code} ")
     _PX_DP = 0 if code in _ZERO_DP_CCY else None
     _CJK_HINT = {"JPY": "ja", "KRW": "ko"}.get(code)
@@ -426,7 +436,11 @@ class _PriceSparkline(Flowable):
         pt = self._pt
         if isinstance(pt, (int, float)) and pt > 0:
             mx = max(mx, pt * 1.01)
+            mn = min(mn, pt * 0.99)                        # a target below the range is drawn too, not dropped
         p_range = mx - mn or 1
+
+        def _lbl(v):                                       # whole units hid low-priced names ("PT RMB 10" for 9.67)
+            return f"{_cs()}{v:,.0f}" if abs(v) >= 100 else f"{_cs()}{v:,.2f}"
 
         def xp(i):   return PAD_L + (i / max(len(self._data) - 1, 1)) * cw
         def yp(val): return PAD_B + ((val - mn) / p_range) * ch
@@ -436,14 +450,14 @@ class _PriceSparkline(Flowable):
         c.rect(PAD_L, PAD_B, cw, ch, fill=1, stroke=0)
 
         # Horizontal grid
-        c.setStrokeColor(colors.HexColor("#dde8f0"))
+        c.setStrokeColor(colors.HexColor("#e6e6e6"))
         c.setLineWidth(0.25)
         for frac in [0.25, 0.5, 0.75]:
             yg = PAD_B + frac * ch
             c.line(PAD_L, yg, PAD_L + cw, yg)
 
         # Fill under price line
-        c.setFillColor(colors.HexColor("#dceaf7"))
+        c.setFillColor(colors.HexColor("#efefef"))
         fp = c.beginPath()
         fp.moveTo(PAD_L, PAD_B)
         for i in range(len(self._data)):
@@ -453,16 +467,16 @@ class _PriceSparkline(Flowable):
         c.drawPath(fp, stroke=0, fill=1)
 
         # Price target dashed line
-        if isinstance(pt, (int, float)) and pt > 0 and mn <= pt <= mx * 1.05:
+        if isinstance(pt, (int, float)) and pt > 0 and mn <= pt <= mx:
             y_pt = yp(pt)
-            c.setStrokeColor(colors.HexColor("#1a7a4a"))
+            c.setStrokeColor(colors.HexColor("#424242"))
             c.setLineWidth(0.7)
             c.setDash(3, 3)
             c.line(PAD_L, y_pt, PAD_L + cw, y_pt)
             c.setDash()
             c.setFont("Helvetica", 5.5)
-            c.setFillColor(colors.HexColor("#1a7a4a"))
-            c.drawString(PAD_L + cw + 3, y_pt - 3, f"PT {_cs()}{pt:,.0f}")
+            c.setFillColor(colors.HexColor("#424242"))
+            c.drawString(PAD_L + cw + 3, y_pt - 3, f"PT {_lbl(pt)}")
 
         # Price line
         c.setStrokeColor(colors.HexColor("#0a2342"))
@@ -477,7 +491,7 @@ class _PriceSparkline(Flowable):
         c.setFont("Helvetica", 5.5)
         c.setFillColor(colors.HexColor("#555555"))
         for frac, val in [(0.0, mn), (0.5, (mn + mx) / 2), (1.0, mx)]:
-            c.drawRightString(PAD_L - 2, PAD_B + frac * ch - 3, f"{_cs()}{val:,.0f}")
+            c.drawRightString(PAD_L - 2, PAD_B + frac * ch - 3, _lbl(val))
 
         # Current price dot + label
         last_p = prices[-1]
@@ -486,7 +500,7 @@ class _PriceSparkline(Flowable):
         c.circle(xl, yl, 2.5, fill=1, stroke=0)
         c.setFont("Helvetica-Bold", 6)
         lbl_y = yl + 5 if yl + 14 < PAD_B + ch else yl - 11
-        c.drawCentredString(xl, lbl_y, f"{_cs()}{last_p:,.0f}")
+        c.drawCentredString(xl, lbl_y, _lbl(last_p))
 
         # Date labels
         c.setFont("Helvetica", 5.5)
@@ -680,7 +694,8 @@ def _is_balance_sheet_financial_profile(profile_name) -> bool:
 
 
 def _key_financials_table(raw_financials: dict, styles, page_w, years: int = 5,
-                          bank: bool = False, family: "str | None" = None) -> "Table | None":
+                          bank: bool = False, family: "str | None" = None,
+                          currency: "str | None" = None) -> "Table | None":
     """Compact multi-year historical financials table (Revenue / Net Income / FCF / Net Debt).
     Returns None if raw_financials is absent or contains no parseable year-keyed data.
     `page_w` is the width available; `years` the most recent fiscal years shown.
@@ -722,7 +737,10 @@ def _key_financials_table(raw_financials: dict, styles, page_w, years: int = 5,
                 pass
         return None
 
-    _ccy = _strip(str(raw_financials.get("currency") or "")).upper()
+    # The statement currency, which can differ from the quote (A-share review 2026-12-15: SMIC reports in USD beside
+    # an RMB price, and the table printed USD figures with no label). Raw records rarely carry `currency`, so the
+    # caller passes the run's statement currency.
+    _ccy = _strip(str(raw_financials.get("currency") or currency or "")).upper()
     hdr = [Paragraph(_wh(f"{_ccy} bn" if _ccy else "Key financials"), styles["RptLabel"])]
     for fy in fy_keys:
         hdr.append(Paragraph(_wh(_strip(str(fy))), styles["RptLabel"]))
@@ -794,11 +812,11 @@ def _flag_colour(flag: str) -> str:
     """Return an HTML hex colour string matching the flag severity."""
     f = str(flag).upper()
     if f in ("RED", "HIGH", "HEAVILY_SHORTED", "INCREASING"):
-        return "#c0392b"
+        return "#0d1b2a"                                   # monochrome: severity is in the word, not the colour
     if f in ("AMBER", "MEDIUM", "MODERATELY_SHORTED", "STABLE"):
-        return "#d35400"
+        return "#424242"
     if f in ("GREEN", "LOW", "LOW_SHORT_INTEREST", "DECREASING", "IMPROVING"):
-        return "#1a7a4a"
+        return "#555555"
     return "#555555"
 
 
@@ -1028,9 +1046,9 @@ def _compute_vgpm(
     rev_base   = dcf_ticker.get("revenue_base") or 0
     fcf_margin = dcf_ticker.get("fcf_margin_base") or 0
     growth     = base.get("growth_rate") or 0
-    upside_pct = scen_ticker.get("upside_pct") or 0
-    bull_fv    = (scen_ticker.get("bull") or {}).get("fair_value") or 0
-    bear_fv    = (scen_ticker.get("bear") or {}).get("fair_value") or 0
+    upside_pct = _iv_upside_pct(scen_ticker) or 0
+    bull_fv    = _engine_scenario(scen_ticker, dcf_ticker, "bull")[0] or 0
+    bear_fv    = _engine_scenario(scen_ticker, dcf_ticker, "bear")[0] or 0
 
     # ── Helper: clamp score to 0-100 ────────────────────────────────────────
     def _clamp(v): return max(0.0, min(100.0, float(v)))
@@ -1373,6 +1391,22 @@ _BRIEF_TITLE_RE = re.compile(
     r"\s*#*\s*(?:SECTION\s+\d+\s*[\u2014\-]\s*)?INDUSTRY INTELLIGENCE BRIEF\s*", re.I)
 
 
+_LATEX_MATH_RE = re.compile(r"\$([^$\n]{1,200}?(?:=|\\[a-zA-Z%])[^$\n]{0,200}?)\$")
+
+
+def _strip_latex(text: str) -> str:
+    """LaTeX the model wrote into a brief (A-share review 2026-12-15, Hengrui: "$310.34 / 7.71 = 40.25$",
+    "$11.37\\% - 8.5\\% = 2.87\\%$"): the math delimiters go -- a "$" reads as US dollars on an RMB report -- and the
+    common escapes become their characters. A "$" amount with no math inside ("$5.2bn") is left alone."""
+    if not text or ("$" not in text and "\\" not in text):
+        return text
+    text = _LATEX_MATH_RE.sub(lambda m: m.group(1), text)
+    for a, b in (("\\%", "%"), ("\\times", "×"), ("\\cdot", "·"), ("\\approx", "≈"), ("\\,", " "),
+                 ("\\text{", "{"), ("\\left", ""), ("\\right", "")):
+        text = text.replace(a, b)
+    return text
+
+
 def _render_md_block(
     text: str,
     story: list,
@@ -1390,7 +1424,7 @@ def _render_md_block(
       - Inline italic    (*text*)
       - Blank lines      → small spacer
     """
-    lines = [l for l in _ANSI_RE.sub("", text).splitlines() if not _BRIEF_TITLE_RE.fullmatch(l)]
+    lines = [l for l in _strip_latex(_ANSI_RE.sub("", text)).splitlines() if not _BRIEF_TITLE_RE.fullmatch(l)]
     i = 0
     while i < len(lines):
         raw = lines[i]
@@ -1582,7 +1616,7 @@ def _section_2f(
 
     # P1.1 — Valuation profile: anchor method + rationale
     _anchor_method    = dcf_data.get("anchor_method", "")
-    _profile_rationale = dcf_data.get("profile_rationale", "")
+    _profile_rationale = _current_profile_rationale(dcf_data.get("profile")) or dcf_data.get("profile_rationale", "")
     if _anchor_method or _profile_rationale:
         _prof_header = (
             f"<b>Valuation Profile:</b> {profile}"
@@ -1620,8 +1654,9 @@ def _section_2f(
         return f"{sign}{pct:.1f}%"
 
     def _fmtiv(v):
+        # Whole units hid low-priced names (601816 printed "RMB 4" in every column for 3.63 / 3.95 / 4.30).
         try:
-            return f"{_cs()}{float(v):,.0f}" if v else "—"
+            return (f"{_cs()}{float(v):,.0f}" if abs(float(v)) >= 100 else f"{_cs()}{float(v):,.2f}") if v else "—"
         except Exception:
             return "—"
 
@@ -1749,6 +1784,11 @@ def _section_2f(
     story.append(Spacer(1, 6))
 
     # ── B. DCF Key Assumptions ───────────────────────────────────────────────
+    # A-share review 2026-12-15: sections B and C describe the standard DCF. On a run whose blend carries no DCF leg
+    # (banks, brokers, multiples-only names) they printed a WACC, a projection and an equity bridge that value
+    # nothing -- display-only valuation (owner, 2026-09-27). They are kept only when a DCF leg carries weight.
+    _has_dcf = (not _blend) or any(k == "DCF" or str(k).startswith("DCF ") for k in _blend)
+    _bc_start = len(story)
     story.append(Paragraph("B — DCF Key Assumptions", styles["RptSubsection"]))
 
     def _pct(v):
@@ -1973,15 +2013,20 @@ def _section_2f(
                     Paragraph("", styles["RptValue"]),
                     Paragraph(shares_disp, styles["RptValue"]),
                 ])
-            if base_iv:
+            # The DCF leg's own value per share, not the blended IV (A-share review 2026-12-15: BYD's bridge
+            # implied 41 but printed the 88.78 blend under it).
+            _dcf_ps = base.get("iv_dcf")
+            if not isinstance(_dcf_ps, (int, float)):
+                _dcf_ps = (base.get("method_iv_table") or {}).get("DCF")
+            if isinstance(_dcf_ps, (int, float)):
                 proj_table_rows.append([
-                    Paragraph("<b>Base Intrinsic Value / share</b>", styles["RptLabel"]),
+                    Paragraph("<b>DCF value / share (base)</b>", styles["RptLabel"]),
                     Paragraph("", styles["RptValue"]),
                     Paragraph("", styles["RptValue"]),
                     Paragraph("", styles["RptValue"]),
                     Paragraph("", styles["RptValue"]),
                     Paragraph("", styles["RptValue"]),
-                    Paragraph(f"<b>{_money(base_iv)}</b>", styles["RptLabel"]),
+                    Paragraph(f"<b>{_money(_dcf_ps)}</b>", styles["RptLabel"]),
                 ])
 
         pw = [page_w * 0.10, page_w * 0.15, page_w * 0.10, page_w * 0.13,
@@ -2002,6 +2047,8 @@ def _section_2f(
         story.append(pt)
         story.append(Spacer(1, 6))
 
+    if not _has_dcf:
+        del story[_bc_start:]
     return story
 
 
@@ -2009,11 +2056,21 @@ def _section_2f(
 # ── Report building blocks (page 1, valuation summary, decision) ──────────────
 
 def _company_label(ticker: str, raw_financials: dict) -> str:
-    """Company name: live lookup, else the name stored with the run, else the ticker."""
+    """Company name: live lookup, else the covered universe's name, else the name stored with the run, else the
+    ticker. A-share review 2026-12-15: when the lookup failed the title read "600000.SS (600000.SS)" although the
+    covered universe names every covered A-share."""
     try:
         name = _fetch_company_name(ticker)
     except Exception:  # noqa: BLE001
         name = None
+    if not name or name == ticker:
+        try:
+            from src.data.covered_universe import entry as _cu_entry
+            _e = _cu_entry(ticker) or {}
+            if _e.get("name") and _e["name"] != _e.get("ticker"):
+                name = _e["name"]
+        except Exception:  # noqa: BLE001
+            pass
     if name and name != ticker:
         try:                                       # A-shares carry their Chinese short name (贵州茅台) too
             from src.markets.china import company_name_zh
@@ -2125,9 +2182,8 @@ def _decision_block(decision: dict, scen: dict, dcf_t: dict, styles, width: floa
           if isinstance(target, (int, float)) and isinstance(price, (int, float)) and price else None)
     weight = decision.get("position_size_pct")
     tsr = rv.get("tsr_12m")
-    _pub = rv.get("publication") or {}
-    _range = (_pub.get("mode") == "range" and isinstance(_pub.get("low"), (int, float))
-              and isinstance(_pub.get("high"), (int, float)))
+    _pub = _range_publication(decision) or {}
+    _range = bool(_pub)
     cells = [
         # D3 (owner, 2026-11-28): methods disagree -> the bear-to-bull range is published, no single target or IV.
         (("12m target range", f"{_money(_pub['low'])} – {_money(_pub['high'])}", "methods disagree")
@@ -2162,12 +2218,70 @@ def _decision_block(decision: dict, scen: dict, dcf_t: dict, styles, width: floa
     return out
 
 
+def _current_profile_rationale(profile) -> Optional[str]:
+    """The profile's description as it reads now. The run stores the text of its day, and a corrected description
+    (A-share review 2026-12-15: EM Bank still said "CoE 13%" against the 9.75% used) should reach older reports."""
+    if not profile:
+        return None
+    try:
+        from src.data.sector_profiles import INDUSTRY_VALUATION_PROFILES as _ivp
+        for _profiles in _ivp.values():
+            _p = (_profiles or {}).get(profile) if isinstance(_profiles, dict) else None
+            if isinstance(_p, dict) and _p.get("rationale"):
+                return str(_p["rationale"])
+    except Exception:                                      # noqa: BLE001
+        pass
+    return None
+
+
+def _range_publication(decision: dict) -> Optional[dict]:
+    """The research view's published range ({"low", "high", "reason"}) when the run publishes a range instead of a
+    single target (owner D3, 2026-11-28), else None. Title, decision box and scenario table all read this one test."""
+    pub = ((decision or {}).get("research_view") or {}).get("publication") or {}
+    if pub.get("mode") == "range" and isinstance(pub.get("low"), (int, float)) and isinstance(pub.get("high"), (int, float)):
+        return pub
+    return None
+
+
+def _engine_scenario(scen: dict, dcf_t: dict, s: str) -> tuple:
+    """(intrinsic value, probability) of scenario `s` as the ENGINE priced it: the target decomposition's scenario
+    (the IV the 12-month target is built on), else the DCF range's scenario IV. Never the LLM's illustrative
+    scenario fair value (A-share review 2026-12-15: 601088 printed 24 / 38.5 / 48.5 against an engine 22 / 28 / 33)."""
+    td = ((scen or {}).get("target_decomposition") or {}).get("scenarios") or {}
+    row = td.get(s) if isinstance(td, dict) else None
+    iv = (row or {}).get("intrinsic_value")
+    if not isinstance(iv, (int, float)):
+        iv = ((dcf_t or {}).get(s) or {}).get("intrinsic_value")
+    p = (row or {}).get("probability")
+    if not isinstance(p, (int, float)):
+        p = ((scen or {}).get(s) or {}).get("probability")
+    return (iv if isinstance(iv, (int, float)) else None), (p if isinstance(p, (int, float)) else None)
+
+
+def _pw_iv(scen: dict) -> Optional[float]:
+    """The probability-weighted IV the engine reconciled to (the blended IV), else the stored expected value."""
+    rec = (scen or {}).get("reconciliation") or {}
+    v = rec.get("blended_iv")
+    if not isinstance(v, (int, float)):
+        v = (scen or {}).get("expected_value")
+    return float(v) if isinstance(v, (int, float)) else None
+
+
+def _iv_upside_pct(scen: dict) -> Optional[float]:
+    """Upside of the probability-weighted IV over the run's own price, computed here: the stored `upside_pct` can
+    predate a price refresh (A-share review 2026-12-15: 300502 printed +334.8% against a true +300.7%)."""
+    v, px = _pw_iv(scen), (scen or {}).get("current_price")
+    if v is None or not isinstance(px, (int, float)) or not px:
+        return None
+    return (v / float(px) - 1.0) * 100.0
+
+
 def _p_of(scen: dict, s: str) -> str:
     v = (scen.get(s) or {}).get("probability")
     return f"{float(v):.0%}" if isinstance(v, (int, float)) else "—"
 
 
-def _scenario_block(scen: dict, dcf_t: dict, styles, width: float) -> list:
+def _scenario_block(scen: dict, dcf_t: dict, styles, width: float, decision: Optional[dict] = None) -> list:
     """Page 1, left column: bear / base / bull value, probability, 12m target."""
     if not scen:
         return []
@@ -2189,11 +2303,11 @@ def _scenario_block(scen: dict, dcf_t: dict, styles, width: float) -> list:
         return out
 
     def _p(s):
-        v = (scen.get(s) or {}).get("probability")
+        v = _engine_scenario(scen, dcf_t, s)[1]
         return f"{float(v):.0%}" if isinstance(v, (int, float)) else "—"
 
     def _fv(s):
-        return (scen.get(s) or {}).get("fair_value") or (dcf_t.get(s) or {}).get("intrinsic_value")
+        return _engine_scenario(scen, dcf_t, s)[0]
 
     def _t(s):
         return by12.get(s) if by12.get(s) is not None else (pb.get(s) or {}).get("target")
@@ -2204,14 +2318,18 @@ def _scenario_block(scen: dict, dcf_t: dict, styles, width: float) -> list:
             [Paragraph("Fair value (IV)", styles["RptBody"])] + [Paragraph(_money(_fv(s)), styles["RptValue"]) for s in names],
             [Paragraph("12m target", styles["RptBody"])] + [Paragraph(_money(_t(s)), styles["RptValue"]) for s in names]]
     tot = 0
-    if scen.get("12m_price_target") is not None:
+    # A range-published run has no single target or IV (owner D3): the weighted rows are left out, as on the
+    # decision box above, so page 1 never quotes a point the report says it does not publish.
+    _ranged = _range_publication(decision or {}) is not None
+    if scen.get("12m_price_target") is not None and not _ranged:
         rows.append([Paragraph("<b>12m target (probability-weighted)</b>", styles["RptLabel"]),
                      "", Paragraph(f"<b>{_money(scen['12m_price_target'])}</b>", styles["RptLabel"]), ""])
         tot += 1
-    if scen.get("expected_value") is not None:
-        up = scen.get("upside_pct")
+    _ev = _pw_iv(scen)
+    if _ev is not None and not _ranged:
+        up = _iv_upside_pct(scen)
         rows.append([Paragraph("<b>Expected value (probability-weighted IV)</b>", styles["RptLabel"]),
-                     "", Paragraph(f"<b>{_money(scen['expected_value'])}</b>"
+                     "", Paragraph(f"<b>{_money(_ev)}</b>"
                                    + (f"  ({_pct_s(up)})" if up is not None else ""), styles["RptLabel"]), ""])
         tot += 1
     t = _block_table(rows, [width * 0.40, width * 0.20, width * 0.20, width * 0.20], styles, total_rows=tot)
@@ -3121,7 +3239,8 @@ def _fs_num(v, per_share: bool) -> str:
     if not isinstance(v, (int, float)):
         return "\u2013"
     x = float(v) if per_share else float(v) / 1e6
-    body = f"{abs(x):,.2f}" if per_share else f"{abs(x):,.1f}"
+    # No decimal from 100,000 mn: a bank's "(1,471,468.0)" wrapped mid-cell (A-share review 2026-12-15, ICBC/ABC).
+    body = f"{abs(x):,.2f}" if per_share else (f"{abs(x):,.0f}" if abs(x) >= 1e5 else f"{abs(x):,.1f}")
     return f"({body})" if x < 0 else body
 
 
@@ -3604,15 +3723,20 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
         col: list = []
         _ph_raw = _ph_pipeline.get(t, [])
         _ph = [(p["date"], p["close"]) for p in _ph_raw] if _ph_raw else _fetch_price_history(t)
+        _dt = decisions.get(t, {})
+        # No single-target line on the chart of a range-published run (owner D3; A-share review 2026-12-15).
+        _spark_pt = None if _range_publication(_dt) else _dt.get("price_target")
         if _ph:
             col += [Paragraph("12-month price", styles["RptLabel"]), Spacer(1, 2),
-                    _PriceSparkline(_ph, decisions.get(t, {}).get("price_target"), width), Spacer(1, 6)]
+                    _PriceSparkline(_ph, _spark_pt, width), Spacer(1, 6)]
         try:
             from src.data.report_families import report_family_for as _rf
             _family = _rf(((result.get("dcf_range") or {}).get(t) or {}).get("profile"))
         except Exception:                                  # noqa: BLE001
             _family = None
-        _kf = _key_financials_table(raw_financials, styles, width, years=3, family=_family)
+        _dr_t = ((result.get("dcf_range") or {}).get(t) or {})
+        _kf = _key_financials_table(raw_financials, styles, width, years=3, family=_family,
+                                    currency=_dr_t.get("statement_currency") or _dr_t.get("source_currency"))
         if _kf:
             col += [Paragraph("Key financials", styles["RptLabel"]), Spacer(1, 2), _kf, Spacer(1, 6)]
         col += _intel_compact(short_interest.get(t) or {}, earnings_qual.get(t) or {},
@@ -3629,16 +3753,22 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
         _collect(_dec.get("rationale", _dec.get("reasoning", "")))
         _price = _scn.get("current_price")
         _tgt   = _dec.get("price_target") or _scn.get("12m_price_target")
+        if ((_dcf_t.get("rating_state") or {}).get("state")) == "unrated":
+            _tgt = None                                    # the decision box withholds it too
         _up    = ((_tgt - _price) / _price * 100
                   if isinstance(_tgt, (int, float)) and isinstance(_price, (int, float)) and _price else None)
         _up_s  = _pct_s(_up) if _up is not None else _dash
         _hz    = _HORIZON
+        # A-share review 2026-12-15: a range-published run printed "12m target: RMB 96.01 | Upside -19.5%" above a
+        # decision box saying no single target is published. The title follows the same publication test.
+        _rng   = _range_publication(_dec)
+        _tline = (f"12m target range: <b>{_money(_rng['low'])} – {_money(_rng['high'])}</b>  {_bar}  "
+                  f"Price: <b>{_money(_price)}</b>  {_bar}  Horizon: <b>{_hz}</b>") if _rng else (
+                  f"12m target: <b>{_money(_tgt)}</b>  {_bar}  Price: <b>{_money(_price)}</b>  {_bar}  "
+                  f"Upside: <b>{_up_s}</b>  {_bar}  Horizon: <b>{_hz}</b>")
         _title = [
             Paragraph(f"{_company_label(_t, raw_financials)} ({_t})", styles["RptTitle"]),
-            Paragraph(
-                f"12m target: <b>{_money(_tgt)}</b>  {_bar}  Price: <b>{_money(_price)}</b>  {_bar}  "
-                f"Upside: <b>{_up_s}</b>  {_bar}  Horizon: <b>{_hz}</b>",
-                styles["RptPriceLine"]),
+            Paragraph(_tline, styles["RptPriceLine"]),
         ]
         _w = left_w if _single else page_w
         _disc_t = _disclosures_for(result, _t)
@@ -3646,7 +3776,7 @@ def generate_pdf_report(result: dict, output_path: str | None = None,
                  + _decision_block(_dec, _scn, _dcf_t, styles, _w)
                  + [Spacer(1, 6)]
                  + _section_header("SCENARIO ANALYSIS", _w)
-                 + _scenario_block(_scn, _dcf_t, styles, _w)
+                 + _scenario_block(_scn, _dcf_t, styles, _w, _dec)
                  + _methodology_and_street_block(_disc_t, styles)
                  + _target_split_block(_scn, styles)
                  + _risks_to_rating_block(_dec, styles, _w)

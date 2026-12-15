@@ -262,16 +262,30 @@ def _site_label(h: str) -> str:
     return parts[-1] if parts else ""
 
 
+def _foreign_ir(it: dict, issuer: Optional["_Issuer"]) -> bool:
+    """An investor-relations site (ir./investors. host or an /investor path) that is not the issuer's own: another
+    company's IR page (A-share review 2026-12-15: Beyond Meat and Boyd Group on BYD, Lloyds and Coca-Cola on BoCom,
+    Smucker on SMIC, all graded primary "Company IR"). Only decided when the issuer's own sites are known."""
+    if issuer is None or not issuer.own_labels:
+        return False
+    h = host_of(it.get("url"))
+    if not h or issuer.is_own_site(h) or _host_in(h, _FILING_HOSTS):
+        return False
+    return bool(re.match(r"^(ir|investors?|investor-relations)\.", h) or "/investor" in (it.get("url") or "").lower())
+
+
 def _tier(it: dict, issuer: Optional["_Issuer"] = None, note: Optional[str] = None) -> str:
     """primary | established | low, from the host first, then the type. A grade the run recorded can only lower it."""
     low, est, prim, low_names = _owner_outlets()
     h = host_of(it.get("url"))
+    if it.get("type") == "company_ir" and _foreign_ir(it, issuer):
+        it["type"] = "search_result"                         # another company's IR page is not this company's IR
     typ = it.get("type")
     if h:
         if _host_in(h, LOW_TIER_HOSTS) or _host_in(h, low):
             t = "low"
         elif (_host_in(h, _FILING_HOSTS) or _host_in(h, prim) or _host_in(h, _IR_HOSTS)
-              or re.match(r"^(ir|investors?|investor-relations)\.", h)
+              or (re.match(r"^(ir|investors?|investor-relations)\.", h) and not _foreign_ir(it, issuer))
               or (issuer is not None and issuer.is_own_site(h))):
             t = "primary"
         elif typ in _PRIMARY_TYPES:

@@ -222,6 +222,22 @@ def _vol_1y(data: dict, ticker: str) -> tuple[Optional[float], Optional[str]]:
     return None, None
 
 
+def adv_symbol(dcf_t: dict) -> str:
+    """The trading-currency symbol for average daily value (A-share review 2026-12-15: CNY printed as "$")."""
+    tc = str((dcf_t or {}).get("trading_currency") or (dcf_t or {}).get("reported_currency") or "USD").upper()
+    return {"USD": "$", "HKD": "HK$", "SGD": "S$", "CNY": "RMB ", "CNH": "RMB "}.get(tc, f"{tc} ")
+
+
+def fix_adv_symbol(rm: dict, dcf_t: dict) -> None:
+    """On read: a stored liquidity line written as "ADV $..." for a non-USD listing gets its own currency."""
+    sym = adv_symbol(dcf_t)
+    if sym == "$" or not isinstance(rm, dict):
+        return
+    for m in rm.get("metrics") or []:
+        if isinstance(m, dict) and m.get("key") == "liquidity" and isinstance(m.get("display"), str):
+            m["display"] = m["display"].replace("ADV $", f"ADV {sym}")
+
+
 def assemble_risk_metrics(data: dict, ticker: str, as_of=None) -> dict:
     """The `data.risk_metrics[ticker]` block: one entry per metric with value, display text, a plain
     one-line explanation, and a reason when missing; plus the balance-sheet check and the
@@ -312,9 +328,11 @@ def assemble_risk_metrics(data: dict, ticker: str, as_of=None) -> dict:
     # 5. liquidity
     arm = (((data.get("analyst_signals") or {}).get("advanced_risk_manager") or {}).get(ticker) or {})
     days, adv = _num(arm.get("liquidity_days_to_exit")), _num(arm.get("liquidity_adv_dollars"))
+    # Average daily value is in the listing's trading currency (A-share review 2026-12-15: CNY printed as "$").
+    _adv_sym = adv_symbol(dr)
     metrics.append(_metric(
         "liquidity", "Liquidity / days to exit", days,
-        (f"{'<0.1' if days < 0.1 else f'{days:.1f}'} days; ADV ${_money(adv)}" if days is not None and adv
+        (f"{'<0.1' if days < 0.1 else f'{days:.1f}'} days; ADV {_adv_sym}{_money(adv)}" if days is not None and adv
          else (f"{days:.1f} days" if days is not None else None)),
         "Days to sell the model position trading 20% of average daily value.",
         reason="average daily volume was not available", adv_dollars=adv, flag=arm.get("liquidity_flag")))

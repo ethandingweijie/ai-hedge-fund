@@ -1095,9 +1095,12 @@ def _attach_risk_metrics(payload: dict) -> None:
         rm = data.get("risk_metrics")
         rm = dict(rm) if isinstance(rm, dict) else {}
         tickers = list(data.get("tickers") or []) or ([payload["ticker"]] if payload.get("ticker") else [])
+        from src.agents.analysis.risk_metrics import fix_adv_symbol
         for t in tickers:
             if not rm.get(t):
                 rm[t] = {**assemble_risk_metrics(data, t, as_of=payload.get("run_at")), "assembled_on_read": True}
+            else:
+                fix_adv_symbol(rm[t], ((data.get("dcf_range") or {}).get(t) or {}))
         if rm:
             data["risk_metrics"] = rm
     except Exception as exc:                               # noqa: BLE001

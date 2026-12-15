@@ -80,9 +80,9 @@ def _payload(ticker: str, *, rating="Overweight", target=120.0, price=100.0, iv=
                                            "base": {"probability": 0.55, "assumptions": "In line."},
                                            "bear": {"probability": 0.2, "assumptions": "Demand slows."}}},
             "report_disclosures": {ticker: {"data_limitations": ["Narrative figures differ from reported."]}},
-            "citation_registry": [{"ref_id": 1, "source_name": "Q3 release", "url": "https://ir.example.test/q3",
+            "citation_registry": [{"ref_id": 1, "source_name": "Q3 release", "url": "https://investor.apple.com/q3",
                                    "source_type": "web_search"},
-                                  {"ref_id": 2, "source_name": "dup", "url": "https://ir.example.test/q3"},
+                                  {"ref_id": 2, "source_name": "dup", "url": "https://investor.apple.com/q3"},
                                   {"ref_id": 3, "source_name": "no url"}],
             "tickers": [ticker]}
     return {"ticker": ticker, "run_at": "", "data": data, "decisions": {ticker: decision}}
@@ -272,7 +272,7 @@ def test_get_report_summary_and_access_control(client):
     assert r["key_risks"][0].startswith("Downside risk") and r["data_limitations"]
     # the P0-2 per-ticker registry (owner, 2026-12-07): every item, numbered as in the web report and PDF
     assert r["sources"][0]["n"] == 1 and r["sources"][0]["title"] == "Q3 release"
-    assert r["sources"][0]["url"] == "https://ir.example.test/q3"
+    assert r["sources"][0]["url"] == "https://investor.apple.com/q3"
     assert [s["n"] for s in r["sources"]] == list(range(1, len(r["sources"]) + 1))
     assert r["report_url"] == f"https://app.example.test/#/report/{sys_run}" and "Not investment advice" in r["disclaimer"]
     # another user's private report is invisible, even by exact ticker

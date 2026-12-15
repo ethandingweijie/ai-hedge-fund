@@ -1710,7 +1710,7 @@ INDUSTRY_VALUATION_PROFILES: dict[str, dict[str, dict]] = {
                 {"name": "Excess Capital",  "weight": 0.05, "anchor": False, "implementable": True},
             ],
             "excluded": ["DCF", "P/BV", "ROE vs CoE"],  # GGM (P/B) supersedes the ROE-vs-CoE stub
-            "rationale": "EM SOE banks (ICBC/CCB/BOC/ABC). Target ROE 14% (high NIM), CoE 13% (national-service risk premium), P/TBV 1.2x, CET1 10.5%.",
+            "rationale": "China and emerging-market banks (ICBC/CCB/BOC/ABC and joint-stock / city banks). Target ROE 10.5%, default CoE 9.75% (no China/HK country premium, owner 2026-09-26), P/TBV 0.6x, CET1 10.5%.",
         },
         "Investment Bank": {
             "methods": [
@@ -1721,7 +1721,7 @@ INDUSTRY_VALUATION_PROFILES: dict[str, dict[str, dict]] = {
                 {"name": "Excess Capital",  "weight": 0.05, "anchor": False, "implementable": True},
             ],
             "excluded": ["DCF", "P/BV", "ROE vs CoE"],  # GGM (P/B) supersedes the ROE-vs-CoE stub
-            "rationale": "Investment Bank (GS/MS). Target ROE 13% (cyclical), CoE 11% (trading VaR premium), P/TBV 1.2x, RWA proxy 0.40x (market-risk-weighted).",
+            "rationale": "Investment Bank (GS/MS). Target ROE 13% (cyclical), CoE 9.5%, P/TBV 2.4x, RWA proxy 0.40x (market-risk-weighted).",
         },
         "Insurance (P&C)": {
             "methods": [
@@ -2516,8 +2516,9 @@ INDUSTRY_VALUATION_PROFILES: dict[str, dict[str, dict]] = {
             "rationale": (
                 "Blends steady earnings from off-patent drugs (P/E, DCF, EV/EBITDA) with "
                 "risk-adjusted pipeline value (rNPV — same engine as Pre-approval Biotech, "
-                "but uses base 8.5% WACC since diversified cash flows fund R&D without "
-                "dilution). When rNPV returns None, weight flows to P/E/DCF/EV/EBITDA."
+                "discounted at the firm's CAPM rate with the 7.5% large-cap pharma floor, since "
+                "diversified cash flows fund R&D without dilution). When rNPV has no accepted "
+                "pipeline input, its weight flows pro rata to P/E/DCF/EV/EBITDA."
             ),
         },
         "Specialty & Generic Pharma": {
