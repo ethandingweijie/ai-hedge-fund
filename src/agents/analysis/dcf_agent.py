@@ -8146,7 +8146,95 @@ _BANK_PROFILE_CALIBRATION: dict[str, dict] = {
 #: fade stay on the profile row until the bank review settles them.
 _BANK_CALIBRATION_MARKET: dict[tuple[str, str], dict] = {
     ("CN", "Investment Bank"): {"p_tbv": 0.91, "pe": 12.6},
+    # Owner, 2026-12-15 (4b): East Money is priced on the same A-share broker cohort, not the SCHW / IBKR row.
+    ("CN", "Brokerage"): {"p_tbv": 0.91, "pe": 12.6},
 }
+
+#: Owner, 2026-12-15 (decision 2; A-share review A7): a financial profile listed in these markets is discounted at its
+#: own market's cost of equity -- the market's government 10y plus its owner-set ERP (no country premium for CN), at
+#: the beta BANK_MARKET_COE sets -- and that ONE rate is used by the GGM leg, the Residual Income leg and the price
+#: carry. Research, analyst-basis and broker-table CoEs no longer replace it (they had put 9.5%, 10% and the
+#: profile's 9.75% on the same bank). The Residual Income leg then fades to the GGM's sustainable return (on book),
+#: not the profile's 10.5% target, which sat above the 9.75% CoE and gave every EM bank value above book.
+#:   BANK_MARKET_COE=beta1  rf + ERP (beta 1)          =firm  rf + Blume-adjusted own beta x ERP (band 0.4-2.5)
+#:   BANK_MARKET_COE=off    the profile rows (rollback)
+BANK_MARKET_COE_MARKETS = ("CN", "JP")
+
+
+def _declared_dps_ttm(ticker: str, as_of) -> Optional[dict]:
+    """{dps, n, dates, source}: the per-share dividends DECLARED in the 12 months to `as_of` (FMP dividends feed,
+    ex-dates), or None. Zero when the feed lists the name but nothing in the window."""
+    try:
+        from datetime import date as _date, timedelta as _td
+        from src.data.regional_comps import _fmp_get, _STABLE
+        from src.tools.intl_provider import detect_market, fmp_symbol
+        t = str(ticker).upper()
+        m = detect_market(t)
+        rows = _fmp_get(f"{_STABLE}/dividends", {"symbol": fmp_symbol(t, m) if m else t, "limit": 12}, api_key=None)
+        if not isinstance(rows, list) or not rows:
+            return None
+        end = _date.fromisoformat(str(as_of)[:10]) if as_of else _date.today()
+        start = end - _td(days=365)
+        hit = [r for r in rows if isinstance(r.get("dividend"), (int, float)) and r.get("date")
+               and start < _date.fromisoformat(str(r["date"])[:10]) <= end]
+        return {"dps": round(sum(float(r["dividend"]) for r in hit), 6), "n": len(hit),
+                "dates": [str(r["date"])[:10] for r in hit],
+                "source": f"FMP dividends declared {start.isoformat()}..{end.isoformat()}"}
+    except Exception:                                      # noqa: BLE001
+        return None
+
+
+def _rote_median(rows: list) -> Optional[dict]:
+    """{value, years}: the median return on tangible equity (net income / (equity - goodwill - intangibles)) of the
+    rows that have one, or None with fewer than two."""
+    import statistics as _st
+    vals, years = [], []
+    for r in rows or []:
+        ni, eq = _safe(r.get("net_income")), _safe(r.get("total_equity"))
+        teq = (eq - (_safe(r.get("goodwill")) or 0.0) - (_safe(r.get("intangible_assets")) or 0.0)) if eq else None
+        if ni is not None and teq and teq > 0 and -0.5 < ni / teq < 0.6:
+            vals.append(ni / teq)
+            years.append(str(r.get("report_period") or r.get("date") or r.get("fiscal_year") or "")[:10])
+    if len(vals) < 2:
+        return None
+    return {"value": float(_st.median(vals)), "years": years, "values": [round(v, 4) for v in vals]}
+
+
+def _bank_market_coe(ticker: Optional[str]) -> Optional[dict]:
+    """{coe, rf, erp, beta, market, source} for a CN / JP financial, or None (other markets, or the switch off)."""
+    mode = os.environ.get("BANK_MARKET_COE", "beta1").strip().lower()
+    if mode in ("off", "0", "false", "no") or not ticker:
+        return None
+    try:
+        from src.data import capm as _cp
+        t = str(ticker).upper()
+        mkt = _cp.market_code(t, "CN" if t.endswith((".SS", ".SZ")) else "JP" if t.endswith(".T") else "US")
+        if mkt not in BANK_MARKET_COE_MARKETS:
+            return None
+        rf, rf_src = _cp.risk_free(mkt)
+        erp, erp_src = _cp.equity_risk_premium(mkt)
+        beta, b_src = 1.0, "beta 1"
+        if mode == "firm":
+            try:
+                from src.data.regional_comps import get_fmp_classification as _gfc
+                raw = _gfc(t).get("beta")
+                if isinstance(raw, (int, float)):
+                    adj = 0.67 * float(raw) + 0.33
+                    lo, hi = _cp.OWN_BETA_BAND
+                    if lo <= adj <= hi:
+                        beta, b_src = adj, f"own beta {float(raw):.2f}, Blume-adjusted {adj:.2f}"
+                    else:
+                        b_src = f"own beta {float(raw):.2f} outside the band: beta 1"
+            except Exception:                              # noqa: BLE001
+                pass
+        coe = float(rf) + beta * float(erp)
+        floor = _cp.local_min_spread(mkt)
+        if isinstance(floor, (int, float)) and coe < float(rf) + float(floor):
+            coe = float(rf) + float(floor)
+        return {"coe": coe, "rf": float(rf), "erp": float(erp), "beta": beta, "market": mkt,
+                "source": f"{mkt} market cost of equity: rf {float(rf):.2%} + {b_src} x ERP {float(erp):.2%}"}
+    except Exception:                                      # noqa: BLE001
+        return None
 _CALIBRATION_MARKET: "_contextvars.ContextVar[Optional[str]]" = _contextvars.ContextVar("_CALIBRATION_MARKET",
                                                                                          default=None)
 
@@ -8352,7 +8440,12 @@ def _bank_ggm_assumptions(ticker: str, profile_name: str,
         _teq = (_eq - _gw - _in) if _eq else None
         if _ni and _teq and _teq > 0:
             _realised = _ni / _teq
-        if _realised and 0.0 < _realised < 0.60:
+        _own3 = most_recent.get("_rote_3y_median") if str(ticker or "").upper().endswith((".SS", ".SZ")) else None
+        if isinstance(_own3, dict) and isinstance(_own3.get("value"), (int, float)) and 0.0 < _own3["value"] < 0.60:
+            # Owner, 2026-12-15: an A-share bank's own 3-year median RoTE, not a midpoint with the EM Bank row's
+            # 10.5% target (built on HK names; SPDB earned 6.1% and was credited 8.4%).
+            roe, src = float(_own3["value"]), f"own 3-year median RoTE ({', '.join(f'{v:.1%}' for v in _own3.get('values') or [])})"
+        elif _realised and 0.0 < _realised < 0.60:
             roe, src = (cfg["target_roe"] + _realised) / 2.0, "realised+target midpoint"
         else:
             roe, src = cfg["target_roe"], "profile"
@@ -8384,7 +8477,13 @@ def _bank_ggm_assumptions(ticker: str, profile_name: str,
                   f"{_basis.get('as_of') or ''}").strip()
 
     research_coe = _safe(most_recent.get("_bank_coe_research"))
-    if _basis_coe and 0.04 < _basis_coe < 0.25:
+    _mkt_coe = _bank_market_coe(ticker)
+    if _mkt_coe:
+        coe, src = _mkt_coe["coe"], _mkt_coe["source"]
+        for _o, _l in ((_basis_coe, "analyst-basis"), (ovr.get("coe"), "broker"), (research_coe, "research")):
+            if _o and abs(float(_o) - coe) > 0.0005:
+                prov.append(f"[{_l} CoE {float(_o):.1%} not used -- one market cost of equity per name]")
+    elif _basis_coe and 0.04 < _basis_coe < 0.25:
         coe, src = _basis_coe, _basis_lbl
     elif ovr.get("coe"):
         coe, src = ovr["coe"], "broker"
@@ -8795,9 +8894,13 @@ def _compute_residual_income_2stage(
     profile_name: str,
     research_target_roe: Optional[float] = None,
     scenario_sign: float = 0.0,
+    ticker: Optional[str] = None,
 ) -> Optional[float]:
     """
     Full 2-stage Residual Income model for banks (Damodaran/McKinsey standard).
+
+    `ticker` (owner, 2026-12-15): for a CN / JP listing (_bank_market_coe) the leg takes the GGM's cost of equity and
+    fades to the GGM's sustainable return on book, so the two book legs share one CoE and one long-run ROE.
 
     `scenario_sign` (owner, 2026-11-27, D4): -1 bear, 0 base, +1 bull. The leg
     moves its DRIVERS with the scenario exactly like the GGM leg (plan IN2):
@@ -8840,6 +8943,18 @@ def _compute_residual_income_2stage(
     coe         = cfg["coe"]
     target_roe  = research_target_roe if research_target_roe else cfg["target_roe"]
     fade_years  = cfg["fade_years"]
+    _one = None
+    if ticker and _bank_market_coe(ticker):
+        try:
+            _one = _bank_ggm_assumptions(ticker, profile_name, most_recent)
+        except Exception:                                  # noqa: BLE001
+            _one = None
+    if _one:
+        coe = float(_one["coe"])
+        _tb = bank_m.get("tbv_per_share")
+        _rb = _return_on_book_basis(_one.get("roe"), bvps_0, _tb)
+        if isinstance(_rb, (int, float)) and 0.0 < _rb < 0.60:
+            target_roe = float(_rb)
     retention   = bank_m["retention_rate"]
     _sg = float(scenario_sign or 0.0)
     if _sg:
@@ -11976,7 +12091,7 @@ def _compute_method_value(
             _sg_ri = -1.0 if sm < 1.0 else (1.0 if sm > 1.0 else 0.0)
             iv = _compute_residual_income_2stage(
                 most_recent, shares=shares, profile_name=profile_name,
-                research_target_roe=research_target_roe, scenario_sign=_sg_ri,
+                research_target_roe=research_target_roe, scenario_sign=_sg_ri, ticker=ticker,
             )
             return iv
         # Non-bank path — keep legacy simple spread (for utility-company
@@ -15426,7 +15541,22 @@ def run_dcf_agent(state: AgentState) -> AgentState:
         series, reported_currency = _extract_annual_series(line_items)
         # Plan E32 (owner, 2026-10-06; Sheng Siong): a feed with no dividends per share takes them from the
         # dividends paid over the year's shares, so the dividend legs and the yield see a paying company.
-        for _r32 in series:
+        # Owner, 2026-12-15 (A-share review A7): an A-share's cash-flow line is "cash paid for dividends, profits or
+        # INTEREST" (分配股利、利润或偿付利息支付的现金): for a bank it carries bond and perpetual interest (SPDB: a 14.7%
+        # "yield", 99.8% payout). The feed's own dividends per share for an A-share is built from that same line
+        # (SPDB 1.955 = 57.4bn / 29.4bn shares, against RMB 0.42 declared). A-shares take the dividends DECLARED in
+        # the 12 months to the valuation date (FMP dividends feed) for the latest year, replacing the feed's figure,
+        # and never the cash-flow fallback below. CN_DECLARED_DPS=off restores the old figures.
+        _cn_dps = str(ticker).upper().endswith((".SS", ".SZ")) and \
+            os.environ.get("CN_DECLARED_DPS", "on").strip().lower() not in ("off", "0", "false", "no")
+        if _cn_dps and series:
+            _decl = _declared_dps_ttm(ticker, end_date)
+            if _decl is not None:
+                _newest = series[-1]                         # ascending: the latest year is last
+                _newest["_dps_feed"] = _newest.get("dividends_per_share")
+                _newest["dividends_per_share"] = _decl["dps"]
+                _newest["_dps_declared"] = _decl
+        for _r32 in ([] if _cn_dps else series):
             try:
                 _dps32 = _r32.get("dividends_per_share")
                 _paid32 = _r32.get("dividends_and_distributions")
@@ -15484,6 +15614,13 @@ def run_dcf_agent(state: AgentState) -> AgentState:
 
         # ── Anchor values from most recent year ──────────────────────────
         most_recent = series[-1]
+        # Owner, 2026-12-15 (bank fixes): an A-share bank's sustainable return is its own record -- the median RoTE of
+        # its last three fiscal years -- where the GGM has no model, research or broker ROE (_bank_ggm_assumptions).
+        if str(ticker).upper().endswith((".SS", ".SZ")):
+            try:
+                most_recent["_rote_3y_median"] = _rote_median(series[-3:])
+            except Exception:                              # noqa: BLE001
+                pass
         revenue_base = most_recent["revenue"]
         shares       = most_recent["shares_outstanding"]
         leverage     = most_recent["debt_to_equity"] or 0.0

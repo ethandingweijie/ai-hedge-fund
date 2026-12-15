@@ -2572,7 +2572,7 @@
     "000880.KS": {
       "name": "Hanwha Corp",
       "currency": "KRW",
-      "status": "PROPOSED (owner to accept)",
+      "status": "ACCEPTED (owner, 2026-12-15: measured 40.5% median discount)",
       "built_by": "scripts/build_kr_holdco_templates.py",
       "built_as_of": "2026-12-09",
       "holdco_discount": [

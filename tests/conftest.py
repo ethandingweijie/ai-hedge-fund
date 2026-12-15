@@ -140,7 +140,8 @@ def _holdco_overlay_offline():
     The captive-finance inputs have the same overlay (CAPTIVE_INPUT_OVERLAY) and refresh (STEWARD_CAPTIVE_REFRESH)."""
     keys = ("HOLDCO_TEMPLATE_OVERLAY", "STEWARD_HOLDCO_REFRESH",    # the refresh reaches FMP / DART: opt-in in tests
             "CAPTIVE_INPUT_OVERLAY", "STEWARD_CAPTIVE_REFRESH",     # SEC / Toyota IR / FMP / EDINET: opt-in in tests
-            "ROUTING_OVERLAY", "STEWARD_ROUTING_REVIEW")            # routing learning loop (2026-12-15): opt-in in tests
+            "ROUTING_OVERLAY", "STEWARD_ROUTING_REVIEW", "ROUTING_SEMANTIC",
+            "CN_DECLARED_DPS")                                       # A-share declared dividends read FMP: opt-in            # routing learning loop (2026-12-15): opt-in in tests
     old = {k: os.environ.get(k) for k in keys}
     for k in keys:
         os.environ[k] = "off"

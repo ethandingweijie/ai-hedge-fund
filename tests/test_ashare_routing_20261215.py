@@ -51,7 +51,7 @@ def test_a_share_investment_bank_prices_on_a_share_brokers():
     try:
         cfg = d._bank_profile_calibration("Investment Bank")
         assert (cfg["p_tbv"], cfg["pe"]) == (0.91, 12.6) and cfg["coe"] == 0.095
-        assert d._bank_profile_calibration("Brokerage")["pe"] == 18.0       # East Money: owner item, unchanged
+        assert d._bank_profile_calibration("Brokerage")["pe"] == 12.6       # East Money: owner 2026-12-15 (4b)
     finally:
         d._CALIBRATION_MARKET.reset(tok)
     assert d._bank_profile_calibration("Investment Bank")["p_tbv"] == 2.4   # GS / MS unchanged

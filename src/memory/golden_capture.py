@@ -705,6 +705,9 @@ PINNED_ENV = {
     # Owner, 2026-12-15 (routing learning loop): accepted routes live in the database (routing_overlay_versions); a
     # replay routes on code pins only.
     "ROUTING_OVERLAY": "off",
+    # Owner, 2026-12-15 (bank fixes): A-share declared dividends are an FMP dividends read; a replay must not reach the
+    # network (no golden name is an A-share).
+    "CN_DECLARED_DPS": "off",
     # 2026-12-02 (Japan recommendation 1): the profit-based segment SOTP cross-check reads the segment note and the
     # cross-market comps store; no golden name is in its table, and a replay must not depend on either.
     "SEGMENT_EARNINGS_SOTP": "off",
