@@ -2,8 +2,9 @@
  * SW46Page.tsx
  * =============
  * SW50 — replication of Michael Burry's Cassandra Unchained / Scion screen,
- * updated to the method and ranking he published on 3 Dec 2026 (60 covered
- * names, including "the Generals").
+ * updated to the method he published on 3 Dec 2026 and his ranking of 12 Dec 2026 (67 covered names, including
+ * "the Generals"; the 12 Dec set adds JDL, Meituan, Tencent, Xiaomi, BYD, SLM and Nike, with his IV at 8% and
+ * implied return; owner Excel ranking sheet, 2026-12-15).
  *
  * Layout:
  *   - Summary bar (pooled ΔE, names, published as-of date) with refresh
@@ -57,6 +58,13 @@ const fmtPrice = (v: number | null | undefined, ccy?: string | null): string => 
   const sign = v < 0 ? '−' : '';
   return `${sign}${ccyPrefix(ccy)}${Math.abs(v).toFixed(2)}`;
 };
+
+/** His implied long-run return: a percentage, or the published note ("n.m.", "<3.5%"). */
+function fmtPubIvb(pub: { implied_return?: number | null; implied_return_note?: string | null } | null | undefined): string {
+  if (!pub) return '—';
+  if (pub.implied_return != null) return `${(pub.implied_return * 100).toFixed(1)}%`;
+  return pub.implied_return_note ?? '—';
+}
 
 /** P/IV15 with the published "neg." convention for a negative IV15. */
 const fmtPIV = (p: number | null | undefined, ivNegative: boolean): string => {
@@ -398,6 +406,7 @@ export function SW46Page() {
                   <th className="px-2 py-2" title="His chart tier; ◆ = differs from our tier (ours follows the written AICT definitions)">Pub tier</th>
                   <th className="px-2 py-2 text-right" title="His published IV15">Pub IV15</th>
                   <th className="px-2 py-2 text-right" title="His published P/IV15">Pub P/IV15</th>
+                  <th className="px-2 py-2 text-right" title="His implied long-run return at the price (compare our IVB)">Pub IVB</th>
                   <th className="px-2 py-2 text-right" title="His published score">Pub score</th>
                 </tr>
               </thead>
@@ -451,6 +460,7 @@ export function SW46Page() {
                       <td className="px-2 py-1.5 text-right">
                         {pub ? <span className={`px-1.5 py-0.5 rounded ${pivBand(pub.p_iv15, pubNeg)}`}>{fmtPIV(pub.p_iv15, pubNeg)}</span> : '—'}
                       </td>
+                      <td className="px-2 py-1.5 text-right text-muted-foreground">{fmtPubIvb(pub)}</td>
                       <td className="px-2 py-1.5 text-right">
                         {pub?.score != null ? <span className={`px-1.5 py-0.5 rounded ${scoreBand(pub.score)}`}>{pub.score.toFixed(1)}</span> : '—'}
                       </td>
@@ -698,6 +708,23 @@ function DetailDrawer({ ticker, onClose }: { ticker: SW46TickerResult; onClose: 
                 <div className="text-muted-foreground">Score</div>
                 <div className="text-right">{ticker.composite.total.toFixed(1)}</div>
                 <div className="text-right">{pub.score?.toFixed(1) ?? '—'}</div>
+                <div className="text-muted-foreground">Implied return</div>
+                <div className="text-right">{ticker.ivb_pct == null ? '—' : `${(ticker.ivb_pct * 100).toFixed(1)}%`}</div>
+                <div className="text-right">{fmtPubIvb(pub)}</div>
+                {pub.iv8 != null && (
+                  <>
+                    <div className="text-muted-foreground">IV at 8%</div>
+                    <div className="text-right text-muted-foreground">—</div>
+                    <div className="text-right">{fmtPrice(pub.iv8, pub.currency)}</div>
+                  </>
+                )}
+                {pub.rank_prev != null && (
+                  <>
+                    <div className="text-muted-foreground">Rank (previous)</div>
+                    <div className="text-right text-muted-foreground">—</div>
+                    <div className="text-right">#{pub.rank ?? '—'} (was #{pub.rank_prev})</div>
+                  </>
+                )}
               </div>
             </section>
           )}

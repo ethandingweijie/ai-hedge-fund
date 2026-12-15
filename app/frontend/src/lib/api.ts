@@ -2100,6 +2100,11 @@ export interface SW50PublishedAnchor {
   score: number | null;
   currency: string;
   tier_read_confidence?: string | null;
+  /** Since the 2026-12-12 set: previous-edition rank, IV at 8%, implied long-run return (or its note). */
+  rank_prev?: number | null;
+  iv8?: number | null;
+  implied_return?: number | null;
+  implied_return_note?: string | null;
 }
 
 export interface SW46Cohort {
@@ -2114,7 +2119,8 @@ export interface SW46Cohort {
   anchor_source?: string | null;
   anchor_footnotes?: string[];
   anchor_rows?: Array<{ rank: number; ticker: string; tier: string; general: boolean; on_map: boolean;
-    currency: string; price: number; iv15: number; p_iv15: number | null; score: number }>;
+    currency: string; price: number; iv15: number; p_iv15: number | null; score: number;
+    rank_prev?: number | null; iv8?: number | null; implied_return?: number | null; implied_return_note?: string | null }>;
 }
 
 export interface SW46RunHeader {

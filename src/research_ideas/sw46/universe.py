@@ -1,7 +1,7 @@
 """
 src/research_ideas/sw46/universe.py
 ====================================
-Load and cache the SW50 universe (60 names since the 2026-12-03 anchor set),
+Load and cache the SW50 universe (67 names since the 2026-12-12 anchor set; 60 from 2026-12-03),
 the AICT tier table, per-ticker overrides, sourced method inputs and the
 dated calibration anchors. JSON sources live in src/research_ideas/data/.
 

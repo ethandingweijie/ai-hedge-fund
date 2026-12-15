@@ -196,6 +196,12 @@ class PublishedAnchor(BaseModel):
     score: Optional[float] = None
     currency: str = "USD"
     tier_read_confidence: Optional[str] = None
+    # Since the 2026-12-12 set (owner Excel ranking sheet): his rank in the previous edition, his IV at an 8%
+    # required return, and the long-run return implied at the price ('n.m.' / '<3.5%' kept as a note).
+    rank_prev: Optional[int] = None
+    iv8: Optional[float] = None
+    implied_return: Optional[float] = None
+    implied_return_note: Optional[str] = None
 
 
 class SW46TickerResult(BaseModel):

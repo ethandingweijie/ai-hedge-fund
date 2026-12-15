@@ -237,12 +237,14 @@ def test_tier_table_follows_definitions_and_keeps_the_published_tier():
     # owner decision 6 (2026-12-05): tiers by the written definitions; the
     # chart tier is kept as published_tier
     table = load_aict_table()
-    anchors = load_anchors("2026-12-03")
+    anchors = load_anchors()                                 # the latest set (2026-12-12: 67 names)
     decided = {"LULU": "Stone", "BBW": "Stone", "CHWY": "Stone", "PLTR": "Castle", "NVDA": "Chapel",
                # owner 2026-12-05 sweep: definitions applied consistently
                **{t: "Fortress" for t in ("DECK", "CROX", "SFM", "MOH", "GE", "WCN", "LLY", "AVGO", "BABA")},
                "JD": "Castle", "MELI": "Castle", "MS": "Castle",
-               "TPW": "Stone", "U": "Chapel", "GPN": "Stone", "FOUR": "Stone"}
+               "TPW": "Stone", "U": "Chapel", "GPN": "Stone", "FOUR": "Stone",
+               # 2026-12-15: the seven names of the 2026-12-12 set, by the same definitions
+               "JDL": "Fortress", "SLM": "Fortress", "BYD": "Stone", "NKE": "Stone"}
     for row in load_universe():
         t = row["ticker"]
         assert t in table, t
@@ -367,14 +369,17 @@ def test_apply_fx_converts_money_fields_only():
 
 # ── data integrity ───────────────────────────────────────────────────────────
 
-def test_universe_is_the_60_published_names():
+def test_universe_is_the_published_names():
     uni = load_universe()
-    anchors = load_anchors("2026-12-03")
-    assert len(uni) == 60
+    anchors = load_anchors()                                 # 2026-12-12: the 60 of 2026-12-03 plus seven
+    assert len(uni) == 67
     assert {r["ticker"] for r in uni} == set(anchors)
+    assert set(load_anchors("2026-12-03")) < set(anchors)
+    assert set(anchors) - set(load_anchors("2026-12-03")) == {"JDL", "MEITUAN", "TENCENT", "XIAOMI", "SLM", "BYD", "NKE"}
     by = {r["ticker"]: r for r in uni}
     assert (by["TPW"]["fmp_symbol"], by["TPW"]["currency"]) == ("TPW.AX", "AUD")
     assert (by["LVMH"]["fmp_symbol"], by["LVMH"]["currency"]) == ("MC.PA", "EUR")
+    assert (by["TENCENT"]["fmp_symbol"], by["TENCENT"]["currency"]) == ("0700.HK", "HKD")
     generals = {t for t, r in by.items() if r["general"]}
     assert generals == {"LLY", "JPM", "GE", "KO", "CTAS", "COST", "AAPL", "MS", "WMT", "WCN", "CRWD", "PANW"}
     assert {t for t, r in by.items() if r["on_map"]} == {"AAPL", "CRWD", "PANW"}
@@ -389,7 +394,14 @@ def test_anchor_sets_are_dated_and_history_is_kept():
     assert dec["as_of"] == "2026-12-03" and len(dec["rows"]) == 60
     assert [r["rank"] for r in dec["rows"]] == list(range(1, 61))
     assert jun["as_of"] == "2026-06-04" and {r["ticker"] for r in jun["rows"]} >= {"ADBE", "NOW"}
-    assert load_anchor_set()["as_of"] == "2026-12-03"
+    latest = load_anchor_set()
+    assert latest["as_of"] == "2026-12-12" and latest["prices_as_of"] == "2026-12-14" and len(latest["rows"]) == 67
+    assert [r["rank"] for r in latest["rows"]] == list(range(1, 68))
+    assert {r["ticker"] for r in latest["rows"] if r["iv15"] < 0} == {"FOUR", "ORCL", "GPN"}
+    by = {r["ticker"]: r for r in latest["rows"]}
+    assert by["BIRK"]["iv8"] == 190.89 and by["BIRK"]["implied_return"] == 0.168 and by["CHWY"]["rank_prev"] == 57
+    assert by["PLTR"]["implied_return"] is None and by["PLTR"]["implied_return_note"] == "<3.5%"
+    assert by["JDL"]["currency"] == "HKD" and by["LVMH"]["currency"] == "EUR" and by["MSFT"]["name"] == "Microsoft"
     negs = {r["ticker"] for r in dec["rows"] if r["iv15"] < 0}
     assert negs == {"FOUR", "ORCL", "GPN"}
     assert all(r["p_iv15"] is None for r in dec["rows"] if r["iv15"] < 0)

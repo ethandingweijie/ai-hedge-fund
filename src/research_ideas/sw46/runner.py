@@ -174,6 +174,8 @@ def _published_anchor(ticker: str) -> PublishedAnchor | None:
         as_of=aset["as_of"], rank=row.get("rank"), tier=row.get("tier"), price=row.get("price"),
         iv15=row.get("iv15"), p_iv15=row.get("p_iv15"), score=row.get("score"),
         currency=row.get("currency", "USD"), tier_read_confidence=row.get("tier_read_confidence"),
+        rank_prev=row.get("rank_prev"), iv8=row.get("iv8"), implied_return=row.get("implied_return"),
+        implied_return_note=row.get("implied_return_note"),
     )
 
 
