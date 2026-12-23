@@ -371,6 +371,36 @@ class TestSizeCohorts:
         never qualify — omit it rather than store an unusable row."""
         assert set(rc.split_cohorts(self._members(6))) == {"all"}
 
+    def test_buffer_keeps_incumbents_near_the_line_and_the_half_its_size(self):
+        """Owner, 2026-12-23 (Dawning): two names swapping at the line moved Shanghai tech from 25.6x to 50.8x."""
+        m = self._members(20)                                    # half = 10, buffer = 2 seats
+        held = {f"S{i}" for i in range(8)} | {"S10", "S11"}      # two incumbents have slipped just past the line
+        got = [x["symbol"] for x in rc.split_cohorts(m, held)["large"]]
+        assert set(got) == held and len(got) == 10
+        # an incumbent clearly outside loses its seat; the largest challenger near the line takes it
+        got = {x["symbol"] for x in rc.split_cohorts(m, {f"S{i}" for i in range(9)} | {"S15"})["large"]}
+        assert got == {f"S{i}" for i in range(10)}
+        # a challenger clearly inside always gets in
+        got = {x["symbol"] for x in rc.split_cohorts(m, {f"S{i}" for i in range(3, 13)})["large"]}
+        assert {"S0", "S1", "S2"} <= got and len(got) == 10
+
+    def test_no_history_or_switch_off_is_the_plain_half(self, monkeypatch):
+        m = self._members(20)
+        plain = rc.split_cohorts(m)["large"]
+        assert rc.split_cohorts(m, set())["large"] == plain == m[:10]
+        monkeypatch.setenv("COMPS_COHORT_BUFFER", "0")
+        assert rc.split_cohorts(m, {"S10", "S11"})["large"] == plain
+
+    def test_medians_and_members_use_the_same_held_half(self):
+        m = self._members(20)
+        metrics = {x["symbol"]: {"pe": 10.0 + i} for i, x in enumerate(m)}
+        held = {("sector", "Tech"): {f"S{i}" for i in range(8)} | {"S10", "S11"}}
+        rows = rc.compute_medians({"Tech": m}, metrics, "sector", 5, held)
+        large = next(r for r in rows if r["cohort"] == "large" and r["field"] == "pe")
+        mem = [r["symbol"] for r in rc.compute_members({"Tech": m}, metrics, "sector", held) if r["cohort"] == "large"]
+        assert set(mem) == held[("sector", "Tech")] and large["peer_count"] == 10
+        assert large["min_market_cap"] == m[11]["market_cap"]
+
     def test_large_cohort_median_differs_from_all(self):
         members = self._members(20, top_cap=1.0e12)
         # Big names rate highly, small ones are de-rated.

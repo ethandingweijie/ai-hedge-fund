@@ -5147,6 +5147,46 @@ def _guidance_channel_schedule(est: Optional[dict], scenario: str, g_engine: flo
     return out
 
 
+#: Below this many analysts (the larger of the EPS and revenue counts) the street figure is no better evidence than a
+#: LOW-confidence research estimate, so it does not displace the model's own forecast (owner, 2026-12-23).
+_THIN_STREET_ANALYSTS = 5
+
+
+def _thin_street_overlay(fwd: Optional[dict], scenario: str, gf: Optional[dict], ntm_e: float = 0.0) -> Optional[dict]:
+    """LOW-confidence research: the forward legs price consensus -- unless the street is thin too, in which case they
+    price the forecast the DCF already runs on (its own history-anchored margins), at the next twelve months.
+
+    Dawning (603019.SS): research slipped from MEDIUM to LOW between two runs a week apart, and the EV/EBITDA leg jumped
+    from the model's 3.1bn EBITDA to a 5.7bn figure from 2-3 analysts while the DCF kept the model's forecast.
+    THIN_STREET_OWN_FORECAST=off restores consensus. None or fewer forecast rows leave the metric as it was."""
+    if (os.environ.get("THIN_STREET_OWN_FORECAST") or "on").strip().lower() in ("0", "off", "false", "no") or not fwd:
+        return fwd
+    n = max(int(fwd.get("analyst_count_eps") or 0), int(fwd.get("analyst_count_revenue") or 0))
+    rows = (gf or {}).get("rows") or []
+    if n >= _THIN_STREET_ANALYSTS or not rows:
+        return fwd
+    e = float(ntm_e) if ntm_e and ntm_e > 0 and len(rows) > 1 else 0.0
+
+    def _num(r: dict, m: str) -> Optional[float]:
+        if m == "ebitda":
+            return (float(r["ebit"]) + float(r.get("da") or 0.0)) if isinstance(r.get("ebit"), (int, float)) else None
+        return float(r[m]) if isinstance(r.get(m), (int, float)) else None
+    out = {k: dict(v) if isinstance(v, dict) else v for k, v in fwd.items()}
+    for m in ("eps", "ebitda", "revenue", "ebit"):
+        a, b = _num(rows[0], m), (_num(rows[1], m) if e else 0.0)
+        v = None if a is None or b is None else (1.0 - e) * a + e * b
+        if v is None or v <= 0:
+            continue
+        out.setdefault(m, {})
+        for k in ("_consensus", "_source"):
+            out[k] = {**(out.get(k) or {}), m: dict((out.get(k) or {}).get(m) or {})}
+        out["_consensus"][m][scenario] = out[m].get(scenario)
+        out[m][scenario] = v
+        out["_source"][m][scenario] = (f"guidance forecast NTM (FY+2 at {e:.0%}); " if e else "guidance forecast year 1; ") \
+            + f"research confidence LOW, only {n} analysts"
+    return out
+
+
 def _guidance_forward_overlay(est: Optional[dict], fwd: Optional[dict], scenario: str, gf: Optional[dict],
                               revenue_base: Optional[float], ntm_e: float = 0.0, fx_to_valuation: float = 1.0,
                               valuation_currency: Optional[str] = None, eps_check: bool = True) -> Optional[dict]:
@@ -5161,7 +5201,7 @@ def _guidance_forward_overlay(est: Optional[dict], fwd: Optional[dict], scenario
         return fwd
     cfg = _guidance_channel_cfg()
     if _GUIDANCE_CONFIDENCE_RANK.get(str(est.get("confidence") or "LOW").upper(), 0) < _GUIDANCE_CONFIDENCE_RANK.get(cfg["min_confidence"], 1):
-        return fwd
+        return _thin_street_overlay(fwd, scenario, gf, ntm_e)
     row = dict(((est.get("estimates") or {}).get(scenario)) or {})
     # Owner, 2026-10-06 (IHH review): the research's EPS is in the filing's currency (IHH: RM0.26 / RM0.29)
     # and the forward P/E leg multiplies it by a valuation-currency multiple -- convert it, as the forecast

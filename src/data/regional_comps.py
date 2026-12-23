@@ -1728,26 +1728,68 @@ def screened_median(field: str, members: list, floor: int, *, value_of, symbol_o
             "mcap_mismatch": mism}
 
 
-def split_cohorts(members: list[dict]) -> dict[str, list[dict]]:
+#: Owner, 2026-12-23 (Dawning): a name joins or leaves the "large" half only once it is clearly past the line, by this
+#: share of the half's seats -- the buffer index providers use. Without it, two names swapping at the line took the
+#: Shanghai tech EV/EBITDA from 25.6x to 50.8x in a week while the whole sector stood still. Replayed on 13 weekly
+#: dates (2026-09-26 to 12-19): >30% weekly moves with the whole group under 10% fall from 184 to 48; 30% adds nothing.
+COHORT_BUFFER = 0.20
+
+
+def cohort_buffer() -> float:
+    """COMPS_COHORT_BUFFER; 0 restores the plain halving."""
+    try:
+        return min(max(float(os.environ.get("COMPS_COHORT_BUFFER", COHORT_BUFFER)), 0.0), 1.0)
+    except ValueError:
+        return COHORT_BUFFER
+
+
+def split_cohorts(members: list[dict], incumbents: Optional[set] = None) -> dict[str, list[dict]]:
     """{"all": every member, "large": the upper half by market cap}.
 
     Members arrive sorted by market cap descending. "large" is omitted when
     halving it would leave too few names to clear a peer floor anyway.
+
+    `incumbents` (the symbols of the last refresh's "large" half) keeps the half steady: names ranked clearly
+    inside are in, names clearly outside are out, and the seats around the line go to incumbents first, then by
+    size. The half keeps its size either way.
     """
     out = {"all": members}
     half = len(members) // 2
-    if half >= MIN_INDUSTRY_PEERS:
+    if half < MIN_INDUSTRY_PEERS:
+        return out
+    band = math.ceil(half * cohort_buffer()) if incumbents else 0
+    if not band:
         out["large"] = members[:half]
+        return out
+    core, zone = members[:half - band], members[half - band:half + band]
+    held = [m for m in zone if m["symbol"] in incumbents]
+    seats = {m["symbol"] for m in (held + [m for m in zone if m["symbol"] not in incumbents])[:half - len(core)]}
+    out["large"] = core + [m for m in zone if m["symbol"] in seats]
+    return out
+
+
+def large_incumbents(exchange: str) -> dict[tuple[str, str], set]:
+    """{(level, key): symbols} of the stored "large" halves. {} when nothing is stored or the read fails: the
+    refresh then halves by size alone, as it did before."""
+    _ensure_table()
+    out: dict[tuple[str, str], set] = {}
+    try:
+        for r in _db.query("SELECT level, key, symbol FROM regional_comps_members "
+                           "WHERE exchange = ? AND cohort = 'large'", [exchange]) or []:
+            out.setdefault((r["level"], r["key"]), set()).add(r["symbol"])
+    except Exception as exc:                               # noqa: BLE001
+        logger.warning("regional_comps large_incumbents failed: %s", exc)
+        return {}
     return out
 
 
 def compute_medians(baskets: dict[str, list[dict]], metrics: dict[str, dict],
-                    level: str, min_peers: int) -> list[dict]:
+                    level: str, min_peers: int, incumbents: Optional[dict] = None) -> list[dict]:
     """Median per (grouping, cohort, field), keeping only combinations that
     clear the peer floor for that field."""
     rows: list[dict] = []
     for key, members in baskets.items():
-        for cohort, group in split_cohorts(members).items():
+        for cohort, group in split_cohorts(members, (incumbents or {}).get((level, key))).items():
             # Smallest member of the cohort — the caller compares the
             # target's own market cap against this to pick its cohort.
             floor_mcap = min((m.get("market_cap") or 0.0) for m in group) if group else 0.0
@@ -2140,11 +2182,11 @@ def _restate_at_listing_price(symbol: str, listing_cap, mm: dict, vals: dict) ->
 
 
 def compute_members(baskets: dict[str, list[dict]], metrics: dict[str, dict],
-                    level: str) -> list[dict]:
+                    level: str, incumbents: Optional[dict] = None) -> list[dict]:
     """One row per (grouping, cohort, member) with the member's multiples."""
     rows: list[dict] = []
     for key, members in baskets.items():
-        for cohort, group in split_cohorts(members).items():
+        for cohort, group in split_cohorts(members, (incumbents or {}).get((level, key))).items():
             for m in group:
                 mm = metrics.get(m["symbol"]) or {}
                 if not mm:
@@ -2611,8 +2653,9 @@ def refresh_regional_comps(
 
     metrics = _fetch_all(symbols, max_workers=max_workers)
 
-    rows = compute_medians(industry_baskets, metrics, "industry", MIN_INDUSTRY_PEERS)
-    rows += compute_medians(sector_baskets, metrics, "sector", MIN_SECTOR_PEERS)
+    held = large_incumbents(exchange)                      # read before save_members replaces them
+    rows = compute_medians(industry_baskets, metrics, "industry", MIN_INDUSTRY_PEERS, held)
+    rows += compute_medians(sector_baskets, metrics, "sector", MIN_SECTOR_PEERS, held)
 
     computed_at = datetime.now(timezone.utc).isoformat()
     written = 0
@@ -2625,8 +2668,8 @@ def refresh_regional_comps(
         try:
             members_written = save_members(
                 exchange,
-                compute_members(industry_baskets, metrics, "industry")
-                + compute_members(sector_baskets, metrics, "sector"),
+                compute_members(industry_baskets, metrics, "industry", held)
+                + compute_members(sector_baskets, metrics, "sector", held),
                 computed_at)
         except Exception as exc:
             logger.exception("regional_comps members persist failed: %s", exc)
