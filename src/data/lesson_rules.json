@@ -1,0 +1,19 @@
+{
+  "_doc": [
+    "The owner's standing rules a self-learned lesson must respect, and what each reader of a lesson can act on.",
+    "Read by src/memory/agent_lessons.py: the post-mortem writes lessons knowing these rules, and a second semantic",
+    "review keeps or rejects each one. A lesson reaches a prompt only once kept under the current version.",
+    "Raise `version` when a rule changes: every active lesson is then reviewed again before it is used."
+  ],
+  "version": 1,
+  "rules": [
+    {"id": "no_caps", "rule": "No hard caps, floors or ceilings on margins, growth, cash flow, WACC or value (including at a historical or median level). Fix the driver, never clip the line."},
+    {"id": "no_wacc_overlay", "rule": "The discount rate is CAPM alone. No risk premium, loading, spread or floor is added to WACC or the cost of equity for a sector, cycle, regulation or research risk; such risk belongs in the scenarios."},
+    {"id": "actionable", "rule": "The lesson must tell its reader how to read or weigh evidence for one of the outputs that reader produces. Halting or rejecting runs, resetting base-year or T-1 figures, choosing multiples, setting terminal growth or changing engine code is not something the reader can do."},
+    {"id": "evidence_basis", "rule": "The lesson must follow from the miss it was drawn from, not from general finance knowledge or a guess at the cause."}
+  ],
+  "readers": {
+    "dcf_engine": "reads two short research excerpts (industry cycle, KPI framework) and outputs only: growth_rate_adj (a small nudge to growth), margin_direction (expanding / stable / compressing), risk_flag (HIGH / MEDIUM / LOW, shown to the reader and not added to WACC) and a short note",
+    "sotp_extractor": "reads filings and research and extracts segment revenue, segment margins, stakes, net debt and segment multiples with their sources"
+  }
+}

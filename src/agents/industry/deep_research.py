@@ -1265,7 +1265,7 @@ def _extract_dcf_calibration(
         pass
     try:
         from src.memory.agent_lessons import get_active_lessons
-        _dcf_lessons = get_active_lessons("dcf_engine", profile=_cell_profile, market=_cell_market)
+        _dcf_lessons = get_active_lessons("dcf_engine", ticker=ticker, profile=_cell_profile, market=_cell_market)
     except Exception:
         _dcf_lessons = []
     _lessons_block = ""

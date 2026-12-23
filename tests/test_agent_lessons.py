@@ -31,6 +31,14 @@ def tmp_db(tmp_path, monkeypatch):
     _db.close_all_connections()
 
 
+@pytest.fixture(autouse=True)
+def reviewer_keeps(monkeypatch):
+    """No live model: the reviewer keeps everything unless a test says otherwise."""
+    from src.memory import agent_lessons
+    monkeypatch.setattr(agent_lessons, "_llm_review", lambda system, human: {
+        "verdicts": [{"n": i, "keep": True, "rule": "", "reason": "ok"} for i in range(1, 21)]})
+
+
 @pytest.fixture()
 def lessons(tmp_db):
     from src.memory import agent_lessons
@@ -137,9 +145,9 @@ def test_save_and_ingest_roundtrip(lessons):
           "general": True}],
         _gap())
     assert n == 1
-    got = lessons.get_active_lessons("dcf_engine")
+    got = lessons.get_active_lessons("dcf_engine", ticker="CRWD")
     assert got == ["Clamp IV drag when OE<=0."]
-    assert lessons.get_active_lessons("sotp_extractor") == []
+    assert lessons.get_active_lessons("sotp_extractor", ticker="CRWD") == []
 
 
 def test_content_hash_dedupe(lessons):
@@ -161,7 +169,7 @@ def test_six_active_cap(lessons):
     batch = [{"agent_key": "dcf_engine", "lesson": f"lesson number {i}",
               "general": True} for i in range(8)]
     lessons.save_lessons(batch, _gap())
-    active = lessons.get_active_lessons("dcf_engine")
+    active = lessons.get_active_lessons("dcf_engine", ticker="CRWD")
     assert len(active) == 6
     total = lessons.list_lessons("dcf_engine", include_inactive=True)
     assert len(total) == 8  # overflow deactivated, never deleted
@@ -174,18 +182,59 @@ def test_invalid_entries_filtered(lessons):
         {"agent_key": "sotp_extractor", "lesson": "keep me", "general": True},
     ], _gap())
     assert n == 1
-    assert lessons.get_active_lessons("sotp_extractor") == ["keep me"]
+    assert lessons.get_active_lessons("sotp_extractor", ticker="CRWD") == ["keep me"]
 
 
-def test_ticker_specific_vs_general(lessons):
+def test_a_lesson_stays_with_the_company_it_came_from(lessons):
     lessons.save_lessons([
         {"agent_key": "dcf_engine", "lesson": "general rule", "general": True},
         {"agent_key": "dcf_engine", "lesson": "crwd only", "general": False},
     ], _gap(), general_ticker="CRWD")
     rows = {r["lesson"]: r["ticker"] for r in
             lessons.list_lessons("dcf_engine")}
-    assert rows["general rule"] is None
-    assert rows["crwd only"] == "CRWD"
+    assert rows == {"general rule": "CRWD", "crwd only": "CRWD"}   # the distiller's say-so no longer widens it
+    assert len(lessons.get_active_lessons("dcf_engine", ticker="CRWD")) == 2
+    assert lessons.get_active_lessons("dcf_engine", ticker="NEE") == []
+    assert lessons.get_active_lessons("dcf_engine") == []
+    # the cap is per company: seven for another name evict none of these
+    lessons.save_lessons([{"agent_key": "dcf_engine", "lesson": f"nee {i}"} for i in range(7)], _gap("r2", "NEE"))
+    assert len(lessons.get_active_lessons("dcf_engine", ticker="CRWD")) == 2
+    assert len(lessons.get_active_lessons("dcf_engine", ticker="NEE")) == 6
+
+
+def test_a_lesson_that_breaks_an_owner_rule_is_stored_but_never_served(lessons, monkeypatch):
+    seen = {}
+
+    def judge(system, human):
+        seen.update(system=system, human=human)
+        return {"verdicts": [{"n": 1, "keep": False, "rule": "no_caps", "reason": "caps margins"},
+                             {"n": 2, "keep": True, "rule": "", "reason": "ok"}]}
+    monkeypatch.setattr(lessons, "_llm_review", judge)
+    lessons.save_lessons([{"agent_key": "dcf_engine", "lesson": "cap margins at 30%"},
+                          {"agent_key": "dcf_engine", "lesson": "read backlog as growth"}], _gap())
+    assert "[no_caps]" in seen["system"] and "[no_wacc_overlay]" in seen["system"] and "cap margins" in seen["human"]
+    assert lessons.get_active_lessons("dcf_engine", ticker="CRWD") == ["read backlog as growth"]
+    assert len(lessons.list_lessons("dcf_engine", include_inactive=True)) == 2
+    assert lessons._lessons_for_run("run-gap") is True        # a rejected run is not post-mortemed again
+
+
+def test_unreviewed_lessons_wait_and_a_rule_change_reviews_them_again(lessons, monkeypatch):
+    keep_all = lessons._llm_review
+    monkeypatch.setattr(lessons, "_llm_review", lambda s, h: None)               # model down
+    lessons.save_lessons([{"agent_key": "dcf_engine", "lesson": "a"}], _gap())
+    assert lessons.get_active_lessons("dcf_engine", ticker="CRWD") == []
+    assert lessons.review_pending() == {"kept": 0, "rejected": 0, "waiting": 1}
+    monkeypatch.setattr(lessons, "_llm_review", keep_all)
+    assert lessons.review_pending()["kept"] == 1
+    assert lessons.get_active_lessons("dcf_engine", ticker="CRWD") == ["a"]
+    assert lessons.review_pending() == {"kept": 0, "rejected": 0, "waiting": 0}  # nothing left, no call
+    rules = {**lessons.load_rules(), "version": lessons.load_rules()["version"] + 1}
+    monkeypatch.setattr(lessons, "load_rules", lambda: rules)
+    assert lessons.get_active_lessons("dcf_engine", ticker="CRWD") == []
+    monkeypatch.setattr(lessons, "_llm_review", lambda s, h: {
+        "verdicts": [{"n": 1, "keep": False, "rule": "no_caps", "reason": "x"}]})
+    assert lessons.review_pending()["rejected"] == 1
+    assert lessons.list_lessons("dcf_engine") == []
 
 
 def test_ingestion_newest_first(lessons):
@@ -199,9 +248,10 @@ def test_ingestion_newest_first(lessons):
     ]:
         _db.execute(lessons._SAVE_SQL, [
             lid, lessons._lesson_hash("dcf_engine", lesson), "dcf_engine",
-            None, "run-x", lesson, "{}", created, "ticker", None,   # scope, scope_key (loop 7)
+            "CRWD", "run-x", lesson, json.dumps({"review": {"verdict": "keep", "rules_version": lessons.load_rules()["version"]}}),
+            1, created, "ticker", None,   # scope, scope_key (loop 7)
         ])
-    got = lessons.get_active_lessons("dcf_engine")
+    got = lessons.get_active_lessons("dcf_engine", ticker="CRWD")
     assert got[0] == "newer lesson"
 
 
@@ -211,7 +261,7 @@ def test_deactivate_hides_lesson(lessons):
         _gap())
     lid = lessons.list_lessons("dcf_engine")[0]["lesson_id"]
     assert lessons.deactivate_lesson(lid) is True
-    assert lessons.get_active_lessons("dcf_engine") == []
+    assert lessons.get_active_lessons("dcf_engine", ticker="CRWD") == []
     assert len(lessons.list_lessons("dcf_engine", include_inactive=True)) == 1
 
 
@@ -225,7 +275,7 @@ def test_kill_switch(lessons, monkeypatch, archive):
     monkeypatch.setenv("AGENT_LESSONS", "false")
     assert lessons.lessons_enabled() is False
     # ingestion degrades to nothing…
-    assert lessons.get_active_lessons("dcf_engine") == []
+    assert lessons.get_active_lessons("dcf_engine", ticker="CRWD") == []
     # …and generation is skipped entirely
     assert lessons.maybe_generate_lessons("CRWD") == []
 
@@ -245,7 +295,7 @@ def test_maybe_generate_full_path(lessons, monkeypatch, archive):
     out = lessons.maybe_generate_lessons("CRWD", prior_recap={"recap_text": "x"})
     assert len(out) == 1
     assert calls == ["run-gap"]
-    assert lessons.get_active_lessons("dcf_engine") == ["Post-mortem lesson."]
+    assert lessons.get_active_lessons("dcf_engine", ticker="CRWD") == ["Post-mortem lesson."]
 
     # Cost guard: the SAME gap run must not pay a second post-mortem.
     out2 = lessons.maybe_generate_lessons("CRWD")
@@ -289,7 +339,7 @@ def test_save_sql_pg_compatible(lessons):
 def test_sotp_extractor_ingests_lessons():
     from src.agents.analysis import sotp_extractor
     src = inspect.getsource(sotp_extractor)
-    assert 'get_active_lessons("sotp_extractor")' in src
+    assert 'get_active_lessons("sotp_extractor", ticker=ticker)' in src
     assert "Past misses to avoid" in src
     # both SOTP passes get the lessons block
     assert src.count("_ECONOMICS_SYSTEM + _lessons_txt") >= 1
@@ -302,6 +352,6 @@ def test_dcf_calibration_extractor_ingests_lessons():
     feeds the DCF engine."""
     from src.agents.industry import deep_research
     src = inspect.getsource(deep_research._extract_dcf_calibration)
-    assert 'get_active_lessons("dcf_engine", profile=_cell_profile, market=_cell_market)' in src   # loop 7: cell-aware
+    assert 'get_active_lessons("dcf_engine", ticker=ticker, profile=_cell_profile, market=_cell_market)' in src   # loop 7: cell-aware
     assert "Past misses to avoid" in src
     assert "_lessons_block" in src

@@ -29,10 +29,15 @@ This module closes that loop:
 Lessons are prompt-append only: the existing hard clamps (bank calibration,
 T-1 gate, OE<=0 IV drag) stay exactly as they are.
 
-Memory scope: SYSTEM-WIDE and USER-AGNOSTIC — the agent_lessons table keys
-on agent_key only, exactly like the archive layer it reads from. Lessons
-accumulate fleet-wide so even low-volume agents clear the minimum-review
-bar, and one user's miss improves every later run.
+Memory scope: USER-AGNOSTIC, but a lesson reaches only the names its evidence
+covers (owner, 2026-12-23): one company's miss teaches that company alone, and
+only a profile-scope lesson, drawn from several companies, reaches a cell.
+
+Review (owner, 2026-12-23): every lesson is checked by a second semantic call
+against src/data/lesson_rules.json (the owner's standing rules and what each
+reader can act on). Only a lesson kept under the current rules version is
+served; a rejected one is stored inactive with its reason, and an unreviewed
+one waits. LESSON_REVIEW=off stops the reviews, not the requirement.
 
 Kill switch: AGENT_LESSONS=false disables detection + generation;
 get_active_lessons() then returns [] so ingestion is a no-op too.
@@ -40,7 +45,7 @@ get_active_lessons() then returns [] so ingestion is a no-op too.
 Storage: dual-mode via src.data.db (S1 pattern — ON CONFLICT DO UPDATE
 upserts, ? placeholders, _tables_ready_key memo). Content-hash dedupe via
 UNIQUE(agent_key, lesson_hash); capped at _MAX_ACTIVE_PER_AGENT active rows
-per agent_key (oldest deactivated on overflow).
+per agent_key and company or cell (oldest deactivated on overflow).
 """
 from __future__ import annotations
 
@@ -51,6 +56,8 @@ import logging
 import os
 import uuid
 from datetime import datetime, timezone
+from functools import lru_cache
+from pathlib import Path
 from typing import Optional
 
 from src.data import db as _db
@@ -68,6 +75,7 @@ _MAX_LESSON_CHARS = 200
 # rated, original runs only (run_features' exclusions).
 SCOPES = ("ticker", "profile")
 PROFILE_GAP_MIN_RUNS = 3
+PROFILE_GAP_MIN_TICKERS = 2                  # one company's repeated misses are not evidence about a class
 PROFILE_GAP_PT_LOG_ERR = 0.22314355          # ln(1.25): a median miss above 25%
 PROFILE_GAP_BIAS_SHARE = 0.5                 # or shared_method_bias in half the runs
 PROFILE_LESSON_COOLDOWN_DAYS = 28
@@ -138,6 +146,120 @@ def _lesson_hash(agent_key: str, lesson: str) -> str:
     return hashlib.sha256(f"{agent_key}|{norm}".encode("utf-8")).hexdigest()
 
 
+# ── Owner rules and the semantic review (2026-12-23) ─────────────────────────
+
+RULES_PATH = Path(__file__).resolve().parents[2] / "src" / "data" / "lesson_rules.json"
+REVIEW_BATCH = 10
+
+
+def review_enabled() -> bool:
+    return os.environ.get("LESSON_REVIEW", "on").strip().lower() not in ("0", "false", "no", "off")
+
+
+@lru_cache(maxsize=1)
+def load_rules() -> dict:
+    return json.loads(RULES_PATH.read_text(encoding="utf-8"))
+
+
+def _rules_text() -> str:
+    r = load_rules()
+    return ("OWNER RULES (a lesson that breaks one is rejected):\n"
+            + "\n".join(f"  [{x['id']}] {x['rule']}" for x in r["rules"])
+            + "\nWHAT EACH READER CAN DO:\n"
+            + "\n".join(f"  {k}: {v}" for k, v in r["readers"].items()))
+
+
+def _llm_review(system: str, human: str) -> Optional[dict]:
+    """One strict-json call on the pipeline's fast model. None on any failure."""
+    from pydantic import BaseModel, Field
+
+    class _Verdict(BaseModel):
+        n: int
+        keep: bool = False
+        rule: str = ""
+        reason: str = ""
+
+    class _Review(BaseModel):
+        verdicts: list[_Verdict] = Field(default_factory=list)
+    try:
+        from src.memory.assumption_extract import _get_bundle_client, _structured_call
+        client, _ = _get_bundle_client()
+        if client is None:
+            return None
+        out = _structured_call(client, _Review, system, human)
+        return out.model_dump() if out is not None else None
+    except Exception as exc:                               # noqa: BLE001
+        logger.warning("[lessons] review call failed: %s", exc)
+        return None
+
+
+def review_lessons(items: list[dict]) -> list[Optional[dict]]:
+    """A verdict per item ({agent_key, lesson, evidence}), in order: {verdict: keep|reject, rule, reason,
+    rules_version}, or None when the model is unavailable or skipped that item (it then stays unserved)."""
+    if not items or not review_enabled():
+        return [None] * len(items)
+    system = (
+        "You review lessons an equity-valuation system wrote for itself after a miss. Judge each lesson by its "
+        "meaning, not its wording, against the rules below. Keep it only if it breaks none of them; when in doubt, "
+        "reject.\n\n" + _rules_text() + "\n\nAnswer in json: {\"verdicts\": [{\"n\": 1, \"keep\": true|false, "
+        "\"rule\": \"<id of the rule broken, or empty>\", \"reason\": \"<one sentence>\"}]}, one per lesson.")
+    human = "\n".join(f"{i}. reader {it['agent_key']}; drawn from: {it.get('evidence') or 'n/a'}\n   lesson: {it['lesson']}"
+                      for i, it in enumerate(items, 1))
+    got = {v["n"]: v for v in ((_llm_review(system, human) or {}).get("verdicts") or [])}
+    out: list[Optional[dict]] = []
+    for i in range(1, len(items) + 1):
+        v = got.get(i)
+        out.append(None if v is None else {
+            "verdict": "keep" if v["keep"] else "reject", "rule": (v.get("rule") or "")[:40],
+            "reason": (v.get("reason") or "")[:300], "rules_version": load_rules()["version"]})
+    return out
+
+
+def _review_of(row: dict) -> Optional[dict]:
+    """The row's review when it was made under the current rules, else None."""
+    try:
+        rv = (json.loads(row.get("evidence_json") or "{}") or {}).get("review")
+    except (TypeError, ValueError):
+        return None
+    return rv if isinstance(rv, dict) and rv.get("rules_version") == load_rules()["version"] else None
+
+
+def review_pending(limit: int = REVIEW_BATCH) -> dict:
+    """Review active lessons that carry no verdict under the current rules (legacy rows, an earlier outage, a
+    changed rule). A rejected one is deactivated with its reason kept. One LLM call at most; never raises."""
+    done = {"kept": 0, "rejected": 0, "waiting": 0}
+    if not lessons_enabled() or not review_enabled():
+        return done
+    try:
+        _ensure_table()
+        rows = [dict(r) for r in _db.query(
+            "SELECT lesson_id, agent_key, lesson, evidence_json FROM agent_lessons WHERE active = 1 "
+            "ORDER BY created_at DESC, lesson_id DESC")]
+        rows = [r for r in rows if _review_of(r) is None][:limit]
+        if not rows:
+            return done
+        evs = []
+        for r in rows:
+            try:
+                evs.append(json.loads(r["evidence_json"] or "{}") or {})
+            except (TypeError, ValueError):
+                evs.append({})
+        verdicts = review_lessons([{"agent_key": r["agent_key"], "lesson": r["lesson"], "evidence": e.get("gap_reason")}
+                                   for r, e in zip(rows, evs)])
+        for r, e, v in zip(rows, evs, verdicts):
+            if v is None:
+                done["waiting"] += 1
+                continue
+            e["review"] = v
+            keep = v["verdict"] == "keep"
+            _db.execute("UPDATE agent_lessons SET evidence_json = ?, active = ? WHERE lesson_id = ?",
+                        [json.dumps(e, ensure_ascii=False), 1 if keep else 0, r["lesson_id"]])
+            done["kept" if keep else "rejected"] += 1
+    except Exception as exc:                               # noqa: BLE001
+        logger.warning("[lessons] review_pending failed: %s", exc)
+    return done
+
+
 # ── Gap detection (recency-triggered, reads the archive) ────────────────────
 
 def detect_gap(ticker: str) -> Optional[dict]:
@@ -199,14 +321,13 @@ def distill_lessons(gap: dict, prior_recap: Optional[dict] = None) -> list[dict]
         f"{recap_text}"
         f"PM rationale then: {(gap.get('pm_rationale') or '')[:600]}\n\n"
         "Distil 1-3 lessons. For each: which agent owns the mistake "
-        "(dcf_engine = valuation/assumptions/WACC/terminal value; "
+        "(dcf_engine = mis-read growth, margin direction or risk; "
         "sotp_extractor = mis-read or mis-extracted source figures), "
-        "the concrete lesson (<=200 chars), and whether it generalises "
-        "to all tickers or is ticker-specific. If the miss was pure "
+        "and the concrete lesson (<=200 chars), which will be shown on "
+        "this company's next run only. If the miss was pure "
         "market noise with no agent error, return zero lessons.\n"
         "Return a JSON object: {\"lessons\": [{\"agent_key\": "
-        "\"dcf_engine\"|\"sotp_extractor\", \"lesson\": \"...\", "
-        "\"general\": true|false}]}"
+        "\"dcf_engine\"|\"sotp_extractor\", \"lesson\": \"...\"}]}"
     )
     return _post_mortem(human, str((gap or {}).get("ticker")))
 
@@ -271,8 +392,9 @@ def _post_mortem(human: str, who: str) -> list[dict]:
             "reusable lessons for the valuation agents. Be concrete and "
             "mechanistic — name the wrong assumption or method, not "
             "platitudes like 'be more careful'. Each lesson must be an "
-            "instruction an agent can apply on its next run. Respond in "
-            "JSON format."
+            "instruction an agent can apply on its next run. If no lesson "
+            "fits the rules below, return none. Respond in JSON format."
+            "\n\n" + _rules_text()
         )
         messages = [("system", system), ("human", human)]
         try:
@@ -372,7 +494,7 @@ def detect_profile_gap(market: str, profile: str) -> Optional[dict]:
     if not market or not profile:
         return None
     rows = _profile_rows(market, profile)
-    if len(rows) < PROFILE_GAP_MIN_RUNS:
+    if len(rows) < PROFILE_GAP_MIN_RUNS or len({r["ticker"] for r in rows}) < PROFILE_GAP_MIN_TICKERS:
         return None
     _attach_causes(rows)
     errs = sorted(r["err"] for r in rows)
@@ -463,9 +585,10 @@ _SAVE_SQL = """
 INSERT INTO agent_lessons
     (lesson_id, lesson_hash, agent_key, ticker, run_id, lesson,
      evidence_json, active, created_at, scope, scope_key)
-VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(agent_key, lesson_hash) DO UPDATE SET
-    active     = 1,
+    active     = excluded.active,
+    ticker     = excluded.ticker,
     run_id     = excluded.run_id,
     evidence_json = excluded.evidence_json,
     created_at = excluded.created_at,
@@ -474,16 +597,17 @@ ON CONFLICT(agent_key, lesson_hash) DO UPDATE SET
 """
 
 
-def _enforce_cap(agent_key: str, scope: str = "ticker") -> None:
-    """Keep at most _MAX_ACTIVE_PER_AGENT active lessons per (agent_key, scope) —
-    newest win, the oldest overflow rows are deactivated (not deleted). Profile
-    lessons never evict ticker lessons, and the reverse."""
+def _enforce_cap(agent_key: str, scope: str = "ticker", owner: Optional[str] = None) -> None:
+    """Keep at most _MAX_ACTIVE_PER_AGENT active lessons per (agent_key, scope, owner), the
+    owner being the ticker or the profile cell — newest win, the oldest overflow rows are
+    deactivated (not deleted). One company's lessons never evict another's."""
+    col = "scope_key" if scope == "profile" else "ticker"
     try:
         rows = _db.query(
             "SELECT lesson_id FROM agent_lessons "
-            "WHERE agent_key = ? AND active = 1 AND scope = ? "
+            f"WHERE agent_key = ? AND active = 1 AND scope = ? AND COALESCE({col}, '') = ? "
             "ORDER BY created_at DESC, lesson_id DESC",
-            [agent_key, scope],
+            [agent_key, scope, owner or ""],
         )
         overflow = rows[_MAX_ACTIVE_PER_AGENT:]
         for r in overflow:
@@ -504,8 +628,10 @@ def save_lessons(
     scope: str = "ticker",
     scope_key: Optional[str] = None,
 ) -> int:
-    """Upsert distilled lessons with content-hash dedupe. Returns the number
-    of rows written. Never raises."""
+    """Upsert distilled lessons with content-hash dedupe, each reviewed first: a rejected
+    one is stored inactive (for audit, and so its run or cell is not post-mortemed again).
+    A ticker-scope lesson always carries the company it came from. Returns the number of
+    rows written. Never raises."""
     if not lessons:
         return 0
     written = 0
@@ -522,12 +648,14 @@ def save_lessons(
             "gap_reason":      gap.get("gap_reason"),
         }
         touched_keys = set()
+        valid = []
         for ls in lessons:
-            agent_key = ls.get("agent_key")
             text = (ls.get("lesson") or "").strip()[:_MAX_LESSON_CHARS]
-            if agent_key not in AGENT_KEYS or not text:
-                continue
-            ticker = None if ls.get("general") else (general_ticker or gap.get("ticker"))
+            if ls.get("agent_key") in AGENT_KEYS and text:
+                valid.append((ls["agent_key"], text))
+        verdicts = review_lessons([{"agent_key": k, "lesson": t, "evidence": gap.get("gap_reason")} for k, t in valid])
+        ticker = None if scope == "profile" else (general_ticker or gap.get("ticker"))
+        for (agent_key, text), verdict in zip(valid, verdicts):
             _db.execute(_SAVE_SQL, [
                 uuid.uuid4().hex,
                 _lesson_hash(agent_key, text),
@@ -535,7 +663,8 @@ def save_lessons(
                 ticker.upper() if ticker else None,
                 gap.get("run_id"),
                 text,
-                json.dumps(evidence, ensure_ascii=False),
+                json.dumps({**evidence, "review": verdict} if verdict else evidence, ensure_ascii=False),
+                0 if verdict and verdict["verdict"] == "reject" else 1,
                 now,
                 scope if scope in SCOPES else "ticker",
                 scope_key,
@@ -543,7 +672,8 @@ def save_lessons(
             touched_keys.add(agent_key)
             written += 1
         for agent_key in touched_keys:
-            _enforce_cap(agent_key, scope if scope in SCOPES else "ticker")
+            _enforce_cap(agent_key, scope if scope in SCOPES else "ticker",
+                         scope_key if scope == "profile" else (ticker.upper() if ticker else None))
     except Exception as exc:
         logger.warning("[lessons] save failed: %s", exc)
     return written
@@ -598,33 +728,31 @@ def maybe_generate_lessons(
 
 # ── Ingestion + admin ────────────────────────────────────────────────────────
 
-def get_active_lessons(agent_key: str, limit: int = _MAX_ACTIVE_PER_AGENT, *,
+def get_active_lessons(agent_key: str, limit: int = _MAX_ACTIVE_PER_AGENT, *, ticker: Optional[str] = None,
                        profile: Optional[str] = None, market: Optional[str] = None) -> list[str]:
-    """Active lessons for one agent, most recent first (<=limit x 200 chars): the
-    ticker-scope lessons (M1) and, when a profile and market are given, that cell's
-    profile-scope lessons (loop 7), still at most `limit` in total.
+    """The lessons this run may read, most recent first (<=limit x 200 chars): the ones drawn
+    from this very ticker (M1) and, when a profile and market are given, its cell's
+    profile-scope lessons (loop 7). Only lessons kept by the review under the current rules.
     Returns [] on any failure or when the kill switch is off — ingestion is
     pure prompt-append and must degrade to nothing."""
     if not lessons_enabled() or agent_key not in AGENT_KEYS:
         return []
+    clauses, params = [], [agent_key]
+    if ticker:
+        clauses.append("(scope = 'ticker' AND ticker = ?)")
+        params.append(ticker.upper())
+    if profile and market and profile_lessons_enabled():
+        clauses.append("(scope = 'profile' AND scope_key = ?)")
+        params.append(f"{market}|{profile}")
+    if not clauses:
+        return []
     try:
         _ensure_table()
-        if profile and market and profile_lessons_enabled():
-            rows = _db.query(
-                "SELECT lesson FROM agent_lessons "
-                "WHERE agent_key = ? AND active = 1 "
-                "AND (scope = 'ticker' OR (scope = 'profile' AND scope_key = ?)) "
-                "ORDER BY created_at DESC, lesson_id DESC LIMIT ?",
-                [agent_key, f"{market}|{profile}", limit],
-            )
-        else:
-            rows = _db.query(
-                "SELECT lesson FROM agent_lessons "
-                "WHERE agent_key = ? AND active = 1 AND scope = 'ticker' "
-                "ORDER BY created_at DESC, lesson_id DESC LIMIT ?",
-                [agent_key, limit],
-            )
-        return [(r["lesson"] or "")[:_MAX_LESSON_CHARS] for r in rows if r["lesson"]]
+        rows = [dict(r) for r in _db.query(
+            "SELECT lesson, evidence_json FROM agent_lessons WHERE agent_key = ? AND active = 1 "
+            f"AND ({' OR '.join(clauses)}) ORDER BY created_at DESC, lesson_id DESC", params)]
+        return [(r["lesson"] or "")[:_MAX_LESSON_CHARS] for r in rows
+                if r["lesson"] and (_review_of(r) or {}).get("verdict") == "keep"][:limit]
     except Exception as exc:
         logger.warning("[lessons] get_active_lessons(%s) failed: %s",
                        agent_key, exc)

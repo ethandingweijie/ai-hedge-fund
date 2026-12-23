@@ -23,6 +23,8 @@ def isolated_db(monkeypatch, tmp_path):
     for m in (vo, rf):
         m._tables_ready_key = None
     al._tables_ready_key = None
+    monkeypatch.setattr(al, "_llm_review", lambda system, human: {
+        "verdicts": [{"n": i, "keep": True, "rule": "", "reason": "ok"} for i in range(1, 21)]})
     _db.close_all_connections()
     yield
     for m in (vo, rf):
@@ -91,6 +93,12 @@ class TestProfileGap:
         _label(CLOSES)
         assert al.detect_profile_gap("US", "Mature SaaS") is None       # one eligible run < 3
 
+    def test_one_company_missing_repeatedly_is_not_a_class(self):
+        for i in range(3):
+            _run(f"r-{i}", "BBB", run_at=f"2026-01-0{i + 1}T10:00:00")
+        _label(CLOSES)
+        assert al.detect_profile_gap("US", "Mature SaaS") is None
+
     def test_an_accurate_cell_is_no_gap(self):
         for t in ("AAA", "BBB", "CCC"):
             _run(f"r-{t}", t, pt=76.0, iv=76.0, methods={"DCF": 60.0, "Forward P/E": 92.0})   # legs straddle every label
@@ -118,10 +126,10 @@ class TestProfileLessons:
         # read side: ticker lessons alone by default, the cell's profile lessons when asked
         al.save_lessons([{"agent_key": "dcf_engine", "lesson": "ticker-scope lesson", "general": True}],
                         {"run_id": "x", "ticker": "AAA"})
-        assert al.get_active_lessons("dcf_engine") == ["ticker-scope lesson"]
-        assert set(al.get_active_lessons("dcf_engine", profile="Mature SaaS", market="US")) == {
+        assert al.get_active_lessons("dcf_engine", ticker="AAA") == ["ticker-scope lesson"]
+        assert set(al.get_active_lessons("dcf_engine", ticker="AAA", profile="Mature SaaS", market="US")) == {
             "ticker-scope lesson", "Mature SaaS DCFs overstate terminal margins."}
-        assert al.get_active_lessons("dcf_engine", profile="Other", market="US") == ["ticker-scope lesson"]
+        assert al.get_active_lessons("dcf_engine", ticker="AAA", profile="Other", market="US") == ["ticker-scope lesson"]
         # caps are per scope: eight profile lessons never evict the ticker one
         al.save_lessons([{"agent_key": "dcf_engine", "lesson": f"profile lesson {i}", "general": True} for i in range(8)],
                         {"run_id": None, "ticker": None}, scope="profile", scope_key="US|Mature SaaS")
@@ -134,7 +142,7 @@ class TestProfileLessons:
         monkeypatch.setattr(al, "_post_mortem", lambda human, who: (_ for _ in ()).throw(AssertionError("called")))
         monkeypatch.setenv("PROFILE_LESSONS", "false")
         assert al.maybe_generate_profile_lessons("US", "Mature SaaS") == []
-        assert al.get_active_lessons("dcf_engine", profile="Mature SaaS", market="US") == []
+        assert al.get_active_lessons("dcf_engine", ticker="AAA", profile="Mature SaaS", market="US") == []
         monkeypatch.delenv("PROFILE_LESSONS")
         assert al.maybe_generate_profile_lessons("US", "Nothing Here") == []
 
@@ -170,7 +178,7 @@ class TestPriorMisses:
         db.execute("INSERT INTO agent_lessons (lesson_id, lesson_hash, agent_key, lesson, created_at) "
                    "VALUES ('l1', 'h1', 'dcf_engine', 'old lesson', '2026-01-01T00:00:00')")
         al._tables_ready_key = None
-        assert al.get_active_lessons("dcf_engine") == ["old lesson"]      # legacy rows are ticker-scope
+        assert al.get_active_lessons("dcf_engine", ticker="AAA") == []    # no company on record: never served
         assert al.list_lessons("dcf_engine")[0]["scope"] == "ticker"
 
 
@@ -181,7 +189,7 @@ class TestWiring:
         from src.agents import portfolio_manager
         import src.pipeline as pipeline
         assert "retrieve_prior_misses" in inspect.getsource(deep_research._extract_dcf_calibration)
-        assert 'get_active_lessons("dcf_engine", profile=_cell_profile, market=_cell_market)' in inspect.getsource(deep_research._extract_dcf_calibration)
+        assert 'get_active_lessons("dcf_engine", ticker=ticker, profile=_cell_profile, market=_cell_market)' in inspect.getsource(deep_research._extract_dcf_calibration)
         assert "Prior misses in this profile" in inspect.getsource(portfolio_manager._forward_estimates_block)
         assert "maybe_generate_profile_lessons" in inspect.getsource(pipeline)
         assert schema_guard.ensure_agent_lessons_scope in (ensure_all_guards := _guards(schema_guard))

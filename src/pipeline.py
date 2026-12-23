@@ -766,6 +766,9 @@ def run_advanced_pipeline(
             try:
                 from src.memory import agent_lessons as _agent_lessons
                 if _agent_lessons.lessons_enabled():
+                    _rv = _agent_lessons.review_pending()
+                    if any(_rv.values()):
+                        print(f"  [lessons] review: {_rv}")
                     for _t in tickers:
                         _agent_lessons.maybe_generate_lessons(
                             _t, _prior_reports.get(_t))

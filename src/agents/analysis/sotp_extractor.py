@@ -679,7 +679,7 @@ def run_sotp_extractor(state: AgentState) -> AgentState:
         # kill switch is off or nothing is stored.
         try:
             from src.memory.agent_lessons import get_active_lessons
-            _sotp_lessons = get_active_lessons("sotp_extractor")
+            _sotp_lessons = get_active_lessons("sotp_extractor", ticker=ticker)
         except Exception:
             _sotp_lessons = []
         _lessons_txt = ""
