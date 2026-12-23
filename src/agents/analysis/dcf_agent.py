@@ -9522,6 +9522,7 @@ def _equity_accounted_stakes(ticker: str, end_date: Optional[str], listing_ccy: 
         if rate is None:
             return {"value": 0.0, "declined": f"no {rep_ccy}->{to} exchange rate for the stakes", "skipped": skipped}
         return {
+            **({"in_pe_leg": True} if tpl.get("stakes_in_pe_leg") else {}),
             "value": gross * (1.0 - disc) * rate,
             "gross_value": gross * rate,
             "holdco_discount": disc,
@@ -9536,6 +9537,41 @@ def _equity_accounted_stakes(ticker: str, end_date: Optional[str], listing_ccy: 
         }
     except Exception as _exc:                              # noqa: BLE001
         return {"value": 0.0, "declined": f"stakes not valued ({type(_exc).__name__})", "skipped": []}
+
+
+def _stakes_profit_share(ticker: str, report_period: Optional[str], end_date: Optional[str],
+                         to_ccy: Optional[str]) -> Optional[dict]:
+    """The bridged stakes' share of profit inside the valued company's net income for `report_period` (owner,
+    2026-12-23, Dawning / Hygon): the filed figure when the template carries that fiscal year, else the listed
+    company's own net income for the same year x the stake. None unless EVERY stake resolves: a part-stripped P/E
+    would count one stake twice."""
+    try:
+        from src.agents.analysis import holdco_sotp as _hs
+        yr, total, parts = str(report_period or "")[:10], 0.0, []
+        for dv in (_hs.template_for(ticker) or {}).get("divisions") or []:
+            if dv.get("basis") not in _hs.EQUITY_BASES:
+                continue
+            f = dv.get("profit_share") or {}
+            if yr and str(f.get("fiscal_year") or "") == yr and isinstance(f.get("amount"), (int, float)):
+                amt, ccy, src = float(f["amount"]), str(f.get("currency") or ""), "filed"
+            else:
+                rows = search_line_items(dv.get("listed") or "", ["net_income"], end_date, period="annual", limit=4) or []
+                hit = next((r for r in rows if yr and str(getattr(r, "report_period", ""))[:10] == yr
+                            and isinstance(getattr(r, "net_income", None), (int, float))), None)
+                if hit is None or not isinstance(dv.get("stake_pct"), (int, float)):
+                    return None
+                amt = float(hit.net_income) * float(dv["stake_pct"])
+                ccy = str(getattr(hit, "currency", None) or _hs.currency_of(dv["listed"]))
+                src = "listed company's net income x stake"
+            to = str(to_ccy or ccy).upper()
+            rate = 1.0 if ccy.upper() == to else _hs._fx(ccy.upper(), to)
+            if rate is None:
+                return None
+            total += amt * float(rate)
+            parts.append({"division": dv.get("name"), "amount": amt * float(rate), "source": src})
+        return {"amount": total, "fiscal_year": yr, "parts": parts} if parts else None
+    except Exception:                                      # noqa: BLE001
+        return None
 
 
 def _preferred_equity(most_recent: dict) -> float:
@@ -9588,6 +9624,12 @@ _LEG_TRACE: "_contextvars.ContextVar[Optional[dict]]" = _contextvars.ContextVar(
 #: so a stake can never leak into the next name's bridge.
 _BRIDGE_NON_OPERATING_ASSETS: "_contextvars.ContextVar[float]" = _contextvars.ContextVar(
     "_BRIDGE_NON_OPERATING_ASSETS", default=0.0)
+
+
+#: Owner, 2026-12-23 (Dawning): when the template opts in (`stakes_in_pe_leg`), the P/E leg prices earnings WITHOUT the
+#: bridged stakes' profit share and adds the stakes at the bridge's value, so the P/E and the EV legs value the same
+#: company. {"amount": profit share in the listing currency} for this ticker, else None (every other name).
+_PE_LEG_STAKES: "_contextvars.ContextVar[Optional[dict]]" = _contextvars.ContextVar("_PE_LEG_STAKES", default=None)
 
 
 def _leg_trace(**fields) -> None:
@@ -10040,7 +10082,9 @@ def _compute_method_value(
     # EV/NTM Revenue leg prices tech profiles on the SaaS terminal multiple, which would change the peers, not the year. Normalised (mid-cycle) legs, book and embedded-value legs are not trailing
     # earnings and are untouched. TRAILING_TO_FORWARD=off restores the trailing legs.
     if _trailing_to_forward_enabled() and _ntm_forward_enabled() and forward_consensus:
-        if (method_name in ("P/E", "P/E (ops)") and ((forward_consensus.get("eps") or {}).get(scenario) or 0) > 0
+        # (With the stakes priced inside the P/E leg, consensus EPS still holds their profit: the leg stays trailing.)
+        if (method_name in ("P/E", "P/E (ops)") and not _PE_LEG_STAKES.get()
+                and ((forward_consensus.get("eps") or {}).get(scenario) or 0) > 0
                 and (forward_consensus.get("analyst_count_eps") or 0) >= 3
                 and isinstance(peer.get("pe_ntm"), (int, float)) and peer["pe_ntm"] > 0):
             method_name = "Forward P/E"
@@ -10979,6 +11023,11 @@ def _compute_method_value(
                              else (float(peer.get("pe", 18.0)), "peer median pe"))
         mult = _pe_base * sm * growth_premium * sbc_pe_discount * _own_disc
         _pe_ni, _pe_label, _pe_flag = _trailing_pe_earnings(most_recent, net_income, shares, forward_consensus)
+        _pe_noa, _pe_stk = 0.0, _PE_LEG_STAKES.get()
+        if _pe_stk and _pe_ni is not None and _bridge_non_operating_assets() > 0:
+            _pe_noa = _bridge_non_operating_assets()
+            _pe_ni = float(_pe_ni) - float(_pe_stk["amount"])
+            _pe_label += ", excluding equity-accounted stakes"
         eps = (_pe_ni / shares) if (_pe_ni is not None and shares > 0) else None
         if _pe_flag:
             _leg_trace(non_recurring_income=_pe_flag)
@@ -10992,7 +11041,9 @@ def _compute_method_value(
                                        "sbc_pe_discount": sbc_pe_discount,
                                        **({"members_used": _ipe.get("members_used")} if _ipe.get("value") else {}),
                                        **({"owner_multiple_discount": _own_disc} if _own_disc != 1.0 else {})})
-            return eps * mult
+            if _pe_noa:
+                _leg_trace(non_operating_assets=float(_pe_noa), stakes_profit_share=float(_pe_stk["amount"]))
+            return eps * mult + _pe_noa / shares
         return None
 
     # ── P/E (norm) — uses 5-yr cycle-normalized net income ────────────────
@@ -11137,6 +11188,8 @@ def _compute_method_value(
         return _eps_peg * mult
 
     if method_name in {"Forward P/E", "Fwd P/E", "NTM P/E"}:
+        if _PE_LEG_STAKES.get():
+            return None            # its EPS holds the bridged stakes' profit; the trailing P/E leg prices them instead
         if forward_consensus is None:
             return None
         eps_fwd, _sbc_r = _sbc_restated_forward(forward_consensus, "eps", scenario, forward_consensus.get("eps", {}).get(scenario))
@@ -15381,6 +15434,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
     for ticker in tickers:
         # D2 (owner, 2026-11-27): no stake carries over from the previous ticker's bridge.
         _BRIDGE_NON_OPERATING_ASSETS.set(0.0)
+        _PE_LEG_STAKES.set(None)
         _CONSOLIDATED_FWD.set(None)
         _PEER_EV_BASIS.set(None)
         _CALIBRATION_MARKET.set(_calibration_market(ticker))
@@ -19241,6 +19295,16 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                               "declined": "long-term investments already counted as cash in net debt"}
         if _bridge_stakes and float(_bridge_stakes.get("value") or 0.0) > 0:
             _BRIDGE_NON_OPERATING_ASSETS.set(float(_bridge_stakes["value"]))
+            if _bridge_stakes.get("in_pe_leg"):
+                _pe_ps = _stakes_profit_share(ticker, most_recent.get("report_period") or most_recent.get("period"),
+                                              end_date, _target_ccy if (fx_rate and fx_rate != 1.0) else reported_currency)
+                _PE_LEG_STAKES.set(_pe_ps)
+                _bridge_stakes = {**_bridge_stakes, "profit_share": _pe_ps}
+                ticker_forward_flags.append(
+                    f"P/E on earnings excluding the stakes' {_pe_ps['amount'] / 1e9:,.2f}bn share of profit "
+                    f"({_pe_ps['fiscal_year']}), plus the stakes at the bridge's value (owner, 2026-12-23)" if _pe_ps else
+                    "P/E leg NOT adjusted for the equity-accounted stakes: their share of profit for this fiscal year "
+                    "is not on file, so the leg prices reported earnings and adds nothing")
             try:                                           # owner, 2026-12-02 (Singtel): the consolidated forward basis
                 _g_cf = float(growth_base or 0.0)
                 _CONSOLIDATED_FWD.set({k: float(v) * (1.0 + _g_cf) for k, v in
@@ -24635,6 +24699,7 @@ def run_dcf_agent(state: AgentState) -> AgentState:
 
     # D2: the last ticker's stakes never outlive the run (a reused worker thread keeps its context).
     _BRIDGE_NON_OPERATING_ASSETS.set(0.0)
+    _PE_LEG_STAKES.set(None)
     _PEER_EV_BASIS.set(None)
     _CALIBRATION_MARKET.set(None)
     state["data"]["dcf_range"] = dcf_range

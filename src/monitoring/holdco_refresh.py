@@ -272,6 +272,11 @@ def measure(ticker: str, tpl: dict, end: str, *, inputs: Optional[dict] = None,
     template     the template's own effective discount on the same NAV (stake-level discounts included), so a name
                  discounted at the stake (Kingboard, GenScript, Anta: group 0) is compared like for like."""
     from src.agents.analysis import holdco_sotp as hs
+    if tpl.get("bridge_equity_accounted_stakes") and all(
+            dv.get("basis") in hs.EQUITY_BASES for dv in tpl.get("divisions") or []):
+        # Stakes held by an operating company (China Mobile, Dawning): the template prices the stakes only, so
+        # 1 - market cap / NAV compares the whole company with a part of it and is not a holding-company discount.
+        return {"status": "unmeasurable", "why": "the template prices the stakes only, not the operating business"}
     inputs = inputs if inputs is not None else _default_inputs(ticker, tpl, end)
     lt_fn = lt_fn or hs.look_through_value
     ccy = inputs.get("currency") or tpl.get("currency")

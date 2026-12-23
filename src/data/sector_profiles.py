@@ -4315,6 +4315,16 @@ SUBCOHORT_BASKETS: dict[str, list[str]] = {
 }
 SUBCOHORT_OF: dict[str, str] = {t: k for k, ts in SUBCOHORT_BASKETS.items() for t in ts}
 
+#: Owner, 2026-12-23 (Dawning): one company's own peer set, for a name whose exchange-sector peers are other businesses
+#: (Shanghai tech: foundry, CPUs, chip tools). Kept apart from SUBCOHORT_BASKETS so the members keep their own peers
+#: (Foxconn Industrial and Huaqin stay in CN EMS & ASSEMBLY) and routing is never offered it. A P/E or EV/EBITDA field the
+#: set cannot fill is WITHHELD, never filled from the sector: two members have forward estimates, so both legs price
+#: trailing. China Greatwall (248x) and Talkweb (554x) are left out: earnings near zero.
+SUBJECT_PEER_BASKETS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "603019.SS": ("CN server makers", ("601138.SS", "000977.SZ", "603296.SS", "000938.SZ", "000034.SZ")),
+}
+_SUBJECT_BASKET_FIELDS = ("pe", "pe_ntm", "ev_ebitda", "ev_ebitda_ntm")
+
 #: Wave 9 (owner, 2026-09-27): label-cohort medians recomputed from members with named members carved out
 #: and outliers trimmed. CATL is carved out of the HKSE Electrical Equipment median (it is the size of the rest
 #: of the cohort); the US Electrical Equipment median trims any member whose forward EV/EBITDA sits more than
@@ -4720,6 +4730,13 @@ def get_sector_peer_multiples(
                 _scb = basket_multiples(_market or "US", tuple(SUBCOHORT_BASKETS[_sc9]), _sc9, exclude=ticker or None)
                 if _scb:
                     regional = {**(regional or {}), **_scb}
+            _own9 = SUBJECT_PEER_BASKETS.get((ticker or "").upper())
+            if _own9:
+                _ob = basket_multiples(_market or "US", _own9[1], _own9[0], exclude=ticker or None)
+                if _ob:
+                    _drop9 = {f for f in _SUBJECT_BASKET_FIELDS if f not in _ob}
+                    regional = {**{k: v for k, v in (regional or {}).items() if k not in _drop9}, **_ob}
+                    static = {k: v for k, v in static.items() if k not in _drop9}
     except Exception:                                      # noqa: BLE001
         pass
     # Wave 8c (owner verdict D): a developer prices on the cluster of solvent peers around its own P/B,

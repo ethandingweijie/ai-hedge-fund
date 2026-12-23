@@ -3265,7 +3265,15 @@ class _Book:
                     sh.put(r, 7, _num(parts.get("growth_premium", 1.0)) or 1.0, "0.000")
                     sh.put(r, 8, oprod, "0.000")
                     sh.put(r, 9, f"=E{r}*F{r}*G{r}*H{r}", MULT)
-                    sh.put(r, 15, f"=D{r}*I{r}", NUM)
+                    if _num(tr.get("non_operating_assets")):
+                        # owner, 2026-12-23: earnings exclude the equity-accounted stakes, which enter at the bridge's value
+                        sh.put(r, 13, _mil(tr.get("non_operating_assets")), MIL)
+                        _nd_sh(r, tr)
+                        sh.put(r, 11, None)
+                        sh.put(r, 15, f"=D{r}*I{r}+IFERROR(M{r}/N{r},0)", NUM)
+                        notes = "plus equity-accounted stakes (M, millions) over diluted shares (N); " + notes
+                    else:
+                        sh.put(r, 15, f"=D{r}*I{r}", NUM)
                 elif kind == "yield":
                     sh.put(r, 3, (tr.get("metric") or "") + f", per share ({self.ccy})").font = Font(color=BLACK)
                     sh.put(r, 4, _num(tr.get("per_share_metric")), NUM)

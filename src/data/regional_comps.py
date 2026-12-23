@@ -406,6 +406,7 @@ PROFILE_PEER_BASKETS: dict[str, dict[str, tuple[str, ...]]] = {
 #: Owner-approved thin baskets: the peer floor a named basket clears instead of MIN_INDUSTRY_PEERS. A
 #: like-for-like set this small is a decision, so it is listed here rather than lowered for every basket.
 BASKET_FLOORS: dict[str, int] = {
+    "CN server makers": 3,                          # Dawning's own five peers (owner, 2026-12-23)
     "Money Center Bank (EU)": 4,                    # StanChart, BNP, Barclays, Citi, DBS (owner, 2026-11-27)
     "Payment Networks: Global": 3,                  # display only (owner, 2026-11-27)
     "Hyper-Growth Platform": 4,                     # MELI's marketplace basket, six names (owner, 2026-11-27)

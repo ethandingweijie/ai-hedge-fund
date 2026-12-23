@@ -249,15 +249,17 @@ class TestTheSchema:
             "and C07.SI for no reason a reader could explain"
         )
         # 00941.HK (2026-11-27, owner 6B) was the 17th; the four Korean holdcos (2026-12-02, DART-built) follow it.
-        assert len(keys) == 23 and keys[16] == "00941.HK"
+        assert len(keys) == 24 and keys[16] == "00941.HK"
         assert keys[17:21] == ["028260.KS", "034730.KS", "003550.KS", "402340.KS"]
-        assert keys[21:] == ["000880.KS", "9984.T"]       # Hanwha (DART-built) and SoftBank Group, 2026-12-09
+        # Hanwha (DART-built) and SoftBank Group, 2026-12-09; Dawning (Hygon stake), 2026-12-23
+        assert keys[21:] == ["000880.KS", "9984.T", "603019.SS"]
         # 10 shipped the template; 11 corrected its net-debt note. Nothing reads
         # `version` -- it is pinned so a correction to a SOURCED figure cannot
         # land silently in a file whose whole convention is that its numbers
         # are checked.
         # 12 (2026-12-02) added the DART-built Korean holdco templates; 13 dated every template (built_as_of).
-        assert _doc()["version"] == 13
+        # 14 (2026-12-23) added Dawning.
+        assert _doc()["version"] == 14
 
     def test_every_template_in_the_file_declares_a_two_element_discount(self):
         # Nothing validates this file at load, and `look_through_value` unpacks

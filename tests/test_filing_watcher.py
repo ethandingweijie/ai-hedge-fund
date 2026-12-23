@@ -289,7 +289,7 @@ def test_template_tickers_route_to_their_exchange_poller(monkeypatch):
     assert sorted(seen["HK"]) == sorted(t for t in tpl if t.endswith(".HK"))
     assert all(len(t.split(".")[0]) == 5 for t in seen["HK"])
     assert sorted(seen["KR"]) == sorted(t for t in tpl if t.endswith(".KS"))
-    assert seen["CN"] == ["600519.SS"] and seen["JP"] == [["9984.T"]]
+    assert sorted(seen["CN"]) == ["600519.SS", "603019.SS"] and seen["JP"] == [["9984.T"]]
     routed = {t for v in seen.values() for x in v for t in (x if isinstance(x, list) else [x])}
     assert {t for t in tpl if not t.endswith(".SI")} <= routed
     assert not any(t.endswith(".SI") for t in routed)
