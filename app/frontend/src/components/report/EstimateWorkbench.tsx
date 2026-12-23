@@ -253,7 +253,7 @@ export function EstimateWorkbench({ runId, ticker, block, forecast, dcfRange, on
   const pf = sc?.forecast;
 
   return (
-    <div className="mt-5 border-t border-border/60 pt-4">
+    <div id="estimate-workbench" className="mt-5 border-t border-border/60 pt-4 scroll-mt-20">
       <div className="flex flex-wrap items-center gap-2">
         <span className={LABEL_CLS}>Work the estimate with the agent</span>
         {override ? <Badge variant="outline" className="text-[14px]">user override in force{override.created_at ? ` · ${override.created_at.slice(0, 10)}` : ''}</Badge> : null}
@@ -433,7 +433,7 @@ function AskSection({ thread, question, setQuestion, busy, ask, fy2, onLoad }: {
         ))}
       </div>
       <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
-        <input className="h-8 flex-1 rounded border border-input bg-background px-2 text-[16px]" placeholder={`Why this margin path? What if ${fy2} growth is 4%?`} value={question} onChange={(e) => setQuestion(e.target.value)} disabled={busy === 'ask'} />
+        <input data-workbench-ask className="h-8 flex-1 rounded border border-input bg-background px-2 text-[16px]" placeholder={`Why this margin path? What if ${fy2} growth is 4%?`} value={question} onChange={(e) => setQuestion(e.target.value)} disabled={busy === 'ask'} />
         <Button size="sm" variant="outline" type="submit" disabled={busy !== null || !question.trim()}>{busy === 'ask' ? 'Thinking…' : 'Ask'}</Button>
       </form>
       <div className="mt-1 text-[14.5px] text-muted-foreground">The agent answers from this report in plain words. It proposes; only you save.</div>

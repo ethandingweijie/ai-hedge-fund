@@ -1011,6 +1011,20 @@ async def list_covered():
         raise internal_error(logger, "list_covered")
 
 
+# ── Public methodology changelog + corrections log (trust item 6, owner 2026-12-16) ──────────────────────────
+# A static file (src/data/public_changelog.json): no user data. Public (auth_gate allowlist) so the Methodology page
+# reads before sign-in.
+
+@router.get("/changelog")
+async def get_changelog():
+    """{entries: [{id, date, kind: method|correction, markets, title, summary, effect?, fix?, commit?}]}, newest first."""
+    from src.memory import report_change
+    try:
+        return {"entries": await asyncio.to_thread(report_change.load_changelog)}
+    except Exception:
+        raise internal_error(logger, "get_changelog")
+
+
 @router.get("/covered/{ticker}")
 async def get_covered(ticker: str):
     """The newest system report of a covered name (any spelling: 9988, 9988.HK, 09988.HK); 404 when the name is not

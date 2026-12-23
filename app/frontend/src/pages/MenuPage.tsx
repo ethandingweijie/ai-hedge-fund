@@ -313,6 +313,7 @@ export function MenuPage() {
         <section>
           <SectionLabel>Account</SectionLabel>
           <Card>
+            <Row icon={FileText} label="Methodology & corrections" onClick={() => navigate('/methodology')} />
             <Row icon={FileText} label="Terms & Privacy" onClick={() => navigate('/legal/terms')} />
             <DeleteAccountRow onDeleted={() => logout()} />
           </Card>

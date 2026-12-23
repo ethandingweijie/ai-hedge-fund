@@ -6,17 +6,26 @@
  * needs) and folds the working behind this toggle. Closed by default; nothing inside is
  * computed for display, it only hides what the card already rendered.
  */
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-export function CardDetails({ children, label = 'details', defaultOpen = false }: {
+export function CardDetails({ children, label = 'details', defaultOpen = false, openOn }: {
   children: ReactNode;
   /** What the toggle reveals, e.g. "estimates and forecast" → "Show estimates and forecast". */
   label?: string;
   defaultOpen?: boolean;
+  /** A window event that opens the section (owner, 2026-12-16: the price target's "Disagree?" link opens the
+   *  estimate workbench folded in here). */
+  openOn?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
+  useEffect(() => {
+    if (!openOn) return;
+    const h = () => setOpen(true);
+    window.addEventListener(openOn, h);
+    return () => window.removeEventListener(openOn, h);
+  }, [openOn]);
   return (
     <div className="mt-3">
       <button

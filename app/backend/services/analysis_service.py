@@ -831,6 +831,25 @@ def _enrich_sotp_report_extras(run_id: str, ticker: str, result: dict) -> None:
     except Exception as e:
         logger.warning("[report-extras] %s: PT history build failed: %s", t, e)
 
+    # Trust item 2 (owner, 2026-12-16): model version stamp + "since the last report" (what moved: value, price,
+    # capture; model vs company vs market drivers; changelog entries in between). Never blocks the save.
+    try:
+        from src.memory import report_change
+        if report_change.enabled():
+            _prev = _fetch_one(
+                "SELECT run_id, run_at, full_result_json FROM web_runs "
+                "WHERE UPPER(ticker) = UPPER(?) AND run_id != ? "
+                "AND full_result_json IS NOT NULL "
+                f"AND (is_checkpoint = 0 OR (is_checkpoint IS NULL AND "
+                f"{_json_field('checkpoint')} IS NULL)) "
+                "ORDER BY run_at DESC LIMIT 1",
+                [t, run_id],
+            )
+            from src.monitoring.canary import _comps_refreshed
+            report_change.attach(run_id, t, result, dict(_prev) if _prev else None, comps_at=_comps_refreshed)
+    except Exception as e:
+        logger.warning("[report-extras] %s: since-last-report failed: %s", t, e)
+
     # Tier 1.2 — SOTP New-vs-Old assumption revisions vs the previous run.
     breakdown = ((data.get("dcf_range") or {}).get(t) or {}).get("sotp_breakdown")
     curr_snap = (breakdown or {}).get("snapshot")

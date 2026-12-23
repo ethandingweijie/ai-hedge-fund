@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { EstimateWorkbench } from '@/components/report/EstimateWorkbench';
+import { OPEN_WORKBENCH_EVENT } from '@/components/report/SinceLastReport';
 import { ClampText } from '@/components/report/shared/ClampText';
 import { CardDetails } from '@/components/report/shared/CardDetails';
 import type { DcfRange, GuidanceEstimates, GuidanceForecast, GuidanceScenarioRow, RunResult } from '@/lib/reportTypes';
@@ -336,7 +337,10 @@ export function GuidanceEstimatesPanel({ block: blockIn, forecast, dcfRange, run
         <Fig label={`${streetRan ? 'Street' : 'Model'} EPS ${fy1} (base)`} value={num(rows.base?.eps_fy1)} />
       </div>
 
-      <CardDetails label="estimates and forecast">
+      {/* Owner, 2026-12-16 (trust item 5): the price target's "Disagree?" link finds this marker, opens the section
+          and scrolls to the workbench. */}
+      {canWork ? <span hidden data-workbench-available /> : null}
+      <CardDetails label="estimates and forecast" openOn={canWork ? OPEN_WORKBENCH_EVENT : undefined}>
       {/* 1. Guidance as stated vs consensus */}
       <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-[13px] sm:grid-cols-2">
         <div>

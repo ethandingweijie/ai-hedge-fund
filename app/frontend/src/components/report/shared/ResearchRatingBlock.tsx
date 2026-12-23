@@ -240,6 +240,7 @@ export function ResearchRatingBlock({ view, ticker, compact = false, delta, prio
           {/* Owner, 2026-11-28 (trust review): the web report carries the same notice the PDF does, on both render paths. */}
           <p className={`${compact ? 'text-[11px]' : 'text-xs'} text-muted-foreground leading-relaxed`}>
             {t(RESEARCH_NOTICE)}{' '}
+            <a href="#/methodology" className="underline underline-offset-2 hover:text-foreground">{t('Methodology')}</a>{' · '}
             <a href="#/legal/terms" className="underline underline-offset-2 hover:text-foreground">{t('Terms')}</a>
           </p>
         </div>

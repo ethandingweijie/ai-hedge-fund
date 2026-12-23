@@ -15,6 +15,7 @@
 import { Card } from '@/components/ui/card';
 import { currencySymbol } from '@/lib/utils';
 import { Cite } from '@/components/report/sources/Cite';
+import { SinceLastReport } from '@/components/report/SinceLastReport';
 import type {
   DcfRange,
   ScenarioAnalysis,
@@ -222,6 +223,9 @@ export function PriceTargetPanel({ dcfRange, scenario, decision, ticker }: Price
           ))}
         </div>
       )}
+      {/* Owner, 2026-12-16 (trust items 2 + 5): what moved since the last report, the model version, and the way
+          into the estimate workbench. One mount here covers desktop, live and mobile. */}
+      <SinceLastReport dcfRange={dcfRange} sym={sym} />
     </Card>
   );
 }

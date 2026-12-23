@@ -1284,6 +1284,22 @@ export function getCoverage(): Promise<CoveredName[]> {
   return fetchJson(`${BASE}/analysis/covered`);
 }
 
+// ── Public methodology changelog + corrections log (owner, 2026-12-16) ─────────────────────────────────────
+export interface ChangelogEntry {
+  id: string;
+  date: string;
+  kind: 'method' | 'correction';
+  markets?: string[];
+  title: string;
+  summary: string;
+  effect?: string;
+  fix?: string;
+  commit?: string;
+}
+export function getChangelog(): Promise<{ entries: ChangelogEntry[] }> {
+  return fetchJson(`${BASE}/analysis/changelog`);
+}
+
 // ── ETF look-through (owner, 2026-12-09) ────────────────────────────────────
 // GET /etf/list is public (the landing search tags these "ETF"); GET /etf/{ticker} is signed in and spends 1 credit
 // only when the page publishes a look-through value (once per fund per window_hours).

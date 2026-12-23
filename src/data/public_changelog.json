@@ -1,0 +1,102 @@
+{
+ "_comment": "Public methodology changelog and corrections log (trust item 6, owner 2026-12-16). Served by GET /analysis/changelog and shown on the Methodology page; report cards link entries dated between two reports. kind: method = a deliberate change to how values are computed; correction = a defect that produced a wrong figure, with what was wrong and what was done. Plain English, no internal jargon. markets: US, HK, US-China, CN, JP, KR, SG, EU or all; tickers (optional) limits an entry to those companies' reports. Add an entry with every value-moving commit; never edit an entry's facts after publication -- append a follow-up instead.",
+ "entries": [
+  {
+   "id": "2026-12-15-cn-jp-financials",
+   "date": "2026-12-15",
+   "kind": "method",
+   "markets": ["CN", "JP"],
+   "title": "Chinese and Japanese banks and brokers: one market cost of equity, own three-year returns",
+   "summary": "Banks, brokers and insurers listed in mainland China and Japan are now discounted at their own market's cost of equity at a beta of 1 (China 7.41%, Japan 7.11%), instead of a mix of research, analyst and broker figures. The sustainable return on equity for A-share banks is now the bank's own three-year median return on tangible equity, replacing a midpoint between realised and target returns. The residual-income method now uses the same cost of equity as the dividend model.",
+   "effect": "Examples of intrinsic value per share, before → after: Industrial Bank 36.19 → 41.26; ICBC 9.67 → 11.73; Bank of Shanghai 16.83 → 20.86; East Money 10.88 → 8.36; CITIC Securities 22.26 → 19.41.",
+   "commit": "849ae543"
+  },
+  {
+   "id": "2026-12-15-ashare-dividends",
+   "date": "2026-12-15",
+   "kind": "correction",
+   "markets": ["CN"],
+   "title": "A-share bank dividends overstated by the data feed",
+   "summary": "For A-share banks our data feed builds dividends per share from the cash-flow line, which also includes interest paid on bonds. For Shanghai Pudong Development Bank this gave 1.955 per share against 0.42 actually declared, which inflated the dividend-based value.",
+   "fix": "The model now uses dividends actually declared over the last twelve months. The fix applies from each report's next run.",
+   "commit": "849ae543"
+  },
+  {
+   "id": "2026-12-15-ashare-routing",
+   "date": "2026-12-15",
+   "kind": "method",
+   "markets": ["CN"],
+   "title": "A-shares: industry routing and Chinese peer groups",
+   "summary": "Each A-share is now matched to its industry model by a reviewed assignment, and valued against Chinese peers listed in both Shanghai and Shenzhen. A-share brokers are compared with other A-share brokers (12.6x earnings, 0.91x tangible book) rather than with global investment banks.",
+   "commit": "66979d38"
+  },
+  {
+   "id": "2026-12-10-china-hk-country-risk",
+   "date": "2026-12-10",
+   "kind": "method",
+   "markets": ["CN", "HK", "US-China"],
+   "title": "No country risk premium for China and Hong Kong",
+   "summary": "The separate 1.5% country risk premium on A-shares was removed and folded into the Chinese equity risk premium (now 5.82%). The cost of equity at a beta of 1 is unchanged at 7.41%; only companies with a beta away from 1 move slightly. Hong Kong-listed and China-reporting companies already carried no country premium."
+  },
+  {
+   "id": "2026-12-08-no-cash-flow-caps",
+   "date": "2026-12-08",
+   "kind": "method",
+   "markets": ["all"],
+   "title": "Artificial caps and floors on cash flow removed",
+   "summary": "A cap on free-cash-flow margins and a floor under them were removed, along with a 0.3-4.0x price-to-book clamp and fixed gross-margin bounds. Caps were hiding defects rather than fixing them. Where a company's terminal margin is still negative, the forecast years are valued as projected and the terminal value is set to zero rather than negative.",
+   "commit": "7dcb63c1"
+  },
+  {
+   "id": "2026-12-04-no-wacc-overlays",
+   "date": "2026-12-04",
+   "kind": "method",
+   "markets": ["all"],
+   "title": "Discount rates without overlays",
+   "summary": "The cost of capital is the market's risk-free rate plus beta times the market's equity risk premium, with no market-regime or judgement overlays added on top. Peer multiples are restated like for like (minority interests, operating earnings) before they are compared.",
+   "commit": "ca4473f4"
+  },
+  {
+   "id": "2026-12-07-marvell-units",
+   "date": "2026-12-07",
+   "kind": "correction",
+   "markets": ["US"],
+   "tickers": ["MRVL"],
+   "title": "Marvell revenue target read in the wrong unit",
+   "summary": "A management revenue target stated in US dollar billions was read in the wrong unit, which understated Marvell's forecast. A cap on margins had hidden the problem.",
+   "fix": "The unit is now applied as stated and was verified against the SEC filing; Marvell's base intrinsic value moved from about 107 to about 192.",
+   "commit": "9dc50fd7"
+  },
+  {
+   "id": "2026-12-10-cjk-unit-scales",
+   "date": "2026-12-10",
+   "kind": "correction",
+   "markets": ["CN", "HK", "JP"],
+   "title": "Chinese and Japanese unit words read at the wrong scale",
+   "summary": "Some company targets written with Chinese or Japanese unit words were read at the wrong scale: 百万円 (millions of yen) was read as 万 (ten thousand), 100 times too small; 万亿 (trillion) was read as 亿 (100 million); and 千元 (thousands) was left unscaled. An earlier research input for Innovent Biologics had stored a figure in 亿 (100 million) as billions, ten times too high.",
+   "fix": "All of these unit words, in simplified and traditional forms, and English forms such as 'RMB 100 million', are now converted explicitly. The Innovent input was corrected.",
+   "commit": "d23cb231"
+  },
+  {
+   "id": "2026-09-27-segment-panel",
+   "date": "2026-09-27",
+   "kind": "correction",
+   "markets": ["US"],
+   "tickers": ["MOH", "JPM"],
+   "title": "A sum-of-the-parts panel showed a value that was not in the valuation",
+   "summary": "Molina Healthcare's report showed a segment sum-of-the-parts value of $3,365.70 per share as a headline figure, although that method carried no weight in the valuation. It also used revenue multiples meant for technology platforms on a low-margin insurer, and its segment shares added up to more than 100%.",
+   "fix": "Every figure on a report is now a weighted part of the valuation at its own weight, or is not shown. The affected stored reports for Molina and JPMorgan were corrected the same day.",
+   "commit": "3989c811"
+  },
+  {
+   "id": "2026-08-18-china-adr-fx",
+   "date": "2026-08-18",
+   "kind": "correction",
+   "markets": ["US-China"],
+   "title": "Currency mix-up inflated growth for Chinese ADRs",
+   "summary": "Analyst revenue estimates in renminbi were compared with a revenue base already converted to US dollars, so implied growth read as several hundred percent and was clipped at +100%. This overstated values for PDD, JD.com and Alibaba ADRs.",
+   "fix": "Estimates are converted to the same currency before growth is computed.",
+   "commit": "8b4ecdfc"
+  }
+ ]
+}

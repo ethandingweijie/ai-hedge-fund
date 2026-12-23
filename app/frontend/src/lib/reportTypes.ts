@@ -666,7 +666,41 @@ export interface FreshnessDelta {
   prior_run_at?: string | null;
 }
 
+/** Versions that produced a run (src/memory/report_change.model_stamp, owner 2026-12-16). */
+export interface ModelStamp {
+  build?: string | null;
+  engine?: string | number | null;
+  constants?: string | null;
+  calibration?: string | null;
+  pt_calibration?: string | null;
+  profile?: string | null;
+  routing?: string | null;
+  stamped_at?: string | null;
+}
+
+/** What moved since the ticker's previous report, and why (src/memory/report_change.build). */
+export interface SinceLastReport {
+  prev_run_id?: string | null;
+  prev_run_at?: string | null;
+  cur_run_at?: string | null;
+  iv_prev?: number | null;
+  iv_cur?: number | null;
+  iv_move?: number | null;
+  target_move?: number | null;
+  target_bridge?: {
+    target_prev: number; target_cur: number; change: number;
+    from_value: number; from_price: number; from_capture: number; capture: number;
+  } | null;
+  drivers: { kind: 'model' | 'company' | 'market'; label: string }[];
+  headline: 'unchanged' | 'model' | 'company' | 'model_and_company' | 'market' | 'unexplained';
+  changelog: { id: string; date: string; kind: 'method' | 'correction'; title?: string | null }[];
+  prev_model?: ModelStamp | null;
+  note?: string;
+}
+
 export interface DcfRange {
+  model_stamp?: ModelStamp;
+  since_last_report?: SinceLastReport;
   bull?: DcfCase;
   base?: DcfCase;
   bear?: DcfCase;
