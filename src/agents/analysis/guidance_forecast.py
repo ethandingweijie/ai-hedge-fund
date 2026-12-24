@@ -29,6 +29,7 @@ below are the same numbers so a missing block changes nothing.
 from __future__ import annotations
 
 import math
+import os
 from statistics import median
 from typing import Optional
 
@@ -485,6 +486,11 @@ def targets_for(block: dict, scenario: str, hist: dict) -> dict:
     if mt and mt.get("metric") and mt.get("target_year"):
         pick = {"bear": "low", "base": "mid", "bull": "high"}[scenario]
         val = _num(mt.get(pick))
+        if scenario not in ((block or {}).get("_target_scenarios") or (scenario,)):
+            # Owner, 2026-12-24 (Azoom): an ambition the owner reads as the high case only
+            out["target_dropped"] = (f"The company's {mt.get('target_year')} {mt.get('metric')} target is used in the "
+                                     "high case only: this case runs on the guided years, then growth fades")
+            return out
         if val is None:
             val = _num(mt.get("mid"))
         fy1 = str((block or {}).get("fiscal_year_1") or "")
@@ -554,6 +560,12 @@ def _year(s: str) -> Optional[int]:
     import re
     m = re.search(r"(19|20)\d{2}", s or "")
     return int(m.group(0)) if m else None
+
+
+def eps_year_match_enabled() -> bool:
+    """Owner, 2026-12-24 (Azoom): on, a guided EPS is tested against the sales of ITS OWN year. EPS_YEAR_MATCH=off
+    restores the old test against the medium-term target year."""
+    return os.environ.get("EPS_YEAR_MATCH", "on").strip().lower() not in ("off", "0", "false", "no")
 
 
 def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_growth: Optional[float]) -> dict:
@@ -655,12 +667,28 @@ def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_grow
     out["margin_T_basis"] = "EBIT (EBITDA endpoint less D&A / revenue)" if (_ebitda_basis and "margin_T_ebitda" in out) else "EBIT"
     out["margin_T_guided"] = mT
     out["eps_T_guided"] = epsT
-    ebit_T = revT * mT if mT is not None else None
+    # Owner, 2026-12-24 (Azoom): beyond the guided years the target year is the medium-term one, while the EPS is still
+    # FY+2's (or FY+1's). Setting an FY2028 EPS against FY2030 sales read a 61% tax take and cut an 18% margin to 9.8%.
+    # The test runs on the EPS's own year; a medium-term MARGIN target is tested at that year's own margin and stands.
+    revE, mE = revT, mT
+    _eps_off_year = bool(tgt and tgt["year_index"] > T and tgt["metric"] != "eps" and T > 0 and epsT is not None
+                         and eps_year_match_enabled())
+    _margin_target = bool(_eps_off_year and tgt["metric"] in ("ebitda_margin", "operating_margin", "ebit_margin"))
+    out["eps_year_index"] = T if _eps_off_year else horizon
+    if _eps_off_year:
+        revE = rev_path[-1]
+        if _margin_target:
+            _near = targets["m2"] if targets["m2"] is not None else targets["m1"]
+            if _near is not None and "margin_basis_rebased" in out:
+                _near = _h_ebitda + float(_near) - float(_m1)
+            mE = (float(_near) - float(hist.get("da_pct_revenue") or 0.0)) if _near is not None else None
+    ebit_T = revE * mE if mE is not None else None
     ni_T_from_eps = epsT * shares if (epsT is not None and shares) else None
     ni_T_from_ebit = (ebit_T - interest) * (1.0 - tax) if ebit_T is not None else None
-    out["ebit_T_implied"] = ebit_T
+    out["ebit_T_implied"] = revT * mT if mT is not None else None
     out["net_income_T_from_eps"] = ni_T_from_eps
     out["net_income_T_from_margin"] = ni_T_from_ebit
+    _rT, revT, _mT0, mT = revT, revE, mT, mE            # the test below runs on the EPS's own year
     # Owner, 2026-11-25: guided EPS carries the recurring income below EBIT (associates, investment income), which
     # the forecast now carries as its own line, so the EBIT that EPS implies excludes it: NI = (EBIT - i)(1-t) + NOI.
     _nonop_T = nonop_ratio_in_eps(hist) * float(revT or 0.0)
@@ -695,8 +723,9 @@ def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_grow
             # history's tax and interest replaces the incompatible margin (Molina: the margin path put
             # FY27 EBIT at 2.7x consensus while guided EPS supported a third of it).
             out["margin_T_conflicting"] = mT
-            out["ebit_T_implied"] = (ni_T_from_eps - _nonop_T) / (1.0 - tax) + interest
-            out["margin_T_guided"] = out["ebit_T_implied"] / revT if revT else mT
+            _ebit_e = (ni_T_from_eps - _nonop_T) / (1.0 - tax) + interest
+            out["margin_T_guided"] = _mT0 if _margin_target else (_ebit_e / revT if revT else mT)
+            out["ebit_T_implied"] = out["margin_T_guided"] * _rT
             out["margin_T_basis"] = "EBIT implied by guided EPS (the guided margin conflicted with it)"
             out["flags"].append(f"Guided EPS and guided margin are not compatible: they imply a {implied_tax:.0%} tax-and-non-operating take "
                                 f"(history {tax:.0%}); the forecast takes the EBIT margin guided EPS implies "
@@ -714,8 +743,10 @@ def deconstruct(targets: dict, hist: dict, shares: float, cfg: dict, market_grow
         # the income of stakes valued in the bridge -- owner, 2026-12-02, Singtel)
         _ebit_eps = (ni_T_from_eps - _nonop_T) / (1.0 - tax) + interest
         if _eps_margin_plausible(_ebit_eps, revT, hist):
-            out["ebit_T_implied"] = _ebit_eps
             out["margin_T_implied"] = _ebit_eps / revT if revT else None
+            out["ebit_T_implied"] = out["margin_T_implied"] * _rT if out["margin_T_implied"] is not None else _ebit_eps
+            if _mT0 is not None:
+                out.pop("margin_T_implied", None); out["ebit_T_implied"] = _rT * _mT0    # a stated target margin stands
         else:
             # 2026-11-25 (V prod): EPS growth (11.5%) read as an EPS level ($0.115) implied a 1.8% EBIT margin against
             # 62.9% trailing and priced the DCF at 6.6. Off the model's basis: the margin holds history.
@@ -1188,6 +1219,7 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
                                              else (hist.get("da_split_reason") or "no filed depreciation / amortisation split"))})
     # share-count integrity: the EPS endpoint implies a share count; the buyback that gets there
     inv: list[dict] = []
+    _Th, T = T, max(1, min(T, int(dec.get("eps_year_index") or T) + len(lead))) if eps_year_match_enabled() else T   # the EPS's own year
     if epsT is not None and rows[T - 1]["net_income"] and epsT > 0:
         # Owner, 2026-12-02 (Singtel): guided EPS contains the income of holdings the model values elsewhere (equity
         # bridge); compare like with like, or the gap reads as a buyback the company never planned.
@@ -1222,6 +1254,7 @@ def build_forecast(block: dict, *, scenario: str, series: list[dict], profile_na
         if ok is not False and not block.get("_eps_adjusted") and not block.get("_eps_filed"):   # a failed check does not re-base EPS on an implausible count
             for r in rows:
                 r["eps"] = (r["net_income"] / implied_shares) if (r["year"] >= T and implied_shares > 0) else r["eps"]
+    T = _Th
     # operating jaws
     jaws = []
     for t in range(2, T + 1):

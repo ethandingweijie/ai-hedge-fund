@@ -117,6 +117,7 @@ PROFILE_INDUSTRY: dict[str, str] = {
     "Industrial Distribution": "Retail (Distributors)", "Equipment Rental": "Machinery",
     "Waste & Environmental Services": "Environmental & Waste Services",
     "Toll Road / Infrastructure (HK)": "Transportation",
+    "Parking Operator": "Business & Consumer Services",
     "Industrial Route & Uniform Services": "Business & Consumer Services", "Information Services": "Information Services",
     "Marketplace / Salvage Platform": "Business & Consumer Services", "Blended Industrial OpCo": "Diversified",
     "Battery & Energy Storage": "Electrical Equipment",

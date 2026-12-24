@@ -5532,7 +5532,8 @@ def _share_count_intervention(block: dict, gf: dict, forward_consensus: Optional
         return None
     rows = gf.get("rows") or []
     T = int(gf.get("horizon_years") or 2)
-    T = max(1, min(T, len(rows)))
+    _ey = (gf.get("deconstruction") or {}).get("eps_year_index")          # owner, 2026-12-24: the EPS's own year
+    T = max(1, min(int(_ey) + len((gf.get("deconstruction") or {}).get("lead_years") or []) if _ey else T, len(rows)))
     guided = ((gf.get("deconstruction") or {}).get("eps_T_guided"))
     model = (rows[T - 1]["net_income"] / float(shares)) if (rows and shares) else None
     f12 = ((forward_consensus or {}).get("_fy1_fy2") or {})
@@ -8199,6 +8200,11 @@ _BANK_CALIBRATION_MARKET: dict[tuple[str, str], dict] = {
 #:   BANK_MARKET_COE=beta1  rf + ERP (beta 1)          =firm  rf + Blume-adjusted own beta x ERP (band 0.4-2.5)
 #:   BANK_MARKET_COE=off    the profile rows (rollback)
 BANK_MARKET_COE_MARKETS = ("CN", "JP")
+
+
+#: Owner, 2026-12-24: names whose medium-term target is an ambition, used in the high case only. Azoom: ¥50bn of sales by
+#: FY2030 needs growth to speed up to 35% a year from 26%.
+_HIGH_CASE_TARGET_ONLY: frozenset[str] = frozenset({"3496.T"})
 
 
 def _declared_dps_ttm(ticker: str, as_of) -> Optional[dict]:
@@ -15650,6 +15656,14 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                 _newest["_dps_feed"] = _newest.get("dividends_per_share")
                 _newest["dividends_per_share"] = _decl["dps"]
                 _newest["_dps_declared"] = _decl
+        if str(ticker).upper().endswith(".T") and series:
+            # Owner, 2026-12-24 (Azoom): the feed's figure is CASH paid in the year (last year's final and a one-off
+            # included: 169 against 126 declared). A Tokyo name takes the dividends declared in the last 12 months.
+            _dj = _declared_dps_ttm(ticker, end_date)
+            if _dj is not None and _dj["n"]:
+                series[-1]["_dps_feed"] = series[-1].get("dividends_per_share")
+                series[-1]["dividends_per_share"] = _dj["dps"]
+                series[-1]["_dps_declared"] = _dj
         for _r32 in ([] if _cn_dps else series):
             try:
                 _dps32 = _r32.get("dividends_per_share")
@@ -18614,7 +18628,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                             _bm_filed = {}
                         _bm_a = _bmod.bank_assumptions(_bm_open, _bm_override, _guid_est or {}, coe=_bm_ggm.get("coe"),
                                                        target_roe=_bank_cfg.get("target_roe"), cet1_target=_bank_cfg.get("target_cet1"),
-                                                       filed=_bm_filed)
+                                                       filed=_bm_filed,
+                                                       terminal_growth=_bm_ggm.get("g"))
                     for _sc in ("bear", "base", "bull"):
                         _bm_out = (_bmod.build_insurer if _bm_kind == "insurer" else _bmod.build_bank)(_bm_open, _bm_a, scenario=_sc)
                         if _bm_out and not _bm_out.get("skipped"):
@@ -20690,6 +20705,8 @@ def run_dcf_agent(state: AgentState) -> AgentState:
                             + f" ({len(_sgp)} year(s) with 3+ analysts); the LOE curves start after them")
                 except Exception:                          # noqa: BLE001
                     pass
+            if isinstance(_guid_est, dict) and _guid_est and str(ticker).upper() in _HIGH_CASE_TARGET_ONLY:
+                _guid_est = {**_guid_est, "_target_scenarios": ["bull"]}
             if _guid_est and _guidance_channel_enabled() and not _bank_models:
                 try:
                     from src.agents.analysis import guidance_forecast as _gfm

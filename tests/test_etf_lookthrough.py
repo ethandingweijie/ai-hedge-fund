@@ -431,3 +431,21 @@ def test_refresh_skips_current_indexes_and_keeps_older_source_on_a_bad_file(monk
     assert set(iw.refresh(fetch=bad_fetch, today=date(2026, 12, 20)).values()) == {"current"} and not calls
     res = iw.refresh(["000016"], fetch=bad_fetch, today=date(2027, 1, 5))
     assert res["000016"].startswith("error") and iw.get_index("000016")["as_of"] == "2026-11-30"
+
+
+def test_a_partial_feed_never_replaces_the_index_list():
+    """ASHR, 2026-12-24: the feed named 70 of about 300 holdings scaled to 100%, so coverage read 90% and a value
+    showed. The index's full list is used whenever the feed names fewer companies than the index has."""
+    idx = {"index": "CSI 300", "provider": "China Securities Index", "as_of": "2026-11-30",
+           "constituents": [{"asset": f"{600000 + i}.SS", "weightPercentage": 1.0} for i in range(100)]}
+    part = {"name": "ASHR", "holdings": [{"asset": "600000.SS", "weightPercentage": 100.0}], "holdingsCount": 1}
+    row = [{"ticker": "600000.SS", "status": "ready", "run_id": "r", "iv": 20.0, "spot": 10.0, "currency": "CNY"}]
+    kw = dict(coverage_fn=lambda: row, signals_fn=lambda t: {})
+    p = lt.build_page("ASHR", detail_fn=lambda t: part, index_fn=lambda c: idx if c == "000300" else None, **kw)
+    assert p["holdings_count"] == 100
+    assert p["holdings_source"]["index_code"] == "000300"
+    assert p["look_through"]["covered_weight"] == pytest.approx(0.01)
+    assert not p["look_through"]["publishable"] and p["headline"] is None
+    full = {**part, "holdings": list(idx["constituents"]), "holdingsCount": 100}
+    p2 = lt.build_page("ASHR", detail_fn=lambda t: full, index_fn=lambda c: idx, **kw)
+    assert p2["holdings_source"] is None                        # a complete feed stays the fund's own

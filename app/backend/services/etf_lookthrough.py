@@ -534,9 +534,11 @@ def build_page(ticker: str, *, detail_fn: Optional[Callable[[str], dict]] = None
     detail = detail_fn(key) or {}
     sibling = (entry or {}).get("holdings_from")
     holdings_source = None
-    if sibling and sibling.get("index_code") and not (detail.get("holdings") or []):
+    if sibling and sibling.get("index_code"):
         idx = (index_fn or _index_weights)(sibling["index_code"])
-        if idx and idx.get("constituents"):
+        # A feed can also be partial (ASHR: 70 of about 300 names, scaled to 100%), which overstates coverage. The
+        # index's own list wins whenever the feed names fewer companies than the index has.
+        if idx and len(detail.get("holdings") or []) < len(idx.get("constituents") or []):
             detail = {**detail, "holdings": idx["constituents"], "holdingsCount": len(idx["constituents"])}
             if not detail.get("name"):
                 detail["name"] = (entry or {}).get("name")

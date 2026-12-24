@@ -2153,3 +2153,11 @@ This entry supersedes nothing: the 2026-09-18T14:40:47 entry above records the f
 - tolerance: ±5% on numeric leaves
 - reason: owner 2026-12-09: AAPL Shareholder Yield leg discounts at the firm CAPM cost of equity (10.17%) instead of the WACC (10.14%); base IV 152.99 -> 152.89
 
+## 2026-12-24T15:03:54+00:00
+
+- regenerated at HEAD: `2ba41f03`
+- fixtures recorded at: `30b26702d3c786e1835dd8e5cc629191e3d75c95`
+- tickers: 14
+- tolerance: ±5% on numeric leaves
+- reason: New Parking Operator profile (3496.T) changes the parameter stamp; the bank model cost-ratio and loan-growth fix moves its cross-check line on D05.SI (steady RoTE 18.7% to 18.9%) and SCHW (FY+1 EPS 5.13 to 5.20). No fair value moves.
+

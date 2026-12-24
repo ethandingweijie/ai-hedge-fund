@@ -119,7 +119,7 @@ def _year(s) -> Optional[int]:
 
 def bank_assumptions(opening: dict, bank_metrics: Optional[dict], block: Optional[dict], *, coe: Optional[float] = None,
                      target_roe: Optional[float] = None, cet1_target: Optional[float] = None,
-                     filed: Optional[dict] = None) -> dict:
+                     filed: Optional[dict] = None, terminal_growth: Optional[float] = None) -> dict:
     """Each assumption from the first source that has it: family guidance → bank-metrics extraction → audited line items → default."""
     bm = bank_metrics or {}
     fam = (((block or {}).get("family_metrics") or {}).get("bank")) or {}
@@ -139,7 +139,7 @@ def bank_assumptions(opening: dict, bank_metrics: Optional[dict], block: Optiona
             if bounds and not (bounds[0] <= v <= bounds[1]):
                 rejected.append(f"{label} {v:g}")
                 continue
-            a[name] = _src(v, label + note, needed)
+            a[name] = _src(v, label + note + (f"; rejected out of range: {', '.join(rejected)}" if rejected else ""), needed)
             return
         a[name] = _src(default, ("default (PROPOSED)" if default is not None else "missing")
                        + (f"; rejected out of range: {', '.join(rejected)}" if rejected else ""), needed)
@@ -164,7 +164,18 @@ def bank_assumptions(opening: dict, bank_metrics: Optional[dict], block: Optiona
     pick("fee_income_growth_fy1", "non-interest income growth", (fam.get("fee_income_growth_fy1"), "guidance: fee growth FY+1"), (est.get("revenue_growth_fy1"), "estimate: total income growth FY+1"), bounds=(-0.3, 0.4), default=0.03)
     pick("fee_income_growth_fy2", "non-interest income growth, year 2", (fam.get("fee_income_growth_fy2"), "guidance: fee growth FY+2"), (est.get("revenue_growth_fy2"), "estimate: total income growth FY+2"),
          (a["fee_income_growth_fy1"]["value"], a["fee_income_growth_fy1"]["source"] + " (held)"), bounds=(-0.3, 0.4), default=0.03)
+    # 2026-12-24 (DBS, HSBC ran at the 50% default): the provider's "operating expenses" carry loan losses for some banks
+    # and its income is grossed up for others, so expenses / income is not a cost ratio. The latest year's pre-tax profit
+    # on the model's own income base is: cost ratio = 1 - pre-tax / income - the credit cost the model will charge.
+    _cti_reported, _pt0 = None, _f(opening.get("pretax"))
+    if ti0 > 0 and ta and _pt0 is not None and _pt0 > 0:
+        _cc = next((_unit_fix("credit_cost_bps_fy1", _f(x))[0] for x in (fam.get("credit_cost_bps_fy1"), bm.get("credit_cost_bps"))
+                    if _f(x) is not None and cfg["credit_cost_bps_bounds"][0] <= _unit_fix("credit_cost_bps_fy1", _f(x))[0] <= cfg["credit_cost_bps_bounds"][1]), 25.0)
+        _ls = _f(((filed or {}).get("loan_share_of_assets") or {}).get("value"))
+        _ls = _ls if _ls is not None and 0.05 <= _ls <= 0.95 else cfg["loan_share_of_assets"]
+        _cti_reported = 1.0 - _pt0 / ti0 - ta * _ls * _cc / 1e4 / ti0
     pick("cost_to_income_fy1", "operating expenses = cost-to-income × total income", (fam.get("cost_to_income_fy1"), "guidance: cost-to-income FY+1"), (bm.get("efficiency_ratio"), "bank metrics: efficiency ratio"),
+         (_cti_reported, "line items: the ratio that returns the latest year's pre-tax profit, after the model's credit cost"),
          bounds=cfg["cost_to_income_bounds"], default=0.50)
     pick("cost_to_income_fy2", "cost-to-income, year 2 onward", (fam.get("cost_to_income_fy2"), "guidance: cost-to-income FY+2"), (a["cost_to_income_fy1"]["value"], a["cost_to_income_fy1"]["source"] + " (held)"),
          bounds=cfg["cost_to_income_bounds"])
@@ -199,6 +210,10 @@ def bank_assumptions(opening: dict, bank_metrics: Optional[dict], block: Optiona
     a["buyback_annual"] = _src(0.0, "default: none unless guided", "share repurchases")
     a["coe"] = _src(_f(coe) or _f(bm.get("cost_of_equity")), "GGM leg" if coe else ("bank metrics" if bm.get("cost_of_equity") else "missing"), "ROE vs cost of equity check")
     a["management_target_roe"] = _src(_f(target_roe) or _f(bm.get("management_target_roe")), "research / profile", "comparison with the model's ROE")
+    # 2026-12-24 (DBS): one period's loan growth is not a five-year plan. Growth management did not guide for year 2
+    # onward fades in a straight line to the GGM's own terminal growth by the last model year.
+    if terminal_growth is not None and _f(fam.get("loan_growth_fy2")) is None:
+        a["asset_growth_terminal"] = _src(float(terminal_growth), "GGM leg: terminal growth", "loan growth fades to this by the last model year")
     guided = [k for k in BANK_GUIDED_FIELDS if _f(fam.get(k)) is not None]
     a["_guided_fields"] = {"value": guided, "source": "research family_metrics.bank", "needed_for": "which assumptions management gave"}
     return a
@@ -228,7 +243,10 @@ def build_bank(opening: dict, a: dict, *, scenario: str = "base", years: int = Y
     recon, checks, notes = [], [], []
     for i in range(years):
         yr = i + 1
-        g = (val("asset_growth_fy1") if yr == 1 else val("asset_growth_fy2")) + band["growth_pp"]
+        g = val("asset_growth_fy1") if yr == 1 else val("asset_growth_fy2")
+        if yr > 1 and (a.get("asset_growth_terminal") or {}).get("value") is not None:
+            g += (a["asset_growth_terminal"]["value"] - g) * (yr - 1) / max(years - 1, 1)
+        g += band["growth_pp"]
         nim = (val("nim_fy1") if yr == 1 else val("nim_fy2")) + band["nim_bp"] / 1e4
         cti = _clamp((val("cost_to_income_fy1") if yr == 1 else val("cost_to_income_fy2")) + band["cost_to_income_pp"], 0.1, 0.95)
         ccb = (val("credit_cost_bps_fy1") if yr == 1 else val("credit_cost_bps_fy2")) * band["credit_cost_mult"]

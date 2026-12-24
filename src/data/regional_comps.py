@@ -406,6 +406,7 @@ PROFILE_PEER_BASKETS: dict[str, dict[str, tuple[str, ...]]] = {
 #: Owner-approved thin baskets: the peer floor a named basket clears instead of MIN_INDUSTRY_PEERS. A
 #: like-for-like set this small is a decision, so it is listed here rather than lowered for every basket.
 BASKET_FLOORS: dict[str, int] = {
+    "Parking Operator": 3,                          # Park24, Nippon Parking, Paraca (owner, 2026-12-24)
     "CN server makers": 3,                          # Dawning's own five peers (owner, 2026-12-23)
     "Money Center Bank (EU)": 4,                    # StanChart, BNP, Barclays, Citi, DBS (owner, 2026-11-27)
     "Payment Networks: Global": 3,                  # display only (owner, 2026-11-27)
@@ -507,6 +508,11 @@ CROSS_MARKET_BASKETS: dict[str, dict] = {
 #: this basket with Korean Tech Hardware, TICKER_BASKET_BLENDS).
 CROSS_MARKET_BASKETS["Memory / DRAM-NAND"] = {"markets": ("KSC", "JPX"),   # JPX: Kioxia (owner, 2026-12-01)
                                              "symbols": ("MU", "285A.T", "2408.TW", "000660.KS", "005930.KS")}
+#: Owner, 2026-12-24 (Azoom): the listed Japanese parking operators. Held here because the Tokyo refresh keeps names above
+#: the size floor (Paraca is 19bn yen) and FMP files the three under different labels. `reconcile_ebit`: a member whose
+#: quarters do not add up to its reported year is corrected (Park24 FY10/2026: 51.7bn against 41.7bn reported).
+CROSS_MARKET_BASKETS["Parking Operator"] = {"markets": ("JPX",), "symbols": ("4666.T", "2353.T", "4809.T"),
+                                            "reconcile_ebit": True}
 #: Owner, 2026-11-28 (Korea recommendation 3): Samsung's non-memory businesses -- TVs / appliances (LG Electronics),
 #: display (LG Display), handset camera modules and components (LG Innotek, Samsung Electro-Mechanics) and foundry
 #: (DB HiTek) -- on Korean peers. Read only through the Samsung blend (no `markets`).
@@ -594,6 +600,41 @@ PROFILE_PEER_BASKETS["Trading House (Sogo Shosha)"] = {"JPX": ("8058.T", "8001.T
 GLOBAL_PEER_TABLE_BASKETS: dict[str, str] = {"Payment Networks": "Payment Networks: Global"}
 
 
+def reconcile_ttm_to_reported_year(symbol: str, mm: dict, annual: Optional[list] = None,
+                                   quarters: Optional[list] = None) -> dict:
+    """The multiples with EV/EBIT and EV/EBITDA restated when the last reported year's quarters do not add up to it.
+
+    The trailing figure is the sum of four quarters; when the last year's own four miss its reported figure by more than
+    5%, the gap sits in its closing quarter (the year less nine months is how it is derived). While that quarter is inside the trailing window the
+    gap is taken out: multiple x (sum of quarters) / (sum - gap). Unchanged when the statements are missing or agree."""
+    if annual is None:
+        annual = _fmp_get(f"{_STABLE}/income-statement", {"symbol": symbol, "period": "annual", "limit": 1}, api_key=None)
+    if quarters is None:
+        quarters = _fmp_get(f"{_STABLE}/income-statement", {"symbol": symbol, "period": "quarter", "limit": 8}, api_key=None)
+    if not (isinstance(annual, list) and annual and isinstance(quarters, list) and len(quarters) >= 4):
+        return mm
+    qs = sorted((q for q in quarters if q.get("date")), key=lambda q: str(q["date"]), reverse=True)
+    i = next((k for k, q in enumerate(qs) if str(q["date"]) == str(annual[0].get("date"))), None)
+    if i is None or i > 3 or len(qs) < i + 4:
+        return mm
+    out, notes = dict(mm), {}
+    for field, item in (("ev_ebit", "ebit"), ("ev_ebitda", "ebitda")):
+        fy = _safe_float(annual[0].get(item))
+        year = [_safe_float(q.get(item)) for q in qs[i:i + 4]]
+        ttm = [_safe_float(q.get(item)) for q in qs[:4]]
+        if not (fy and fy > 0) or None in year or None in ttm or not out.get(field):
+            continue
+        gap = sum(year) - fy
+        if abs(gap) <= 0.05 * fy or sum(ttm) <= 0 or sum(ttm) - gap <= 0:
+            continue
+        out[field] = out[field] * sum(ttm) / (sum(ttm) - gap)
+        notes[field] = {"quarters": sum(year), "reported_year": fy, "before": mm[field], "after": out[field]}
+    if notes:
+        out["ttm_reconciled"] = notes
+        logger.info("regional_comps: %s trailing profit restated to its reported year: %s", symbol, notes)
+    return out
+
+
 def refresh_cross_market_baskets(fetch=None, tc_fetch=None) -> int:
     """Fetch every cross-market basket member's multiples and store them as members of
     CROSS_MARKET_EXCHANGE (same row format as a market's members). Returns rows written.
@@ -616,6 +657,8 @@ def refresh_cross_market_baskets(fetch=None, tc_fetch=None) -> int:
             if sym not in _seen:
                 try:
                     _seen[sym] = fetch(sym) or {}
+                    if spec.get("reconcile_ebit") and _seen[sym] and fetch is fetch_name_multiples:
+                        _seen[sym] = reconcile_ttm_to_reported_year(sym, _seen[sym])
                 except Exception:                              # noqa: BLE001
                     _seen[sym] = {}
             mm = _seen[sym]

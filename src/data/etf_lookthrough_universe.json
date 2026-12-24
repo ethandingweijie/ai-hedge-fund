@@ -58,7 +58,7 @@
     {"ticker": "EWS", "name": "iShares MSCI Singapore ETF", "listing": "US", "kind": "country", "scope": "in", "holdings": "fmp", "reason": "Singapore; holdings SGX-listed (plus Sea Ltd on NYSE)"},
     {"ticker": "MCHI", "name": "iShares MSCI China ETF", "listing": "US", "kind": "country", "scope": "in", "holdings": "fmp", "reason": "China; holdings HKEX, US ADRs and A-shares"},
     {"ticker": "FXI", "name": "iShares China Large-Cap ETF", "listing": "US", "kind": "country", "scope": "in", "holdings": "fmp", "reason": "China large caps; holdings HKEX-listed"},
-    {"ticker": "ASHR", "name": "Xtrackers Harvest CSI 300 China A-Shares ETF", "listing": "US", "kind": "country", "scope": "in", "holdings": "fmp", "reason": "CSI 300; holdings SSE/SZSE-listed"},
+    {"ticker": "ASHR", "name": "Xtrackers Harvest CSI 300 China A-Shares ETF", "listing": "US", "kind": "country", "scope": "in", "holdings": "fmp", "holdings_from": {"index_code": "000300", "index": "CSI 300"}, "reason": "CSI 300; the fund feed lists only part of the holdings, so the page uses the CSI 300 weights published by China Securities Index"},
     {"ticker": "KWEB", "name": "KraneShares CSI China Internet ETF", "listing": "US", "kind": "sector", "scope": "in", "holdings": "fmp", "reason": "China internet; holdings HKEX and US ADRs"},
     {"ticker": "GXC", "name": "SPDR S&P China ETF", "listing": "US", "kind": "country", "scope": "in", "holdings": "fmp", "reason": "China; holdings HKEX, US ADRs and A-shares"},
 

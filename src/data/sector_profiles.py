@@ -3271,6 +3271,16 @@ INDUSTRY_VALUATION_PROFILES: dict[str, dict[str, dict]] = {
             "excluded": ["DCF"],
             "rationale": "HK / China expressways: the dividend the concessions pay, EV/EBITDA, book. Concession expiry dates are not in the feed; the amortisation of the multiple toward expiry awaits a review-gated input.",
         },
+        "Parking Operator": {
+            # Owner, 2026-12-24: Azoom subleases monthly parking; an operator, not a property company. The cash flow
+            # forecast carries the growth and the low capital need; EV / operating profit reads the listed parking operators.
+            "methods": [
+                {"name": "DCF", "weight": 0.60, "anchor": True, "implementable": True},
+                {"name": "EV/EBIT", "weight": 0.40, "anchor": False, "implementable": True},
+            ],
+            "excluded": [],
+            "rationale": "Asset-light parking sublease: discounted cash flow for growth and low capital need, EV / operating profit against listed parking operators.",
+        },
         "Industrial Route & Uniform Services": {
             # Wave 9 (owner, 2026-09-27): Cintas, UniFirst, Rollins (Specialty Business Services, tri-split).
             "methods": [
@@ -6271,6 +6281,7 @@ TICKER_SECTOR_LOOKUP: dict[str, _TL] = {
     "CPRT": ("Industrials", "Marketplace / Salvage Platform", "Specialty Business Services", "Copart (Wave 9 (owner, 2026-09-27))"),
     "TRI": ("Industrials", "Information Services", "Specialty Business Services", "Thomson Reuters (Wave 9 (owner, 2026-09-27))"),
     "RELX": ("Industrials", "Information Services", "Specialty Business Services", "RELX (Wave 9 (owner, 2026-09-27))"),
+    "3496.T": ("Industrials", "Parking Operator", "Real Estate - Services", "Azoom (owner, 2026-12-24: parking operator, not property)"),
     "ROL": ("Industrials", "Industrial Route & Uniform Services", "Specialty Business Services", "Rollins (Wave 9 (owner, 2026-09-27))"),
     "UNF": ("Industrials", "Industrial Route & Uniform Services", "Specialty Business Services", "UniFirst (Wave 9 (owner, 2026-09-27))"),
     "CTAS": ("Industrials", "Industrial Route & Uniform Services", "Specialty Business Services", "Cintas (Wave 9 (owner, 2026-09-27))"),

@@ -133,7 +133,7 @@ REPORT_FAMILIES: dict[str, dict] = {
                      "Steel / Metals", "Specialty Chemicals", "Electronic Materials & Industrial Diversified",
                      # Wave 9 (2026-09-27)
                      "Long-Cycle E&C", "Industrial Distribution", "Equipment Rental", "Waste & Environmental Services",
-                     "Toll Road / Infrastructure (HK)", "Industrial Route & Uniform Services", "Information Services",
+                     "Toll Road / Infrastructure (HK)", "Industrial Route & Uniform Services", "Parking Operator", "Information Services",
                      "Marketplace / Salvage Platform", "Blended Industrial OpCo", "Trading House (Sogo Shosha)",
                      "Battery & Energy Storage",
                      "Trucking & Parcel Logistics", "Container & Bulk Shipping", "Commodity Chemicals & Ag Inputs",
