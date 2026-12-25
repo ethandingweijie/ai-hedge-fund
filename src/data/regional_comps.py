@@ -610,7 +610,8 @@ def reconcile_ttm_to_reported_year(symbol: str, mm: dict, annual: Optional[list]
     if annual is None:
         annual = _fmp_get(f"{_STABLE}/income-statement", {"symbol": symbol, "period": "annual", "limit": 1}, api_key=None)
     if quarters is None:
-        quarters = _fmp_get(f"{_STABLE}/income-statement", {"symbol": symbol, "period": "quarter", "limit": 8}, api_key=None)
+        quarters = _fmp_get(f"{_STABLE}/income-statement", {"symbol": symbol, "period": "quarter", "limit": 8}, api_key=None,
+                            uncap=True)                         # _fmp_get stops at 5 rows otherwise; i + 4 needs up to 7
     if not (isinstance(annual, list) and annual and isinstance(quarters, list) and len(quarters) >= 4):
         return mm
     qs = sorted((q for q in quarters if q.get("date")), key=lambda q: str(q["date"]), reverse=True)

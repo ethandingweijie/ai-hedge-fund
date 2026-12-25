@@ -4912,6 +4912,8 @@ class _Book:
             const("sh0", "Opening diluted shares (millions)", _mil(op.get("shares")), MIL, "Opening (as filed)")
             const("bvps0", "Opening book value per share", _num(op.get("bvps")) or 0.0, NUM, "Opening (as filed)")
             g1, g2 = drv("asset_growth_fy1", 0.0, PCT, "Asset growth FY+1"), drv("asset_growth_fy2", 0.0, PCT, "Asset growth FY+2")
+            # 2026-12-24: growth not guided past year 1 fades in a straight line to the GGM's terminal growth.
+            g_t = drv("asset_growth_terminal", 0.0, PCT, "Asset growth, last model year") if isinstance(v("asset_growth_terminal"), (int, float)) else None
             n1, n2 = drv("nim_fy1", 0.0, PCT, "NIM FY+1"), drv("nim_fy2", 0.0, PCT, "NIM FY+2")
             c1, c2 = drv("cost_to_income_fy1", 0.0, PCT, "Cost-to-income FY+1"), drv("cost_to_income_fy2", 0.0, PCT, "Cost-to-income FY+2")
             k1, k2 = drv("credit_cost_bps_fy1", 0.0, "0.0", "Credit cost FY+1"), drv("credit_cost_bps_fy2", 0.0, "0.0", "Credit cost FY+2")
@@ -4960,7 +4962,9 @@ class _Book:
                 F = lambda k_: f"{X}{R[k_]}"                               # noqa: E731
                 Pv = lambda k_: f"{P_}{R[k_]}"                             # noqa: E731
                 put = lambda k_, f, fmt: sh.put(R[k_], C0 + 1 + i, f, fmt)  # noqa: E731
-                put("g", f"={g1 if y1 else g2}+{K['gpp']}", PCT)
+                _span = lambda X_: f"COLUMNS({cols[0]}4:{X_}4)-1"      # noqa: E731 -- the year header row
+                _fade = f"+({g_t}-{g2})*({_span(X)})/MAX({_span(cols[-1])},1)" if (g_t and not y1) else ""
+                put("g", f"={g1 if y1 else g2}{_fade}+{K['gpp']}", PCT)
                 put("nim", f"={n1 if y1 else n2}+IFERROR({K['nim_bp']}/{A['bp_unit']},0)", PCT)
                 put("cti", f"=MIN({K['cti_hi']},MAX({K['cti_lo']},{c1 if y1 else c2}+{K['ctipp']}))", PCT)
                 put("ccb", f"={k1 if y1 else k2}*{K['ccm']}", "0.0")
